@@ -30,6 +30,8 @@ export default function ParentPortalPage() {
     activeStudentId,
     setActiveStudentId,
     activeStudent,
+    loggedInUserId,
+    sessionActor,
     pick,
     localize,
     localizePlain,
@@ -67,16 +69,25 @@ export default function ParentPortalPage() {
     }
   }, [activePact, locale, activeStudentId]);
 
+  const effectiveParentId =
+    sessionActor?.role === "parent"
+      ? sessionActor.userId
+      : loggedInUserId.startsWith("par_")
+        ? loggedInUserId
+        : "par_lin";
+
   const linkedChildren = useMemo(() => {
     if (!data) return [];
-    const links = data.parentChildLinks.filter((l) => l.parentId === "par_lin");
+    const links = data.parentChildLinks.filter(
+      (l) => l.parentId === effectiveParentId
+    );
     return links
       .map((l) => ({
         link: l,
         child: data.users.find((u) => u.id === l.studentId)!,
       }))
       .filter((x) => Boolean(x.child));
-  }, [data]);
+  }, [data, effectiveParentId]);
 
   if (loading || !data) {
     return (
@@ -86,7 +97,7 @@ export default function ParentPortalPage() {
     );
   }
 
-  const parentUser = data.users.find((u) => u.id === "par_lin");
+  const parentUser = data.users.find((u) => u.id === effectiveParentId);
   const parentDisplayName = parentUser ? userName(parentUser) : "";
   const childDisplayName = activeStudent ? userName(activeStudent) : "";
   const childGrade = activeStudent?.currentGrade ?? 9;
@@ -495,22 +506,25 @@ export default function ParentPortalPage() {
               <button
                 type="button"
                 onClick={async () => {
-                  await fetch("/api/auth", {
+                  setPactSaved(false);
+                  const res = await fetch("/api/auth", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                       action: "update_study_pact",
                       locale,
                       studentId: activeStudentId,
-                      parentId: "par_lin",
+                      parentId: effectiveParentId,
                       dailyLimitMinutes: pactLimitMin,
                       weeklyTargetNodes: pactWeeklyNodes,
                       rewardTitle: pactReward,
                       badgeUnlocked: pactBadgeUnlocked,
                     }),
                   });
-                  setPactSaved(true);
-                  await refreshData();
+                  if (res.ok) {
+                    setPactSaved(true);
+                    await refreshData();
+                  }
                 }}
                 className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-500"
               >

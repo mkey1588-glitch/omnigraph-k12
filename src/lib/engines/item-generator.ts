@@ -7,7 +7,11 @@ import type {
   ScaffoldStep,
 } from "@/types/taxonomy";
 import { REGIONS_DATA } from "@/data/regions-and-subjects";
-import { ALL_QUESTION_TEMPLATES, type QuestionTemplateSeed } from "@/data/canonical-graph";
+import {
+  ALL_CANONICAL_TOPICS,
+  ALL_QUESTION_TEMPLATES,
+  type QuestionTemplateSeed,
+} from "@/data/canonical-graph";
 import { generatePhase2Core } from "./item-generator-phase2";
 import { generateStemCore } from "./item-generator-stem";
 import {
@@ -18,7 +22,10 @@ import {
   gcd,
   getCurrency,
   hashSeed,
+  hasKoreanBatchim,
+  hasRieulBatchim,
   koP,
+  koRo,
   svgBarModel,
   svgParabola,
   svgRightTriangle,
@@ -27,7 +34,15 @@ import {
   type RawGeneratedCore,
 } from "./item-generator-shared";
 
-export { DeterministicRng, formatLinearExpr, formatQuadraticExpr, koP };
+export {
+  DeterministicRng,
+  formatLinearExpr,
+  formatQuadraticExpr,
+  hasKoreanBatchim,
+  hasRieulBatchim,
+  koP,
+  koRo,
+};
 export type { RawGeneratedCore };
 
 
@@ -73,6 +88,11 @@ function finalizeInstance(
       if (uniqueDistractors.length === 3) break;
     }
 
+    const fallbackTopicTag =
+      core.distractors.find((d) => d.misconceptionTag)?.misconceptionTag ??
+      ALL_CANONICAL_TOPICS.find((t) => t.id === template.topicId)?.microLesson
+        .misconceptions[0]?.tag;
+
     let fallbackAttempt = 0;
     while (uniqueDistractors.length < 3 && fallbackAttempt < 12) {
       fallbackAttempt++;
@@ -82,7 +102,7 @@ function finalizeInstance(
         uniqueDistractors.push({
           text: cleanVal,
           textEn: cleanVal,
-          misconceptionTag: "misc_arithmetic_slip",
+          misconceptionTag: fallbackTopicTag,
         });
       }
     }
@@ -254,11 +274,14 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
             },
           ],
           distractors: [
-            { text: `${div * q - r}`, misconceptionTag: "misc_order_left_to_right" },
+            { text: `${div * (q + r)}`, misconceptionTag: "misc_order_left_to_right" },
+            { text: `${div * q - r}`, misconceptionTag: "misc_dist_neg_sign" },
             { text: `${wrongR}` },
-            { text: `${div * q}` },
           ],
-          misconceptionsByValue: { [`${div * q - r}`]: "misc_order_left_to_right" },
+          misconceptionsByValue: {
+            [`${div * (q + r)}`]: "misc_order_left_to_right",
+            [`${div * q - r}`]: "misc_dist_neg_sign",
+          },
         };
       } else if (dTier === "standard") {
         const b = rng.int(4, 8);
@@ -405,7 +428,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptEn: `Simplify the fraction ${numBig}/${denBig} to lowest terms (simplest fraction a/b):`,
           promptI18n: {
             ja: `最大公約数を使って、分数 ${numBig}/${denBig} を既約分数 a/b に約分しなさい：`,
-            ko: `최대공약수를 이용하여 분수 ${numBig}/${denBig}을 기약분수 a/b로 약분하시오:`,
+            ko: `최대공약수를 이용하여 분수 ${koP(`${numBig}/${denBig}`, "을", "를")} 기약분수 a/b로 약분하시오:`,
             ms: `Permudahkan pecahan ${numBig}/${denBig} kepada sebutan terendah (pecahan termudah a/b):`,
           },
           answer: ans,
@@ -580,7 +603,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Compute (${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} in simplest form:`,
               promptI18n: {
                 ja: `(${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} を計算し、既約分数で答えなさい：`,
-                ko: `(${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd}을 계산하여 기약분수로 나타내시오:`,
+                ko: `식 (${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd}의 값을 계산하여 기약분수로 나타내시오:`,
                 ms: `Hitung (${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} dalam bentuk pecahan termudah:`,
               },
               hintZh: `格式如 a/b`,
@@ -705,7 +728,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           explanationEn: `Invert ONLY the divisor ${c}/${d} to ${d}/${c} (keep ${e}/${f} unchanged): (${a}/${b}) × (${d}/${c}) × (${e}/${f}) = ${ans}.`,
           explanationI18n: {
             ja: `わる数 ${c}/${d} だけを逆数 ${d}/${c} にします（かける数 ${e}/${f} はそのまま）：(${a}/${b}) × (${d}/${c}) × (${e}/${f}) = ${ans} です。`,
-            ko: `나누는 수 ${c}/${d}만 역수 ${d}/${c}로 바꾸고 곱하는 수 ${e}/${f}는 그대로 둡니다: (${a}/${b}) × (${d}/${c}) × (${e}/${f}) = ${ans}입니다.`,
+            ko: `나누는 수 ${c}/${d}만 역수 ${koRo(`${d}/${c}`)} 바꾸고 곱하는 수 ${koP(`${e}/${f}`, "은", "는")} 그대로 둡니다: (${a}/${b}) × (${d}/${c}) × (${e}/${f}) = ${ans}입니다.`,
             ms: `Songsangkan pembahagi ${c}/${d} sahaja kepada ${d}/${c} (biarkan ${e}/${f} kekal): (${a}/${b}) × (${d}/${c}) × (${e}/${f}) = ${ans}.`,
           },
           scaffolds: [
@@ -726,7 +749,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Now multiply by ${e}/${f} and simplify:`,
               promptI18n: {
                 ja: `次に ${e}/${f} をかけて約分しなさい：`,
-                ko: `이제 분수 ${e}/${f}를 곱하고 약분하시오:`,
+                ko: `이제 분수 ${koP(`${e}/${f}`, "을", "를")} 곱하고 약분하시오:`,
                 ms: `Sekarang darabkan dengan ${e}/${f} dan permudahkan:`,
               },
               hintZh: `交叉约分后相乘`,
@@ -879,7 +902,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `【百分率连续变化】一套实验器材原价为 ${cur}${orig} ，先提价 ${p}%，随后在提价后的新价格基础上优惠降价 ${q}%。最终售价是多少（无需填货币符号）？`,
           promptEn: `[Successive Percent Change] A lab kit originally costs ${cur}${orig}. Its price is first increased by ${p}%, and then discounted by ${q}% off the new price. What is the final price (enter number only, omit currency symbol)?`,
           promptI18n: {
-            ja: `【割合の連続変化】実験キットの元の価格は ${cur}${orig} です。まず ${p}% 値上げし、その後、値上げ後の価格から ${q}% 値引きしました。最終的な価格はいくらですか（通貨記号は不要、数値のみ入力）？`,
+            ja: `【割合の連続変化】実験キットの元の価格は ${orig} 円です。まず ${p}% 値上げし、その後、値上げ後の価格から ${q}% 値引きしました。最終的な価格はいくらですか（単位は不要、数値のみ入力）？`,
             ko: `[연속 백분율 변화] 실험 키트의 원래 가격은 ${cur}${orig} 입니다. 먼저 가격을 ${p}% 인상한 뒤, 인상된 가격에서 다시 ${q}% 할인했습니다. 최종 가격은 얼마입니까 (통화 기호 없이 숫자만 입력)?`,
             ms: `[Perubahan Peratus Berturut-turut] Satu kit makmal asalnya berharga ${cur}${orig}. Harganya dinaikkan sebanyak ${p}% dahulu, kemudian diberi diskaun ${q}% daripada harga baharu itu. Berapakah harga akhir (masukkan nombor sahaja, tanpa simbol mata wang)?`,
           },
@@ -944,7 +967,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `【条形建模与应用】一套科普绘本原价总额为 ${cur}${total} ，科技馆研学补贴承担了其中的 ${shaded}/${parts}（见条形图）。补贴金额是多少（无需填货币符号）？`,
           promptEn: `[Bar Model & Ratio] A science book set costs ${cur}${total} in total. A STEM grant covers ${shaded}/${parts} of the cost (see bar model). How much does the grant cover (enter number only, omit currency symbol)?`,
           promptI18n: {
-            ja: `【テープ図と割合】科学の本のセットは全部で ${cur}${total} です。STEM 助成金がその ${shaded}/${parts} を負担します（テープ図を参照）。助成金はいくらですか（通貨記号は不要、数値のみ入力）？`,
+            ja: `【テープ図と割合】科学の本のセットは全部で ${total} 円です。STEM 助成金がその ${shaded}/${parts} を負担します（テープ図を参照）。助成金はいくらですか（単位は不要、数値のみ入力）？`,
             ko: `[막대 모델과 비] 과학책 세트의 전체 가격은 ${cur}${total} 입니다. STEM 지원금이 그중 분수 ${shaded}/${parts}만큼을 부담합니다(막대 모델 참고). 지원금은 얼마입니까 (통화 기호 없이 숫자만 입력)?`,
             ms: `[Model Bar & Nisbah] Satu set buku sains berharga ${cur}${total} kesemuanya. Geran STEM menanggung ${shaded}/${parts} daripada kos itu (lihat model bar). Berapakah jumlah yang ditanggung oleh geran itu (masukkan nombor sahaja, tanpa simbol mata wang)?`,
           },
@@ -1201,12 +1224,12 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
             max: 25,
             step: 1,
             initialValue: 0,
-            captionZh: `在数轴上先找到 -${m}² = -${m * m}，再向右移动 +${k} 个单位验证终点`,
-            captionEn: `Locate -${m}² = -${m * m} on the number line, then shift right by +${k} units`,
+            captionZh: `先判断 -${m}² 在数轴上的正负方向与起点位置，再向右移动 +${k} 个单位观察终点`,
+            captionEn: `Determine the sign and starting point of -${m}² on the number line, then shift right by +${k} units`,
             captionI18n: {
-              ja: `数直線上で -${m}² = -${m * m} の位置を確認し、右へ +${k} だけ移動してみましょう`,
-              ko: `수직선 위에서 -${m}² = -${m * m}의 위치를 찾은 뒤, 오른쪽으로 +${k}만큼 이동해 보세요`,
-              ms: `Tentukan kedudukan -${m}² = -${m * m} pada garis nombor, kemudian gerak ke kanan sebanyak +${k}`,
+              ja: `まず数直線上で -${m}² の符号と出発点を確認し、右へ +${k} だけ移動してみましょう`,
+              ko: `먼저 수직선 위에서 -${m}²의 부호와 출발 위치를 판단한 뒤, 오른쪽으로 +${k}만큼 이동해 보세요`,
+              ms: `Tentukan tanda dan kedudukan permulaan -${m}² pada garis nombor, kemudian gerak ke kanan sebanyak +${k}`,
             },
             bindToAnswer: false,
           },
@@ -1297,7 +1320,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Combine the expanded constants ${2 * b} - (-${d}):`,
               promptI18n: {
                 ja: `展開後の定数項 ${2 * b} - (-${d}) をまとめなさい：`,
-                ko: `전개한 상수항 ${2 * b} - (-${d})을 계산하시오:`,
+                ko: `전개한 상수항 ${2 * b} - ${koP(`(-${d})`, "을", "를")} 계산하시오:`,
                 ms: `Gabungkan pemalar ${2 * b} - (-${d}):`,
               },
               hintZh: `${2 * b} + ${d}`,
@@ -1552,7 +1575,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Compute 2(${s1}) + (${d1}) to get 5x:`,
               promptI18n: {
                 ja: `2 × ${s1} + (${d1}) を計算して 5x を求めなさい：`,
-                ko: `2 × ${s1} + (${d1})을 계산하여 5x의 값을 구하시오:`,
+                ko: `2 × ${s1} + ${koP(`(${d1})`, "을", "를")} 계산하여 5x의 값을 구하시오:`,
                 ms: `Hitung 2(${s1}) + (${d1}) untuk mendapat 5x:`,
               },
               hintZh: `${2 * s1} + (${d1})`,
@@ -1656,7 +1679,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptEn: `A linear function y = kx + b passes through A(${x1}, ${y1}) and B(${x2}, ${y2}). Find its y-intercept b:`,
           promptI18n: {
             ja: `一次関数 y = ax + b のグラフが 2 点 A(${x1}, ${y1})、B(${x2}, ${y2}) を通るとき、切片 b の値を求めなさい：`,
-            ko: `일차함수 y = ax + b의 그래프가 두 점 A(${x1}, ${y1}), B(${x2}, ${y2})를 지날 때, y절편 b의 값을 구하시오:`,
+            ko: `일차함수 y = ax + b의 그래프가 두 점 A(${x1}, ${y1}), ${koP(`B(${x2}, ${y2})`, "을", "를")} 지날 때, y절편 b의 값을 구하시오:`,
             ms: `Suatu fungsi linear y = mx + c melalui titik A(${x1}, ${y1}) dan B(${x2}, ${y2}). Cari pintasan-y (c):`,
           },
           answer: `${b}`,
@@ -1664,7 +1687,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           explanationEn: `First find slope k = (${y2} - (${y1})) / (${x2} - ${x1}) = ${k}. Substitute A(${x1}, ${y1}): ${y1} = ${k}(${x1}) + b ⇒ b = ${b}.`,
           explanationI18n: {
             ja: `まず傾き a = (${y2} - (${y1})) / (${x2} - ${x1}) = ${k} を求め、点 A(${x1}, ${y1}) を代入すると ${y1} = ${k}×${x1} + b より切片 b = ${b} です。`,
-            ko: `먼저 기울기 a = (${y2} - (${y1})) / (${x2} - ${x1}) = ${k}을 구하고, 점 A(${x1}, ${y1})을 대입하면 ${y1} = ${k}×${x1} + b에서 y절편 b = ${b}입니다.`,
+            ko: `먼저 기울기 a = (${y2} - (${y1})) / (${x2} - ${x1}) = ${koP(k, "을", "를")} 구하고, 점 ${koP(`A(${x1}, ${y1})`, "을", "를")} 대입하면 ${y1} = ${k}×${x1} + b에서 y절편 b = ${b}입니다.`,
             ms: `Mula-mula cari kecerunan m = (${y2} - (${y1})) / (${x2} - ${x1}) = ${k}. Gantikan A(${x1}, ${y1}): ${y1} = ${k}(${x1}) + c ⇒ c = ${b}.`,
           },
           scaffolds: [
@@ -1673,7 +1696,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Step 1: Find the slope (${y2} - (${y1})) / (${x2} - ${x1}):`,
               promptI18n: {
                 ja: `ステップ 1：傾き a = (${y2} - (${y1})) ÷ (${x2} - ${x1}) を求めなさい：`,
-                ko: `1단계: 기울기 a = (${y2} - (${y1})) ÷ (${x2} - ${x1})을 구하시오:`,
+                ko: `1단계: 기울기 a = (${y2} - (${y1})) ÷ ${koP(`(${x2} - ${x1})`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari kecerunan (${y2} - (${y1})) / (${x2} - ${x1}):`,
               },
               hintZh: `Δy ÷ Δx`,
@@ -1717,7 +1740,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptEn: `A linear function y = kx + b passes through A(${x1}, ${y1}) and B(${x2}, ${y2}). Find its slope k:`,
           promptI18n: {
             ja: `一次関数 y = ax + b のグラフが点 A(${x1}, ${y1}) と点 B(${x2}, ${y2}) を通ります。変化の割合（傾き a）を求めなさい：`,
-            ko: `일차함수 y = ax + b의 그래프가 점 A(${x1}, ${y1})과 점 B(${x2}, ${y2})를 지납니다. 기울기 a를 구하시오:`,
+            ko: `일차함수 y = ax + b의 그래프가 점 ${koP(`A(${x1}, ${y1})`, "과", "와")} 점 ${koP(`B(${x2}, ${y2})`, "을", "를")} 지납니다. 기울기 a를 구하시오:`,
             ms: `Suatu fungsi linear y = mx + c melalui titik A(${x1}, ${y1}) dan B(${x2}, ${y2}). Cari kecerunannya m:`,
           },
           answer: `${k}`,
@@ -1792,7 +1815,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           explanationEn: `Expanding ${stemExpr} includes the middle cross-term 2ab, giving ${exprAns} (never drop the middle term to write ${exprTrap}!).`,
           explanationI18n: {
             ja: `${stemExpr} を展開すると中央の項 2ab が現れ、${exprAns} になります（${exprTrap} としないよう注意しましょう）。`,
-            ko: `${stemExpr}을 전개하면 가운데 항 2ab가 포함되어 ${exprAns}이 됩니다 (${exprTrap}처럼 가운데 항을 빠뜨리지 마세요).`,
+            ko: `${koP(stemExpr, "을", "를")} 전개하면 가운데 항 2ab가 포함되어 ${koP(exprAns, "이", "가")} 됩니다 (${exprTrap}처럼 가운데 항을 빠뜨리지 마세요).`,
             ms: `Mengembangkan ${stemExpr} menghasilkan sebutan tengah 2ab, iaitu ${exprAns} (jangan tertinggal sebutan tengah seperti ${exprTrap}!).`,
           },
           scaffolds: [
@@ -1801,7 +1824,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `In expanding ${stemExpr}, what is the signed coefficient of x in the middle term?`,
               promptI18n: {
                 ja: `${stemExpr} を展開したとき、x の項の係数（符号を含む）はいくつですか？`,
-                ko: `${stemExpr}을 전개할 때 일차항 x의 계수(부호 포함)는 얼마입니까?`,
+                ko: `${koP(stemExpr, "을", "를")} 전개할 때 일차항 x의 계수(부호 포함)는 얼마입니까?`,
                 ms: `Apabila mengembangkan ${stemExpr}, apakah pekali bertanda bagi sebutan x?`,
               },
               hintZh: isMinus ? `-2 × 2 × ${m}` : `2 × ${m}`,
@@ -1826,7 +1849,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
         };
       } else if (dTier === "standard") {
         const base = rng.pick([50, 60, 70, 80, 100]);
-        const delta = rng.int(2, 6);
+        const delta = rng.int(3, 7);
         const p = base + delta;
         const q = base - delta;
         const ans = p * q;
@@ -1853,7 +1876,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Rewrite as (${base} + ${delta})(${base} - ${delta}); first compute ${base}²:`,
               promptI18n: {
                 ja: `(${base} + ${delta})(${base} - ${delta}) とみて、まず ${base}² を求めなさい：`,
-                ko: `(${base} + ${delta})(${base} - ${delta})로 고쳐 먼저 ${base}²을 계산하시오:`,
+                ko: `(${base} + ${delta})${koRo(`(${base} - ${delta})`)} 고쳐 먼저 ${base}²을 계산하시오:`,
                 ms: `Tulis sebagai (${base} + ${delta})(${base} - ${delta}); mula-mula hitung ${base}²:`,
               },
               hintZh: `${base} × ${base}`,
@@ -1897,7 +1920,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           explanationEn: `(x + ${m})² = x² + ${2 * m}x + ${m * m} = (${x + m})² = ${ans} (whereas x² + ${m}² = ${freshmanTrap} misses 2·${x}·${m}).`,
           explanationI18n: {
             ja: `(x + ${m})² = x² + ${2 * m}x + ${m * m} = (${x + m})² = ${ans} です（x² + ${m}² = ${freshmanTrap} では中央の項 2·${x}·${m} が抜けています）。`,
-            ko: `(x + ${m})² = x² + ${2 * m}x + ${m * m} = (${x + m})² = ${ans}입니다 (x² + ${m}² = ${freshmanTrap}은 가운데 항 2·${x}·${m}이 빠진 값입니다).`,
+            ko: `(x + ${m})² = x² + ${2 * m}x + ${m * m} = (${x + m})² = ${ans}입니다 (x² + ${m}² = ${koP(freshmanTrap, "은", "는")} 가운데 항 2·${x}·${koP(m, "이", "가")} 빠진 값입니다).`,
             ms: `(x + ${m})² = x² + ${2 * m}x + ${m * m} = (${x + m})² = ${ans} (manakala x² + ${m}² = ${freshmanTrap} tertinggal sebutan tengah 2·${x}·${m}).`,
           },
           scaffolds: [
@@ -1956,42 +1979,45 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
         const xAns = (p * b + q * a) / (q - p);
         const signTrap = formatFrac(q * a - p * b, q - p);
         const noCrossTrap = a + b;
+        const pFactor = p === 1 ? `x + ${b}` : `${p}(x + ${b})`;
+        const pTerm = p === 1 ? "x" : `${p}x`;
+        const diffTerm = q - p === 1 ? "x" : `${q - p}x`;
         core = {
           promptZh: `解分式方程并检验分母不为零：${p}/(x - ${a}) = ${q}/(x + ${b})，求 x 的值：`,
           promptEn: `Solve the rational equation (checking for extraneous roots): ${p}/(x - ${a}) = ${q}/(x + ${b})`,
           promptI18n: {
             ja: `分母が 0 になる不適な解（無縁解）に注意して、分数方程式 ${p}/(x - ${a}) = ${q}/(x + ${b}) を解きなさい：`,
-            ko: `분모가 0이 되는 무연근에 주의하여 분수방정식 ${p}/(x - ${a}) = ${q}/(x + ${b})을 푸시오:`,
+            ko: `분모가 0이 되는 무연근에 주의하여 다음 분수방정식을 푸시오: ${p}/(x - ${a}) = ${q}/(x + ${b})`,
             ms: `Selesaikan persamaan pecahan ${p}/(x - ${a}) = ${q}/(x + ${b}) (semak penyebut tidak sifar):`,
           },
           answer: `${xAns}`,
-          explanationZh: `两边同乘最简公分母 (x - ${a})(x + ${b}) 得 ${p}(x + ${b}) = ${q}(x - ${a})，展开得 ${p}x + ${p * b} = ${q}x - ${q * a}，解得 x = ${xAns}。经检验 x ≠ ${a} 且 x ≠ -${b}，非增根。`,
-          explanationEn: `Cross-multiplying gives ${p}(x + ${b}) = ${q}(x - ${a}) ⇒ ${p}x + ${p * b} = ${q}x - ${q * a} ⇒ x = ${xAns} (valid since x ≠ ${a}, -${b}).`,
+          explanationZh: `两边同乘最简公分母 (x - ${a})(x + ${b}) 得 ${pFactor} = ${q}(x - ${a})，展开得 ${pTerm} + ${p * b} = ${q}x - ${q * a}，解得 x = ${xAns}。经检验 x ≠ ${a} 且 x ≠ -${b}，非增根。`,
+          explanationEn: `Cross-multiplying gives ${pFactor} = ${q}(x - ${a}) ⇒ ${pTerm} + ${p * b} = ${q}x - ${q * a} ⇒ x = ${xAns} (valid since x ≠ ${a}, -${b}).`,
           explanationI18n: {
-            ja: `両辺に (x - ${a})(x + ${b}) をかけると ${p}(x + ${b}) = ${q}(x - ${a}) となり、x = ${xAns} です（x ≠ ${a}, -${b} より不適な解ではありません）。`,
-            ko: `양변에 (x - ${a})(x + ${b})를 곱하면 ${p}(x + ${b}) = ${q}(x - ${a})에서 x = ${xAns}입니다 (x ≠ ${a}, -${b}이므로 무연근이 아닙니다).`,
-            ms: `Darab silang memberikan ${p}(x + ${b}) = ${q}(x - ${a}) ⇒ x = ${xAns} (sah kerana x ≠ ${a}, -${b}).`,
+            ja: `両辺に (x - ${a})(x + ${b}) をかけると ${pFactor} = ${q}(x - ${a}) となり、x = ${xAns} です（x ≠ ${a}, -${b} より不適な解ではありません）。`,
+            ko: `양변에 ${koP(`(x - ${a})(x + ${b})`, "을", "를")} 곱하면 ${pFactor} = ${q}(x - ${a})에서 x = ${xAns}입니다 (x ≠ ${a}, -${b}이므로 무연근이 아닙니다).`,
+            ms: `Darab silang memberikan ${pFactor} = ${q}(x - ${a}) ⇒ x = ${xAns} (sah kerana x ≠ ${a}, -${b}).`,
           },
           scaffolds: [
             {
-              promptZh: `交叉相乘去分母得 ${p}(x + ${b}) = ${q}(x - ${a})，展开后常数项移到同一边：${p * b} + ${q * a} = ?`,
-              promptEn: `Cross-multiply to ${p}(x + ${b}) = ${q}(x - ${a}); combine constants ${p * b} + ${q * a}:`,
+              promptZh: `交叉相乘去分母得 ${pFactor} = ${q}(x - ${a})，展开后常数项移到同一边：${p * b} + ${q * a} = ?`,
+              promptEn: `Cross-multiply to ${pFactor} = ${q}(x - ${a}); combine constants ${p * b} + ${q * a}:`,
               promptI18n: {
-                ja: `${p}(x + ${b}) = ${q}(x - ${a}) を展開し、定数項の和 ${p * b} + ${q * a} を求めなさい：`,
-                ko: `${p}(x + ${b}) = ${q}(x - ${a})을 전개하여 상수항의 합 ${p * b} + ${koP(q * a, "을", "를")} 구하시오:`,
-                ms: `Darab silang kepada ${p}(x + ${b}) = ${q}(x - ${a}); jumlahkan ${p * b} + ${q * a}:`,
+                ja: `${pFactor} = ${q}(x - ${a}) を展開し、定数項の和 ${p * b} + ${q * a} を求めなさい：`,
+                ko: `${pFactor} = ${q}${koP(`(x - ${a})`, "을", "를")} 전개하여 상수항의 합 ${p * b} + ${koP(q * a, "을", "를")} 구하시오:`,
+                ms: `Darab silang kepada ${pFactor} = ${q}(x - ${a}); jumlahkan ${p * b} + ${q * a}:`,
               },
               hintZh: `${p * b} + ${q * a}`,
               hintEn: `${p * b} + ${q * a}`,
               expectedAnswer: `${p * b + q * a}`,
             },
             {
-              promptZh: `由 ${q - p}x = ${p * b + q * a} 求出 x（并确认分母不为 0）：`,
-              promptEn: `Solve ${q - p}x = ${p * b + q * a} for x:`,
+              promptZh: `由 ${diffTerm} = ${p * b + q * a} 求出 x（并确认分母不为 0）：`,
+              promptEn: `Solve ${diffTerm} = ${p * b + q * a} for x:`,
               promptI18n: {
-                ja: `${q - p}x = ${p * b + q * a} から x の値を求めなさい：`,
-                ko: `${q - p}x = ${p * b + q * a}에서 x의 값을 구하시오:`,
-                ms: `Selesaikan ${q - p}x = ${p * b + q * a} bagi x:`,
+                ja: `${diffTerm} = ${p * b + q * a} から x の値を求めなさい：`,
+                ko: `${diffTerm} = ${p * b + q * a}에서 x의 값을 구하시오:`,
+                ms: `Selesaikan ${diffTerm} = ${p * b + q * a} bagi x:`,
               },
               hintZh: `${p * b + q * a} ÷ ${q - p}`,
               hintEn: `${p * b + q * a} / ${q - p}`,
@@ -2048,7 +2074,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Add the RHS fractions 1/${a} + 1/${b} in simplest form:`,
               promptI18n: {
                 ja: `右辺の分数 1/${a} + 1/${b} を既約分数で計算しなさい：`,
-                ko: `우변의 분수 1/${a} + 1/${b}을 기약분수로 계산하시오:`,
+                ko: `우변의 분수 1/${a} + ${koP(`1/${b}`, "을", "를")} 기약분수로 계산하시오:`,
                 ms: `Tambahkan pecahan di sebelah kanan 1/${a} + 1/${b}:`,
               },
               hintZh: `通分相加`,
@@ -2146,7 +2172,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           distractors: [
             { text: `${wrongHypArea}`, misconceptionTag: "misc_pythag_always_add" },
             { text: `${forgetHalf}`, misconceptionTag: "misc_triangle_forget_half" },
-            { text: `${a + b + c}` },
+            { text: `${a + c}` },
           ],
           misconceptionsByValue: {
             [`${wrongHypArea}`]: "misc_pythag_always_add",
@@ -2269,11 +2295,11 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
             },
           ],
           distractors: [
-            { text: `${halfOnlyTrap}`, misconceptionTag: "misc_quad_drop_neg_root" },
+            { text: `${-ans}`, misconceptionTag: "misc_neg_square_sign" },
+            { text: `${halfOnlyTrap}` },
             { text: `${linearTrap}` },
-            { text: `${4 * ans}` },
           ],
-          misconceptionsByValue: { [`${halfOnlyTrap}`]: "misc_quad_drop_neg_root" },
+          misconceptionsByValue: { [`${-ans}`]: "misc_neg_square_sign" },
         };
       } else {
         const h = dTier === "standard" ? rng.int(2, 5) : rng.int(1, 3);
@@ -2323,11 +2349,16 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptEn: `Solve x - ${h} = ±${r} (comma-separated):`,
               promptI18n: {
                 ja: `x - ${h} = ±${r} を解きなさい（コンマで区切る）：`,
-                ko: `x - ${h} = ±${r}을 푸시오 (쉼표로 구분):`,
+                ko: `x - ${h} = ±${koP(r, "을", "를")} 푸시오 (쉼표로 구분):`,
                 ms: `Selesaikan x - ${h} = ±${r} (dipisahkan dengan koma):`,
               },
-              hintZh: `${r1}, ${r2}`,
-              hintEn: `${r1}, ${r2}`,
+              hintZh: `分别计算 ${h} + ${r} 与 ${h} - ${r}`,
+              hintEn: `Compute ${h} + ${r} and ${h} - ${r}`,
+              hintI18n: {
+                ja: `${h} + ${r} と ${h} - ${r} をそれぞれ計算します`,
+                ko: `${h} + ${koP(r, "과", "와")} ${h} - ${koP(r, "을", "를")} 각각 계산합니다`,
+                ms: `Kira ${h} + ${r} dan ${h} - ${r}`,
+              },
               expectedAnswer: `${r1}, ${r2}`,
             },
           ],
@@ -2363,7 +2394,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptEn: `Convert the quadratic function y = ${stdQuad} to vertex form and find its minimum value y_min:`,
           promptI18n: {
             ja: `二次関数 y = ${stdQuad} を平方完成し、最小値を求めなさい：`,
-            ko: `이차함수 y = ${stdQuad}을 완전제곱식으로 고쳐 최솟값을 구하시오:`,
+            ko: `이차함수 y = ${koP(stdQuad, "을", "를")} 완전제곱식으로 고쳐 최솟값을 구하시오:`,
             ms: `Tukarkan fungsi kuadratik y = ${stdQuad} kepada bentuk verteks dan cari nilai minimumnya:`,
           },
           latexFormula: `y = ${stdQuad}`,
@@ -2438,7 +2469,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
             captionEn: `Slide x to explore where y = ${aPrefix}(x - ${h})² ${kSuffix} reaches its vertex extremum`,
             captionI18n: {
               ja: `x を動かして y = ${aPrefix}(x - ${h})² ${kSuffix} が頂点になる位置を探してみましょう`,
-              ko: `x를 움직여 y = ${aPrefix}(x - ${h})² ${kSuffix}이 꼭짓점에 도달하는 위치를 찾아보세요`,
+              ko: `x를 움직여 y = ${aPrefix}(x - ${h})² ${koP(kSuffix, "이", "가")} 꼭짓점에 도달하는 위치를 찾아보세요`,
               ms: `Gerakkan x untuk melihat kedudukan y = ${aPrefix}(x - ${h})² ${kSuffix} mencapai nilai ekstrem verteks`,
             },
             bindToAnswer: false,
@@ -2460,8 +2491,13 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
                 ko: `(x - ${h})² = 0이 되려면 괄호 안의 식 x - ${h}의 값은 얼마여야 합니까?`,
                 ms: `Untuk menjadikan (x - ${h})² = 0, apakah nilai bagi (x - ${h})?`,
               },
-              hintZh: `0 的平方等于 0`,
-              hintEn: `0² = 0`,
+              hintZh: `思考哪个实数的平方等于零`,
+              hintEn: `Think which real number squared gives zero`,
+              hintI18n: {
+                ja: `2 乗して 0 になる実数を考えます`,
+                ko: `제곱하여 0이 되는 실수를 생각합니다`,
+                ms: `Fikirkan nombor nyata yang kuasa duanya menghasilkan sifar`,
+              },
               expectedAnswer: `0`,
             },
             {
@@ -2546,8 +2582,13 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
                 ko: `2단계: cos θ = 밑변 / 빗변을 기약분수 a/b로 쓰시오:`,
                 ms: `Langkah 2: Tulis kos θ = sisi bersebelahan / hipotenus sebagai pecahan termudah a/b:`,
               },
-              hintZh: `${adj}/${hyp}`,
-              hintEn: `${adj}/${hyp}`,
+              hintZh: `用邻边长度 ${adj} 除以第一步求出的斜边长度`,
+              hintEn: `Divide adjacent leg (${adj}) by the hypotenuse found in Step 1`,
+              hintI18n: {
+                ja: `隣辺 ${adj} をステップ 1 で求めた斜辺でわります`,
+                ko: `밑변의 길이 ${koP(adj, "을", "를")} 1단계에서 구한 빗변으로 나눕니다`,
+                ms: `Bahagikan sisi bersebelahan (${adj}) dengan hipotenus daripada Langkah 1`,
+              },
               expectedAnswer: ans,
             },
           ],
@@ -2613,7 +2654,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               hintEn: `Reduce ${sOpp}/${sHyp}`,
               hintI18n: {
                 ja: `${sOpp}/${sHyp} を約分します`,
-                ko: `${sOpp}/${sHyp}를 기약분수로 약분합니다`,
+                ko: `${koP(`${sOpp}/${sHyp}`, "을", "를")} 기약분수로 약분합니다`,
                 ms: `Permudahkan ${sOpp}/${sHyp}`,
               },
               expectedAnswer: ans,
@@ -2707,7 +2748,11 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
         const x0 = dTier === "standard" ? rng.pick([2, 3]) : rng.pick([2, 3]);
         // Pick c so f(x0) !== slope and constKeepTrap !== f(x0), guaranteeing zero collisions!
         const slope = 3 * a * x0 * x0 - b;
-        const c = rng.pick([4, 5, 7, 8, 9].filter((v) => a * x0 * x0 * x0 - b * x0 + v !== slope));
+        const c = rng.pick(
+          [4, 5, 7, 8, 9].filter(
+            (v) => v !== 2 * b && a * x0 * x0 * x0 - b * x0 + v !== slope
+          )
+        );
         const constKeepTrap = slope + c;
         const noDerivPowerTrap = a * x0 * x0 - b;
         const signAddTrap = 3 * a * x0 * x0 + b;
@@ -2717,7 +2762,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptEn: `Find the tangent line slope f'(${x0}) to the curve f(x) = ${aStr}x³ - ${b}x + ${c} at x = ${x0}:`,
           promptI18n: {
             ja: `曲線 f(x) = ${aStr}x³ - ${b}x + ${c} の x = ${x0} における接線の傾き f'(${x0}) を求めなさい：`,
-            ko: `곡선 f(x) = ${aStr}x³ - ${b}x + ${c} 위의 x = ${x0}인 점에서의 접선의 기울기 f'(${x0})를 구하시오:`,
+            ko: `곡선 f(x) = ${aStr}x³ - ${b}x + ${c} 위의 x = ${x0}인 점에서의 접선의 기울기 ${koP(`f'(${x0})`, "을", "를")} 구하시오:`,
             ms: `Cari kecerunan garis tangen f'(${x0}) kepada lengkung f(x) = ${aStr}x³ - ${b}x + ${c} pada x = ${x0}:`,
           },
           answer: `${slope}`,

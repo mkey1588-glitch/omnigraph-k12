@@ -117,6 +117,29 @@ function DiagnoseStudioContent() {
     provider?: string;
     code?: string;
   }>({});
+  const tutorAbortRef = useRef<AbortController | null>(null);
+  const prevStudentIdRef = useRef<string>(activeStudentId);
+
+  useEffect(() => {
+    return () => {
+      tutorAbortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (prevStudentIdRef.current !== activeStudentId) {
+      prevStudentIdRef.current = activeStudentId;
+      tutorAbortRef.current?.abort();
+      setSession(null);
+      setCurrentPrompt(null);
+      setSummary(null);
+      setStepFeedback(null);
+      setUserAnswer("");
+      setRevealedScaffolds(0);
+      setTutorMessages([]);
+      setStepsDraft("");
+    }
+  }, [activeStudentId]);
 
   const autoLaunchedQueryRef = useRef<string | null>(null);
 
@@ -209,11 +232,16 @@ function DiagnoseStudioContent() {
       });
       const json = await res.json();
       if (json.ok) {
+        const revealedInstance =
+          (json.gradedInstance as GeneratedQuestionInstance | undefined) ??
+          currentPrompt.instance;
         setSession(json.session as DiagnosticSessionState);
         setStepFeedback({
           isCorrect: json.outcome.isCorrect,
-          instance: currentPrompt.instance,
-          expectedAnswer: currentPrompt.instance.answer,
+          instance: revealedInstance,
+          expectedAnswer: String(
+            json.expectedAnswer ?? revealedInstance.answer ?? ""
+          ),
           detectedMisconception: json.outcome.detectedMisconception,
           prunedCount: json.outcome.prunedAncestors?.length ?? 0,
           pushedCount: json.outcome.pushedPrerequisites?.length ?? 0,
@@ -231,6 +259,9 @@ function DiagnoseStudioContent() {
 
   const proceedToNextStep = () => {
     if (!stepFeedback) return;
+    tutorAbortRef.current?.abort();
+    tutorAbortRef.current = null;
+    setTutorLoading(false);
     if (stepFeedback.pendingSummary) {
       setSummary(stepFeedback.pendingSummary);
       setCurrentPrompt(null);
@@ -254,6 +285,10 @@ function DiagnoseStudioContent() {
     ).trim();
     if (!content) return;
 
+    tutorAbortRef.current?.abort();
+    const abortCtrl = new AbortController();
+    tutorAbortRef.current = abortCtrl;
+
     const nextMsgs = [...tutorMessages, { role: "user" as const, content }];
     setTutorMessages(nextMsgs);
     if (checkStepsMode) {
@@ -267,12 +302,13 @@ function DiagnoseStudioContent() {
       const res = await fetch("/api/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: abortCtrl.signal,
         body: JSON.stringify({
           topicId: currentPrompt.topicId,
           regionCode,
           locale,
           bilingual,
-          question: currentPrompt.instance,
+          question: stepFeedback?.instance ?? currentPrompt.instance,
           studentWrongAnswer:
             stepFeedback && !stepFeedback.isCorrect ? userAnswer : undefined,
           detectedMisconceptionTag: stepFeedback?.detectedMisconception,
@@ -290,50 +326,63 @@ function DiagnoseStudioContent() {
         let buffer = "";
         let streamedText = "";
 
-        setTutorMessages([...nextMsgs, { role: "assistant", content: "" }]);
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const frames = buffer.split("\n\n");
-          buffer = frames.pop() ?? "";
-
-          for (const frame of frames) {
-            const lines = frame.split("\n");
-            let eventType = "message";
-            let dataLine = "";
-            for (const ln of lines) {
-              if (ln.startsWith("event:")) {
-                eventType = ln.slice(6).trim();
-              } else if (ln.startsWith("data:")) {
-                dataLine = ln.slice(5).trim();
-              }
+        const processFrame = (frame: string) => {
+          const lines = frame.split("\n");
+          let eventType = "message";
+          let dataLine = "";
+          for (const ln of lines) {
+            if (ln.startsWith("event:")) {
+              eventType = ln.slice(6).trim();
+            } else if (ln.startsWith("data:")) {
+              dataLine = ln.slice(5).trim();
             }
-            if (!dataLine) continue;
-            try {
-              const payload = JSON.parse(dataLine) as Record<string, unknown>;
-              if (eventType === "meta") {
-                setTutorMeta({
-                  provider: String(payload.provider ?? ""),
-                  code: String(payload.groundedStandardCode ?? ""),
-                });
-              } else if (eventType === "delta") {
-                streamedText += String(payload.text ?? "");
-                const snapshot = streamedText;
+          }
+          if (!dataLine) return;
+          try {
+            const payload = JSON.parse(dataLine) as Record<string, unknown>;
+            if (eventType === "meta") {
+              setTutorMeta({
+                provider: String(payload.provider ?? ""),
+                code: String(payload.groundedStandardCode ?? ""),
+              });
+            } else if (eventType === "delta") {
+              streamedText += String(payload.text ?? "");
+              const snapshot = streamedText;
+              if (!abortCtrl.signal.aborted) {
                 setTutorMessages([
                   ...nextMsgs,
                   { role: "assistant", content: snapshot },
                 ]);
               }
-            } catch {
-              // Ignore malformed SSE frame
             }
+          } catch {
+            // Ignore malformed SSE frame
+          }
+        };
+
+        setTutorMessages([...nextMsgs, { role: "assistant", content: "" }]);
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) {
+            buffer += decoder.decode();
+            if (buffer.trim()) {
+              for (const tailFrame of buffer.split("\n\n")) {
+                if (tailFrame.trim()) processFrame(tailFrame);
+              }
+            }
+            break;
+          }
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() ?? "";
+          for (const frame of frames) {
+            processFrame(frame);
           }
         }
       } else {
         const json = await res.json();
-        if (json.ok) {
+        if (json.ok && !abortCtrl.signal.aborted) {
           setTutorMessages([
             ...nextMsgs,
             { role: "assistant", content: json.reply as string },
@@ -344,8 +393,14 @@ function DiagnoseStudioContent() {
           });
         }
       }
+    } catch (err) {
+      if ((err as Error)?.name !== "AbortError") {
+        console.error("Tutor stream failed:", err);
+      }
     } finally {
-      setTutorLoading(false);
+      if (tutorAbortRef.current === abortCtrl) {
+        setTutorLoading(false);
+      }
     }
   };
 

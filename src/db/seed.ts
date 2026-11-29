@@ -66,32 +66,48 @@ async function upgradeLegacyPlaintextCredentials(): Promise<void> {
 }
 
 export async function ensureSeeded(forceReset = false): Promise<void> {
-  await ensureSchema();
-
-  let shouldReset = forceReset;
-  if (!forceReset) {
-    if (seedPromise) {
-      await seedPromise;
-      return;
-    }
-    const existing = await db.select({ value: count() }).from(canonicalTopics);
-    const existingCount = existing[0]?.value ?? 0;
-    if (existingCount >= ALL_CANONICAL_TOPICS.length) {
-      await upgradeLegacyPlaintextCredentials();
-      return;
-    }
-    if (existingCount > 0) {
-      shouldReset = true;
-    }
-  }
-
-  seedPromise = runFullSeed(shouldReset);
-  try {
+  if (seedPromise && !forceReset) {
     await seedPromise;
-    credentialsUpgraded = true;
-  } finally {
-    seedPromise = null;
+    return;
   }
+
+  const runTask = (async () => {
+    await ensureSchema();
+
+    let shouldReset = forceReset;
+    if (!forceReset) {
+      const existing = await db.select({ value: count() }).from(canonicalTopics);
+      const existingCount = existing[0]?.value ?? 0;
+      if (existingCount >= ALL_CANONICAL_TOPICS.length) {
+        await upgradeLegacyPlaintextCredentials();
+        return;
+      }
+      if (existingCount > 0) {
+        shouldReset = true;
+      }
+    }
+
+    await runFullSeed(shouldReset);
+    credentialsUpgraded = true;
+  })();
+
+  seedPromise = runTask;
+  try {
+    await runTask;
+  } finally {
+    if (seedPromise === runTask) {
+      seedPromise = null;
+    }
+  }
+}
+
+function isDemoCreatorLabel(createdBy: string): boolean {
+  return (
+    createdBy === "tch_wang" ||
+    createdBy.startsWith("tch_wang::") ||
+    createdBy.includes("王知行") ||
+    createdBy.includes("Evelyn Wang")
+  );
 }
 
 /**
@@ -107,6 +123,21 @@ export async function resetDemoSandboxOnly(): Promise<void> {
     "asg_standard_parabola",
     "asg_challenge_calc",
   ];
+  const demoAnonTokens = demoUsers.map((uid) => {
+    const reg =
+      uid === "stu_mia" || uid === "stu_mei"
+        ? "SG"
+        : uid === "stu_chloe"
+          ? "HK"
+          : uid === "stu_kenta"
+            ? "JP"
+            : uid === "stu_minjun"
+              ? "KR"
+              : uid === "stu_aryan"
+                ? "MY"
+                : "CN";
+    return computeAnonToken(uid, reg);
+  });
 
   await db.delete(attemptLogs).where(inArray(attemptLogs.studentId, demoUsers));
   await db.delete(studyPacts).where(inArray(studyPacts.studentId, demoUsers));
@@ -123,17 +154,42 @@ export async function resetDemoSandboxOnly(): Promise<void> {
     .delete(studentTopicStates)
     .where(inArray(studentTopicStates.studentId, demoUsers));
   await db
+    .delete(classMemberships)
+    .where(inArray(classMemberships.studentId, demoUsers));
+  await db
+    .delete(differentiatedAssignments)
+    .where(eq(differentiatedAssignments.teacherId, "tch_wang"));
+  await db
     .delete(differentiatedAssignments)
     .where(inArray(differentiatedAssignments.id, demoAssignmentIds));
-  await db
-    .delete(customSchoolEdges)
-    .where(eq(customSchoolEdges.id, "cse_chem_molar_rational"));
-  await db
-    .delete(customSchoolQuestions)
-    .where(eq(customSchoolQuestions.id, "csq_ohm_bridge_1"));
+
+  const [allCustomEdges, allCustomQuestions] = await Promise.all([
+    db.select().from(customSchoolEdges),
+    db.select().from(customSchoolQuestions),
+  ]);
+  const demoEdgeIds = allCustomEdges
+    .filter((e) => e.id === "cse_chem_molar_rational" || isDemoCreatorLabel(e.createdBy))
+    .map((e) => e.id);
+  if (demoEdgeIds.length > 0) {
+    await db
+      .delete(customSchoolEdges)
+      .where(inArray(customSchoolEdges.id, demoEdgeIds));
+  }
+  const demoQuestionIds = allCustomQuestions
+    .filter((q) => q.id === "csq_ohm_bridge_1" || isDemoCreatorLabel(q.createdBy))
+    .map((q) => q.id);
+  if (demoQuestionIds.length > 0) {
+    await db
+      .delete(customSchoolQuestions)
+      .where(inArray(customSchoolQuestions.id, demoQuestionIds));
+  }
+
   await db
     .delete(privacyAuditLogs)
     .where(inArray(privacyAuditLogs.id, ["pal_seed_1", "pal_seed_2"]));
+  await db
+    .delete(privacyAuditLogs)
+    .where(inArray(privacyAuditLogs.actorAnonToken, demoAnonTokens));
 
   await runFullSeed(false);
 }
@@ -200,7 +256,7 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
     )
     .onConflictDoNothing();
 
-  // 2. Seed 8 Subjects
+  // 2. Seed 9 Subjects
   await db
     .insert(subjects)
     .values(
@@ -215,7 +271,7 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
     )
     .onConflictDoNothing();
 
-  // 3. Seed 30 Canonical Micro-Topics
+  // 3. Seed 50 Canonical Micro-Topics
   await db
     .insert(canonicalTopics)
     .values(
@@ -237,7 +293,7 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
     )
     .onConflictDoNothing();
 
-  // 4. Seed 45 DAG Prerequisite & Cross-Subject Edges
+  // 4. Seed 78+ DAG Prerequisite & Cross-Subject Edges
   await db
     .insert(topicEdges)
     .values(
@@ -250,7 +306,7 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
     )
     .onConflictDoNothing();
 
-  // 5. Seed 270 Scoped 9-Region Alignments (insert in batches of 90)
+  // 5. Seed 450 Scoped 9-Region Alignments (insert in batches of 90)
   for (let i = 0; i < ALL_REGIONAL_ALIGNMENTS.length; i += 90) {
     const batch = ALL_REGIONAL_ALIGNMENTS.slice(i, i + 90);
     await db
@@ -271,7 +327,7 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
       .onConflictDoNothing();
   }
 
-  // 6. Seed 90 Parameterized Question Templates
+  // 6. Seed 150 Parameterized Question Templates
   await db
     .insert(questionTemplates)
     .values(
@@ -479,9 +535,9 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
     { studentId: "stu_leo", topicId: "mt_chem_atomic_periodic", status: "mastered", pMastery: 0.88 },
     { studentId: "stu_leo", topicId: "mt_chem_bonding_formula", status: "mastered", pMastery: 0.85 },
     { studentId: "stu_leo", topicId: "mt_chem_stoichiometry_conservation", status: "mastered", pMastery: 0.83 },
-    { studentId: "stu_leo", topicId: "mt_chem_molar_concentration", status: "shaky", pMastery: 0.52, misconception: "misc_chem_vol_ml_not_l" },
+    { studentId: "stu_leo", topicId: "mt_chem_molar_concentration", status: "shaky", pMastery: 0.52, misconception: "misc_chem_ml_not_liter" },
     { studentId: "stu_leo", topicId: "mt_bio_cell_transport", status: "mastered", pMastery: 0.86 },
-    { studentId: "stu_leo", topicId: "mt_bio_photosynthesis_resp", status: "shaky", pMastery: 0.57, misconception: "misc_bio_gross_net_swap" },
+    { studentId: "stu_leo", topicId: "mt_bio_photosynthesis_resp", status: "shaky", pMastery: 0.57, misconception: "misc_bio_net_minus_resp" },
     { studentId: "stu_leo", topicId: "mt_cs_binary_logic", status: "mastered", pMastery: 0.91 },
     { studentId: "stu_leo", topicId: "mt_cs_loops_trace", status: "mastered", pMastery: 0.89 },
     { studentId: "stu_leo", topicId: "mt_cs_arrays_binary_search", status: "shaky", pMastery: 0.6 },
@@ -491,7 +547,7 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
     { studentId: "stu_leo", topicId: "mt_geo_contour_elevation", status: "shaky", pMastery: 0.55 },
     { studentId: "stu_leo", topicId: "mt_his_chronology_evidence", status: "mastered", pMastery: 0.9 },
     { studentId: "stu_leo", topicId: "mt_lit_main_idea_structure", status: "mastered", pMastery: 0.91 },
-    { studentId: "stu_leo", topicId: "mt_lit_logical_fallacy", status: "shaky", pMastery: 0.58, misconception: "misc_lit_corr_causation" },
+    { studentId: "stu_leo", topicId: "mt_lit_logical_fallacy", status: "shaky", pMastery: 0.58, misconception: "misc_lit_spurious_cause" },
 
     // --- Mia Lin (G5 Primary): Strong basic fractions, weak on Singapore Bar Model ratio & polygon 1/2 area ---
     { studentId: "stu_mia", topicId: "mt_math_place_value_ops", status: "mastered", pMastery: 0.94 },

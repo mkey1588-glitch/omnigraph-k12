@@ -88,6 +88,8 @@ export interface MicroLessonStep {
   formulaOrHighlight?: string;
   checkQuestion?: LocalizedText;
   checkAnswer?: string;
+  checkUnit?: string;
+  checkAcceptedEquivalents?: string[];
 }
 
 export interface CommonMisconception {
@@ -178,6 +180,14 @@ export interface GeneratedQuestionInstance {
   explanationI18n?: TriLocaleText;
   scaffolds: ScaffoldStep[];
   misconceptionsByValue?: Record<string, string>; // Maps specific wrong numeric/algebraic answers to misconception tag
+  answerRevealed?: boolean;
+  _activeTwinPrompt?: {
+    templateId: string;
+    seed: string;
+    difficulty: DifficultyTier;
+    regionCode: RegionCode;
+    issuedAtMs: number;
+  };
 }
 
 export interface DiagnosticAnswerEntry {
@@ -221,4 +231,12 @@ export interface DiagnosticSessionState {
   }>;
   studentTheta?: number;
   warmStartSkippedCount?: number;
+  warmStartExemptIds?: string[];
+  pendingPrompt?: {
+    topicId: string;
+    templateId: string;
+    seed: string;
+    difficulty: DifficultyTier;
+    regionCode: RegionCode;
+  };
 }

@@ -8,13 +8,13 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
   // ==================== ENGLISH ====================
   mt_eng_sentence_sva_tense: {
     description: {
-      ja: "`of ...`・`with ...`・`along with ...` などの前置詞句に惑わされず、中心となる名詞（本当の主語）の単数・複数に合わせて動詞を決めます。",
-      ko: "`of ...`, `with ...`, `along with ...` 같은 전치사구에 흔들리지 않고, 핵심 주어(중심 명사)의 단수·복수에 맞춰 동사를 정해요.",
-      ms: "Abaikan frasa sendi nama yang menyelit (`of...`, `along with...`) dan padankan kata kerja dengan subjek teras (kata nama inti) yang sebenar.",
+      ja: "`of ...`・`with ...`・`along with ...` などの前置詞句に惑わされず、中心となる名詞（本当の主語）の単数・複数に合わせて動詞を決めます（ただし `most / half / 20% of ...` のような部分・割合を表す表現では `of` の後ろの名詞に合わせます）。",
+      ko: "`of ...`, `with ...`, `along with ...` 같은 전치사구에 흔들리지 않고 핵심 주어(중심 명사)의 단수·복수에 맞춰 동사를 정해요(단, `most / half / 20% of ...` 같은 부분·비율 표현은 `of` 뒤 명사의 수에 맞춰요).",
+      ms: "Abaikan frasa sendi nama yang menyelit (`of...`, `along with...`) dan padankan kata kerja dengan subjek teras yang sebenar (kecuali pengkuantiti bahagian/peratusan seperti `most / half / 20% of ...`, yang mengikut kata nama selepas `of`).",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：「A box of apples ___ heavy（りんご1箱は重い）」の動詞は、単数の「box（箱）」と複数の「apples（りんご）」のどちらに合わせますか？",
-      ko: "아이에게 물어보세요: 'A box of apples ___ heavy(사과 한 상자는 무거워요)'에서 동사는 단수 'box(상자)'와 복수 'apples(사과들)' 중 어느 쪽에 맞춰야 할까요?",
+      ko: "아이에게 물어보세요: `A box of apples ___ heavy`(사과 한 상자는 무거워요)에서 동사는 단수 `box`(상자)와 복수 `apples`(사과들) 중 어느 쪽에 맞춰야 할까요?",
       ms: "Tanya anak: Dalam ayat 'A box of apples ___ heavy' (sekotak epal itu berat), adakah kata kerja dipadankan dengan 'box' (tunggal) atau 'apples' (jamak)?",
     },
     masteryCriteria: [
@@ -25,9 +25,9 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       },
     ],
     intuition: {
-      ja: "前置詞句 `(of ...)` をカッコでくくって隠してみましょう。残った中心名詞が動詞の形を決めます！",
-      ko: "전치사구 `(of ...)`를 괄호로 묶어 가려 보세요. 남은 중심 명사가 동사의 형태를 결정해요!",
-      ms: "Kurungkan frasa sendi nama `(of ...)` supaya 'tersembunyi': kata nama inti yang tinggal itulah yang menentukan bentuk kata kerja!",
+      ja: "普通の前置詞句 `(of ...)` をカッコでくくって隠してみましょう。残った中心名詞が動詞の形を決めます！（例外：`most / half / 20% of ...` など割合を表す語句では、`of` の後ろの名詞の単複を見ます。）",
+      ko: "일반 전치사구 `(of ...)`를 괄호로 묶어 가려 보세요. 남은 중심 명사가 동사의 형태를 결정해요! (예외: `most / half / 20% of ...` 같은 비율·부분 표현은 `of` 뒤 명사의 단복수를 따라가요.)",
+      ms: "Kurungkan frasa sendi nama biasa `(of ...)` supaya 'tersembunyi': kata nama inti yang tinggal menentukan bentuk kata kerja! (Pengecualian: pengkuantiti bahagian/peratusan seperti `most / half / 20% of ...` mengikut kata nama selepas `of`.)",
     },
     steps: [
       {
@@ -52,18 +52,18 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_eng_proximity_trap: {
         label: {
           ja: "近接の誤り：前置詞句の中にある、動詞にいちばん近い名詞に動詞を合わせてしまう",
-          ko: "근접 오류: 전치사구 안에서 동사와 가장 가까운 명사에 동사를 맞춰요",
+          ko: "근접 오류: 전치사구 안에서 동사와 가장 가까운 명사에 동사 맞추기",
           ms: "Kesilapan kedekatan: memadankan kata kerja dengan kata nama terdekat di dalam frasa sendi nama",
         },
         wrongPattern: {
           ja: "`The list of participants is...` とすべきところを `The list of participants are...` と書いてしまう",
-          ko: "`The list of participants is...` 대신 `The list of participants are...`라고 써요",
+          ko: "`The list of participants is...` 대신 `The list of participants are...`라고 씀",
           ms: "Menulis `The list of participants are...` dan bukannya `is...`",
         },
         remediationTip: {
-          ja: "前置詞の後ろの名詞はあくまで脇役（前置詞の目的語）です。主節の動詞を決めることは絶対にありません！",
-          ko: "전치사 뒤의 명사는 전치사의 목적어일 뿐, 절대 주절의 동사를 결정하지 않아요!",
-          ms: "Objek kepada kata sendi nama tidak sekali-kali menentukan kata kerja ayat utama!",
+          ja: "`most / half / % of` などの部分表現を除き、前置詞の後ろの名詞はあくまで脇役（前置詞の目的語）であり、主節の動詞を決めることはありません！",
+          ko: "`most / half / % of` 같은 부분 표현을 제외하면 전치사 뒤의 명사는 전치사의 목적어일 뿐, 주절의 동사를 결정하지 않아요!",
+          ms: "Kecuali selepas pengkuantiti bahagian/peratusan (`most / half / % of`), objek kepada kata sendi nama tidak menentukan kata kerja ayat utama!",
         },
       },
     },
@@ -77,7 +77,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：「Seeing from the hilltop, the city looked tiny.」という文は、なぜ「街が自分の目で見ている」という意味になってしまうのでしょうか？",
-      ko: "아이에게 물어보세요: 'Seeing from the hilltop, the city looked tiny.'라는 문장은 왜 '도시가 직접 눈으로 본다'는 뜻이 되어 버릴까요?",
+      ko: "아이에게 물어보세요: `Seeing from the hilltop, the city looked tiny.`라는 문장은 왜 ‘도시가 직접 눈으로 본다’는 뜻이 되어 버릴까요?",
       ms: "Tanya anak: Mengapakah ayat 'Seeing from the hilltop, the city looked tiny.' secara tidak sengaja menyatakan bahawa bandar itu mempunyai mata?",
     },
     masteryCriteria: [
@@ -89,7 +89,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
     ],
     intuition: {
       ja: "文頭の分詞に主語が書かれていないときは、コンマの後ろにある主節の主語を借ります。`the city` は「見られる」側なので受動の `Seen` を使い、能動の `Seeing` は使えません！",
-      ko: "문장 앞 분사에 주어가 없으면 쉼표 뒤 주절의 주어를 빌려 써요. `the city`는 '보이는' 대상이므로 능동 `Seeing`이 아니라 수동 `Seen`을 써야 해요!",
+      ko: "문장 앞 분사에 주어가 없으면 쉼표 뒤 주절의 주어를 빌려 써요. `the city`는 ‘보이는’ 대상이므로 능동 `Seeing`이 아니라 수동 `Seen`을 써야 해요!",
       ms: "Partisipel di awal ayat 'meminjam' subjek ayat utama: `the city` ialah benda yang dilihat (pasif `Seen`), bukan yang melihat (`Seeing`)!",
     },
     steps: [
@@ -115,17 +115,17 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_eng_dangling_ing: {
         label: {
           ja: "懸垂分詞の誤り：主節の主語が動作を受ける側なのに、能動の `-ing` 分詞で文を始めてしまう",
-          ko: "현수 분사 오류: 주절의 주어가 동작을 받는 대상인데도 능동 `-ing` 분사로 문장을 시작해요",
+          ko: "현수 분사 오류: 주절의 주어가 동작을 받는 대상인데도 능동 `-ing` 분사로 문장 시작하기",
           ms: "Partisipel tergantung: memulakan ayat dengan partisipel aktif `-ing` walhal subjek ayat utama ialah penerima perbuatan",
         },
         wrongPattern: {
           ja: "`Designed by students, the robot won` とすべきところを `Designing by students, the robot won` と書いてしまう",
-          ko: "`Designed by students, the robot won` 대신 `Designing by students, the robot won`이라고 써요",
+          ko: "`Designed by students, the robot won` 대신 `Designing by students, the robot won`이라고 씀",
           ms: "Menulis `Designing by students, the robot won` dan bukannya `Designed`",
         },
         remediationTip: {
           ja: "いつも「コンマの後ろの主語は動作をする側か、される側か？」と確かめましょう。される側なら迷わず過去分詞です！",
-          ko: "항상 '쉼표 뒤의 주어가 동작을 하는 쪽인가, 받는 쪽인가?'를 확인하세요. 받는 쪽이면 망설이지 말고 과거분사예요!",
+          ko: "항상 ‘쉼표 뒤의 주어가 동작을 하는 쪽인가, 받는 쪽인가?’를 확인하세요. 받는 쪽이면 망설이지 말고 과거분사예요!",
           ms: "Sentiasa tanya: adakah subjek ayat utama melakukan perbuatan atau menerima perbuatan? Jika menerima, pilih partisipel lepas!",
         },
       },
@@ -134,13 +134,13 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
 
   mt_eng_conditionals_academic: {
     description: {
-      ja: "過去の事実に反する仮定を表すときは、条件節の `If + 過去完了（had + p.p.）` と、帰結節の `would/could have + p.p.` を正しく組み合わせます。",
-      ko: "과거 사실과 반대되는 가정을 할 때는 조건절의 `If + 과거완료(had + p.p.)`와 결과절의 `would/could have + p.p.`를 짝지어 써요.",
-      ms: "Pasangkan `If + past perfect (had + p.p.)` dalam klausa syarat dengan `would/could have + p.p.` dalam klausa hasil untuk andaian yang bertentangan dengan fakta lampau.",
+      ja: "過去の事実に反する仮定を表すときは、条件節の `If + 過去完了（had + p.p.）` と、帰結節の `would / could / might have + p.p.` を正しく組み合わせます。",
+      ko: "과거 사실과 반대되는 가정을 할 때는 조건절의 `If + 과거완료(had + p.p.)`와 결과절의 `would / could / might have + p.p.`를 짝지어 써요.",
+      ms: "Pasangkan `If + past perfect (had + p.p.)` dalam klausa syarat dengan `would / could / might have + p.p.` dalam klausa hasil untuk andaian yang bertentangan dengan fakta lampau.",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：「If I would have studied, I would have passed.」は、なぜ正式な（アカデミックな）英語では誤りとされるのでしょうか？",
-      ko: "아이에게 물어보세요: 'If I would have studied, I would have passed.'는 왜 격식 있는 학술 영어에서 바르지 않은 표현일까요?",
+      ko: "아이에게 물어보세요: `If I would have studied, I would have passed.`는 왜 격식 있는 학술 영어에서 바르지 않은 표현일까요?",
       ms: "Tanya anak: Mengapakah ayat 'If I would have studied, I would have passed' dianggap tidak standard dalam bahasa Inggeris akademik?",
     },
     masteryCriteria: [
@@ -151,9 +151,9 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       },
     ],
     intuition: {
-      ja: "過去に実現しなかったことを表すには、`If + had done` → `would have done` のように時制をさらに一段階過去へずらします。",
-      ko: "과거에 일어나지 않은 일을 가정할 때는 `If + had done` → `would have done`처럼 시제를 한 단계 더 과거로 옮겨요.",
-      ms: "Untuk menyatakan andaian lampau yang tidak berlaku, anjakkan kala selangkah lagi ke belakang: `If + had done` → `would have done`.",
+      ja: "過去に実現しなかったことを表すには、時制をさらに一段階過去へずらします：`If + had done` に対し、帰結節では確かな結果なら `would have done`、過去の可能性・能力なら `could have done`、不確かな推量なら `might have done` を使います。",
+      ko: "과거에 일어나지 않은 일을 가정할 때는 시제를 한 단계 더 과거로 옮겨요: `If + had done`에 대해 결과절에는 확실한 결과면 `would have done`, 과거의 가능성·능력이면 `could have done`, 불확실한 추측이면 `might have done`을 써요.",
+      ms: "Untuk menyatakan andaian lampau yang tidak berlaku, anjakkan kala selangkah ke belakang: `If + had done` dipadankan dengan `would have done` (hasil pasti), `could have done` (keupayaan/kemungkinan lampau), atau `might have done` (ketidakpastian lampau).",
     },
     steps: [
       {
@@ -163,13 +163,13 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
           ms: "Semak Pasangan Kala Klausa",
         },
         body: {
-          ja: "帰結節に `would have arrived` があれば、if 節は必ず `had left` になります（`left` や `would have left` ではありません）。",
-          ko: "결과절에 `would have arrived`가 있으면 `if`절은 반드시 `had left`여야 해요(`left`나 `would have left`가 아니에요).",
-          ms: "Apabila klausa hasil mengandungi `would have arrived`, klausa `if` mesti menggunakan `had left` (bukan `left` atau `would have left`).",
+          ja: "帰結節に `would / could / might have arrived` があれば、if 節は必ず `had left` になります（`left` や `would have left` ではありません）。",
+          ko: "결과절에 `would / could / might have arrived`가 있으면 `if`절은 반드시 `had left`여야 해요(`left`나 `would have left`가 아니에요).",
+          ms: "Apabila klausa hasil mengandungi `would / could / might have arrived`, klausa `if` mesti menggunakan `had left` (bukan `left` atau `would have left`).",
         },
         checkQuestion: {
           ja: "`If the team ______ (check) the sensor yesterday, the launch would have succeeded.` の空所を、動詞 `check` を適切な形（英語2語）にして完成させましょう。",
-          ko: "동사 'check'를 알맞은 형태(영어 두 단어)로 바꾸어 빈칸을 완성하세요: `If the team ______ (check) the sensor yesterday, the launch would have succeeded.`",
+          ko: "동사 `check`를 알맞은 형태(영어 두 단어)로 바꾸어 빈칸을 완성하세요: `If the team ______ (check) the sensor yesterday, the launch would have succeeded.`",
           ms: "Lengkapkan menggunakan kata kerja 'check': `If the team ______ (check) the sensor yesterday, the launch would have succeeded.`",
         },
       },
@@ -178,12 +178,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_eng_if_would_have: {
         label: {
           ja: "if 節の中に `had + p.p.` ではなく `would have` を入れてしまう",
-          ko: "`if`절 안에 `had + p.p.` 대신 `would have`를 넣어요",
+          ko: "`if`절 안에 `had + p.p.` 대신 `would have` 넣기",
           ms: "Memasukkan `would have` ke dalam klausa `if` dan bukannya `had + p.p.`",
         },
         wrongPattern: {
           ja: "`If she had known...` とすべきところを `If she would have known...` と書いてしまう",
-          ko: "`If she had known...` 대신 `If she would have known...`라고 써요",
+          ko: "`If she had known...` 대신 `If she would have known...`이라고 씀",
           ms: "Menulis `If she would have known...` dan bukannya `If she had known...`",
         },
         remediationTip: {
@@ -242,12 +242,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_geo_lapse_use_abs_h: {
         label: {
           ja: "標高差 Δh = h₂ - h₁ ではなく山頂の標高そのもので気温の低下を計算してしまう（または低下を上昇として計算する）",
-          ko: "고도 차 Δh = h₂ - h₁ 대신 산꼭대기의 해발 고도 자체로 기온 하강을 계산해요(또는 하강을 상승으로 계산해요)",
+          ko: "고도 차 Δh = h₂ - h₁ 대신 산꼭대기의 해발 고도 자체로 기온 하강 계산하기(또는 하강을 상승으로 계산하기)",
           ms: "Menggunakan ketinggian mutlak puncak dan bukannya ketinggian relatif Δh = h₂ - h₁ (atau mengira penurunan suhu sebagai kenaikan)",
         },
         wrongPattern: {
           ja: "ふもと 500 m（24°C）から山頂 2500 m までを、2500 m のまま 0.6 × (2500/100) = 15°C 下がると計算し、9°C としてしまう（正しくは 0.6 × ((2500-500)/100)）",
-          ko: "산기슭 500 m(24°C)에서 산꼭대기 2500 m까지를 2500 m 그대로 0.6 × (2500/100) = 15°C 내려간다고 계산해 9°C라고 답해요(올바른 식은 0.6 × ((2500-500)/100))",
+          ko: "산기슭 500 m(24°C)에서 산꼭대기 2500 m까지를 2500 m 그대로 0.6 × (2500/100) = 15°C 내려간다고 계산해 9°C라고 답함(올바른 식은 0.6 × ((2500-500)/100))",
           ms: "Dari kaki gunung 500 m (24°C) ke puncak 2500 m, mengira penurunan 0.6 × (2500/100) = 15°C lalu mendapat 9°C, sedangkan yang betul ialah 0.6 × ((2500-500)/100)",
         },
         remediationTip: {
@@ -305,12 +305,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_geo_solar_same_sign: {
         label: {
           ja: "観測地点と太陽が真上にくる地点が異なる半球にあるのに、緯度を足さずに引いてしまう（例：冬至に北緯 40° で |40 - 23.5| と計算する）",
-          ko: "관측 지점과 태양이 수직으로 비추는 지점이 다른 반구에 있는데 위도를 더하지 않고 빼요(예: 동지에 북위 40°에서 |40 - 23.5|로 계산)",
+          ko: "관측 지점과 태양이 수직으로 비추는 지점이 다른 반구에 있는데 위도를 더하지 않고 빼기(예: 동지에 북위 40°에서 |40 - 23.5|로 계산)",
           ms: "Menolak latitud dan bukannya menambahnya apabila pemerhati dan kedudukan matahari tegak berada di hemisfera berlainan (cth. 40°U pada solstis Disember dikira |40 - 23.5|)",
         },
         wrongPattern: {
           ja: "冬至の日（太陽は南緯 23.5° の真上）、北緯 40° の緯度差を 40° - 23.5° = 16.5° と計算してしまう（正しくは 40 - (-23.5) = 63.5°）",
-          ko: "동지(태양이 남위 23.5°를 수직으로 비춤)에 북위 40°의 위도 차를 40° - 23.5° = 16.5°로 계산해요(올바른 값은 40 - (-23.5) = 63.5°)",
+          ko: "동지(태양이 남위 23.5°를 수직으로 비춤)에 북위 40°의 위도 차를 40° - 23.5° = 16.5°로 계산함(올바른 값은 40 - (-23.5) = 63.5°)",
           ms: "Menggunakan 40 - 23.5 = 16.5° dan bukannya 40 - (-23.5) = 63.5°",
         },
         remediationTip: {
@@ -326,7 +326,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
   mt_his_trade_demographics: {
     description: {
       ja: "歴史上の貿易収支（輸出額 - 輸入額）を計算して「出超（輸出 > 輸入で銀が流入）」と「入超（貿易赤字）」を区別し、「割合の低下」と「総量の減少」を混同しないようにします。",
-      ko: "역사 속 무역 수지(수출액 - 수입액)를 계산해 '흑자(수출 > 수입, 은 유입)'와 '적자'를 구별하고, '비중 감소'와 '절대량 감소'를 혼동하지 않아요.",
+      ko: "역사 속 무역 수지(수출액 - 수입액)를 계산해 ‘흑자(수출 > 수입, 은 유입)’와 ‘적자’를 구별하고, ‘비중 감소’와 ‘절대량 감소’를 혼동하지 않아요.",
       ms: "Kira imbangan perdagangan dalam sumber sejarah (eksport tolak import), bezakan lebihan dagangan (eksport > import, perak mengalir masuk) daripada defisit, dan jangan keliru antara penurunan peratus bahagian dengan penurunan jumlah mutlak.",
     },
     homeCheckPrompt: {
@@ -361,7 +361,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
         checkQuestion: {
           ja: "ある史料によると、ある年の甲国の乙国への輸出額は 380 万銀元、輸入額は 230 万銀元でした。この年の甲国の貿易黒字（出超）は何万銀元ですか？",
           ko: "사료에 따르면 어느 해 갑국의 을국에 대한 수출액은 380만 은화, 수입액은 230만 은화였어요. 이해 갑국의 무역 흑자는 몇만 은화일까요?",
-          ms: "Eksport = 380 puluh ribu dolar perak (3.8 juta), import = 230 puluh ribu (2.3 juta). Cari lebihan dagangan dalam unit 10,000 dolar perak:",
+          ms: "Eksport = 3.8 juta dolar perak, import = 2.3 juta dolar perak. Cari lebihan dagangan (dalam unit 10,000 dolar perak, iaitu 150; atau jawab dalam juta dolar perak):",
         },
       },
     ],
@@ -369,17 +369,17 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_his_share_vs_abs: {
         label: {
           ja: "「輸出 - 輸入」の向きを逆に計算したり、「割合の低下」を「絶対額の減少」と誤解したりする",
-          ko: "'수출 - 수입'의 순서를 거꾸로 계산하거나, '비중 감소'를 '절대액 감소'로 오해해요",
+          ko: "‘수출 - 수입’의 순서를 거꾸로 계산하거나, ‘비중 감소’를 ‘절대액 감소’로 오해하기",
           ms: "Menterbalikkan eksport - import atau menyamakan penurunan peratus bahagian dengan penurunan mutlak",
         },
         wrongPattern: {
           ja: "輸出 380・輸入 230 のとき、貿易黒字を合計の 610 やマイナスの値として計算してしまう",
-          ko: "수출 380, 수입 230일 때 무역 흑자를 합계인 610이나 음수로 계산해요",
+          ko: "수출 380, 수입 230일 때 무역 흑자를 합계인 610이나 음수로 계산함",
           ms: "Bagi eksport 380 dan import 230, mengira lebihan dagangan sebagai jumlah 610 (eksport + import) atau nilai negatif",
         },
         remediationTip: {
           ja: "貿易総額 = 輸出 + 輸入、貿易収支（黒字・赤字）= 輸出 - 輸入！問われているのが「総額」か「収支」かをよく確認しましょう。",
-          ko: "무역 총액 = 수출 + 수입, 무역 수지(흑자·적자) = 수출 - 수입! 문제가 '총액'을 묻는지 '수지'를 묻는지 꼭 확인하세요.",
+          ko: "무역 총액 = 수출 + 수입, 무역 수지(흑자·적자) = 수출 - 수입! 문제가 ‘총액’을 묻는지 ‘수지’를 묻는지 꼭 확인하세요.",
           ms: "Jumlah dagangan = X + M; imbangan dagangan bersih = X - M. Baca soalan dengan teliti: adakah ia bertanya tentang jumlah atau imbangan?",
         },
       },
@@ -389,13 +389,13 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
   mt_his_industrial_modern: {
     description: {
       ja: "第一次産業革命（石炭・改良された蒸気機関・鉄道・工場制）と第二次産業革命（電力・内燃機関・石油化学・科学と技術の結びつき）を正確に区別し、歴史の「根本的な原因」と「直接のきっかけ」を見分けます。",
-      ko: "제1차 산업혁명(석탄·개량된 증기 기관·철도·공장제)과 제2차 산업혁명(전기·내연 기관·석유 화학·과학과 기술의 긴밀한 결합)을 정확히 구별하고, 역사의 '근본 원인'과 '직접적 계기'를 구분해요.",
+      ko: "제1차 산업혁명(석탄·개량된 증기 기관·철도·공장제)과 제2차 산업혁명(전기·내연 기관·석유 화학·과학과 기술의 긴밀한 결합)을 정확히 구별하고, 역사의 ‘근본 원인’과 ‘직접적 계기’를 구분해요.",
       ms: "Bezakan Revolusi Perindustrian Pertama (arang batu, enjin wap yang diperbaiki, kereta api, sistem kilang) dengan Revolusi Perindustrian Kedua (elektrik, enjin pembakaran dalam, petrokimia, penyelidikan berasaskan sains), serta bezakan 'sebab utama' dengan 'pencetus langsung'.",
     },
     homeCheckPrompt: {
-      ja: "お子さんに聞いてみましょう：1820 年のロンドンを舞台にした映画に、蒸気機関車と電球の両方が出てきたら、時代に合わない（時代錯誤の）ものはどちらでしょうか？",
-      ko: "아이에게 물어보세요: 1820년 런던을 배경으로 한 영화에 증기 기관차와 전구가 모두 나온다면, 시대에 맞지 않는(시대착오적인) 것은 어느 쪽일까요?",
-      ms: "Tanya anak: Dalam filem berlatarkan London pada tahun 1820, jika anda nampak kereta api wap dan mentol lampu elektrik, yang manakah merupakan anakronisme sejarah?",
+      ja: "お子さんに聞いてみましょう：1840 年のロンドンを舞台にした映画に、蒸気機関車と電球の両方が出てきたら、時代に合わない（時代錯誤の）ものはどちらでしょうか？",
+      ko: "아이에게 물어보세요: 1840년 런던을 배경으로 한 영화에 증기 기관차와 전구가 모두 나온다면, 시대에 맞지 않는(시대착오적인) 것은 어느 쪽일까요?",
+      ms: "Tanya anak: Dalam filem berlatarkan London pada tahun 1840, jika anda nampak kereta api wap dan mentol lampu elektrik, yang manakah merupakan anakronisme sejarah?",
     },
     masteryCriteria: [
       {
@@ -432,12 +432,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_his_ir_anachronism: {
         label: {
           ja: "時代錯誤（アナクロニズム）：内燃機関や電力の利用を第一次産業革命に入れてしまう",
-          ko: "시대착오(아나크로니즘): 내연 기관이나 전력 이용을 제1차 산업혁명에 넣어요",
+          ko: "시대착오(아나크로니즘): 내연 기관이나 전력 이용을 제1차 산업혁명에 넣기",
           ms: "Anakronisme: meletakkan enjin pembakaran dalam atau grid elektrik dalam Revolusi Perindustrian Pertama",
         },
         wrongPattern: {
           ja: "1851 年のロンドン万国博覧会（第1回万博）にカール・ベンツの内燃機関自動車が展示されたと考えてしまう",
-          ko: "1851년 런던 제1회 만국 박람회에 카를 벤츠의 내연 기관 자동차가 전시되었다고 생각해요",
+          ko: "1851년 런던 제1회 만국 박람회에 카를 벤츠의 내연 기관 자동차가 전시되었다고 생각함",
           ms: "Menganggap kereta petrol Karl Benz dipamerkan di Pameran Besar Crystal Palace 1851 di London",
         },
         remediationTip: {
@@ -452,13 +452,13 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
   // ==================== LITERACY / CRITICAL READING ====================
   mt_lit_main_idea_structure: {
     description: {
-      ja: "「確かに～。しかし／ところが（However/Yet）」のような逆接の後に置かれる筆者の中心的な主張をとらえ、具体例（「ある都市を例にとると」など）を文章全体の要旨と取り違えないようにします。",
-      ko: "'물론 ~지만/그러나(However/Yet)' 같은 역접 표현 뒤에 오는 글쓴이의 핵심 주장을 찾고, 구체적인 예시(예: '한 도시를 예로 들면')를 글 전체의 중심 생각으로 착각하지 않아요.",
-      ms: "Kenal pasti dakwaan utama penulis selepas penanda pertentangan (seperti 'walaupun... tetapi', 'namun', However/Yet) dan jangan tersilap menganggap contoh ilustrasi (cth. 'ambil contoh sebuah bandar') sebagai tesis utama petikan.",
+      ja: "「確かに～。しかし／ところが」のような逆接の後に置かれる筆者の中心的な主張をとらえ、具体例（「ある都市を例にとると」など）を文章全体の要旨と取り違えないようにします。",
+      ko: "‘물론 ~지만/그러나’ 같은 역접 표현 뒤에 오는 글쓴이의 핵심 주장을 찾고, 구체적인 예시(예: ‘한 도시를 예로 들면’)를 글 전체의 중심 생각으로 착각하지 않아요.",
+      ms: "Kenal pasti dakwaan utama penulis selepas penanda pertentangan (seperti 'walaupun... tetapi', 'namun', 'sebaliknya') dan jangan tersilap menganggap contoh ilustrasi (cth. 'ambil contoh sebuah bandar') sebagai tesis utama petikan.",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：文章が「多くの人は問題をたくさん解けば成績が上がると考えている」と始まり、すぐに「しかし、間違えた原因を振り返らなければ同じ間違いを繰り返すだけだ」と続くとき、筆者が本当に伝えたいのは前半ですか、それとも「しかし」の後ですか？",
-      ko: "아이에게 물어보세요: 글이 '많은 사람은 문제를 많이 풀면 성적이 오른다고 생각한다'로 시작하고 곧바로 '그러나 틀린 원인을 돌아보지 않으면 같은 실수를 반복할 뿐이다'가 이어진다면, 글쓴이가 정말 강조하고 싶은 것은 앞부분일까요, '그러나' 뒷부분일까요?",
+      ko: "아이에게 물어보세요: 글이 ‘많은 사람은 문제를 많이 풀면 성적이 오른다고 생각한다’로 시작하고 곧바로 ‘그러나 틀린 원인을 돌아보지 않으면 같은 실수를 반복할 뿐이다’가 이어진다면, 글쓴이가 정말 강조하고 싶은 것은 앞부분일까요, ‘그러나’ 뒷부분일까요?",
       ms: "Tanya anak: Apabila penulis menulis 'Ramai menyangka banyak membuat latihan akan meningkatkan markah; namun, tanpa mengenal pasti punca kesilapan, kesilapan yang sama akan berulang', bahagian manakah yang membawa tesis sebenar penulis?",
     },
     masteryCriteria: [
@@ -470,7 +470,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
     ],
     intuition: {
       ja: "要旨をつかむ黄金ルール：「確かに～／多くの人は～」は前置きにすぎず、逆接の「しかし」の後に筆者の主張が登場します。「例えば」の後は主張を支えるための具体例です！",
-      ko: "중심 생각을 찾는 황금 법칙: '물론 ~/많은 사람은 ~'은 도입(양보)일 뿐이고, 역접 '그러나' 뒤에 글쓴이의 주장이 나와요. '예를 들어' 뒤는 주장을 뒷받침하는 예시예요!",
+      ko: "중심 생각을 찾는 황금 법칙: ‘물론 ~/많은 사람은 ~’은 도입(양보)일 뿐이고, 역접 ‘그러나’ 뒤에 글쓴이의 주장이 나와요. ‘예를 들어’ 뒤는 주장을 뒷받침하는 예시예요!",
       ms: "Konsesi ('Walaupun.../Ramai menyangka...') hanya pembuka; penanda pertentangan ('Namun...') menyampaikan tesis; 'Contohnya...' sekadar menghuraikannya.",
     },
     steps: [
@@ -481,13 +481,13 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
           ms: "3 Langkah Mengenal Pasti Tesis",
         },
         body: {
-          ja: "① 逆接・転換の語（しかし／実際には／However）に丸をつけます。② 「例えば～」の具体例をカッコでくくって外します。③ 残った中心文をまとめている選択肢を選びます。",
-          ko: "① 역접·전환 표지(그러나/사실은/However)에 동그라미를 쳐요. ② '예를 들어…'의 구체적 사례를 괄호로 묶어 빼요. ③ 남은 핵심 문장을 아우르는 선택지를 골라요.",
-          ms: "1. Bulatkan penanda pertentangan (namun/sebenarnya/However); 2. Kurungkan contoh 'Contohnya...'; 3. Padankan dengan pilihan yang merumuskan dakwaan menyeluruh.",
+          ja: "① 逆接・転換の語（しかし／ところが／実際には）に丸をつけます。② 「例えば～」の具体例をカッコでくくって外します。③ 残った中心文をまとめている選択肢を選びます。",
+          ko: "① 역접·전환 표지(그러나/하지만/사실은)에 동그라미를 쳐요. ② ‘예를 들어…’의 구체적 사례를 괄호로 묶어 빼요. ③ 남은 핵심 문장을 아우르는 선택지를 골라요.",
+          ms: "1. Bulatkan penanda pertentangan (namun/tetapi/sebenarnya); 2. Kurungkan contoh 'Contohnya...'; 3. Padankan dengan pilihan yang merumuskan dakwaan menyeluruh.",
         },
         checkQuestion: {
           ja: "「夜ふかしをすれば勉強時間が増えると考える人は多い。しかし、睡眠不足は記憶の定着を大きく妨げる。」筆者の中心的な主張は「しかし」の前（1）と後ろ（2）のどちらにありますか？",
-          ko: "'밤을 새우면 공부 시간이 늘어난다고 생각하는 사람이 많다. 그러나 수면 부족은 기억 공고화 효율을 크게 떨어뜨린다.' 글쓴이의 핵심 주장은 '그러나'의 앞(1)과 뒤(2) 중 어디에 있을까요?",
+          ko: "‘밤을 새우면 공부 시간이 늘어난다고 생각하는 사람이 많다. 그러나 수면 부족은 기억 공고화 효율을 크게 떨어뜨린다.’ 글쓴이의 핵심 주장은 ‘그러나’의 앞(1)과 뒤(2) 중 어디에 있을까요?",
           ms: "Dalam 'Ramai menyangka berjaga malam menambah masa belajar; namun, kurang tidur menjejaskan pengukuhan ingatan,' adakah tesis utama terletak sebelum (1) atau selepas (2) 'namun'?",
         },
       },
@@ -496,12 +496,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_lit_example_as_thesis: {
         label: {
           ja: "例を要旨と取り違える：文中の生き生きとした具体例を、文章全体の要旨として選んでしまう",
-          ko: "예시를 중심 생각으로 착각: 글 속의 생생한 구체적 예시를 글 전체의 중심 생각으로 골라요",
+          ko: "예시를 중심 생각으로 착각하기: 글 속의 생생한 구체적 예시를 글 전체의 중심 생각으로 고르기",
           ms: "Memilih contoh sokongan yang menarik dan bukannya tesis menyeluruh",
         },
         wrongPattern: {
           ja: "ミツバチのダンスを例に動物の情報伝達を説明している文章なのに、要旨として「ミツバチはどのようにダンスをするか」を選んでしまう",
-          ko: "꿀벌의 춤을 예로 들어 동물의 의사소통을 설명한 글인데, 중심 생각으로 '꿀벌은 어떻게 춤을 추는가'를 골라요",
+          ko: "꿀벌의 춤을 예로 들어 동물의 의사소통을 설명한 글인데, 중심 생각으로 ‘꿀벌은 어떻게 춤을 추는가’를 고름",
           ms: "Memilih 'Bagaimana lebah menari' walhal lebah hanyalah satu contoh komunikasi haiwan",
         },
         remediationTip: {
@@ -516,24 +516,24 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
   mt_lit_inference_rhetoric: {
     description: {
       ja: "本文に書かれた情報に厳密に基づいて妥当な推論を行い、「すべて」「必ず」「唯一」などの絶対的な言葉へのすり替えによる行き過ぎた推論を見抜きます。",
-      ko: "본문에 주어진 정보에 엄격히 근거하여 타당한 추론을 하고, '모든', '반드시', '유일한' 같은 절대적 표현으로 바꿔치기한 지나친 추론을 가려내요.",
+      ko: "본문에 주어진 정보에 엄격히 근거하여 타당한 추론을 하고, ‘모든’, ‘반드시’, ‘유일한’ 같은 절대적 표현으로 바꿔치기한 지나친 추론을 가려내요.",
       ms: "Buat inferens yang sah berdasarkan bukti teks dan tolak lompatan mutlak yang melampau ('sentiasa', 'hanya', 'sepenuhnya').",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：本文に「毎日ジョギングをすると睡眠の改善に役立つ」とあるとき、「毎日ジョギングさえすれば絶対に不眠にならない」という選択肢は、どの言葉が言い過ぎなのでしょうか？",
-      ko: "아이에게 물어보세요: 본문에 '매일 조깅하면 수면 개선에 도움이 된다'고 했는데, 선택지가 '매일 조깅만 하면 절대 불면증에 걸리지 않는다'라면 어떤 말이 너무 지나친 걸까요?",
+      ko: "아이에게 물어보세요: 본문에 ‘매일 조깅하면 수면 개선에 도움이 된다’고 했는데, 선택지가 ‘매일 조깅만 하면 절대 불면증에 걸리지 않는다’라면 어떤 말이 너무 지나친 걸까요?",
       ms: "Tanya anak: Jika petikan menyatakan 'Berjoging setiap hari membantu memperbaiki tidur', mengapakah pilihan 'Berjoging setiap hari pasti menyembuhkan semua masalah insomnia' merupakan inferens yang tidak sah?",
     },
     masteryCriteria: [
       {
         ja: "本文の「可能性がある／一部／役立つ」を「必ず／すべて／決定的」に書き換えた、行き過ぎた推論のわなを見抜ける",
-        ko: "본문의 '~일 수 있다/일부/도움이 된다'를 '반드시/모두/결정적'으로 바꾼 지나친 추론의 함정을 알아챌 수 있어요",
+        ko: "본문의 ‘~일 수 있다/일부/도움이 된다’를 ‘반드시/모두/결정적’으로 바꾼 지나친 추론의 함정을 알아챌 수 있어요",
         ms: "Mengesan pembesaran modaliti ('membantu' → 'menjamin', 'sebahagian' → 'semua') dalam pilihan jawapan",
       },
     ],
     intuition: {
       ja: "客観的な推論の鉄則は「根拠がある分だけ言う」こと：範囲の拡大（一部→すべて）、可能性から必然へのすり替え（かもしれない→必ず）、時間的な前後関係から因果関係へのすり替えに注意しましょう！",
-      ko: "객관적 추론의 철칙은 '근거만큼만 말하기'예요: 범위 확대(일부→전부), 가능성을 필연으로 바꾸기(~일 수도→반드시), 시간적 선후를 인과로 바꾸기를 조심하세요!",
+      ko: "객관적 추론의 철칙은 ‘근거만큼만 말하기’예요: 범위 확대(일부→전부), 가능성을 필연으로 바꾸기(~일 수도→반드시), 시간적 선후를 인과로 바꾸기를 조심하세요!",
       ms: "Inferens yang sah tidak sekali-kali membesarkan skop ('sebahagian' → 'semua') atau kepastian ('mungkin' → 'mesti'), dan tidak menukar urutan masa menjadi sebab-akibat, melebihi bukti teks.",
     },
     steps: [
@@ -550,7 +550,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
         },
         checkQuestion: {
           ja: "本文：「定期的なジョギングは不安を和らげるのに役立つ。」根拠に合う推論は 1（ジョギングは不安を和らげる有効な方法の一つである）と 2（ジョギングさえすれば絶対に不安にならない）のどちらですか？",
-          ko: "본문: '규칙적인 조깅은 불안을 완화하는 데 도움이 된다.' 타당한 추론은 어느 쪽일까요? 1: 조깅은 불안을 줄이는 방법 중 하나이다 / 2: 조깅만 하면 절대 불안해지지 않는다 (1 또는 2를 입력하세요)",
+          ko: "본문: ‘규칙적인 조깅은 불안을 완화하는 데 도움이 된다.’ 타당한 추론은 어느 쪽일까요? 1: 조깅은 불안을 줄이는 방법 중 하나이다 / 2: 조깅만 하면 절대 불안해지지 않는다 (1 또는 2를 입력하세요)",
           ms: "Teks: 'Berjoging secara berkala membantu melegakan keresahan.' Inferens manakah yang sah? (1) Berjoging ialah salah satu cara membantu mengurangkan keresahan; (2) Sesiapa yang berjoging tidak akan berasa resah sama sekali. (Masukkan 1 atau 2)",
         },
       },
@@ -559,17 +559,17 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_lit_absolutist_leap: {
         label: {
           ja: "可能性を必然に・一部を全体に：選択肢の「唯一」「完全に」「必ず」などの絶対的な限定語を見落とす",
-          ko: "가능성을 필연으로·부분을 전체로: 선택지의 '유일한', '완전히', '반드시' 같은 절대적 한정어를 놓쳐요",
+          ko: "가능성을 필연으로·부분을 전체로: 선택지의 ‘유일한’, ‘완전히’, ‘반드시’ 같은 절대적 한정어 놓치기",
           ms: "Menerima generalisasi mutlak yang melampau ('hanya', 'pasti') yang tidak disokong oleh teks",
         },
         wrongPattern: {
           ja: "本文の「重要な要因の一つ」を「唯一の決定要因」と同じだと考えてしまう",
-          ko: "본문의 '중요한 요인 중 하나'를 '유일한 결정 요인'과 같다고 여겨요",
+          ko: "본문의 ‘중요한 요인 중 하나’를 ‘유일한 결정 요인’과 같다고 여김",
           ms: "Menyamakan 'salah satu faktor utama' dengan 'satu-satunya penentu'",
         },
         remediationTip: {
           ja: "学術的な文章や試験の読解では、正しい記述ほど言い過ぎを避けています。「唯一」「決して～ない」「すべて」を見たら赤信号、本文に戻って確かめましょう！",
-          ko: "학술적인 글이나 시험 독해에서 정확한 진술일수록 단정을 피해요. '유일한', '결코', '모든'이 보이면 빨간불을 켜고 본문으로 돌아가 확인하세요!",
+          ko: "학술적인 글이나 시험 독해에서 정확한 진술일수록 단정을 피해요. ‘유일한’, ‘결코’, ‘모든’이 보이면 빨간불을 켜고 본문으로 돌아가 확인하세요!",
           ms: "Anggap kata-kata melampau ('satu-satunya', 'sentiasa', 'tidak pernah') sebagai amaran yang memerlukan bukti jelas dalam teks.",
         },
       },
@@ -579,7 +579,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
   mt_lit_logical_fallacy: {
     description: {
       ja: "論証の中の「同時に起こる・前後して起こる ≠ 因果関係（アイスクリームの売上と水難事故はどちらも夏の暑さの影響を受ける）」、「生存者バイアス」、「P ならば Q から Q ならば P を導く誤り（逆の誤謬）」を見抜きます。",
-      ko: "논증 속에서 '함께 변하거나 앞뒤로 일어남 ≠ 인과 관계(아이스크림 판매량과 물놀이 사고는 모두 여름 더위의 영향을 받음)', '생존자 편향', 'P이면 Q에서 Q이면 P로 잘못 추론하기(역의 오류)'를 찾아내요.",
+      ko: "논증 속에서 ‘함께 변하거나 앞뒤로 일어남 ≠ 인과 관계(아이스크림 판매량과 물놀이 사고는 모두 여름 더위의 영향을 받음)’, ‘생존자 편향’, ‘P이면 Q에서 Q이면 P로 잘못 추론하기(역의 오류)’를 찾아내요.",
       ms: "Kenal pasti pemboleh ubah pengeliru dalam korelasi palsu (jualan aiskrim dan kes lemas sama-sama dipengaruhi cuaca panas), bias kemandirian, dan kesilapan logik mengiakan akibat (jika P maka Q → jika Q maka P).",
     },
     homeCheckPrompt: {
@@ -596,7 +596,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
     ],
     intuition: {
       ja: "エンジンに被弾した飛行機は、そもそも帰還できずに統計に含まれなかったのです（生存者バイアス）！同じように、冷たい飲み物がよく売れる時期には熱中症も増えますが、冷たい飲み物が熱中症を起こすのではなく、第三の変数「暑さ」が両方を押し上げているのです。",
-      ko: "엔진에 맞은 비행기는 아예 돌아오지 못해 통계에 포함되지 않았어요(생존자 편향)! 마찬가지로 여름에 찬 음료가 많이 팔릴 때 열사병도 늘지만, 찬 음료가 열사병을 일으키는 것이 아니라 제3 변수인 '더위'가 둘 다 끌어올리는 거예요.",
+      ko: "엔진에 맞은 비행기는 아예 돌아오지 못해 통계에 포함되지 않았어요(생존자 편향)! 마찬가지로 여름에 찬 음료가 많이 팔릴 때 열사병도 늘지만, 찬 음료가 열사병을 일으키는 것이 아니라 제3 변수인 ‘더위’가 둘 다 끌어올리는 거예요.",
       ms: "Kapal terbang yang terkena tembakan pada enjin tidak pulang untuk dikira (bias kemandirian)! Begitu juga, apabila jualan minuman sejuk meningkat, kes strok haba turut meningkat. Bukan minuman sejuk yang menyebabkannya, tetapi pemboleh ubah pengeliru, iaitu cuaca panas. Sentiasa tanya: kes atau pemboleh ubah pengeliru apakah yang tidak kelihatan?",
     },
     steps: [
@@ -613,7 +613,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
         },
         checkQuestion: {
           ja: "「夏はアイスクリームの売上も水難事故も増えるから、アイスを食べると溺れる。」この推論は正しい因果関係（1）ですか、それとも共通要因「暑さ」を見落とした疑似相関の誤謬（2）ですか？",
-          ko: "'여름에는 아이스크림 판매량과 물놀이 사고가 함께 늘어나므로 아이스크림을 먹으면 물에 빠진다.' 이 추론은 타당한 인과 관계(1)일까요, 아니면 공통 원인인 '더위'를 놓친 인과 오류(2)일까요?",
+          ko: "‘여름에는 아이스크림 판매량과 물놀이 사고가 함께 늘어나므로 아이스크림을 먹으면 물에 빠진다.’ 이 추론은 타당한 인과 관계(1)일까요, 아니면 공통 원인인 ‘더위’를 놓친 인과 오류(2)일까요?",
           ms: "'Jualan aiskrim dan kes lemas kedua-duanya meningkat pada musim panas, maka makan aiskrim menyebabkan lemas.' Adakah ini sebab-akibat yang sah (1) atau falasi pemboleh ubah pengeliru yang mengabaikan cuaca panas (2)?",
         },
       },
@@ -622,12 +622,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_lit_spurious_cause: {
         label: {
           ja: "表面的な相関や偏った生存者のサンプルを、そのまま因果関係だと信じ込む",
-          ko: "겉으로 보이는 상관관계나 편향된 생존자 표본을 곧바로 인과 관계로 믿어요",
+          ko: "겉으로 보이는 상관관계나 편향된 생존자 표본을 곧바로 인과 관계로 믿기",
           ms: "Menganggap korelasi statistik atau sampel 'yang terselamat' yang berat sebelah sebagai sebab-akibat langsung",
         },
         wrongPattern: {
           ja: "「家に本が多い子どもは読解の点数が高い」というデータから、「本を部屋いっぱいに買えば、読まなくても点数が上がる」と結論づけてしまう",
-          ko: "'집에 책이 많은 아이는 읽기 점수가 높다'는 자료를 보고 '책을 방 가득 사 두기만 하면 읽지 않아도 점수가 오른다'고 결론 내려요",
+          ko: "‘집에 책이 많은 아이는 읽기 점수가 높다’는 자료를 보고 ‘책을 방 가득 사 두기만 하면 읽지 않아도 점수가 오른다’고 결론 내림",
           ms: "Menganggap membeli buku yang tidak dibaca secara langsung meningkatkan markah, tanpa mengambil kira tabiat membaca keluarga",
         },
         remediationTip: {
@@ -647,13 +647,13 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：「身長 1.2 m 以上かつ 1.5 m 未満は半額」のような文章の規則と料金表を組み合わせるとき、表の数字だけを見て「かつ」や「ただし～を除く」といった注意書きを見落とすと、なぜ間違えやすいのでしょうか？",
-      ko: "아이에게 물어보세요: '키 1.2 m 이상 그리고 1.5 m 미만은 반값'처럼 글로 된 규칙과 요금표를 함께 볼 때, 표의 숫자만 보고 '그리고'나 '단, ~ 제외' 같은 단서를 놓치면 왜 틀리기 쉬울까요?",
+      ko: "아이에게 물어보세요: ‘키 1.2 m 이상 그리고 1.5 m 미만은 반값’처럼 글로 된 규칙과 요금표를 함께 볼 때, 표의 숫자만 보고 ‘그리고’나 ‘단, ~ 제외’ 같은 단서를 놓치면 왜 틀리기 쉬울까요?",
       ms: "Tanya anak: Apabila menggabungkan peraturan bertulis (cth. 'tinggi 1.2 m ke atas DAN kurang daripada 1.5 m mendapat separuh harga') dengan jadual harga, mengapakah kebanyakan kesilapan berlaku kerana terlepas satu nota kaki 'DAN / KECUALI'?",
     },
     masteryCriteria: [
       {
         ja: "文章の条件にある「かつ／または」の二重の基準と表の各行のデータを同時に照合し、条件を一つも見落とさない",
-        ko: "글의 조건에 있는 '그리고/또는'의 이중 기준과 표의 각 행 데이터를 동시에 대조해 어떤 조건도 빠뜨리지 않아요",
+        ko: "글의 조건에 있는 ‘그리고/또는’의 이중 기준과 표의 각 행 데이터를 동시에 대조해 어떤 조건도 빠뜨리지 않아요",
         ms: "Merujuk silang SEMUA syarat 'dan' dalam teks dengan baris jadual yang tepat tanpa terlepas satu kekangan pun",
       },
     ],
@@ -676,7 +676,7 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
         },
         checkQuestion: {
           ja: "補助金の条件は「①グリーン電力の割合 ≥ 60% かつ ②単位当たりのエネルギー消費量 ≤ 45」の両方を満たすことです。A工場（65%、40）とB工場（75%、50）のうち、条件を満たすのはA（1）とB（2）のどちらですか？",
-          ko: "보조금 조건이 '① 친환경 전력 비율 ≥ 60% 그리고 ② 단위당 에너지 소비량 ≤ 45'를 모두 만족하는 것일 때, A공장(65%, 40)과 B공장(75%, 50) 중 조건을 충족하는 곳은 A(1)와 B(2) 중 어디일까요?",
+          ko: "보조금 조건이 ‘① 친환경 전력 비율 ≥ 60% 그리고 ② 단위당 에너지 소비량 ≤ 45’를 모두 만족하는 것일 때, A공장(65%, 40)과 B공장(75%, 50) 중 조건을 충족하는 곳은 A(1)과 B(2) 중 어디일까요?",
           ms: "Syarat subsidi memerlukan KEDUA-DUA: (1) tenaga hijau ≥ 60% DAN (2) penggunaan tenaga ≤ 45. Antara Loji A (65%, 40) dengan Loji B (75%, 50), manakah yang layak? (Masukkan 1 untuk A, 2 untuk B)",
         },
       },
@@ -685,12 +685,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
       misc_lit_single_criterion: {
         label: {
           ja: "一方に気を取られてもう一方を見落とす：表で目立つ一つ目の指標だけを確認し、文章にある二つ目の追加条件を見落とす",
-          ko: "하나만 보고 다른 하나를 놓침: 표에서 눈에 띄는 첫 번째 지표만 확인하고 글에 있는 두 번째 추가 조건을 빠뜨려요",
+          ko: "하나만 보고 다른 하나 놓치기: 표에서 눈에 띄는 첫 번째 지표만 확인하고 글에 있는 두 번째 추가 조건 빠뜨리기",
           ms: "Menyemak hanya lajur pertama yang menonjol dalam jadual sambil mengabaikan kekangan kedua dalam teks",
         },
         wrongPattern: {
           ja: "グリーン電力の割合が最も高いという理由だけで選び、エネルギー消費量が基準を超えていて二つ目の条件に違反していることを見落とす",
-          ko: "친환경 전력 비율이 가장 높다는 이유만으로 선택하고, 에너지 소비량이 기준을 넘어 두 번째 조건을 어긴 것을 놓쳐요",
+          ko: "친환경 전력 비율이 가장 높다는 이유만으로 선택하고, 에너지 소비량이 기준을 넘어 두 번째 조건을 어긴 것을 놓침",
           ms: "Memilih skor tertinggi dalam Lajur A walaupun Lajur B melanggar had yang ditetapkan",
         },
         remediationTip: {

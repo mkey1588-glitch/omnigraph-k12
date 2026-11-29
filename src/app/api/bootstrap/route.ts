@@ -6,8 +6,15 @@ import {
   ALL_REGIONAL_ALIGNMENTS,
 } from "@/data/canonical-graph";
 import { buildScopedWorkspacePayload } from "@/lib/workspace-query";
+import { checkRateLimit } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+
+function getClientIp(req: Request): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim();
+  return req.headers.get("x-real-ip") ?? "local";
+}
 
 export async function GET(req: Request) {
   try {
@@ -23,7 +30,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error("Bootstrap API error:", error);
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Internal bootstrap error." },
       { status: 500 }
     );
   }
@@ -34,6 +41,24 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as { action?: string };
 
     if (body.action === "reset_demo") {
+      if (process.env.DISABLE_PUBLIC_DEMO_RESET === "true") {
+        const configuredToken = process.env.ADMIN_RESET_TOKEN?.trim();
+        const providedToken = req.headers.get("x-admin-reset-token")?.trim();
+        if (!configuredToken || configuredToken !== providedToken) {
+          return NextResponse.json(
+            { ok: false, error: "Public demo reset is disabled in this environment." },
+            { status: 403 }
+          );
+        }
+      }
+      const rl = checkRateLimit(`reset_demo:${getClientIp(req)}`, 5, 60_000);
+      if (!rl.allowed) {
+        return NextResponse.json(
+          { ok: false, error: "Too many demo reset requests. Please try again shortly." },
+          { status: 429 }
+        );
+      }
+
       // Sandbox-protected reset: resets ONLY the 9 built-in demo personas, preserving real user accounts!
       await resetDemoSandboxOnly();
       return NextResponse.json({
@@ -61,8 +86,9 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   } catch (error) {
+    console.error("Bootstrap POST error:", error);
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Internal reset service error." },
       { status: 500 }
     );
   }

@@ -2,6 +2,7 @@ import type { DifficultyTier } from "@/types/taxonomy";
 import {
   formatFrac,
   koP,
+  koRo,
   svgCircuit,
   svgForceDiagram,
   type DeterministicRng,
@@ -61,7 +62,7 @@ export function generateStemCore(
               promptEn: `Step 1: Find total mass m₁ + m₂ = ${m1} + ${m2} (in g):`,
               promptI18n: {
                 ja: `ステップ 1：全体の質量 m₁ + m₂ = ${m1} + ${m2} [g] を求めなさい：`,
-                ko: `1단계: 전체 질량 m₁ + m₂ = ${m1} + ${m2}(g)를 구하시오:`,
+                ko: `1단계: 전체 질량 m₁ + m₂ = ${m1} + ${koP(`${m2}(g)`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari jumlah jisim m₁ + m₂ = ${m1} + ${m2} (dalam g):`,
               },
               hintZh: `${m1} + ${m2}`,
@@ -156,26 +157,13 @@ export function generateStemCore(
     case "phy_motion_speed": {
       if (dTier === "challenge") {
         // Multi-stage trip WITH rest stop (classic s-t graph trap: forgetting stop time!)
-        const cases = [
-          [60, 6, 5, 40, 8], // t1=10, rest=5, t2=5 => T=20s, D=100m => vAvg=5 m/s; noRestTrap=100/15=20/3
-          [80, 8, 4, 40, 10], // t1=10, rest=4, t2=4 => T=18? wait: 120/20: let's pick exact integers!
-          [60, 6, 4, 60, 10], // t1=10, rest=4, t2=6 => T=20s, D=120m => vAvg=6 m/s; noRestTrap=120/16=7.5
-          [90, 9, 5, 60, 6], // t1=10, rest=5, t2=10 => T=25s, D=150m => vAvg=6 m/s; noRestTrap=150/20=7.5
-          [80, 10, 4, 100, 12.5],
-        ] as const;
         const cleanCases = [
           [60, 6, 5, 40, 8], // t1=10, rest=5, t2=5 => T=20s, D=100m => vAvg=5, skipRest=6.67, meanV=7
           [60, 6, 4, 60, 10], // t1=10, rest=4, t2=6 => T=20s, D=120m => vAvg=6, skipRest=7.5, meanV=8
-          [90, 9, 5, 60, 6], // t1=10, rest=5, t2=10 => T=25s, D=150m => vAvg=6, skipRest=7.5, meanV=7.5? Wait 150/20=7.5 and (9+6)/2=7.5! Make t1 != t2:
-          [80, 8, 6, 60, 10], // t1=10, rest=6, t2=6 => T=22? Make T=20: rest=4 => D=140, T=20 => vAvg=7, skipRest=140/16=8.75, meanV=9!
-          [120, 10, 3, 60, 12], // t1=12, rest=3, t2=5 => T=20s, D=180m => vAvg=9, skipRest=180/17, meanV=11!
+          [80, 8, 4, 60, 10], // t1=10, rest=4, t2=6 => T=20s, D=140m => vAvg=7, skipRest=8.75, meanV=9
+          [120, 10, 3, 60, 12], // t1=12, rest=3, t2=5 => T=20s, D=180m => vAvg=9, skipRest=10.59, meanV=11
         ] as const;
-        const [d1, v1, tRest, d2, v2] = rng.pick([
-          cleanCases[0],
-          cleanCases[1],
-          cleanCases[3],
-          cleanCases[4],
-        ]);
+        const [d1, v1, tRest, d2, v2] = rng.pick(cleanCases);
         const t1 = d1 / v1;
         const t2 = d2 / v2;
         const dTotal = d1 + d2;
@@ -206,7 +194,7 @@ export function generateStemCore(
               promptEn: `Step 1: Find total elapsed time including the ${tRest} s stop (${t1} + ${tRest} + ${t2}):`,
               promptI18n: {
                 ja: `ステップ 1：停止時間 ${tRest} s を含めた全体の時間（${t1} + ${tRest} + ${t2}）を求めなさい：`,
-                ko: `1단계: 정지 시간 ${tRest} s를 포함한 전체 걸린 시간(${t1} + ${tRest} + ${t2})을 구하시오:`,
+                ko: `1단계: 정지 시간 ${tRest} s를 포함한 전체 걸린 시간${koP(`(${t1} + ${tRest} + ${t2})`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari jumlah masa termasuk berhenti ${tRest} s (${t1} + ${tRest} + ${t2}):`,
               },
               hintZh: `${t1} + ${tRest} + ${t2}`,
@@ -300,7 +288,7 @@ export function generateStemCore(
           distractors: [
             { text: `${arithTrap}`, misconceptionTag: "misc_avg_speed_mean" },
             { text: `${v1 + v2}` },
-            { text: `${vAvg + 1}` },
+            { text: `${2 * vAvg}` },
           ],
           misconceptionsByValue: { [`${arithTrap}`]: "misc_avg_speed_mean" },
         };
@@ -326,7 +314,7 @@ export function generateStemCore(
             ko: `질량 ${m} kg인 물체에 왼쪽으로 마찰력 f = ${f} N이 작용합니다. 오른쪽으로 a = ${a} m/s²의 가속도를 내려면 오른쪽으로 당기는 힘 F는 몇 N이어야 합니까?`,
             ms: `Sebuah blok ${m} kg mengalami daya geseran ke kiri f = ${f} N. Berapakah daya tarikan ke kanan F (dalam N) yang diperlukan untuk menghasilkan pecutan a = ${a} m/s² ke kanan?`,
           },
-          svgDiagram: svgForceDiagram(m, pullAns, f),
+          svgDiagram: svgForceDiagram(m, "?", f),
           answer: `${pullAns}`,
           unit: "N",
           explanationZh: `由牛顿第二定律 F - f = ma，得所需拉力 F = ma + f = ${m}×${a} + ${f} = ${pullAns} N（切勿漏加摩擦力只算 ma = ${ignoreFricTrap} N，或加减反号算成 ${subtractFricTrap} N）。`,
@@ -342,7 +330,7 @@ export function generateStemCore(
               promptEn: `Step 1: Find required net force F_net = ${m} × ${a} (in N):`,
               promptI18n: {
                 ja: `ステップ 1：必要な合力 F_net = ${m} × ${a} [N] を求めなさい：`,
-                ko: `1단계: 필요한 알짜힘 F_net = ${m} × ${a}(N)를 구하시오:`,
+                ko: `1단계: 필요한 알짜힘 F_net = ${m} × ${koP(`${a}(N)`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari daya paduan F_net = ${m} × ${a} (dalam N):`,
               },
               hintZh: `${m} × ${a}`,
@@ -372,8 +360,12 @@ export function generateStemCore(
       } else {
         const m = rng.int(3, 6);
         const a = rng.int(2, 5);
-        // Ensure pull/m !== m*a so distractors never collide!
-        const f = rng.pick([3, 5, 7, 9, 11]);
+        // Ensure pull/m !== m*a and (pull + f)/m !== m*a so distractors never collide!
+        const f = rng.pick(
+          [3, 5, 7, 9, 11].filter(
+            (v) => m * a + v !== m * m * a && m * a + 2 * v !== m * m * a
+          )
+        );
         const pull = m * a + f;
         const ignoreFricTrap = formatFrac(pull, m);
         const addFricTrap = formatFrac(pull + f, m);
@@ -401,7 +393,7 @@ export function generateStemCore(
               promptEn: `Compute net horizontal force F - f:`,
               promptI18n: {
                 ja: `水平方向の合力 F - f [N] を求めなさい：`,
-                ko: `수평 방향의 알짜힘 F - f(N)를 구하시오:`,
+                ko: `수평 방향의 알짜힘 F - ${koP("f(N)", "을", "를")} 구하시오:`,
                 ms: `Hitung daya paduan mengufuk F - f:`,
               },
               hintZh: `反向力相减`,
@@ -470,19 +462,19 @@ export function generateStemCore(
           },
           scaffolds: [
             {
-              promptZh: `串联电路中各处电流大小是否相等？（1 表示相等，0 表示不等）：`,
+              promptZh: `串联单回路中供电流流通的独立路径有几条？（填数字）`,
               promptEn: `In a single-loop series circuit, how many independent paths exist for charge to flow?`,
               promptI18n: {
                 ja: `1 本道の直列回路において、電流の通り道は何本ありますか？`,
                 ko: `직렬 회로에서 전류가 흐르는 통로는 몇 개입니까?`,
                 ms: `Dalam litar sesiri satu gelung, berapakah bilangan laluan arus?`,
               },
-              hintZh: `单回路只有 1 条通路`,
-              hintEn: `1 single loop`,
+              hintZh: `沿着导线从电源正极走到负极，观察途中是否有分岔支路`,
+              hintEn: `Trace along the wire from positive to negative terminal and check if it branches`,
               hintI18n: {
-                ja: `1 本道の単一ループです`,
-                ko: `단일 경로 1개뿐입니다`,
-                ms: `1 gelung tunggal sahaja`,
+                ja: `電源の正極から負極まで導線をたどり、枝分かれがあるか確認します`,
+                ko: `전원의 양극에서 음극까지 도선을 따라가며 갈림길이 있는지 확인합니다`,
+                ms: `Jejaki wayar dari terminal positif ke negatif dan semak sama ada terdapat cabang`,
               },
               expectedAnswer: `1`,
             },
@@ -528,19 +520,19 @@ export function generateStemCore(
           promptZh: `在串联电路中，定值电阻 R₁ = ${r1} Ω 与 R₂ = ${r2} Ω 串联接在恒压电源两端。若电压表测得 R₁ 两端电压 U₁ = ${u1} V，求电源总电压 U 是多少 V？`,
           promptEn: `Resistors R₁ = ${r1} Ω and R₂ = ${r2} Ω are connected in series. A voltmeter across R₁ reads U₁ = ${u1} V. Find the total source voltage U (in V):`,
           promptI18n: {
-            ja: `抵抗 R₁ = ${r1} Ω と R₂ = ${r2} Ω を直列につないだ回路で、R₁ にかかる電圧が U₁ = ${u1} V でした。電源全体の電圧 U [V] を求めなさい。`,
-            ko: `저항 R₁ = ${r1} Ω과 R₂ = ${r2} Ω을 직렬로 연결한 회로에서 R₁ 양단의 전압이 U₁ = ${u1} V일 때, 전원 전체 전압 U(단위: V)를 구하시오.`,
-            ms: `Perintang R₁ = ${r1} Ω dan R₂ = ${r2} Ω disambungkan secara sesiri. Voltmeter merentasi R₁ menunjukkan U₁ = ${u1} V. Cari jumlah voltan bekalan U (dalam V):`,
+            ja: `抵抗 R₁ = ${r1} Ω と R₂ = ${r2} Ω を直列につないだ回路で、R₁ にかかる電圧が V₁ = ${u1} V でした。電源全体の電圧 V [V] を求めなさい。`,
+            ko: `저항 R₁ = ${r1} Ω과 R₂ = ${r2} Ω을 직렬로 연결한 회로에서 R₁ 양단의 전압이 V₁ = ${u1} V일 때, 전원 전체 전압 V(단위: V)를 구하시오.`,
+            ms: `Perintang R₁ = ${r1} Ω dan R₂ = ${r2} Ω disambungkan secara sesiri. Voltmeter merentasi R₁ menunjukkan V₁ = ${u1} V. Cari jumlah voltan bekalan V (dalam V):`,
           },
-          svgDiagram: svgCircuit("series", `R₁=${r1}Ω`, `R₂=${r2}Ω`, `U=?`),
+          svgDiagram: svgCircuit("series", `R₁=${r1}Ω`, `R₂=${r2}Ω`, `? V`),
           answer: `${uTotal}`,
           unit: "V",
           explanationZh: `串联电路电流处处相等：I = U₁ / R₁ = ${u1} / ${r1} = ${curI} A；R₂ 两端电压 U₂ = I × R₂ = ${u2} V，故电源总电压 U = U₁ + U₂ = ${u1} + ${u2} = ${uTotal} V。`,
-          explanationEn: `Series current I = U₁/R₁ = ${curI} A. Then U₂ = I×R₂ = ${u2} V, so total voltage U = U₁ + U₂ = ${uTotal} V.`,
+          explanationEn: `Series current I = V₁/R₁ = ${curI} A. Then V₂ = I×R₂ = ${u2} V, so total voltage V = V₁ + V₂ = ${uTotal} V.`,
           explanationI18n: {
-            ja: `直列回路の電流は I = U₁/R₁ = ${curI} A で等しく、U₂ = I×R₂ = ${u2} V となるので、電源電圧は U = U₁ + U₂ = ${uTotal} V です。`,
-            ko: `직렬 회로의 전류는 I = U₁/R₁ = ${curI} A로 같고 U₂ = I×R₂ = ${u2} V이므로, 전체 전압은 U = U₁ + U₂ = ${uTotal} V입니다.`,
-            ms: `Arus sesiri I = U₁/R₁ = ${curI} A. Maka U₂ = I×R₂ = ${u2} V, dan jumlah voltan U = U₁ + U₂ = ${uTotal} V.`,
+            ja: `直列回路の電流は I = V₁/R₁ = ${curI} A で等しく、V₂ = I×R₂ = ${u2} V となるので、電源電圧は V = V₁ + V₂ = ${uTotal} V です。`,
+            ko: `직렬 회로의 전류는 I = V₁/R₁ = ${curI} A로 같고 V₂ = I×R₂ = ${u2} V이므로, 전체 전압은 V = V₁ + V₂ = ${uTotal} V입니다.`,
+            ms: `Arus sesiri I = V₁/R₁ = ${curI} A. Maka V₂ = I×R₂ = ${u2} V, dan jumlah voltan V = V₁ + V₂ = ${uTotal} V.`,
           },
           scaffolds: [
             {
@@ -559,8 +551,8 @@ export function generateStemCore(
               promptZh: `第二步：算 U = I × (R₁ + R₂) = ${curI} × ${r1 + r2} 求电源总电压（V）：`,
               promptEn: `Step 2: Multiply ${curI} A by total resistance (${r1} + ${r2}) Ω:`,
               promptI18n: {
-                ja: `ステップ 2：${curI} A に全体の抵抗 (${r1} + ${r2}) Ω をかけて U [V] を求めなさい：`,
-                ko: `2단계: ${curI} A에 전체 저항 (${r1} + ${r2}) Ω을 곱해 U(V)를 구하시오:`,
+                ja: `ステップ 2：${curI} A に全体の抵抗 (${r1} + ${r2}) Ω をかけて V [V] を求めなさい：`,
+                ko: `2단계: ${curI} A에 전체 저항 (${r1} + ${r2}) Ω을 곱해 전압 V(V)를 구하시오:`,
                 ms: `Langkah 2: Darabkan ${curI} A dengan jumlah rintangan (${r1} + ${r2}) Ω:`,
               },
               hintZh: `${u1} + ${u2}`,
@@ -570,12 +562,12 @@ export function generateStemCore(
           ],
           distractors: [
             { text: `${u2}`, misconceptionTag: "misc_series_current_drop" },
-            { text: `${2 * u1}`, misconceptionTag: "misc_series_current_drop" },
+            { text: `${u2 === 2 * u1 ? u1 : 2 * u1}`, misconceptionTag: "misc_series_current_drop" },
             { text: `${r1 + r2}` },
           ],
           misconceptionsByValue: {
             [`${u2}`]: "misc_series_current_drop",
-            [`${2 * u1}`]: "misc_series_current_drop",
+            [`${u2 === 2 * u1 ? u1 : 2 * u1}`]: "misc_series_current_drop",
           },
         };
       } else {
@@ -600,11 +592,11 @@ export function generateStemCore(
           answer: `${i2}`,
           unit: "A",
           explanationZh: `并联干路电流等于各支路电流之和 I = I₁ + I₂，故 I₂ = ${iTotal} - ${i1} = ${i2} A（同时满足欧姆定律 I₂ = U / R₂ = ${uSource} / ${r2} = ${i2} A）。`,
-          explanationEn: `By Kirchhoff's current law I = I₁ + I₂, so I₂ = ${iTotal} - ${i1} = ${i2} A (consistent with U/R₂ = ${uSource}/${r2} = ${i2} A).`,
+          explanationEn: `By Kirchhoff's current law I = I₁ + I₂, so I₂ = ${iTotal} - ${i1} = ${i2} A (consistent with V/R₂ = ${uSource}/${r2} = ${i2} A).`,
           explanationI18n: {
-            ja: `並列回路では全体の電流は各枝の電流の和 I = I₁ + I₂ となるので、I₂ = ${iTotal} - ${i1} = ${i2} A です（U/R₂ = ${uSource}/${r2} = ${i2} A とも一致します）。`,
-            ko: `병렬 회로에서 전체 전류는 각 갈래 전류의 합 I = I₁ + I₂이므로 I₂ = ${iTotal} - ${i1} = ${i2} A입니다 (U/R₂ = ${uSource}/${r2} = ${i2} A와도 일치합니다).`,
-            ms: `Mengikut hukum arus litar selari I = I₁ + I₂, maka I₂ = ${iTotal} - ${i1} = ${i2} A (selaras dengan U/R₂ = ${uSource}/${r2} = ${i2} A).`,
+            ja: `並列回路では全体の電流は各枝の電流の和 I = I₁ + I₂ となるので、I₂ = ${iTotal} - ${i1} = ${i2} A です（V/R₂ = ${uSource}/${r2} = ${i2} A とも一致します）。`,
+            ko: `병렬 회로에서 전체 전류는 각 갈래 전류의 합 I = I₁ + I₂이므로 I₂ = ${iTotal} - ${i1} = ${i2} A입니다 (V/R₂ = ${uSource}/${r2} = ${i2} A와도 일치합니다).`,
+            ms: `Mengikut hukum arus litar selari I = I₁ + I₂, maka I₂ = ${iTotal} - ${i1} = ${i2} A (selaras dengan V/R₂ = ${uSource}/${r2} = ${i2} A).`,
           },
           scaffolds: [
             {
@@ -682,7 +674,7 @@ export function generateStemCore(
           explanationI18n: {
             ja: `並列の合成抵抗は R = (${r1}×${r2})/(${r1}+${r2}) = ${rEq} Ω なので、オームの法則より全体の電流 I = ${u}/${rEq} = ${iTotal} A です。`,
             ko: `병렬 합성저항은 R = (${r1}×${r2})/(${r1}+${r2}) = ${rEq} Ω이고, 옴의 법칙에 의해 전체 전류 I = ${u}/${rEq} = ${iTotal} A입니다.`,
-            ms: `Rintangan setara selari R = (${r1}×${r2})/(${r1}+${r2}) = ${rEq} Ω; jumlah arus I = ${u}/${rEq} = ${iTotal} A.`,
+            ms: `Rintangan berkesan selari R = (${r1}×${r2})/(${r1}+${r2}) = ${rEq} Ω; jumlah arus I = ${u}/${rEq} = ${iTotal} A.`,
           },
           scaffolds: [
             {
@@ -691,7 +683,7 @@ export function generateStemCore(
               promptI18n: {
                 ja: `まず並列の合成抵抗 R [Ω] を求めなさい：`,
                 ko: `먼저 병렬 합성저항 R(Ω)을 구하시오:`,
-                ms: `Mula-mula cari rintangan setara selari R (Ω):`,
+                ms: `Mula-mula cari rintangan berkesan selari R (Ω):`,
               },
               hintZh: `R = (${r1}×${r2}) ÷ (${r1}+${r2})`,
               hintEn: `Product over sum`,
@@ -710,8 +702,13 @@ export function generateStemCore(
                 ko: `이제 I = ${u} / ${rEq}(A)의 값을 계산하시오:`,
                 ms: `Sekarang hitung I = ${u} / ${rEq} (dalam A):`,
               },
-              hintZh: `U ÷ R`,
-              hintEn: `U / R`,
+              hintZh: `电压 U ÷ 总电阻 R`,
+              hintEn: `Voltage V / resistance R`,
+              hintI18n: {
+                ja: `電圧 V ÷ 合成抵抗 R`,
+                ko: `전압 V ÷ 합성저항 R`,
+                ms: `Voltan V ÷ rintangan berkesan R`,
+              },
               expectedAnswer: `${iTotal}`,
             },
           ],
@@ -723,31 +720,30 @@ export function generateStemCore(
           misconceptionsByValue: { [formatFrac(u, r1 + r2)]: "misc_ohm_parallel_add" },
         };
       } else {
-        // Initialize slider AWAY from r2 so the widget does not display the final answer out-of-the-box!
-        const neutralInitR2 = r2 === r1 ? r1 + 6 : r1;
+        // Use a distinct sandbox reference resistor (never equal to stem r1 or r2) so dragging never displays the exact stem answer!
+        const sandboxR1 = r1 === 12 || r2 === 12 ? 9 : 12;
         core = {
           promptZh: `如图将电阻 R₁ = ${r1} Ω 与 R₂ = ${r2} Ω 并联接入 ${u} V 电路，求它们的并联等效总电阻 R（单位 Ω）：`,
           promptEn: `Two resistors R₁ = ${r1} Ω and R₂ = ${r2} Ω are connected in parallel across a ${u} V source. Find their equivalent resistance R (in Ω):`,
           promptI18n: {
-            ja: `図のように、2 つの抵抗 R₁ = ${r1} Ω と R₂ = ${r2} Ω を並列につなぎました。合成抵抗 R [Ω] を求めなさい。`,
-            ko: `그림과 같이 두 저항 R₁ = ${r1} Ω과 R₂ = ${r2} Ω을 병렬로 연결했습니다. 합성저항 R(단위: Ω)을 구하시오.`,
-            ms: `Dua perintang R₁ = ${r1} Ω dan R₂ = ${r2} Ω disambungkan secara selari. Cari rintangan setaranya R (dalam Ω):`,
+            ja: `図のように、2 つの抵抗 R₁ = ${r1} Ω と R₂ = ${r2} Ω を並列につなぎ、${u} V の電源に接続しました。合成抵抗 R [Ω] を求めなさい。`,
+            ko: `그림과 같이 두 저항 R₁ = ${r1} Ω과 R₂ = ${r2} Ω을 병렬로 연결하여 ${u} V 전원에 연결했습니다. 합성저항 R(단위: Ω)을 구하시오.`,
+            ms: `Dua perintang R₁ = ${r1} Ω dan R₂ = ${r2} Ω disambungkan secara selari merentasi bekalan kuasa ${u} V. Cari rintangan berkesannya R (dalam Ω):`,
           },
-          latexFormula: `\\frac{1}{R_{\\text{eq}}} = \\frac{1}{R_1} + \\frac{1}{R_2} = \\frac{1}{${r1}} + \\frac{1}{${r2}}`,
           svgDiagram: svgCircuit("parallel", `R₁=${r1}Ω`, `R₂=${r2}Ω`, `${u}V`),
           interactiveWidget: {
             kind: "ohm_parallel_lab",
             min: 2,
             max: 36,
             step: 1,
-            initialValue: neutralInitR2,
-            fixedParamA: r1,
-            captionZh: `固定 R₁=${r1}Ω，拖动滑块探索并联总电阻与支路电阻的关系（注意总电阻恒小于最小支路电阻）`,
-            captionEn: `With R₁=${r1}Ω fixed, explore how parallel equivalent resistance behaves as R₂ varies`,
+            initialValue: 18,
+            fixedParamA: sandboxR1,
+            captionZh: `概念沙盒（以参考电阻 R_ref=${sandboxR1}Ω 为例）：拖动滑块观察并联总电阻恒小于任一支路电阻的规律`,
+            captionEn: `Concept sandbox (using reference resistor R_ref=${sandboxR1}Ω): drag R₂ to observe how parallel resistance stays smaller than either branch`,
             captionI18n: {
-              ja: `R₁=${r1}Ω を固定して R₂ を変化させ、並列の合成抵抗の性質を観察してみましょう`,
-              ko: `R₁=${r1}Ω을 고정하고 R₂를 조절하며 병렬 합성저항의 변화를 관찰해 보세요`,
-              ms: `Dengan R₁=${r1}Ω ditetapkan, terokai bagaimana rintangan setara berubah apabila R₂ dilaraskan`,
+              ja: `概念サンドボックス（参考抵抗 R_ref=${sandboxR1}Ω）：スライダーを動かして、並列の合成抵抗が各枝の抵抗より常に小さくなる性質を確認しましょう`,
+              ko: `개념 실험실(참고용 기준 저항 R_ref=${sandboxR1}Ω): 슬라이더를 움직여 병렬 합성저항이 각 갈래 저항보다 항상 작아지는 원리를 관찰해 보세요`,
+              ms: `Kotak pasir konsep (perintang rujukan R_ref=${sandboxR1}Ω): laraskan R₂ untuk memerhatikan bagaimana rintangan berkesan sentiasa lebih kecil daripada setiap cabang`,
             },
             bindToAnswer: false,
           },
@@ -856,7 +852,7 @@ export function generateStemCore(
           distractors: [
             { text: `${noSqrtTrap}`, misconceptionTag: "misc_ke_linear_v" },
             { text: `${forgetTwoTrap}`, misconceptionTag: "misc_triangle_forget_half" },
-            { text: `${2 * v}` },
+            { text: `${forgetTwoTrap === 2 * v ? 2 * v + 2 : 2 * v}` },
           ],
           misconceptionsByValue: { [`${noSqrtTrap}`]: "misc_ke_linear_v" },
         };
@@ -879,7 +875,7 @@ export function generateStemCore(
           explanationEn: `E_k = ½mv² = 0.5 × ${m} × ${v}² = ${ek} J.`,
           explanationI18n: {
             ja: `運動エネルギーの式より E_k = ½mv² = 0.5 × ${m} × ${v}² = ${ek} J です（速さを 2 乗し忘れると ${linearTrap} J と誤ってしまいます）。`,
-            ko: `운동 에너지 공식에 의해 E_k = ½mv² = 0.5 × ${m} × ${v}² = ${ek} J입니다 (속력을 제곱하지 않으면 ${linearTrap} J로 잘못 계산하게 됩니다).`,
+            ko: `운동 에너지 공식에 의해 E_k = ½mv² = 0.5 × ${m} × ${v}² = ${ek} J입니다 (속력을 제곱하지 않으면 ${koRo(`${linearTrap} J`)} 잘못 계산하게 됩니다).`,
             ms: `Menggunakan rumus tenaga kinetik, E_k = ½mv² = 0.5 × ${m} × ${v}² = ${ek} J.`,
           },
           scaffolds: [
@@ -1023,7 +1019,7 @@ export function generateStemCore(
               promptEn: `Sum the reacting masses ${h2Mass} + ${o2Mass} (in g):`,
               promptI18n: {
                 ja: `反応した H₂ と O₂ の質量の和 ${h2Mass} + ${o2Mass} [g] を求めなさい：`,
-                ko: `반응한 H₂와 O₂의 질량 합 ${h2Mass} + ${o2Mass}(g)를 구하시오:`,
+                ko: `반응한 H₂와 O₂의 질량 합 ${h2Mass} + ${koP(`${o2Mass}(g)`, "을", "를")} 구하시오:`,
                 ms: `Jumlahkan jisim yang bertindak balas ${h2Mass} + ${o2Mass} (dalam g):`,
               },
               hintZh: `质量守恒定律`,
@@ -1063,7 +1059,7 @@ export function generateStemCore(
           promptEn: `In a Mendelian cross Aa × Aa yielding ${totalOffspring} F₂ offspring plants, how many plants are theoretically expected to have the ${targetEn} genotype?`,
           promptI18n: {
             ja: `メンデルの交配実験 Aa × Aa によって得られた子（F₂）が合計 ${totalOffspring} 個体あるとき、理論上、遺伝子型が${targetJa}となる個体はおよそ何個体ですか。`,
-            ko: `멘델의 교배 실험 Aa × Aa를 통해 얻은 자손(F₂)이 총 ${totalOffspring}개체일 때, 이론적으로 유전자형이 ${targetKo}인 개체는 약 몇 개체입니까?`,
+            ko: `멘델의 교배 실험 Aa × Aa를 통해 얻은 자손(F₂)가 총 ${totalOffspring}개체일 때, 이론적으로 유전자형이 ${targetKo}인 개체는 약 몇 개체입니까?`,
             ms: `Dalam kacukan Mendel Aa × Aa yang menghasilkan ${totalOffspring} pokok anak F₂, berapakah bilangan pokok yang dijangka mempunyai genotip ${targetMs} secara teori?`,
           },
           answer: `${expectedCount}`,
@@ -1097,7 +1093,7 @@ export function generateStemCore(
               promptEn: `Step 2: Multiply ${totalOffspring} by ${askHetero ? "1/2" : "1/4"}:`,
               promptI18n: {
                 ja: `ステップ 2：全体の個体数 ${totalOffspring} に ${askHetero ? "1/2" : "1/4"} をかけなさい：`,
-                ko: `2단계: 전체 개체 수 ${totalOffspring}에 ${askHetero ? "1/2" : "1/4"}을 곱하시오:`,
+                ko: `2단계: 전체 개체 수 ${totalOffspring}에 ${koP(askHetero ? "1/2" : "1/4", "을", "를")} 곱하시오:`,
                 ms: `Langkah 2: Darabkan ${totalOffspring} dengan ${askHetero ? "1/2" : "1/4"}:`,
               },
               hintZh: `${totalOffspring} ÷ ${askHetero ? 2 : 4}`,
@@ -1116,7 +1112,7 @@ export function generateStemCore(
         const mode = rng.pick(["hetero_hetero_rec", "hetero_hetero_dom", "test_cross"] as const);
         if (mode === "test_cross") {
           core = {
-            promptZh: `在孟德尔豌豆杂交实验中，高茎杂合子（Aa）与矮茎隐性纯合子（aa）测交，子代出现矮茎（aa）的概率是多少（填百分数如 50%）？`,
+            promptZh: `在孟德尔豌豆杂交实验中，高茎杂合子（Aa）与矮茎隐性纯合子（aa）测交，子代出现矮茎（aa）的概率是多少（填百分数，如 12.5%）？`,
             promptEn: `In a Mendelian test cross Aa × aa, what percentage of offspring are expected to be homozygous recessive (aa)?`,
             promptI18n: {
               ja: `メンデルの検定交雑 Aa × aa において、子のうち潜性ホモ接合体（aa）となるものは何 % と予想されますか。`,
@@ -1141,8 +1137,13 @@ export function generateStemCore(
                   ko: `어버이 Aa가 대립유전자 a를 물려줄 확률은 분수로 얼마입니까?`,
                   ms: `Kebarangkalian induk Aa menyumbang alel 'a':`,
                 },
-                hintZh: `一半配子为 a`,
-                hintEn: `1/2`,
+                hintZh: `等位基因 A 与 a 等比例分离，在 2 种配子中占 1 种`,
+                hintEn: `Alleles A and a segregate equally into 2 gamete types`,
+                hintI18n: {
+                  ja: `対立遺伝子 A と a は等しい割合で 2 種類の配偶子に分かれます`,
+                  ko: `대립유전자 A와 a는 같은 비율로 2종류의 생식세포로 분리됩니다`,
+                  ms: `Alel A dan a berpisah sama rata kepada 2 jenis gamet`,
+                },
                 expectedAnswer: `1/2`,
               },
               {
@@ -1150,7 +1151,7 @@ export function generateStemCore(
                 promptEn: `Express 1/2 as a percentage:`,
                 promptI18n: {
                   ja: `1/2 を百分率（%）で表しなさい：`,
-                  ko: `1/2을 백분율(%)로 나타내시오:`,
+                  ko: `${koP("1/2", "을", "를")} 백분율(%)로 나타내시오:`,
                   ms: `Nyatakan 1/2 dalam bentuk peratusan:`,
                 },
                 hintZh: `乘以 100%`,
@@ -1172,11 +1173,11 @@ export function generateStemCore(
           };
         } else if (mode === "hetero_hetero_dom") {
           core = {
-            promptZh: `两株杂合高茎豌豆（Aa × Aa）自交，子代展现显性高茎性状（AA 或 Aa）的概率是多少（填百分数如 75%）？`,
+            promptZh: `两株杂合高茎豌豆（Aa × Aa）自交，子代展现显性高茎性状（AA 或 Aa）的概率是多少（填百分数，如 12.5%）？`,
             promptEn: `In a monohybrid cross Aa × Aa, what percentage of offspring display the dominant phenotype (AA or Aa)?`,
             promptI18n: {
               ja: `一遺伝子雑種の交配 Aa × Aa で、子のうち顕性の表現型（AA または Aa）を示すものは何 % ですか。`,
-              ko: `단성 잡종 교배 Aa × Aa에서 자손 중 우성 표현형(AA 또는 Aa)을 나타내는 비율은 몇 %입니까?`,
+              ko: `단성 잡종 교배 Aa × Aa에서 자손 중 우성 표현형(AA 또는 Aa)를 나타내는 비율은 몇 %입니까?`,
               ms: `Dalam kacukan monohibrid Aa × Aa, berapakah peratusan anak yang menunjukkan fenotip dominan (AA atau Aa)?`,
             },
             answer: `75%`,
@@ -1207,7 +1208,7 @@ export function generateStemCore(
                 promptEn: `Convert 3/4 to a percentage:`,
                 promptI18n: {
                   ja: `3/4 を百分率（%）で表しなさい：`,
-                  ko: `3/4을 백분율(%)로 나타내시오:`,
+                  ko: `${koP("3/4", "을", "를")} 백분율(%)로 나타내시오:`,
                   ms: `Tukarkan 3/4 kepada peratusan:`,
                 },
                 hintZh: `乘以 100%`,
@@ -1243,7 +1244,7 @@ export function generateStemCore(
             explanationI18n: {
               ja: `出産はそれぞれ独立な事象です。パネットの方形（交配表）より、Aa × Aa から aa が生まれる確率は毎回 1/4 = 25% で変わりません。`,
               ko: `각각의 출산은 서로 독립적인 사건입니다. 퍼넷 사각형에 의해 Aa × Aa에서 aa가 나올 확률은 매번 1/4 = 25%입니다.`,
-              ms: `Setiap kelahiran ialah peristiwa tak bersandar! Aa × Aa sentiasa mempunyai peluang 1/4 = 25% untuk menghasilkan aa.`,
+              ms: `Setiap kelahiran ialah peristiwa tak bersandar! Aa × Aa sentiasa mempunyai kebarangkalian 1/4 = 25% untuk menghasilkan aa.`,
             },
             scaffolds: [
               {
@@ -1531,6 +1532,7 @@ export function generateStemCore(
           },
           answer: sc.ans,
           answerEn: sc.ans,
+          acceptedEquivalents: sc.isObj ? ["that"] : undefined,
           explanationZh: sc.isObj
             ? `虽然先行词 "${sc.noun}" 表示地点，但代入从句 "${sc.verbPhrase}" 后充当及物动词的直接宾语，不能用关系副词，故填关系代词 which！`
             : `从句 "${sc.verbPhrase}" 主谓宾结构完整，先行词 "${sc.noun}" 在从句中作地点状语（in the ${sc.noun}），故填关系副词 where！`,
@@ -1567,12 +1569,12 @@ export function generateStemCore(
               expectedAnswer: sc.isObj ? `no` : `yes`,
             },
             {
-              promptZh: `第二步：无需介词（缺宾语）选指物关系代词，需要介词（缺地点状语）选关系副词——写出答案词：`,
-              promptEn: `Step 2: Choose the relative pronoun (if direct object) or relative adverb (if place modifier):`,
+              promptZh: `第二步：无需介词（缺宾语）选 which，需要介词（缺地点状语）选 where——写出答案词（在 which 与 where 中选择）：`,
+              promptEn: `Step 2: Choose the relative pronoun or adverb (choose between which and where):`,
               promptI18n: {
-                ja: `ステップ 2：目的語なら関係代名詞、場所の修飾語なら関係副詞を選びなさい：`,
-                ko: `2단계: 목적어 역할이면 관계대명사, 장소 부사어 역할이면 관계부사를 고르시오:`,
-                ms: `Langkah 2: Pilih kata ganti nama relatif (jika objek) atau kata keterangan relatif tempat:`,
+                ja: `ステップ 2：目的語なら関係代名詞、場所の修飾語なら関係副詞を選びなさい（which と where から選択）：`,
+                ko: `2단계: 목적어 역할이면 관계대명사, 장소 부사어 역할이면 관계부사를 고르시오(which와 where 중 선택):`,
+                ms: `Langkah 2: Pilih kata ganti nama relatif atau kata keterangan tempat (pilih antara which dan where):`,
               },
               hintZh: `根据上一步是否需要介词判断`,
               hintEn: `Match grammatical role`,
@@ -1626,7 +1628,7 @@ export function generateStemCore(
           explanationEn: `Bitwise AND outputs 1 only where BOTH bits are 1: (${binA})₂ AND (${binB})₂ = (${andBin})₂ = ${andDec} in base 10 (bitwise OR would give ${orTrap}).`,
           explanationI18n: {
             ja: `AND 演算は両方とも 1 の桁だけが 1 になるので (${andBin})₂ となり、十進数に直すと ${andDec} です（OR の ${orTrap} と混同しないこと）。`,
-            ko: `AND 연산은 두 비트가 모두 1일 때만 1이 되므로 (${andBin})₂이고, 이를 십진수로 변환하면 ${andDec}입니다 (OR 연산 결과인 ${orTrap}와 혼동 주의).`,
+            ko: `AND 연산은 두 비트가 모두 1일 때만 1이 되므로 (${andBin})₂이고, 이를 십진수로 변환하면 ${andDec}입니다 (OR 연산 결과인 ${koP(orTrap, "과", "와")} 혼동 주의).`,
             ms: `Operasi AND menghasilkan 1 hanya apabila kedua-dua bit ialah 1: (${andBin})₂ = ${andDec} dalam asas 10 (bukan OR = ${orTrap}).`,
           },
           scaffolds: [
@@ -1635,7 +1637,7 @@ export function generateStemCore(
               promptEn: `Step 1: Write the 4-bit binary result of ${binA} AND ${binB}:`,
               promptI18n: {
                 ja: `ステップ 1：${binA} と ${binB} の各桁の AND をとり、4 桁の二進数で書きなさい：`,
-                ko: `1단계: ${binA}과 ${binB}의 각 자리에 AND 연산을 적용한 4자리 이진수를 쓰시오:`,
+                ko: `1단계: ${koP(binA, "과", "와")} ${binB}의 각 자리에 AND 연산을 적용한 4자리 이진수를 쓰시오:`,
                 ms: `Langkah 1: Tulis hasil perduaan 4-bit bagi ${binA} AND ${binB}:`,
               },
               hintZh: `1&1=1，其余为 0`,
@@ -1692,7 +1694,7 @@ export function generateStemCore(
           explanationEn: `Expanding powers of 2 from right to left starting at 2⁰ = 1 gives (${bin})₂ = ${dec}.`,
           explanationI18n: {
             ja: `右端の桁（2⁰ = 1）から左へ順に 2 の累乗の重みをかけてたすと、(${bin})₂ = ${dec} です（右端を 2¹ = 2 とすると ${shiftTrap} と誤ってしまいます）。`,
-            ko: `가장 오른쪽 자리(2⁰ = 1)부터 왼쪽으로 2의 거듭제곱 자릿값을 곱해 더하면 (${bin})₂ = ${dec}입니다 (가장 오른쪽을 2¹ = 2로 잡으면 ${shiftTrap}로 잘못 계산됩니다).`,
+            ko: `가장 오른쪽 자리(2⁰ = 1)부터 왼쪽으로 2의 거듭제곱 자릿값을 곱해 더하면 (${bin})₂ = ${dec}입니다 (가장 오른쪽을 2¹ = 2로 잡으면 ${koRo(shiftTrap)} 잘못 계산됩니다).`,
             ms: `Kembangkan kuasa 2 dari kanan ke kiri bermula dengan 2⁰ = 1 untuk mendapat (${bin})₂ = ${dec}.`,
           },
           scaffolds: [
@@ -1704,8 +1706,13 @@ export function generateStemCore(
                 ko: `가장 오른쪽 비트(2⁰)의 자릿값은 얼마입니까?`,
                 ms: `Apakah nilai tempat bagi bit paling kanan (2⁰)?`,
               },
-              hintZh: `任何非零数的 0 次方`,
-              hintEn: `2⁰ = 1`,
+              hintZh: `回想任何非零数的零次幂法则（a⁰）`,
+              hintEn: `Recall the zero-exponent rule for any nonzero base (a⁰)`,
+              hintI18n: {
+                ja: `0 でない数の 0 乗（a⁰）のきまりを思い出しましょう`,
+                ko: `0이 아닌 수의 0제곱(a⁰) 법칙을 떠올려 보세요`,
+                ms: `Ingat semula hukum indeks sifar bagi asas bukan sifar (a⁰)`,
+              },
               expectedAnswer: `1`,
             },
             {
@@ -1755,7 +1762,7 @@ export function generateStemCore(
         const hourB = isEastward ? hourA + diffHrs : hourA - diffHrs;
         const wrongDirTrap = isEastward ? hourA - diffHrs : hourA + diffHrs;
         core = {
-          promptZh: `【经度与区时推算】地球每转过 15° 经度地方时相差 1 小时（东加西减）。当 ${lonA}°E 所在时区的区时为当日 ${hourA}:00 时，同一时刻 ${lonB}°E 所在时区的区时是当日几点整（只填 0–23 的小时整数，如 14）？`,
+          promptZh: `【经度与区时推算】地球每转过 15° 经度地方时相差 1 小时（东加西减）。当 ${lonA}°E 所在时区的区时为当日 ${hourA}:00 时，同一时刻 ${lonB}°E 所在时区的区时是当日几点整（只填 0–23 的小时整数，如 8）？`,
           promptEn: `[Timezones & Longitude] Every 15° of longitude corresponds to a 1-hour time difference (east is ahead, west is behind). When it is ${hourA}:00 on the same day at ${lonA}°E, what hour (0–23 integer) is it at ${lonB}°E?`,
           promptI18n: {
             ja: `【経度と時差】経度 15° ごとに 1 時間の時差が生じます（東ほど時刻が進みます）。東経 ${lonA}°（${lonA}°E）が当日 ${hourA}:00 のとき、東経 ${lonB}°（${lonB}°E）は当日何時ですか（0〜23 の整数のみ入力）。`,
@@ -1763,6 +1770,7 @@ export function generateStemCore(
             ms: `[Zon Masa & Longitud] Setiap 15° longitud bersamaan perbezaan masa 1 jam (timur lebih cepat, barat lebih lewat). Apabila waktu di ${lonA}°T ialah ${hourA}:00, pukul berapakah (integer jam 0–23) di ${lonB}°T pada hari yang sama?`,
           },
           answer: `${hourB}`,
+          acceptedEquivalents: [`${hourB}:00`, `${hourB}时`, `${hourB}時`],
           explanationZh: `两地经度差 Δλ = |${lonB}° - ${lonA}°| = ${diffDeg}°，时差 = ${diffDeg}° ÷ 15°/h = ${diffHrs} 小时；${lonB}°E 位于 ${lonA}°E 的${isEastward ? "东侧（东加）" : "西侧（西减）"}，故为 ${hourA} ${isEastward ? "+" : "-"} ${diffHrs} = ${hourB} 时。`,
           explanationEn: `Longitude difference = ${diffDeg}°, giving ${diffDeg}/15 = ${diffHrs} h difference. Since ${lonB}°E is ${isEastward ? "east (ahead)" : "west (behind)"} of ${lonA}°E, time = ${hourA} ${isEastward ? "+" : "-"} ${diffHrs} = ${hourB}:00.`,
           explanationI18n: {
@@ -1802,11 +1810,11 @@ export function generateStemCore(
             },
           ],
           distractors: [
-            { text: `${wrongDirTrap}`, misconceptionTag: "misc_geo_cm_km_zeros" },
+            { text: `${wrongDirTrap}`, misconceptionTag: "misc_dist_neg_sign" },
             { text: `${diffHrs}` },
             { text: `${hourB + 1}` },
           ],
-          misconceptionsByValue: { [`${wrongDirTrap}`]: "misc_geo_cm_km_zeros" },
+          misconceptionsByValue: { [`${wrongDirTrap}`]: "misc_dist_neg_sign" },
         };
       } else {
         const mapCm = rng.int(3, 9);

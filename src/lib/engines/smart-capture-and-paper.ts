@@ -331,6 +331,39 @@ export interface SmartCaptureAnalysisResult {
   analysisSummaryZh: string;
 }
 
+function isChineseOnlyText(text: string): boolean {
+  return /[\u3400-\u9fff]/.test(text) && !/[\u3040-\u30ff\uac00-\ud7a3]/.test(text);
+}
+
+function remapReversedChoiceRefs(text: string): string {
+  if (!text) return text;
+  const mapKey = (k: string): string => {
+    const u = k.toUpperCase();
+    if (u === "A") return "D";
+    if (u === "B") return "C";
+    if (u === "C") return "B";
+    if (u === "D") return "A";
+    return k;
+  };
+
+  return text
+    .replace(
+      /(选项|選項|故选|故選|应选|應選|选|選|答案(?:为|為|是)?|正确答案(?:为|為|是)?|選択肢)(\s*)([ABCDabcd])(?![a-zA-Z])/g,
+      (_m, prefix: string, gap: string, key: string) =>
+        `${prefix}${gap}${mapKey(key)}`
+    )
+    .replace(
+      /(?<![a-zA-Z])([ABCD])(\s*)(选项|選項|项|項)/g,
+      (_m, key: string, gap: string, suffix: string) =>
+        `${mapKey(key)}${gap}${suffix}`
+    )
+    .replace(
+      /\b(Option|Choice|Answer(?:\s+is)?)(\s+)([ABCD])\b/gi,
+      (_m, prefix: string, gap: string, key: string) =>
+        `${prefix}${gap}${mapKey(key)}`
+    );
+}
+
 export function analyzeCapturedWrongQuestion(params: {
   sanitizedQuestionText: string;
   studentWrongAnswer?: string;
@@ -351,38 +384,40 @@ export function analyzeCapturedWrongQuestion(params: {
   const qLower = params.sanitizedQuestionText.toLowerCase();
 
   const scored = ALL_CANONICAL_TOPICS.map((topic) => {
-    let score = 0;
-    if (
-      params.preferredSubjectId &&
+    let textScore = 0;
+    const subjectPreferred =
+      Boolean(params.preferredSubjectId) &&
       params.preferredSubjectId !== "all" &&
-      topic.subjectId === params.preferredSubjectId
-    ) {
-      score += 4;
-    }
+      topic.subjectId === params.preferredSubjectId;
 
     // 1. Structural mathematical / scientific / grammar formula regex signatures
     const sigs = FORMULA_SIGNATURES_BY_TOPIC[topic.id] ?? [];
     for (const re of sigs) {
       if (re.test(params.sanitizedQuestionText)) {
-        score += 15;
+        textScore += 15;
       }
     }
 
-    // 2. Match canonical topic titles across all 6 locales (including auto-converted zh-TW)
+    // 2. Match canonical topic titles across all 6 locales (including auto-converted zh-TW for Chinese only)
     const titleVariants = [
       ...Object.values(topic.title),
-      toTraditionalChinese(topic.title["zh-CN"]),
+      isChineseOnlyText(topic.title["zh-CN"])
+        ? toTraditionalChinese(topic.title["zh-CN"])
+        : undefined,
     ];
     for (const val of titleVariants) {
-      if (val && qLower.includes(val.toLowerCase())) score += 12;
+      if (val && qLower.includes(val.toLowerCase())) textScore += 12;
     }
 
     // 3. Curated 6-locale domain signal lexicon
     const keywords = TOPIC_SIGNAL_LEXICON[topic.id] ?? [];
     for (const kw of keywords) {
-      const kwTw = toTraditionalChinese(kw);
-      if (qLower.includes(kw.toLowerCase()) || (kwTw !== kw && qLower.includes(kwTw.toLowerCase()))) {
-        score += 8;
+      const kwTw = isChineseOnlyText(kw) ? toTraditionalChinese(kw) : kw;
+      if (
+        qLower.includes(kw.toLowerCase()) ||
+        (kwTw !== kw && qLower.includes(kwTw.toLowerCase()))
+      ) {
+        textScore += 8;
       }
     }
 
@@ -403,7 +438,7 @@ export function analyzeCapturedWrongQuestion(params: {
     for (let i = 0; i < cjkPool.length - 1; i++) {
       const bi = cjkPool.slice(i, i + 2);
       if (/[\u3040-\u30ff\u3400-\u9fff]{2}/.test(bi) && qLower.includes(bi.toLowerCase())) {
-        score += 0.6;
+        textScore += 0.6;
       }
     }
 
@@ -415,7 +450,7 @@ export function analyzeCapturedWrongQuestion(params: {
     for (let i = 0; i < koPool.length - 1; i++) {
       const bi = koPool.slice(i, i + 2);
       if (/[\uac00-\ud7a3]{2}/.test(bi) && qLower.includes(bi)) {
-        score += 1.0;
+        textScore += 1.0;
       }
     }
 
@@ -433,21 +468,38 @@ export function analyzeCapturedWrongQuestion(params: {
       ),
     ];
     for (const w of latinWords) {
-      if (qLower.includes(w)) score += 1.4;
+      if (qLower.includes(w)) textScore += 1.4;
     }
 
     const align = ALL_REGIONAL_ALIGNMENTS.find(
       (a) => a.topicId === topic.id && a.regionCode === params.regionCode
     );
     if (align && qLower.includes(align.standardCode.toLowerCase())) {
-      score += 18;
+      textScore += 18;
     }
 
-    return { topic, align, score };
-  }).sort((a, b) => b.score - a.score);
+    // Only apply preferred-subject score boost when actual text overlap exists; otherwise use as tie-breaker!
+    const score = textScore > 0 && subjectPreferred ? textScore + 4 : textScore;
+
+    return { topic, align, score, subjectPreferred };
+  }).sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.subjectPreferred !== b.subjectPreferred) return a.subjectPreferred ? -1 : 1;
+    return 0;
+  });
 
   const top3 = scored.slice(0, 3).map((entry, idx) => {
-    const rawConf = Math.min(0.98, Math.max(0.56, 0.72 + entry.score * 0.012 - idx * 0.11));
+    let rawConf: number;
+    if (entry.score <= 0) {
+      rawConf = Math.max(0.1, 0.2 - idx * 0.04);
+    } else if (entry.score < 6) {
+      rawConf = Math.min(0.45, Math.max(0.2, 0.21 + (entry.score / 6) * 0.24 - idx * 0.06));
+    } else {
+      rawConf = Math.min(
+        0.98,
+        Math.max(0.5, 0.56 + Math.min(0.42, (entry.score - 6) * 0.015) - idx * 0.09)
+      );
+    }
     const locAln = localizeAlignment(entry.align, entry.topic, regMeta, locale);
     const titleLoc = localizeText(entry.topic.title, locale, false);
     return {
@@ -522,19 +574,6 @@ export function analyzeCapturedWrongQuestion(params: {
     });
   }
 
-  const firstMisc = primaryTopic.microLesson.misconceptions[0] ?? {
-    tag: "misc_general_careless",
-    label: { "zh-CN": "概念边界偏移", en: "Boundary slip" },
-    wrongPattern: { "zh-CN": "关键概念边界或符号变形失误", en: "Conceptual boundary slip" },
-    remediationTip: {
-      "zh-CN": "回溯上游先修微课并完成 3 道同构孪生变式清零。",
-      en: "Review micro-lesson and solve 3 twin variants.",
-    },
-  };
-
-  const miscLabelLoc = localizeText(firstMisc.wrongPattern, locale, false);
-  const miscTipLoc = localizeText(firstMisc.remediationTip, locale, false);
-
   const baseSeed = params.seed ?? `capture_${Date.now()}`;
   const canonicalSnapshot = generateQuestion({
     topicId: primaryTopic.id,
@@ -544,19 +583,131 @@ export function analyzeCapturedWrongQuestion(params: {
     variantIndex: 0,
   });
 
+  // Match studentWrongAnswer & question stem against topic misconceptions before defaulting to [0]
+  const miscCandidates = primaryTopic.microLesson.misconceptions;
+  let chosenMisc = miscCandidates[0];
+  if (miscCandidates.length > 1) {
+    const wrongAnsLower = (params.studentWrongAnswer ?? "").trim().toLowerCase();
+    const matchedTagFromByVal =
+      wrongAnsLower && canonicalSnapshot.misconceptionsByValue
+        ? Object.entries(canonicalSnapshot.misconceptionsByValue).find(
+            ([val]) => val.trim().toLowerCase() === wrongAnsLower
+          )?.[1]
+        : undefined;
+    const matchedTagFromChoice =
+      wrongAnsLower && canonicalSnapshot.choices
+        ? canonicalSnapshot.choices.find(
+            (ch) =>
+              ch.key.toLowerCase() === wrongAnsLower ||
+              ch.text.trim().toLowerCase() === wrongAnsLower ||
+              ch.textEn?.trim().toLowerCase() === wrongAnsLower
+          )?.misconceptionTag
+        : undefined;
+    const matchedTagFromInstance = matchedTagFromByVal ?? matchedTagFromChoice;
+
+    let bestScore = 0;
+    for (const m of miscCandidates) {
+      let mScore = 0;
+      if (matchedTagFromInstance && m.tag === matchedTagFromInstance) {
+        mScore += 30;
+      }
+      const corpusParts = [
+        m.tag,
+        ...Object.values(m.label),
+        ...Object.values(m.wrongPattern),
+        ...Object.values(m.remediationTip),
+        toTraditionalChinese(m.label["zh-CN"]),
+        toTraditionalChinese(m.wrongPattern["zh-CN"]),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      if (wrongAnsLower) {
+        if (corpusParts.includes(wrongAnsLower)) {
+          mScore += 18;
+        }
+        const wrongTokens = wrongAnsLower
+          .split(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3+-]+/)
+          .filter((t) => t.length >= 2);
+        for (const wt of wrongTokens) {
+          if (corpusParts.includes(wt)) mScore += 6;
+        }
+        if (
+          /^[+-]/.test(wrongAnsLower) &&
+          /sign|符号|符號|变号|變號|부호|符号ミス|tanda/.test(corpusParts)
+        ) {
+          mScore += 4;
+        }
+        if (
+          wrongAnsLower.includes("/") &&
+          /simplif|reduce|约分|約分|기약|permudah/.test(corpusParts)
+        ) {
+          mScore += 4;
+        }
+      }
+
+      for (const kw of corpusParts.split(/[^a-z0-9]+/).filter((w) => w.length >= 4)) {
+        if (qLower.includes(kw)) mScore += 1.5;
+      }
+      for (let i = 0; i < corpusParts.length - 1; i++) {
+        const bi = corpusParts.slice(i, i + 2);
+        if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]{2}/.test(bi) && qLower.includes(bi)) {
+          mScore += 1.0;
+        }
+      }
+
+      if (mScore > bestScore) {
+        bestScore = mScore;
+        chosenMisc = m;
+      }
+    }
+  }
+
+  const activeMisc = chosenMisc ?? {
+    tag: "misc_general_careless",
+    label: { "zh-CN": "概念边界偏移", en: "Boundary slip" },
+    wrongPattern: { "zh-CN": "关键概念边界或符号变形失误", en: "Conceptual boundary slip" },
+    remediationTip: {
+      "zh-CN": "回溯上游先修微课并完成 3 道同构孪生变式清零。",
+      en: "Review micro-lesson and solve 3 twin variants.",
+    },
+  };
+
+  const miscLabelLoc = localizeText(activeMisc.wrongPattern, locale, false);
+  const miscTipLoc = localizeText(activeMisc.remediationTip, locale, false);
+
+  // Decouple archived raw user stem (reference-only archive) from the active calibrated remediation item (whose `answer` is graded),
+  // only apply `toTraditionalChinese` to Chinese text, and populate `promptI18n` across ja/ko/ms (including `promptI18n[locale]`)!
   const trimmedUserStem = params.sanitizedQuestionText.trim();
-  const hasCjkInUserStem = /[\u3400-\u9FFF]/.test(trimmedUserStem);
+  const stemForZhTw = isChineseOnlyText(trimmedUserStem)
+    ? toTraditionalChinese(trimmedUserStem)
+    : trimmedUserStem;
+  const baseSnapshotZhTw =
+    canonicalSnapshot.promptZhTw ??
+    (isChineseOnlyText(canonicalSnapshot.promptZh)
+      ? toTraditionalChinese(canonicalSnapshot.promptZh)
+      : canonicalSnapshot.promptZh);
+
   const snapshotToSave: GeneratedQuestionInstance =
     trimmedUserStem.length >= 8
       ? {
           ...canonicalSnapshot,
-          promptZh: `【录题原题归档】${trimmedUserStem}\n\n（系统同构标定母题参考：${canonicalSnapshot.promptZh}）`,
-          promptZhTw: toTraditionalChinese(
-            `【錄題原題歸檔】${trimmedUserStem}\n\n（系統同構標定母題參考：${canonicalSnapshot.promptZh}）`
-          ),
-          promptEn: hasCjkInUserStem
-            ? canonicalSnapshot.promptEn
-            : `[Captured Problem] ${trimmedUserStem}\n\n(Calibrated Twin Reference: ${canonicalSnapshot.promptEn})`,
+          promptZh: `【靶向标定重练题（请作答本题）】${canonicalSnapshot.promptZh}\n\n（错题原题归档对照：${trimmedUserStem}）`,
+          promptZhTw: `【靶向標定重練題（請作答本題）】${baseSnapshotZhTw}\n\n（錯題原題歸檔對照：${stemForZhTw}）`,
+          promptEn: `[Calibrated Remediation Item — Solve This] ${canonicalSnapshot.promptEn}\n\n(Archived Captured Stem — Reference Only: ${trimmedUserStem})`,
+          promptI18n: {
+            ...canonicalSnapshot.promptI18n,
+            ja: `【定着確認用の類題（こちらに解答してください）】${
+              canonicalSnapshot.promptI18n?.ja ?? canonicalSnapshot.promptEn
+            }\n\n（登録した元の問題・参照用：${trimmedUserStem}）`,
+            ko: `【보정 확인용 동형 문항 (이 문항을 풀어주세요)】${
+              canonicalSnapshot.promptI18n?.ko ?? canonicalSnapshot.promptEn
+            }\n\n(등록한 원본 오답 참고용: ${trimmedUserStem})`,
+            ms: `[Soalan Pemulihan Tertentu — Sila Jawab Soalan Ini] ${
+              canonicalSnapshot.promptI18n?.ms ?? canonicalSnapshot.promptEn
+            }\n\n(Soalan Asal Dirakam — Rujukan Sahaja: ${trimmedUserStem})`,
+          },
         }
       : canonicalSnapshot;
 
@@ -578,99 +729,98 @@ export function analyzeCapturedWrongQuestion(params: {
     c("直接先修", "direct prerequisite", "直接の前提", "직접 선수", "prasyarat langsung")
   );
 
-  const analysisSummary = uiPick(
-    locale,
-    c(
-      `已将该错题精准锚定至【${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}】《${primaryCandidate.title}》（匹配置信度 ${confPct}%）。${
-        params.studentWrongAnswer ? `结合你填写的错误作答「${params.studentWrongAnswer}」，` : ""
-      }高发认知迷思为「${miscLabelLoc}」。${
-        upstreamRootCauses.length > 0
-          ? `图谱溯源显示需同步排查 ${upstreamRootCauses
-              .map(
-                (u) =>
-                  `《${u.title}》(${
-                    u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
-                  })`
-              )
-              .join("、")}。`
-          : "该节点为本学段基础根节点，建议直接通过下方孪生变式题完成三连清零。"
-      }`,
-      `Anchored to [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] "${primaryCandidate.title}" (${confPct}% confidence). ${
-        params.studentWrongAnswer ? `Based on your attempt "${params.studentWrongAnswer}", ` : ""
-      }likely misconception: "${miscLabelLoc}". ${
-        upstreamRootCauses.length > 0
-          ? `Graph root-cause tracing recommends checking ${upstreamRootCauses
-              .map(
-                (u) =>
-                  `"${u.title}" (${
-                    u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
-                  })`
-              )
-              .join(", ")}.`
-          : "This is a foundational root node—complete 3 consecutive Twin Variants below to clear it."
-      }`,
-      `この誤答を【${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}】「${primaryCandidate.title}」（一致度 ${confPct}%）に特定しました。${
-        params.studentWrongAnswer ? `入力された解答「${params.studentWrongAnswer}」から、` : ""
-      }主なつまずきパターンは「${miscLabelLoc}」です。${
-        upstreamRootCauses.length > 0
-          ? `前提グラフより ${upstreamRootCauses
-              .map(
-                (u) =>
-                  `「${u.title}」（${
-                    u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
-                  }）`
-              )
-              .join("・")} の確認を推奨します。`
-          : "この単元は基礎ルートノードです。下の双子類題で3連続正解を達成しましょう。"
-      }`,
-      `이 오답을 [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] 「${primaryCandidate.title}」(신뢰도 ${confPct}%)에 매핑했습니다. ${
-        params.studentWrongAnswer ? `입력한 오답 「${params.studentWrongAnswer}」 기준 ` : ""
-      }주요 오개념은 「${miscLabelLoc}」입니다. ${
-        upstreamRootCauses.length > 0
-          ? `지식그래프 역추적 결과 ${upstreamRootCauses
-              .map(
-                (u) =>
-                  `「${u.title}」(${
-                    u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
-                  })`
-              )
-              .join(", ")} 점검을 권장합니다.`
-          : "기초 루트 노드이므로 아래 쌍둥이 변형문제로 3연속 클리어를 달성하세요."
-      }`,
-      `Dipetakan kepada [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] "${primaryCandidate.title}" (keyakinan ${confPct}%). ${
-        params.studentWrongAnswer ? `Berdasarkan cubaan "${params.studentWrongAnswer}", ` : ""
-      }salah tanggapan utama: "${miscLabelLoc}". ${
-        upstreamRootCauses.length > 0
-          ? `Surihan graf mencadangkan semakan ${upstreamRootCauses
-              .map(
-                (u) =>
-                  `"${u.title}" (${
-                    u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
-                  })`
-              )
-              .join(", ")}.`
-          : "Ini ialah nod asas—selesaikan 3 variasi kembar berturut-turut di bawah."
-      }`
-    )
+  const summaryCopy = c(
+    `已将该错题精准锚定至【${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}】《${primaryCandidate.titleZh}》（匹配置信度 ${confPct}%）。${
+      params.studentWrongAnswer ? `结合你填写的错误作答「${params.studentWrongAnswer}」，` : ""
+    }高发认知迷思为「${activeMisc.wrongPattern["zh-CN"]}」。${
+      upstreamRootCauses.length > 0
+        ? `图谱溯源显示需同步排查 ${upstreamRootCauses
+            .map(
+              (u) =>
+                `《${u.titleZh}》(${
+                  u.relationType === "cross_subject" ? "跨学科先修" : "直接先修"
+                })`
+            )
+            .join("、")}。`
+        : "该节点为本学段基础根节点，建议直接通过下方孪生变式题完成三连清零。"
+    }`,
+    `Anchored to [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] "${primaryCandidate.title}" (${confPct}% confidence). ${
+      params.studentWrongAnswer ? `Based on your attempt "${params.studentWrongAnswer}", ` : ""
+    }likely misconception: "${miscLabelLoc}". ${
+      upstreamRootCauses.length > 0
+        ? `Graph root-cause tracing recommends checking ${upstreamRootCauses
+            .map(
+              (u) =>
+                `"${u.title}" (${
+                  u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
+                })`
+            )
+            .join(", ")}.`
+        : "This is a foundational root node—complete 3 consecutive Twin Variants below to clear it."
+    }`,
+    `この誤答を【${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}】「${primaryCandidate.title}」（一致度 ${confPct}%）に特定しました。${
+      params.studentWrongAnswer ? `入力された解答「${params.studentWrongAnswer}」から、` : ""
+    }主なつまずきパターンは「${miscLabelLoc}」です。${
+      upstreamRootCauses.length > 0
+        ? `前提グラフより ${upstreamRootCauses
+            .map(
+              (u) =>
+                `「${u.title}」（${
+                  u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
+                }）`
+            )
+            .join("・")} の確認を推奨します。`
+        : "この単元は基礎ルートノードです。下の双子類題で3連続正解を達成しましょう。"
+    }`,
+    `이 오답을 [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] 「${primaryCandidate.title}」(신뢰도 ${confPct}%)에 매핑했습니다. ${
+      params.studentWrongAnswer ? `입력한 오답 「${params.studentWrongAnswer}」 기준 ` : ""
+    }주요 오개념은 「${miscLabelLoc}」입니다. ${
+      upstreamRootCauses.length > 0
+        ? `지식그래프 역추적 결과 ${upstreamRootCauses
+            .map(
+              (u) =>
+                `「${u.title}」(${
+                  u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
+                })`
+            )
+            .join(", ")} 점검을 권장합니다.`
+        : "기초 루트 노드이므로 아래 쌍둥이 변형문제로 3연속 클리어를 달성하세요."
+    }`,
+    `Dipetakan kepada [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] "${primaryCandidate.title}" (keyakinan ${confPct}%). ${
+      params.studentWrongAnswer ? `Berdasarkan cubaan "${params.studentWrongAnswer}", ` : ""
+    }salah tanggapan utama: "${miscLabelLoc}". ${
+      upstreamRootCauses.length > 0
+        ? `Surihan graf mencadangkan semakan ${upstreamRootCauses
+            .map(
+              (u) =>
+                `"${u.title}" (${
+                  u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
+                })`
+            )
+            .join(", ")}.`
+        : "Ini ialah nod asas—selesaikan 3 variasi kembar berturut-turut di bawah."
+    }`
   );
+
+  const analysisSummary = uiPick(locale, summaryCopy);
 
   return {
     matchedPrimary: primaryCandidate,
     alternatives: top3.slice(1),
     upstreamRootCauses,
     detectedMisconception: {
-      tag: firstMisc.tag,
+      tag: activeMisc.tag,
       label: miscLabelLoc,
-      labelZh: firstMisc.wrongPattern["zh-CN"],
-      labelEn: firstMisc.wrongPattern.en,
+      labelZh: activeMisc.wrongPattern["zh-CN"],
+      labelEn: activeMisc.wrongPattern.en,
       remediationTip: miscTipLoc,
-      remediationTipZh: firstMisc.remediationTip["zh-CN"],
-      remediationTipEn: firstMisc.remediationTip.en,
+      remediationTipZh: activeMisc.remediationTip["zh-CN"],
+      remediationTipEn: activeMisc.remediationTip.en,
     },
     canonicalSnapshot: snapshotToSave,
     twinVariant,
     analysisSummary,
-    analysisSummaryZh: analysisSummary,
+    analysisSummaryZh: summaryCopy.zh,
   };
 }
 
@@ -775,10 +925,35 @@ export function buildSmartExamPapers(params: {
     d === "basic" ? 4 : d === "standard" ? 6 : 8
   );
   const weightSum = rawWeights.reduce((acc, v) => acc + v, 0) || 1;
-  const pointsList = rawWeights.map((w) => Math.max(2, Math.round((w * 100) / weightSum)));
-  const pointDiff = 100 - pointsList.reduce((a, b) => a + b, 0);
-  if (pointsList.length > 0) {
-    pointsList[pointsList.length - 1] += pointDiff;
+
+  // Largest Remainder Method: guarantees every item has >= 1 point AND totalPoints === 100!
+  const exactPoints = rawWeights.map((w) => (w * 100) / weightSum);
+  const pointsList = exactPoints.map((exact) => Math.max(1, Math.floor(exact)));
+  let remainingPoints = 100 - pointsList.reduce((a, b) => a + b, 0);
+
+  if (remainingPoints > 0) {
+    const orderByRemainder = exactPoints
+      .map((exact, idx) => ({
+        idx,
+        rem: exact - Math.floor(exact),
+        weight: rawWeights[idx],
+      }))
+      .sort((a, b) => {
+        if (Math.abs(b.rem - a.rem) > 1e-9) return b.rem - a.rem;
+        if (b.weight !== a.weight) return b.weight - a.weight;
+        return b.idx - a.idx;
+      });
+    for (let k = 0; k < remainingPoints; k++) {
+      pointsList[orderByRemainder[k % orderByRemainder.length].idx] += 1;
+    }
+  } else if (remainingPoints < 0) {
+    // Defensive guard if total ever exceeded 100
+    for (let idx = pointsList.length - 1; idx >= 0 && remainingPoints < 0; idx--) {
+      while (pointsList[idx] > 1 && remainingPoints < 0) {
+        pointsList[idx] -= 1;
+        remainingPoints += 1;
+      }
+    }
   }
 
   const blueprint: BlueprintRow[] = [];
@@ -808,20 +983,49 @@ export function buildSmartExamPapers(params: {
     if (matchingCustom) {
       usedCustomIds.add(matchingCustom.id);
       const keys = ["A", "B", "C", "D"] as const;
-      const choicesA = matchingCustom.choicesJson.slice(0, 4).map((txt, idx) => ({
+      const rawOptions = matchingCustom.choicesJson.slice(0, 4);
+      const choicesA = rawOptions.map((txt, idx) => ({
         key: keys[idx],
         text: txt,
         textEn: txt,
+        textI18n: { ja: txt, ko: txt, ms: txt },
       }));
-      const rawOptions = matchingCustom.choicesJson.slice(0, 4);
-      const ansIdxA = keys.indexOf(matchingCustom.answer as "A" | "B" | "C" | "D");
-      const correctText = ansIdxA >= 0 ? rawOptions[ansIdxA] : matchingCustom.answer;
+
+      const normalizedCustomAns = matchingCustom.answer.trim();
+      const ansIdxA = "ABCD".indexOf(normalizedCustomAns.toUpperCase());
+      const answerA =
+        choicesA.length === 4 && ansIdxA >= 0 ? keys[ansIdxA] : normalizedCustomAns;
+      const correctText =
+        ansIdxA >= 0 && ansIdxA < rawOptions.length
+          ? rawOptions[ansIdxA]
+          : normalizedCustomAns;
       const reversedOptions = [...rawOptions].reverse();
-      const ansIdxB = reversedOptions.indexOf(correctText);
+      const ansIdxB =
+        choicesA.length === 4 && ansIdxA >= 0
+          ? 3 - ansIdxA
+          : reversedOptions.indexOf(correctText);
       const answerB =
-        choicesA.length === 4 && ansIdxB >= 0 ? keys[ansIdxB] : matchingCustom.answer;
+        choicesA.length === 4 && ansIdxB >= 0 ? keys[ansIdxB] : answerA;
 
       const cleanExplEn = localizeCustomQuestionExplanation(matchingCustom, "en");
+      const cleanExplJa = localizeCustomQuestionExplanation(matchingCustom, "ja");
+      const cleanExplKo = localizeCustomQuestionExplanation(matchingCustom, "ko");
+      const cleanExplMs = localizeCustomQuestionExplanation(matchingCustom, "ms");
+
+      const promptZhTw = isChineseOnlyText(matchingCustom.promptZh)
+        ? toTraditionalChinese(matchingCustom.promptZh)
+        : matchingCustom.promptZh;
+      const fallbackIntlPrompt =
+        matchingCustom.promptEn?.trim() || matchingCustom.promptZh;
+      const customPromptI18n = {
+        ja: /[\u3040-\u30ff]/.test(matchingCustom.promptZh)
+          ? matchingCustom.promptZh
+          : fallbackIntlPrompt,
+        ko: /[\uac00-\ud7a3]/.test(matchingCustom.promptZh)
+          ? matchingCustom.promptZh
+          : fallbackIntlPrompt,
+        ms: fallbackIntlPrompt,
+      };
 
       const instA: GeneratedQuestionInstance = {
         instanceId: `custom_${matchingCustom.id}_A`,
@@ -831,28 +1035,49 @@ export function buildSmartExamPapers(params: {
         difficulty: tier,
         itemType: choicesA.length === 4 ? "choice" : "expression",
         promptZh: matchingCustom.promptZh,
-        promptEn: matchingCustom.promptEn,
+        promptZhTw,
+        promptEn: fallbackIntlPrompt,
+        promptI18n: customPromptI18n,
         latexFormula: matchingCustom.latexFormula ?? undefined,
         choices: choicesA.length === 4 ? choicesA : undefined,
-        answer: matchingCustom.answer,
+        answer: answerA,
         explanationZh: matchingCustom.explanationZh,
         explanationEn: cleanExplEn,
+        explanationI18n: {
+          ja: cleanExplJa,
+          ko: cleanExplKo,
+          ms: cleanExplMs,
+        },
         scaffolds: [],
       };
 
+      const isReversedChoiceB = choicesA.length === 4;
       const instB: GeneratedQuestionInstance = {
         ...instA,
         instanceId: `custom_${matchingCustom.id}_B`,
         seed: `${params.paperSeed}::customB`,
-        choices:
-          choicesA.length === 4
-            ? reversedOptions.map((txt, idx) => ({
-                key: keys[idx],
-                text: txt,
-                textEn: txt,
-              }))
-            : undefined,
+        choices: isReversedChoiceB
+          ? reversedOptions.map((txt, idx) => ({
+              key: keys[idx],
+              text: txt,
+              textEn: txt,
+              textI18n: { ja: txt, ko: txt, ms: txt },
+            }))
+          : undefined,
         answer: answerB,
+        explanationZh: isReversedChoiceB
+          ? remapReversedChoiceRefs(matchingCustom.explanationZh)
+          : matchingCustom.explanationZh,
+        explanationEn: isReversedChoiceB
+          ? remapReversedChoiceRefs(cleanExplEn)
+          : cleanExplEn,
+        explanationI18n: isReversedChoiceB
+          ? {
+              ja: remapReversedChoiceRefs(cleanExplJa),
+              ko: remapReversedChoiceRefs(cleanExplKo),
+              ms: remapReversedChoiceRefs(cleanExplMs),
+            }
+          : instA.explanationI18n,
       };
 
       const beta = priorBetaForDifficulty(tier, topic.baselineGrade);

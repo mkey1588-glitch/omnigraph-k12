@@ -54,6 +54,7 @@ export default function PaperBuilderPage() {
   const [activeTab, setActiveTab] = useState<
     "blueprint" | "paperA" | "paperB" | "answerKey"
   >("blueprint");
+  const showAnswerKey = activeTab === "answerKey";
 
   const subjectTopics = useMemo(
     () =>
@@ -495,8 +496,20 @@ export default function PaperBuilderPage() {
                       </th>
                       <th className="py-2.5 px-2">{pick(PAPER_COPY.colIrtBeta)}</th>
                       <th className="py-2.5 px-2">{pick(PAPER_COPY.colPoints)}</th>
-                      <th className="py-2.5 px-2">{pick(PAPER_COPY.colAnsA)}</th>
-                      <th className="py-2.5 px-2">{pick(PAPER_COPY.colAnsB)}</th>
+                      <th
+                        className={`py-2.5 px-2 ${
+                          showAnswerKey ? "" : "print:hidden"
+                        }`}
+                      >
+                        {pick(PAPER_COPY.colAnsA)}
+                      </th>
+                      <th
+                        className={`py-2.5 px-2 ${
+                          showAnswerKey ? "" : "print:hidden"
+                        }`}
+                      >
+                        {pick(PAPER_COPY.colAnsB)}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70 print:divide-slate-200">
@@ -549,10 +562,18 @@ export default function PaperBuilderPage() {
                           <td className="py-2.5 px-2 font-bold">
                             {PAPER_COPY.pointsValue(row.points, locale)}
                           </td>
-                          <td className="py-2.5 px-2 font-mono text-emerald-300 print:text-emerald-700">
+                          <td
+                            className={`py-2.5 px-2 font-mono text-emerald-300 print:text-emerald-700 ${
+                              showAnswerKey ? "" : "print:hidden"
+                            }`}
+                          >
                             {row.answerA}
                           </td>
-                          <td className="py-2.5 px-2 font-mono text-violet-300 print:text-violet-700">
+                          <td
+                            className={`py-2.5 px-2 font-mono text-violet-300 print:text-violet-700 ${
+                              showAnswerKey ? "" : "print:hidden"
+                            }`}
+                          >
                             {row.answerB}
                           </td>
                         </tr>

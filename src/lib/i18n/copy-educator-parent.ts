@@ -1,23 +1,21 @@
 import type { LocaleCode } from "@/types/taxonomy";
 import {
-  SEED_USER_I18N,
   c,
-  localizeUserName,
+  formatCreatorDisplayName,
   uiPick,
 } from "./index";
 
+function stripTrailingParen(name: string): string {
+  const stripped = name.replace(/\s*[（(][^）)]+[）)]\s*$/, "").trim();
+  return stripped || name;
+}
+
 /**
  * Localizes creator names stored in custom school edges / custom questions
- * (e.g. "王知行老师 Ms. Evelyn Wang") with zero foreign-script leakage.
+ * (e.g. "tch_wang", "王知行老师 Ms. Evelyn Wang", "<uid>::<name>") with zero foreign-script leakage.
  */
 export function localizeCreatorName(createdBy: string, locale: LocaleCode): string {
-  if (!createdBy) {
-    return SEED_USER_I18N.tch_wang.name[locale];
-  }
-  if (createdBy.includes("Evelyn Wang") || createdBy.includes("王知行")) {
-    return SEED_USER_I18N.tch_wang.name[locale];
-  }
-  return localizeUserName({ id: "custom_creator", displayName: createdBy }, locale);
+  return formatCreatorDisplayName(createdBy, locale);
 }
 
 // ==================== 1. TEACHER WORKBENCH (/teacher) ====================
@@ -48,7 +46,7 @@ export const TEACHER_COPY = {
       c(
         `支持多学制插班生统一归口到全球概念核（当前课标视图：${regionLabel} · ${regionCode}），自动识别全班跨科前置根因并一键派发三档分层作业。`,
         `Unifies transfer students across school systems onto canonical micro-topics (Active curriculum view: ${regionLabel} · ${regionCode}), auto-detecting class-wide prerequisite bottlenecks and publishing 3-tier assignments.`,
-        `異なる学制からの編入生を共通の概念コアに統合（現在の基準表示：${regionLabel} · ${regionCode}）。クラス共通の教科横断的な前提弱点を自動検出し、3段階の課題をワンクリックで配信します。`,
+        `異なる学制からの編入生を共通の概念コアに統合します（現在の基準表示：${regionLabel} · ${regionCode}）。クラス共通の教科横断的な前提弱点を自動検出し、3段階の課題をワンクリックで配信します。`,
         `다양한 학제의 전학생을 글로벌 표준 개념 코어로 통합하여 (현재 교육과정 보기: ${regionLabel} · ${regionCode}), 학급 공통의 교과 간 선수 취약 원인을 자동 감지하고 3단계 수준별 과제를 배포합니다.`,
         `Menyatukan pelajar pelbagai aliran ke dalam topik mikro kanonik (Paparan kurikulum semasa: ${regionLabel} · ${regionCode}), mengesan punca kelemahan prasyarat kelas secara automatik dan mengagihkan tugasan 3 aras.`
       )
@@ -239,11 +237,11 @@ export const TEACHER_COPY = {
     uiPick(
       locale,
       c(
-        `🛠️ 第一档：靶向补基层（Foundational · ${count}人）`,
+        `🛠️ 第一档：靶向补基层（${count}人）`,
         `🛠️ Tier 1: Foundational Remediation (${count} students)`,
-        `🛠️ 第1層：基礎補強グループ（Foundational・${count}名）`,
-        `🛠️ 1단계: 기초 보강 그룹 (Foundational · ${count}명)`,
-        `🛠️ Aras 1: Pemulihan Asas (Foundational · ${count} pelajar)`
+        `🛠️ 第1層：基礎補強グループ（${count}名）`,
+        `🛠️ 1단계: 기초 보강 그룹 (${count}명)`,
+        `🛠️ Aras 1: Pemulihan Asas (${count} pelajar)`
       )
     ),
   tierFoundationalDesc: c(
@@ -257,11 +255,11 @@ export const TEACHER_COPY = {
     uiPick(
       locale,
       c(
-        `📈 第二档：稳固进阶层（Standard · ${count}人）`,
+        `📈 第二档：稳固进阶层（${count}人）`,
         `📈 Tier 2: Core Consolidation (${count} students)`,
-        `📈 第2層：標準定着グループ（Standard・${count}名）`,
-        `📈 2단계: 표준 정착 그룹 (Standard · ${count}명)`,
-        `📈 Aras 2: Pengukuhan Standard (Standard · ${count} pelajar)`
+        `📈 第2層：標準定着グループ（${count}名）`,
+        `📈 2단계: 표준 정착 그룹 (${count}명)`,
+        `📈 Aras 2: Pengukuhan Standard (${count} pelajar)`
       )
     ),
   tierStandardDesc: c(
@@ -275,17 +273,17 @@ export const TEACHER_COPY = {
     uiPick(
       locale,
       c(
-        `🚀 第三档：竞赛/先修拔高层（Challenge · ${count}人）`,
+        `🚀 第三档：竞赛/先修拔高层（${count}人）`,
         `🚀 Tier 3: Honours & Pre-Calculus Challenge (${count} students)`,
-        `🚀 第3層：発展・先取り挑戦グループ（Challenge・${count}名）`,
-        `🚀 3단계: 심화·선행 챌린지 그룹 (Challenge · ${count}명)`,
-        `🚀 Aras 3: Cabaran Lanjutan & Pra-Kalkulus (Challenge · ${count} pelajar)`
+        `🚀 第3層：発展・先取り挑戦グループ（${count}名）`,
+        `🚀 3단계: 심화·선행 챌린지 그룹 (${count}명)`,
+        `🚀 Aras 3: Cabaran Lanjutan & Pra-Kalkulus (${count} pelajar)`
       )
     ),
   tierChallengeDesc: c(
     "已扎实掌握初三数理主干，开放「直角三角比综合」与高中/A-Math「导数切线斜率」先修挑战。",
     "Core G9 STEM mastered — unlocks multi-step right-triangle trigonometry and A-Math / Honours derivative tangent slopes.",
-    "中3理数の主要単元を習得済み。「直角三角形の三角比応用」と高校数学/A-Math「導関数と接線の傾き」に挑戦します。",
+    "中3理数の主要単元を習得済みです。「直角三角形の三角比応用」と高校数学/A-Math「導関数と接線の傾き」に挑戦します。",
     "중3 수리 핵심 과정을 완벽히 마스터하여 직각삼각형 삼각비 심화 및 고교/A-Math 미분 접선의 기울기 도전을 개방합니다.",
     "Telah menguasai teras STEM G9 — membuka cabaran trigonometri segi tiga bersudut tegak dan kecerunan tangen terbitan A-Math."
   ),
@@ -348,7 +346,7 @@ export const PAPER_COPY = {
   headerSubtitleAfter: c(
     "（内置 IRT 真实校准难度 β，支持 A4 打印）。",
     " (with empirical IRT β calibration, A4 print-ready).",
-    "（IRT 実測難易度 β 内蔵・A4印刷対応）を瞬時に生成。",
+    "（IRT 実測難易度 β 内蔵・A4印刷対応）を瞬時に生成します。",
     "를 즉시 생성합니다 (IRT 실측 난이도 β 내장 · A4 인쇄 지원).",
     " (dengan kalibrasi kesukaran IRT β sebenar, sedia cetak A4)."
   ),
@@ -1039,21 +1037,23 @@ export const PARENT_COPY = {
     "학부모 동반 학습 및 글로벌 진학 연계 공간 (전문용어 부담 제로 · 실천 중심 가이드)",
     "Ruang Ibu Bapa & Peralihan Sekolah Global (Bebas Jargon · Panduan Praktikal)"
   ),
-  greetingBefore: (parentName: string, locale: LocaleCode) =>
-    uiPick(
+  greetingBefore: (parentName: string, locale: LocaleCode) => {
+    const cleanParentName = stripTrailingParen(parentName);
+    return uiPick(
       locale,
       c(
         `👨‍👧‍👦 ${parentName}，您好！正在查看 `,
         `👨‍👧‍👦 Welcome, ${parentName}! Viewing weekly growth map for `,
-        `👨‍👧‍👦 ${parentName} 様、こんにちは！ `,
-        `👨‍👧‍👦 ${parentName}님, 안녕하세요! `,
+        `👨‍👧‍👦 ${cleanParentName} 様、こんにちは！ `,
+        `👨‍👧‍👦 ${cleanParentName}님, 안녕하세요! `,
         `👨‍👧‍👦 Selamat datang, ${parentName}! Memaparkan laporan mingguan untuk `
       )
-    ),
+    );
+  },
   greetingAfter: c(
     " 的图谱成长周报",
     "",
-    " さんの週間成長レポートを表示中",
+    " さんの週間成長レポートを表示しています",
     " 학생의 주간 지식그래프 성장 리포트",
     ""
   ),
@@ -1078,17 +1078,19 @@ export const PARENT_COPY = {
     "탄탄한 강점 영역: ",
     "Kekuatan Kukuh: "
   ),
-  insightPoint1Body: (childName: string, count: number, locale: LocaleCode) =>
-    uiPick(
+  insightPoint1Body: (childName: string, count: number, locale: LocaleCode) => {
+    const cleanChildName = stripTrailingParen(childName);
+    return uiPick(
       locale,
       c(
         `${childName} 目前已稳固掌握 ${count} 个核心知识模块，基础运算、正负符号和图像直觉非常扎实，请先给予充分肯定！`,
         `${childName} has solidly mastered ${count} core micro-topics with strong number sense and graph intuition — celebrate this progress first!`,
-        `${childName} さんは現在 ${count} 個のコア単元をしっかり習得しており、基礎計算やグラフの直感が非常に安定しています。まずは大いに褒めてあげてください！`,
-        `${childName} 학생은 현재 ${count}개 핵심 지식 모듈을 탄탄히 마스터했으며 기초 연산과 그래프 직관이 매우 안정적입니다. 먼저 충분히 칭찬해 주세요!`,
+        `${cleanChildName}さんは現在 ${count} 個のコア単元をしっかり習得しており、基礎計算やグラフの直感が非常に安定しています。まずは大いに褒めてあげてください！`,
+        `${cleanChildName} 학생은 현재 ${count}개 핵심 지식 모듈을 탄탄히 마스터했으며 기초 연산과 그래프 직관이 매우 안정적입니다. 먼저 충분히 칭찬해 주세요!`,
         `${childName} telah menguasai ${count} modul teras dengan kukuh termasuk operasi asas dan intuisi graf — berikan pujian atas pencapaian ini dahulu!`
       )
-    ),
+    );
+  },
   insightPoint2Title: c(
     "真正的根源并非“粗心或笨”：",
     "Not Carelessness — Just an Upstream Stepping-Stone: ",

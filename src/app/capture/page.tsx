@@ -71,6 +71,9 @@ export default function SmartCapturePage() {
   const loadedImgRef = useRef<HTMLImageElement | null>(null);
   const isDrawingRef = useRef<boolean>(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
+  const undoStackRef = useRef<ImageData[]>([]);
+  const [hasClientMask, setHasClientMask] = useState<boolean>(false);
+  const [canUndoMask, setCanUndoMask] = useState<boolean>(false);
 
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<SmartCaptureAnalysisResult | null>(null);
@@ -186,8 +189,12 @@ export default function SmartCapturePage() {
       canvas.height = Math.max(90, Math.round(img.naturalHeight * scale));
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      undoStackRef.current = [];
+      setHasClientMask(false);
+      setCanUndoMask(false);
     };
     img.src = dataUrl;
   }, []);
@@ -212,14 +219,21 @@ export default function SmartCapturePage() {
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    undoStackRef.current = [...undoStackRef.current.slice(-14), snapshot];
+    setCanUndoMask(true);
+    setHasClientMask(true);
     isDrawingRef.current = true;
     const pt = getCanvasPoint(e);
     lastPointRef.current = pt;
-    const ctx = canvasRef.current?.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(pt.x - 12, pt.y - 10, 24, 20);
-    }
+    const radius = Math.max(10, Math.round(canvas.height * 0.03));
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+    ctx.fill();
   };
 
   const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -230,7 +244,7 @@ export default function SmartCapturePage() {
     const pt = getCanvasPoint(e);
     const prev = lastPointRef.current ?? pt;
     ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = Math.max(18, Math.round(canvas.height * 0.06));
+    ctx.lineWidth = Math.max(20, Math.round(canvas.height * 0.06));
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(prev.x, prev.y);
@@ -242,6 +256,21 @@ export default function SmartCapturePage() {
   const handleCanvasPointerUp = () => {
     isDrawingRef.current = false;
     lastPointRef.current = null;
+  };
+
+  const undoLastMaskStroke = () => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || undoStackRef.current.length === 0) return;
+    const prev = undoStackRef.current.pop();
+    if (prev) {
+      ctx.putImageData(prev, 0, 0);
+    }
+    const remaining = undoStackRef.current.length;
+    setCanUndoMask(remaining > 0);
+    if (remaining === 0) {
+      setHasClientMask(false);
+    }
   };
 
   const clearPrivacyMask = () => {
@@ -270,6 +299,7 @@ export default function SmartCapturePage() {
           regionCode,
           locale,
           preferredSubjectId: subjectHint,
+          clientHeaderMasked: hasClientMask,
         }),
       });
       const json = await res.json();
@@ -300,12 +330,12 @@ export default function SmartCapturePage() {
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = String(reader.result);
+      // Render strictly locally on <canvas> first so the minor or parent can mask header PII
+      // BEFORE any image bytes leave the browser!
       setImagePreviewUrl(dataUrl);
-      if (!rawQuestionText.trim() || !userEditedStem) {
-        void runVisionOcr(dataUrl, file.name);
-      }
     };
     reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const runAnalyze = async () => {
@@ -462,7 +492,7 @@ export default function SmartCapturePage() {
               <p className="text-[11px] text-emerald-300/90 leading-relaxed">
                 {pick(CAPTURE_COPY.privacyBrushHint)}
               </p>
-              <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900/80 flex justify-center">
+              <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900/80 flex justify-center p-1">
                 <canvas
                   ref={canvasRef}
                   aria-label={pick(CAPTURE_COPY.previewAlt)}
@@ -470,18 +500,28 @@ export default function SmartCapturePage() {
                   onPointerMove={handleCanvasPointerMove}
                   onPointerUp={handleCanvasPointerUp}
                   onPointerCancel={handleCanvasPointerUp}
-                  className="max-h-48 w-auto cursor-crosshair touch-none object-contain"
+                  className="max-h-56 max-w-full h-auto w-auto block cursor-crosshair touch-none"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={clearPrivacyMask}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500"
-                >
-                  <Eraser className="h-3.5 w-3.5" />
-                  <span>{pick(CAPTURE_COPY.clearMaskBtn)}</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={undoLastMaskStroke}
+                    disabled={!canUndoMask}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500 disabled:opacity-40"
+                  >
+                    <span>↶ Undo</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearPrivacyMask}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500"
+                  >
+                    <Eraser className="h-3.5 w-3.5" />
+                    <span>{pick(CAPTURE_COPY.clearMaskBtn)}</span>
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => void runVisionOcr()}

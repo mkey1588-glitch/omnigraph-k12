@@ -96,6 +96,34 @@ const ROOT_REASON_BY_TOPIC: Record<string, UiCopy> = {
   ),
 };
 
+function stripTrailingLatinParen(name: string): string {
+  const stripped = name.replace(/\s*[（(][A-Za-z0-9\s.'&-]+[）)]\s*$/, "").trim();
+  return stripped || name;
+}
+
+function koQuoteParticle(val: string): "이라고" | "라고" {
+  const clean = (val ?? "").trim().replace(/['"”’)\]}>%°\s]+$/, "");
+  if (!clean) return "라고";
+  const lastChar = clean[clean.length - 1]!;
+  const code = lastChar.charCodeAt(0);
+  // Hangul syllable: check final consonant (jongseong / batchim)
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    return (code - 0xac00) % 28 !== 0 ? "이라고" : "라고";
+  }
+  // Sino-Korean digit readings: 0(영), 1(일), 3(삼), 6(육), 7(칠), 8(팔) have batchim; 2(이), 4(사), 5(오), 9(구) do not
+  if (/[013678]/.test(lastChar)) {
+    return "이라고";
+  }
+  if (/[2459]/.test(lastChar)) {
+    return "라고";
+  }
+  // Common math/physics symbols & Latin letters ending with Korean consonant sound
+  if (lastChar === "Ω" || /[lmnLMN]/.test(lastChar)) {
+    return "이라고";
+  }
+  return "라고";
+}
+
 export function getLocalizedRootReason(
   topicId: string,
   rawRootReason: string | undefined,
@@ -142,17 +170,19 @@ export const STUDENT_DASHBOARD_COPY = {
     "개인정보 준수 기준: ",
     "Asas Privasi: "
   ),
-  greeting: (name: string, locale: LocaleCode): string =>
-    uiPick(
+  greeting: (name: string, locale: LocaleCode): string => {
+    const cleanHonorificName = stripTrailingLatinParen(name);
+    return uiPick(
       locale,
       c(
         `你好，${name}！`,
         `Hello, ${name}!`,
-        `こんにちは、${name}さん！`,
-        `안녕하세요, ${name}님!`,
+        `こんにちは、${cleanHonorificName}さん！`,
+        `안녕하세요, ${cleanHonorificName}님!`,
         `Hai, ${name}!`
       )
-    ),
+    );
+  },
   heroIntroBefore: c(
     "系统正基于 ",
     "Powered by the ",
@@ -211,11 +241,11 @@ export const STUDENT_DASHBOARD_COPY = {
       )
     ),
   metricShakyLabel: c(
-    "粗心滑档待巩固 (Shaky)",
+    "粗心滑档待巩固",
     "Careless Slip to Consolidate (Shaky)",
-    "ケアレスミス・要定着 (Shaky)",
-    "실수 흔들림 보강 필요 (Shaky)",
-    "Perlu Pengukuhan Pantas (Shaky)"
+    "ケアレスミス・要定着（不安定）",
+    "실수 흔들림 보강 필요",
+    "Perlu Pengukuhan Pantas"
   ),
   metricShakySub: c(
     "无需深层回溯",
@@ -225,11 +255,11 @@ export const STUDENT_DASHBOARD_COPY = {
     "Tiada jejak balik mendalam"
   ),
   metricWeakLabel: c(
-    "薄弱与前置病灶 (Weak)",
+    "薄弱与前置病灶",
     "Weak & Prerequisite Gaps (Weak)",
-    "弱点・前提ボトルネック (Weak)",
-    "취약 및 선수 결손 (Weak)",
-    "Jurang Lemah & Prasyarat (Weak)"
+    "弱点・前提ボトルネック（要強化）",
+    "취약 및 선수 결손",
+    "Jurang Lemah & Prasyarat"
   ),
   metricWeakSub: (rootCount: number, locale: LocaleCode): string =>
     uiPick(
@@ -273,16 +303,16 @@ export const STUDENT_DASHBOARD_COPY = {
   rootEmptyMsg: c(
     "🎉 太棒了！当前已测节点未发现上游先修断层，可直接前往「知识图谱星海」挑战更高学段微积分或拔高专题！",
     "🎉 Awesome! No upstream prerequisite gaps detected in your tested nodes — head to the Knowledge Map to tackle advanced topics!",
-    "🎉 素晴らしい！診断済みノードに上流の前提欠損はありません。「知識グラフ探索」でさらに高度な単元に挑戦しましょう！",
+    "🎉 素晴らしいです！診断済みノードに上流の前提欠損はありません。「知識グラフ探索」でさらに高度な単元に挑戦しましょう！",
     "🎉 훌륭합니다! 진단된 노드에서 상위 선수 결손이 발견되지 않았습니다. 지식그래프 탐색에서 상위 심화 단원에 도전해 보세요!",
     "🎉 Syabas! Tiada jurang prasyarat huluan dikesan — teruskan ke Peta Ilmu untuk mencuba topik aras tinggi!"
   ),
   rootCauseTag: c(
-    "🎯 源头病灶 Root Cause",
+    "🎯 源头病灶（根因）",
     "🎯 Root Cause",
-    "🎯 根本原因 Root Cause",
-    "🎯 근본 원인 Root Cause",
-    "🎯 Punca Akar Root Cause"
+    "🎯 つまずき箇所（根本原因）",
+    "🎯 근본 원인",
+    "🎯 Punca Akar"
   ),
   bktMasteryProb: c(
     "BKT 掌握概率",
@@ -539,10 +569,10 @@ export const EXPLORE_COPY = {
     "Memaparkan Peta Bintang DAG Konsep Kanonik Global..."
   ),
   title: c(
-    "知识图谱星海（Global Canonical DAG Explorer）",
+    "知识图谱星海（全球标准 DAG 星图）",
     "Global Canonical Knowledge Graph Explorer",
-    "知識グラフ探索（Global Canonical DAG Explorer）",
-    "지식그래프 탐색 (Global Canonical DAG Explorer)",
+    "知識グラフ探索（グローバル標準 DAG マップ）",
+    "지식그래프 탐색 (글로벌 표준 DAG 맵)",
     "Peneroka Graf Pengetahuan Kanonik Global (DAG)"
   ),
   subtitle: c(
@@ -575,11 +605,11 @@ export const EXPLORE_COPY = {
       )
     ),
   upstreamTitle: c(
-    "⬆ 直接先修依赖（Upstream Prerequisites）",
+    "⬆ 直接先修依赖",
     "⬆ Direct Upstream Prerequisites",
-    "⬆ 直接の上流前提単元（Upstream Prerequisites）",
-    "⬆ 직접 상위 선수 단원 (Upstream Prerequisites)",
-    "⬆ Prasyarat Huluan Terus (Upstream)"
+    "⬆ 直接の上流前提単元",
+    "⬆ 직접 상위 선수 단원",
+    "⬆ Prasyarat Huluan Terus"
   ),
   rootNodePrefix: c(
     "学科起点根节点：",
@@ -589,11 +619,11 @@ export const EXPLORE_COPY = {
     "Nod Akar Permulaan: "
   ),
   downstreamTitle: c(
-    "⬇ 直接解锁后继（Downstream Unlocked）",
+    "⬇ 直接解锁后继",
     "⬇ Direct Downstream Unlocks",
-    "⬇ 直接アンロックされる後続単元（Downstream）",
-    "⬇ 직접 해금되는 후속 단원 (Downstream)",
-    "⬇ Topik Hiliran Dibuka Terus (Downstream)"
+    "⬇ 直接アンロックされる後続単元",
+    "⬇ 직접 해금되는 후속 단원",
+    "⬇ Topik Hiliran Dibuka Terus"
   ),
   terminalNodeMsg: c(
     "🏁 当前子图高阶终点技能节点",
@@ -634,7 +664,7 @@ export const EXPLORE_COPY = {
         `本土教材定位：${edition} — 《${chapter}》`,
         `Local Textbook Alignment: ${edition} — "${chapter}"`,
         `地域教材の位置づけ：${edition} — 『${chapter}』`,
-        `현지 교재 단원 위치: ${edition} — "${chapter}"`,
+        `현지 교재 단원 위치: ${edition} — ‘${chapter}’`,
         `Jajaran Buku Teks Tempatan: ${edition} — "${chapter}"`
       )
     ),
@@ -645,7 +675,7 @@ export const EXPLORE_COPY = {
         `《${chapter}》`,
         `"${chapter}"`,
         `『${chapter}』`,
-        `"${chapter}"`,
+        `‘${chapter}’`,
         `"${chapter}"`
       )
     ),
@@ -671,18 +701,18 @@ export const EXPLORE_COPY = {
     "Perbandingan Kurikulum 9 Rantau"
   ),
   coreIntuitionTitle: c(
-    "💡 核心本质直觉（Core Intuition）",
+    "💡 核心本质直觉",
     "💡 Core Conceptual Intuition",
-    "💡 本質的コア直観（Core Intuition）",
-    "💡 핵심 본질 직관 (Core Intuition)",
-    "💡 Intuisi Konsep Teras (Core Intuition)"
+    "💡 本質的コア直観",
+    "💡 핵심 본질 직관",
+    "💡 Intuisi Konsep Teras"
   ),
   masteryCriteriaTitle: c(
-    "✅ 掌握通关标准（Mastery Criteria）",
+    "✅ 掌握通关标准",
     "✅ Mastery Criteria",
-    "✅ 習得クリア基準（Mastery Criteria）",
-    "✅ 마스터 통과 기준 (Mastery Criteria)",
-    "✅ Kriteria Penguasaan (Mastery Criteria)"
+    "✅ 習得クリア基準",
+    "✅ 마스터 통과 기준",
+    "✅ Kriteria Penguasaan"
   ),
   quickCheckPrefix: c(
     "即学即测：",
@@ -762,11 +792,11 @@ export const DIAGNOSE_COPY = {
     "Kokpit Diagnosis Jejak Balik Adaptif & Tutor AI Sokratik"
   ),
   pageSubtitle: c(
-    "答对连胜自动剪枝豁免全部先修节点；首题答错降维复测区分「粗心滑档 Shaky」与「概念薄弱 Weak」，并自动跨科回溯源头病灶。",
+    "答对连胜自动剪枝豁免全部先修节点；首题答错降维复测区分「粗心滑档」与「概念薄弱」，并自动跨科回溯源头病灶。",
     "Consecutive correct answers auto-prune all upstream prerequisites; a first miss triggers a stepped-down retest to separate careless slips (Shaky) from true gaps (Weak) and backtracks across subjects.",
-    "連続正解で上流の前提ノードを一括免除します。初回不正解時は基礎確認問題で「ケアレスミス（Shaky）」と「本質的弱点（Weak）」を切り分け、教科横断で根本原因までさかのぼります。",
-    "연속 정답 시 상위 선수 노드를 자동 면제하며, 첫 오답 시 기초 재검증으로 '실수(Shaky)'와 '개념 취약(Weak)'을 구분해 교과 간 근본 원인을 역추적합니다.",
-    "Jawapan betul berturut-turut mengecualikan prasyarat huluan secara automatik; kesilapan pertama mencetuskan ujian semula asas untuk membezakan kecuaian (Shaky) daripada kelemahan sebenar (Weak)."
+    "連続正解で上流の前提ノードを一括免除します。初回不正解時は基礎確認問題で「ケアレスミス（不安定）」と「本質的弱点（要強化）」を切り分け、教科横断で根本原因までさかのぼります。",
+    "연속 정답 시 상위 선수 노드를 자동 면제하며, 첫 오답 시 기초 재검증으로 ‘단순 실수’와 ‘개념 취약’을 구분해 교과 간 근본 원인을 역추적합니다.",
+    "Jawapan betul berturut-turut mengecualikan prasyarat huluan secara automatik; kesilapan pertama mencetuskan ujian semula asas untuk membezakan kecuaian daripada kelemahan sebenar."
   ),
   reselectTargetBtn: c(
     "重新选择诊断目标",
@@ -848,32 +878,32 @@ export const DIAGNOSE_COPY = {
     "Bagaimana Mesin Keadaan Diagnosis Berfungsi?"
   ),
   rule1Title: c(
-    "1. 祖先闭包剪枝（Ancestor Mastery Closure）",
+    "1. 祖先闭包剪枝（先修自动豁免）",
     "1. Ancestor Mastery Closure (Auto-Pruning)",
     "1. 祖先閉包プルーニング（前提一括免除）",
-    "1. 조상 폐포 가지치기 (Ancestor Mastery Closure)",
+    "1. 조상 폐포 가지치기 (상위 선수 일괄 면제)",
     "1. Penutupan Penguasaan Leluhur (Pemangkasan Automatik)"
   ),
   rule1Desc: c(
     "目标节点连续答对标准题 + 拔高变式题，系统依据 DAG 传递性自动将全部未测上游先修标记为「先修豁免」，省去低年级重复刷题。",
     "Solve a standard item + challenge variant consecutively and DAG transitivity marks all untested upstream prerequisites as Exempt — saving redundant lower-grade drills.",
     "目標ノードで標準問題＋発展類題に連続正解すると、DAG の推移律により未診断の上流前提をすべて「前提免除」とし、低学年の重複演習を省きます。",
-    "목표 노드에서 표준 문항과 심화 변형 문항을 연속 맞히면 DAG 추이성에 따라 미진단 상위 선수 단원을 모두 '선수 면제' 처리하여 불필요한 저학년 반복 풀이를 줄입니다.",
+    "목표 노드에서 표준 문항과 심화 변형 문항을 연속 맞히면 DAG 추이성에 따라 미진단 상위 선수 단원을 모두 ‘선수 면제’ 처리하여 불필요한 저학년 반복 풀이를 줄입니다.",
     "Jawab soalan standard dan cabaran secara berturut-turut untuk menandakan semua prasyarat huluan sebagai Dikecualikan melalui transitiviti DAG."
   ),
   rule2Title: c(
-    "2. 区分「粗心滑档 Shaky」与「真薄弱 Weak」",
+    "2. 区分「粗心滑档」与「真薄弱」",
     "2. Separating Careless Slips (Shaky) from True Gaps (Weak)",
-    "2. 「ケアレスミス（Shaky）」と「本質的弱点（Weak）」の分離",
-    "2. '단순 실수(Shaky)'와 '개념 취약(Weak)' 정밀 구분",
-    "2. Membezakan Kecuaian (Shaky) daripada Kelemahan Sebenar (Weak)"
+    "2. 「ケアレスミス（不安定）」と「本質的弱点（要強化）」の分離",
+    "2. ‘단순 실수’와 ‘개념 취약’ 정밀 구분",
+    "2. Membezakan Kecuaian daripada Kelemahan Sebenar"
   ),
   rule2Desc: c(
     "首题答错不会盲目退回低年级，而是立刻出一道同节点基础辨析题：复测答对判为「粗心滑档」，复测仍错才触发先修回溯！",
     "A first miss doesn't blindly drop you to lower grades — it serves a stepped-down basic check on the same node: pass = Shaky, fail again = prerequisite backtracking!",
-    "初回不正解でも即座に低学年へ戻さず、同一ノードの基礎確認問題を出題します。再確認で正解なら「要定着（Shaky）」、連続不正解で初めて前提のさかのぼりを実行します！",
-    "첫 문항을 틀려도 무작정 하위 학년으로 내려가지 않고 동일 노드의 기초 확인 문항을 출제합니다. 재검증 정답 시 '실수(Shaky)', 재차 오답 시에만 선수 역추적을 실행합니다!",
-    "Kesilapan pertama tidak terus turun ke gred rendah — sistem memberi soalan asas pada nod sama: lulus = Shaky, gagal lagi = jejak balik prasyarat!"
+    "初回不正解でも即座に低学年へ戻さず、同一ノードの基礎確認問題を出題します。再確認で正解なら「要定着（不安定）」、連続不正解で初めて前提のさかのぼりを実行します！",
+    "첫 문항을 틀려도 무작정 하위 학년으로 내려가지 않고 동일 노드의 기초 확인 문항을 출제합니다. 재검증 정답 시 ‘단순 실수’, 재차 오답 시에만 선수 역추적을 실행합니다!",
+    "Kesilapan pertama tidak terus turun ke gred rendah — sistem memberi soalan asas pada nod sama: lulus = perlu pengukuhan, gagal lagi = jejak balik prasyarat!"
   ),
   rule3Title: c(
     "3. 强先修与跨科数学桥优先回溯 + 自动入错题本",
@@ -986,8 +1016,8 @@ export const DIAGNOSE_COPY = {
       c(
         `未命中（标准答案：${expected}）· 已自动收录至 FSRS 错题本`,
         `Not quite (Expected: ${expected}) · Logged to FSRS Wrong-Question Book`,
-        `不正解（正解：${expected}）・ FSRS 誤答ノートに自動記録しました`,
-        `오답 (정답: ${expected}) · FSRS 오답노트에 자동 수록됨`,
+        `不正解です（正解：${expected}）・ FSRS 誤答ノートに自動記録しました`,
+        `오답입니다 (정답: ${expected}) · FSRS 오답노트에 자동 수록되었습니다`,
         `Kurang tepat (Jawapan: ${expected}) · Direkodkan ke Buku Kesilapan FSRS`
       )
     ),
@@ -1062,7 +1092,7 @@ export const DIAGNOSE_COPY = {
         `我刚才填了 "${ans}" 答错了，请用苏格拉底提问法一步步带我理清思路！`,
         `I just entered "${ans}" and missed it — please guide me step by step using Socratic questions!`,
         `先ほど「${ans}」と答えて間違えました。ソクラテス式の質問で一歩ずつ考え方を導いてください！`,
-        `방금 "${ans}"라고 입력해 틀렸어요. 소크라테스식 질문법으로 한 단계씩 풀이 방향을 이끌어 주세요!`,
+        `방금 ‘${ans}’${koQuoteParticle(ans)} 입력해 틀렸어요. 소크라테스식 질문법으로 한 단계씩 풀이 방향을 이끌어 주세요!`,
         `Saya baru menjawab "${ans}" dan tersilap — sila bimbing saya langkah demi langkah secara Sokratik!`
       )
     ),
@@ -1184,11 +1214,11 @@ export const DIAGNOSE_COPY = {
     uiPick(
       locale,
       c(
-        `🎯 锁定的源头病灶根因（Weak Roots: ${count}）`,
+        `🎯 锁定的源头病灶根因（${count} 个）`,
         `🎯 Pinpointed Root-Cause Gaps (Weak Roots: ${count})`,
-        `🎯 特定された根本原因ボトルネック（Weak Roots: ${count}）`,
-        `🎯 특정된 근본 원인 결손 (Weak Roots: ${count})`,
-        `🎯 Punca Kelemahan Akar Dikenal Pasti (Weak Roots: ${count})`
+        `🎯 特定されたボトルネック（根本原因：${count}件）`,
+        `🎯 특정된 근본 원인 결손 (${count}개)`,
+        `🎯 Punca Kelemahan Akar Dikenal Pasti (${count})`
       )
     ),
   reportWeakRootsEmpty: c(
@@ -1202,11 +1232,11 @@ export const DIAGNOSE_COPY = {
     uiPick(
       locale,
       c(
-        `⚠️ 粗心滑档待稳（Shaky: ${count}）`,
+        `⚠️ 粗心滑档待稳（${count} 个）`,
         `⚠️ Careless Slips to Stabilize (Shaky: ${count})`,
-        `⚠️ ケアレスミス・要定着（Shaky: ${count}）`,
-        `⚠️ 실수 흔들림 보강 필요 (Shaky: ${count})`,
-        `⚠️ Kecuaian Perlu Dikukuhkan (Shaky: ${count})`
+        `⚠️ ケアレスミス・要定着（不安定：${count}件）`,
+        `⚠️ 실수 흔들림 보강 필요 (${count}개)`,
+        `⚠️ Kecuaian Perlu Dikukuhkan (${count})`
       )
     ),
   reportShakyEmpty: c(
@@ -1246,11 +1276,11 @@ export const DIAGNOSE_COPY = {
     "soalan ujian asas gred rendah yang berulang!"
   ),
   remedialPathTitle: c(
-    "🗺️ 个性化由浅入深拓扑修复路径（Bottom-Up Remedial Sequence）：",
+    "🗺️ 个性化由浅入深拓扑修复路径：",
     "🗺️ Personalized Bottom-Up Topological Remediation Sequence:",
     "🗺️ 個別最適化ボトムアップ修復シーケンス（前提から順に対策）：",
-    "🗺️ 맞춤형 상향식 위상 복구 경로 (Bottom-Up Remedial Sequence):",
-    "🗺️ Urutan Pemulihan Topologi Dari Asas ke Atas (Bottom-Up):"
+    "🗺️ 맞춤형 상향식 위상 복구 경로 (기초부터 순차 보강):",
+    "🗺️ Urutan Pemulihan Topologi Dari Asas ke Atas:"
   ),
   remedialRootSuffix: c(
     " (先补此根因)",

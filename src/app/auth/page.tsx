@@ -44,6 +44,8 @@ export default function AuthAndPrivacyPage() {
     setActiveStudentId,
     loggedInUserId,
     setLoggedInUserId,
+    sessionActor,
+    signOut,
     pick,
     userName,
     regionName,
@@ -58,6 +60,7 @@ export default function AuthAndPrivacyPage() {
   const [loginHandle, setLoginHandle] = useState<string>("wang@omnigraph.edu");
   const [secretCode, setSecretCode] = useState<string>("teach123");
   const [kidPinInput, setKidPinInput] = useState<string>("880901");
+  const [kidFamilyHandle, setKidFamilyHandle] = useState<string>("");
   const [regName, setRegName] = useState<string>("");
   const [regRole, setRegRole] = useState<UserRole>("student");
   const [regGrade, setRegGrade] = useState<number>(8);
@@ -159,6 +162,7 @@ export default function AuthAndPrivacyPage() {
       body: JSON.stringify({
         action: "login_kid_pin",
         kidPin: kidPinInput,
+        familyHandle: kidFamilyHandle.trim() || undefined,
         locale,
       }),
     });
@@ -220,12 +224,18 @@ export default function AuthAndPrivacyPage() {
 
   const handleCreateChildAccount = async () => {
     setCreatedChildResult(null);
+    const effectiveParentId =
+      sessionActor?.role === "parent"
+        ? sessionActor.userId
+        : loggedInUserId.startsWith("par_")
+          ? loggedInUserId
+          : "par_lin";
     const res = await fetch("/api/auth", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "create_child_subaccount",
-        parentId: "par_lin",
+        parentId: effectiveParentId,
         childName,
         regionCode: childRegion,
         grade: childGrade,
@@ -340,12 +350,23 @@ export default function AuthAndPrivacyPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2 text-xs text-emerald-200">
-          {pick(AUTH_COPY.activeSessionLabel)}
-          <strong>
-            {currentLoggedUser?.avatarEmoji}{" "}
-            {currentLoggedUser ? userName(currentLoggedUser) : ""}
-          </strong>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2 text-xs text-emerald-200">
+            {pick(AUTH_COPY.activeSessionLabel)}
+            <strong>
+              {currentLoggedUser?.avatarEmoji}{" "}
+              {currentLoggedUser ? userName(currentLoggedUser) : ""}
+            </strong>
+          </div>
+          {sessionActor && (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="rounded-xl border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-900/40"
+            >
+              {pick(AUTH_COPY.signOut)}
+            </button>
+          )}
         </div>
       </div>
 
@@ -463,6 +484,12 @@ export default function AuthAndPrivacyPage() {
           {loginMode === "kid_pin" && (
             <div className="space-y-3 text-xs">
               <p className="text-slate-400">{pick(AUTH_COPY.kidPinLead)}</p>
+              <input
+                value={kidFamilyHandle}
+                onChange={(e) => setKidFamilyHandle(e.target.value)}
+                placeholder={pick(AUTH_COPY.familyOrLoginHandle)}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+              />
               <input
                 value={kidPinInput}
                 onChange={(e) =>
@@ -807,7 +834,7 @@ export default function AuthAndPrivacyPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.regions.map((r) => {
               const spec = getLocalizedPrivacyRegime(r.code, locale);
-              const isActive = r.code === regionCode;
+              const isActive = r.code === childRegion;
               return (
                 <button
                   key={r.code}

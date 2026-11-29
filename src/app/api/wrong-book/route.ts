@@ -1,9 +1,10 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureSeeded } from "@/db/seed";
 import { studentTopicStates, wrongQuestions } from "@/db/schema";
-import type { GeneratedQuestionInstance, RegionCode } from "@/types/taxonomy";
+import type { RegionCode } from "@/types/taxonomy";
 import { generateQuestion } from "@/lib/engines/item-generator";
 import { gradeQuestionResponse } from "@/lib/engines/grader";
 import {
@@ -12,20 +13,27 @@ import {
   type WrongQuestionStatus,
 } from "@/lib/engines/fsrs-engine";
 import { recordStudentAttemptAndCalibrateIrt } from "@/lib/record-irt-attempt";
-import { authorizeStudentAccess } from "@/lib/auth/session";
+import {
+  authorizeStudentAccess,
+  toPublicQuestionInstance,
+} from "@/lib/auth/session";
 import { syncStudentProgressSideEffects } from "@/lib/progress-sync";
 
 export async function POST(req: Request) {
   try {
     await ensureSeeded(false);
     const body = await req.json();
-    const action = body.action as string;
+    const action = String(body.action ?? "");
 
-    // 1. Spawn a brand-new anti-memorization Twin Variant for a wrong question
+    // 1. Spawn a brand-new anti-memorization Twin Variant (stores one-time server seed, strips answer!)
     if (action === "spawn_twin") {
-      const wrongQuestionId = body.wrongQuestionId as string;
-      const regionCode = (body.regionCode as RegionCode) ?? "CN";
-      const variantIndex = Number(body.variantIndex ?? Math.floor(Math.random() * 900) + 1);
+      const wrongQuestionId = String(
+        body.wrongQuestionId ?? body.wrongId ?? ""
+      ).trim();
+      const regionCode = ((body.regionCode as RegionCode) || "CN") as RegionCode;
+      const variantIndex = Number.isFinite(Number(body.variantIndex))
+        ? Number(body.variantIndex)
+        : crypto.randomInt(1, 999);
 
       const rows = await db
         .select()
@@ -34,7 +42,7 @@ export async function POST(req: Request) {
 
       if (!rows[0]) {
         return NextResponse.json(
-          { ok: false, error: "Wrong question record not found" },
+          { ok: false, error: "Wrong question record not found." },
           { status: 404 }
         );
       }
@@ -48,27 +56,60 @@ export async function POST(req: Request) {
         );
       }
 
+      const twinSeed = `twin_${wq.id}_${Date.now()}_${crypto
+        .randomBytes(3)
+        .toString("hex")}::v${variantIndex}`;
       const twinInstance = generateQuestion({
         templateId: wq.templateId,
         topicId: wq.topicId,
         difficulty: "standard",
         regionCode,
-        seed: `twin_${wq.id}_${Date.now()}`,
-        variantIndex,
+        seed: twinSeed,
       });
+
+      const updatedSnapshot = {
+        ...wq.questionSnapshotJson,
+        _activeTwinPrompt: {
+          templateId: twinInstance.templateId,
+          seed: twinInstance.seed,
+          difficulty: twinInstance.difficulty,
+          regionCode,
+          issuedAtMs: Date.now(),
+        },
+      };
+
+      await db
+        .update(wrongQuestions)
+        .set({ questionSnapshotJson: updatedSnapshot })
+        .where(eq(wrongQuestions.id, wq.id));
 
       return NextResponse.json({
         ok: true,
-        twinInstance,
+        twinInstance: toPublicQuestionInstance(twinInstance),
       });
     }
 
-    // 2. Grade Twin Variant attempt & update FSRS DSR + Twin-Clearance Streak
-    if (action === "submit_twin") {
-      const wrongQuestionId = body.wrongQuestionId as string;
-      const twinInstance = body.twinInstance as GeneratedQuestionInstance;
+    // 2. Grade Twin Variant attempt on the server & update FSRS DSR + Twin-Clearance Streak
+    if (action === "submit_twin" || action === "submit_retest") {
+      const wrongQuestionId = String(
+        body.wrongQuestionId ?? body.wrongId ?? ""
+      ).trim();
       const userAnswer = String(body.userAnswer ?? "");
-      const requestedRating = Number(body.selfRating ?? 3) as FsrsRating;
+
+      const rawRating = Number(body.selfRating ?? 3);
+      if (
+        body.selfRating !== undefined &&
+        (!Number.isInteger(rawRating) || rawRating < 1 || rawRating > 4)
+      ) {
+        return NextResponse.json(
+          { ok: false, error: "Invalid selfRating: must be an integer 1, 2, 3, or 4." },
+          { status: 400 }
+        );
+      }
+      const requestedRating: FsrsRating =
+        rawRating === 1 || rawRating === 2 || rawRating === 3 || rawRating === 4
+          ? rawRating
+          : 3;
 
       const rows = await db
         .select()
@@ -77,7 +118,7 @@ export async function POST(req: Request) {
 
       if (!rows[0]) {
         return NextResponse.json(
-          { ok: false, error: "Wrong question not found" },
+          { ok: false, error: "Wrong question not found." },
           { status: 404 }
         );
       }
@@ -91,7 +132,28 @@ export async function POST(req: Request) {
         );
       }
 
-      const grade = gradeQuestionResponse(twinInstance, userAnswer);
+      const activeTwinSpec = wq.questionSnapshotJson?._activeTwinPrompt;
+      if (!activeTwinSpec) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "No active twin variant issued for this card. Call spawn_twin first (replay blocked).",
+          },
+          { status: 409 }
+        );
+      }
+
+      // Regenerate authoritative twin question on the server (ignores forged client `twinInstance.answer`!)
+      const authoritativeTwin = generateQuestion({
+        templateId: activeTwinSpec.templateId,
+        topicId: wq.topicId,
+        difficulty: activeTwinSpec.difficulty,
+        regionCode: activeTwinSpec.regionCode,
+        seed: activeTwinSpec.seed,
+      });
+
+      const grade = gradeQuestionResponse(authoritativeTwin, userAnswer);
       const effectiveRating: FsrsRating = grade.isCorrect
         ? (Math.max(2, Math.min(4, requestedRating)) as FsrsRating)
         : 1;
@@ -110,9 +172,16 @@ export async function POST(req: Request) {
         effectiveRating
       );
 
+      // Consume `_activeTwinPrompt` immediately so a single twin seed can NEVER be replayed 3x!
+      const consumedSnapshot = {
+        ...wq.questionSnapshotJson,
+        _activeTwinPrompt: undefined,
+      };
+
       await db
         .update(wrongQuestions)
         .set({
+          questionSnapshotJson: consumedSnapshot,
           status: scheduled.status,
           fsrsDifficulty: scheduled.difficulty,
           fsrsStability: scheduled.stability,
@@ -124,43 +193,53 @@ export async function POST(req: Request) {
         })
         .where(eq(wrongQuestions.id, wrongQuestionId));
 
+      const stRows = await db
+        .select()
+        .from(studentTopicStates)
+        .where(
+          and(
+            eq(studentTopicStates.studentId, wq.studentId),
+            eq(studentTopicStates.topicId, wq.topicId)
+          )
+        );
+
+      const prevState = stRows[0];
+      const pMasteryBefore = prevState?.pMastery ?? 0.35;
+      let pMasteryAfter = pMasteryBefore;
+      const alreadyMasteredBefore = new Set<string>(
+        prevState &&
+        (prevState.status === "mastered" || prevState.status === "inferred_mastered")
+          ? [wq.topicId]
+          : []
+      );
       const newlyMasteredTopicIds: string[] = [];
 
-      // Also sync upward into Student Topic State!
       if (grade.isCorrect) {
-        const stRows = await db
-          .select()
-          .from(studentTopicStates)
-          .where(
-            and(
-              eq(studentTopicStates.studentId, wq.studentId),
-              eq(studentTopicStates.topicId, wq.topicId)
-            )
-          );
-        if (stRows[0]) {
+        if (prevState) {
           const upgradedStatus =
             scheduled.status === "cleared"
               ? "mastered"
-              : stRows[0].status === "weak"
+              : prevState.status === "weak"
                 ? "shaky"
-                : stRows[0].status;
+                : prevState.status;
           if (
             upgradedStatus === "mastered" &&
-            stRows[0].status !== "mastered" &&
-            stRows[0].status !== "inferred_mastered"
+            !alreadyMasteredBefore.has(wq.topicId)
           ) {
             newlyMasteredTopicIds.push(wq.topicId);
           }
           const upgradedPMastery =
             scheduled.status === "cleared"
-              ? Math.max(0.88, stRows[0].pMastery)
-              : Math.min(0.95, stRows[0].pMastery + 0.16);
+              ? Math.max(0.88, prevState.pMastery)
+              : Math.min(0.95, prevState.pMastery + 0.16);
+          pMasteryAfter = Math.round(upgradedPMastery * 100) / 100;
           await db
             .update(studentTopicStates)
             .set({
               status: upgradedStatus,
-              pMastery: Math.round(upgradedPMastery * 100) / 100,
-              isRootCause: scheduled.status === "cleared" ? false : stRows[0].isRootCause,
+              pMastery: pMasteryAfter,
+              isRootCause:
+                scheduled.status === "cleared" ? false : prevState.isRootCause,
               fsrsDifficulty: scheduled.difficulty,
               fsrsStability: scheduled.stability,
               lastPracticedAt: scheduled.lastReviewedAt,
@@ -173,11 +252,12 @@ export async function POST(req: Request) {
               )
             );
         } else if (scheduled.status === "cleared") {
+          pMasteryAfter = 0.9;
           await db.insert(studentTopicStates).values({
             studentId: wq.studentId,
             topicId: wq.topicId,
             status: "mastered",
-            pMastery: 0.9,
+            pMastery: pMasteryAfter,
             attemptsCount: 3,
             correctCount: 3,
             isRootCause: false,
@@ -187,42 +267,50 @@ export async function POST(req: Request) {
             nextReviewAt: scheduled.nextReviewAt,
           });
           newlyMasteredTopicIds.push(wq.topicId);
+        } else {
+          pMasteryAfter = Math.min(0.8, pMasteryBefore + 0.15);
         }
+      } else {
+        pMasteryAfter = Math.max(0.15, pMasteryBefore - 0.08);
       }
 
-      const [, syncResult] = await Promise.all([
-        recordStudentAttemptAndCalibrateIrt({
-          studentId: wq.studentId,
-          regionCode: (body.regionCode as RegionCode) ?? "CN",
-          topicId: wq.topicId,
-          templateId: twinInstance.templateId,
-          difficulty: twinInstance.difficulty,
-          isCorrect: grade.isCorrect,
-          pMasteryAfter: grade.isCorrect ? 0.78 : 0.3,
-        }),
-        syncStudentProgressSideEffects({
-          studentId: wq.studentId,
-          newlyMasteredTopicIds,
-          minutesDelta: 2,
-        }),
-      ]);
+      await recordStudentAttemptAndCalibrateIrt({
+        studentId: wq.studentId,
+        regionCode: activeTwinSpec.regionCode,
+        topicId: wq.topicId,
+        templateId: authoritativeTwin.templateId,
+        difficulty: authoritativeTwin.difficulty,
+        isCorrect: grade.isCorrect,
+        pMasteryBefore,
+        pMasteryAfter,
+      });
+      const syncResult = await syncStudentProgressSideEffects({
+        studentId: wq.studentId,
+        newlyMasteredTopicIds,
+        alreadyMasteredBeforeAttempt: alreadyMasteredBefore,
+        minutesDelta: 2,
+      });
 
       return NextResponse.json({
         ok: true,
         grade,
+        gradedTwinInstance: {
+          ...authoritativeTwin,
+          answerRevealed: true,
+        },
         scheduled,
         syncResult,
       });
     }
 
     return NextResponse.json(
-      { ok: false, error: `Unknown action: ${action}` },
+      { ok: false, error: "Unsupported wrong-book action." },
       { status: 400 }
     );
   } catch (error) {
     console.error("Wrong-book API error:", error);
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Internal wrong-book service error." },
       { status: 500 }
     );
   }

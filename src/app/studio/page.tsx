@@ -39,6 +39,8 @@ export default function SchoolStudioPage() {
     userName,
     activeStudentId,
     activeStudent,
+    loggedInUserId,
+    sessionActor,
     refreshData,
   } = usePlatform();
 
@@ -95,6 +97,17 @@ export default function SchoolStudioPage() {
     setEdgeBusy(true);
     setEdgeFeedback(null);
     try {
+      const effectiveTeacherId =
+        sessionActor?.role === "teacher"
+          ? sessionActor.userId
+          : loggedInUserId.startsWith("tch_") || loggedInUserId.startsWith("tea_")
+            ? loggedInUserId
+            : "tch_wang";
+      const teacherRec = data?.users.find((u) => u.id === effectiveTeacherId);
+      const createdByTag = teacherRec
+        ? `${effectiveTeacherId}::${teacherRec.displayName}`
+        : effectiveTeacherId;
+
       const trimmedReason = edgeReasonInput.trim();
       const res = await fetch("/api/studio", {
         method: "POST",
@@ -109,7 +122,7 @@ export default function SchoolStudioPage() {
             trimmedReason || uiPick("zh-CN", STUDIO_COPY.defaultEdgeReason),
           reasonEn:
             trimmedReason || uiPick("en", STUDIO_COPY.defaultEdgeReason),
-          createdBy: "Ms. Evelyn Wang",
+          createdBy: createdByTag,
         }),
       });
       const json = await res.json();
@@ -141,6 +154,17 @@ export default function SchoolStudioPage() {
     setQBusy(true);
     setQSavedId(null);
     try {
+      const effectiveTeacherId =
+        sessionActor?.role === "teacher"
+          ? sessionActor.userId
+          : loggedInUserId.startsWith("tch_") || loggedInUserId.startsWith("tea_")
+            ? loggedInUserId
+            : "tch_wang";
+      const teacherRec = data?.users.find((u) => u.id === effectiveTeacherId);
+      const createdByTag = teacherRec
+        ? `${effectiveTeacherId}::${teacherRec.displayName}`
+        : effectiveTeacherId;
+
       const res = await fetch("/api/studio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -161,7 +185,7 @@ export default function SchoolStudioPage() {
           choicesJson: [optA, optB, displayOptC, optD],
           answer: qAnswer,
           explanationZh: displayExplain,
-          createdBy: "Ms. Evelyn Wang",
+          createdBy: createdByTag,
         }),
       });
       const json = await res.json();
@@ -678,12 +702,12 @@ export default function SchoolStudioPage() {
               viewBox="0 0 420 220"
               className="w-full rounded-xl border border-slate-800 bg-slate-950 p-2"
             >
-              {/* Diagonal reference y = x */}
+              {/* Diagonal reference y = x matching (cx = 220 + beta*62, cy = 108 - beta*34) from beta = -2.5 to +2.5 */}
               <line
-                x1="45"
-                y1="190"
-                x2="395"
-                y2="25"
+                x1="65"
+                y1="193"
+                x2="375"
+                y2="23"
                 stroke="#475569"
                 strokeDasharray="4 4"
                 strokeWidth="1.2"
@@ -742,8 +766,11 @@ export default function SchoolStudioPage() {
                           {row.priorBeta}
                         </td>
                         <td className="py-2 font-mono font-bold text-rose-300">
-                          {row.calibratedBeta} (+
-                          {(row.calibratedBeta - row.priorBeta).toFixed(2)})
+                          {row.calibratedBeta} (
+                          {row.calibratedBeta - row.priorBeta >= 0
+                            ? `+${(row.calibratedBeta - row.priorBeta).toFixed(2)}`
+                            : (row.calibratedBeta - row.priorBeta).toFixed(2)}
+                          )
                         </td>
                         <td className="py-2 font-mono text-indigo-300">
                           {row.discriminationAlpha}

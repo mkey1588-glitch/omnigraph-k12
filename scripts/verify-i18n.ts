@@ -253,7 +253,7 @@ async function main(): Promise<void> {
       );
     }
   }
-  console.log("  ✔ Canonical Data: all 9 subjects, 50 topics, micro-lessons & 78 edges clean in 6 locales");
+  console.log(`  ✔ Canonical Data: all 9 subjects, 50 topics, micro-lessons & ${CANONICAL_EDGES.length} edges clean in 6 locales`);
 
   // 3. All 450 Regional Alignments + 9 Region Profiles + Seed Entities across all 6 locales
   const topicById = new Map(ALL_CANONICAL_TOPICS.map((t) => [t.id, t]));

@@ -102,63 +102,111 @@ export function formatQuadraticExpr(a: number, b: number, c: number, varName = "
 }
 
 /**
- * Korean Sino-Korean / Hangul batchim detector for dynamic numbers & strings.
- * Eliminates awkward `을(를)`, `이(가)`, `과(와)`, `은(는)`, `으로(로)` parenthetical particles!
+ * Korean Sino-Korean / Hangul / STEM-unit batchim classifier for dynamic numbers, fractions & units.
+ * Eliminates awkward parenthetical particles and unit/fraction/exponent particle mismatches.
  *
- * Sino-Korean digit readings:
- *   0 영(ㅇ), 1 일(ㄹ), 2 이(-), 3 삼(ㅁ), 4 사(-), 5 오(-), 6 육(ㄱ), 7 칠(ㄹ), 8 팔(ㄹ), 9 구(-)
+ * Returns:
+ *   - "none": no batchim (vowel ending -> 를, 가, 는, 로, 와)
+ *   - "rieul": ㄹ batchim (일/칠/팔, 줄/몰/데시벨 -> 을, 이, 은, 로, 과)
+ *   - "other": non-ㄹ consonant batchim (영/삼/육/십/백/천/만, 옴/그램/뉴턴/시간/제곱 -> 을, 이, 은, 으로, 과)
  */
-export function hasKoreanBatchim(value: number | string): boolean {
-  const s = String(value).trim().replace(/[$%°℃Ω\s)\]]+$/, "");
-  if (!s) return false;
+function classifyKoreanTail(value: number | string): "none" | "rieul" | "other" {
+  const raw = String(value).trim();
+  // Strip ONLY trailing whitespace and closing wrapper delimiters (NEVER %, °, ℃, Ω, ², ³)
+  const s = raw.replace(/[\s$)\]}"']+$/u, "");
+  if (!s) return "none";
+
+  // 1. LaTeX fractions \frac{a}{b} -> Korean reads "b분의 a" (numerator last)
+  const latexFrac = s.match(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}$/u);
+  if (latexFrac) {
+    return classifyKoreanTail(latexFrac[1]!);
+  }
+
+  // 2. Plain numeric fractions a/b -> Korean reads "b분의 a" (numerator last)
+  const numFrac = s.match(/(?:^|[^A-Za-z0-9\\])([+-]?\d+)\s*\/\s*(\d+)$/u);
+  if (numFrac) {
+    return classifyKoreanTail(numFrac[1]!);
+  }
+
+  // 3. Metric area/volume units cm², m², km², mm², cm³, m³ (including g/cm³, kg/m³) -> ...미터 (no batchim)
+  if (/(?:^|[^A-Za-z])(?:mm|cm|km|m)(?:²|³|\^2|\^3|\^\{2\}|\^\{3\})$/u.test(s)) {
+    return "none";
+  }
+
+  // 4. Exponents / powers ², ^2, ³, ^3 -> 제곱 / 세제곱 (ㅂ batchim)
+  if (/(?:²|³|\^2|\^3|\^\{2\}|\^\{3\})$/u.test(s)) {
+    return "other";
+  }
+
+  // 5. Base-2 subscript ₂ -> 이 (no batchim)
+  if (/₂$/u.test(s)) {
+    return "none";
+  }
+
+  // 6. STEM symbols & units by actual Korean reading
+  if (/%$/u.test(s)) return "none"; // 퍼센트
+  if (/(?:°C|℃|°|\\circ(?:\s*\\(?:text|mathrm)\{C)?)$/u.test(s)) return "none"; // 도
+  if (/(?:Ω|\\Omega)$/u.test(s)) return "other"; // 옴 (ㅁ)
+  if (/(?:^|[^A-Za-z])(?:kg|mg|g)$/u.test(s)) return "other"; // 그램 (ㅁ)
+  if (/(?:^|[^A-Za-z])(?:km|cm|mm|m)$/u.test(s)) return "none"; // 미터
+  if (/(?:^|[^A-Za-z])(?:mL|L)$/u.test(s)) return "none"; // 리터
+  if (/(?:^|[^A-Za-z])mol$/u.test(s)) return "rieul"; // 몰 (ㄹ)
+  if (/(?:^|[^A-Za-z])dB$/u.test(s)) return "rieul"; // 데시벨 (ㄹ)
+  if (/(?:^|[^A-Za-z])(?:kJ|J)$/u.test(s)) return "rieul"; // 줄 (ㄹ)
+  if (/(?:^|[^A-Za-z])N$/u.test(s)) return "other"; // 뉴턴 (ㄴ)
+  if (/(?:^|[^A-Za-z])h$/u.test(s)) return "other"; // 시간 (ㄴ)
+  if (/(?:^|[^A-Za-z])(?:s|mA|A|kV|mV|V|kW|mW|W)$/u.test(s)) return "none"; // 초/암페어/볼트/와트
+
   const lastChar = s[s.length - 1]!;
   const code = lastChar.charCodeAt(0);
 
-  // Hangul syllable block (U+AC00..U+D7A3)
+  // 7. Hangul syllable block (U+AC00..U+D7A3)
   if (code >= 0xac00 && code <= 0xd7a3) {
-    return (code - 0xac00) % 28 !== 0;
+    const jong = (code - 0xac00) % 28;
+    if (jong === 0) return "none";
+    return jong === 8 ? "rieul" : "other";
   }
 
-  // Arabic digits (last pronounced digit in Sino-Korean)
+  // 8. Arabic digits (Sino-Korean reading)
   if (/\d/.test(lastChar)) {
-    // Check if number ends in multiple zeros like 10(십-ㅂ), 100(백-ㄱ), 1000(천-ㄴ), 10000(만-ㄴ) — ALL have batchim!
     const numMatch = s.match(/(\d+)(?:\.(\d+))?$/);
     if (numMatch) {
       if (numMatch[2]) {
         const lastDec = numMatch[2][numMatch[2].length - 1]!;
-        return "013678".includes(lastDec);
+        if ("178".includes(lastDec)) return "rieul";
+        if ("036".includes(lastDec)) return "other";
+        return "none";
       }
       const intStr = numMatch[1]!;
       const n = Number(intStr);
-      if (n > 0 && n % 10 === 0) {
-        // 10 십(ㅂ), 100 백(ㄱ), 1000 천(ㄴ), 10000 만(ㄴ), 억(ㄱ) -> all have batchim!
-        return true;
+      if (n === 0) return "other"; // 영 (ㅇ)
+      if (n > 0 && intStr.endsWith("0")) {
+        // 10 십(ㅂ), 20 십(ㅂ), 100 백(ㄱ), 1000 천(ㄴ), 10000 만(ㄴ), 억(ㄱ) -> all non-ㄹ batchim!
+        return "other";
       }
-      return "013678".includes(lastChar);
+      if ("178".includes(lastChar)) return "rieul"; // 일(1), 칠(7), 팔(8) -> ㄹ
+      if ("36".includes(lastChar)) return "other"; // 삼(3), 육(6)
+      return "none"; // 이(2), 사(4), 오(5), 구(9)
     }
   }
 
-  // Latin letters common in STEM variables: L, M, N, R have liquid/nasal batchim in Korean letter names (엘, 엠, 엔, 아르/알)
-  if (/[LMNRlmnr]/.test(lastChar)) return true;
-  return false;
+  // 9. Remaining standalone Latin variable letters
+  if (/[RLrl]$/.test(s)) return "rieul";
+  if (/[MNmn]$/.test(s)) return "other";
+  return "none";
 }
 
-function hasRieulBatchim(value: number | string): boolean {
-  const s = String(value).trim().replace(/[$%°℃Ω\s)\]]+$/, "");
-  if (!s) return false;
-  const lastChar = s[s.length - 1]!;
-  const code = lastChar.charCodeAt(0);
-  if (code >= 0xac00 && code <= 0xd7a3) {
-    return (code - 0xac00) % 28 === 8; // ㄹ jongseong
-  }
-  if (/\d/.test(lastChar)) {
-    const numMatch = s.match(/(\d+)(?:\.(\d+))?$/);
-    if (numMatch && !numMatch[2] && Number(numMatch[1]) > 0 && Number(numMatch[1]) % 10 === 0) {
-      return false; // 십, 백, 천, 만 do not end in ㄹ
-    }
-    return "178".includes(lastChar); // 일(1), 칠(7), 팔(8) end in ㄹ!
-  }
-  return /[LRlr]/.test(lastChar);
+export function hasKoreanBatchim(value: number | string): boolean {
+  return classifyKoreanTail(value) !== "none";
+}
+
+export function hasRieulBatchim(value: number | string): boolean {
+  return classifyKoreanTail(value) === "rieul";
+}
+
+/** Appends value + exact Korean directional/instrumental particle (`로` for vowel or `ㄹ` batchim, `으로` otherwise). */
+export function koRo(value: number | string): string {
+  return `${value}${classifyKoreanTail(value) === "other" ? "으로" : "로"}`;
 }
 
 /** Appends value + exact Korean particle (e.g. `koP(12, "을", "를") -> "12를"`, `koP(10, "을", "를") -> "10을"`). */
@@ -168,8 +216,7 @@ export function koP(
   withoutBatchim: string
 ): string {
   if (withBatchim === "으로" && withoutBatchim === "로") {
-    const useRo = !hasKoreanBatchim(value) || hasRieulBatchim(value);
-    return `${value}${useRo ? "로" : "으로"}`;
+    return koRo(value);
   }
   return `${value}${hasKoreanBatchim(value) ? withBatchim : withoutBatchim}`;
 }
@@ -252,27 +299,29 @@ export function svgParabola(h: number, k: number, opensUp: boolean, showCoords =
   </svg>`;
 }
 
-export function svgForceDiagram(massKg: number, pullN: number, frictionN: number): string {
+export function svgForceDiagram(massKg: number, pullN: number | string, frictionN: number): string {
+  const pullText =
+    typeof pullN === "string" && pullN.includes("=") ? pullN : `F = ${pullN} N`;
   return `<svg viewBox="0 0 290 120" class="w-full max-w-sm h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
     <line x1="20" y1="92" x2="270" y2="92" stroke="currentColor" stroke-width="2"/>
     <rect x="105" y="48" width="76" height="44" rx="5" fill="rgba(245,158,11,0.18)" stroke="currentColor" stroke-width="2"/>
     <text x="143" y="74" text-anchor="middle" font-size="12" fill="currentColor" font-weight="700">${massKg} kg</text>
     <line x1="181" y1="70" x2="248" y2="70" stroke="#10b981" stroke-width="2.5"/>
     <polygon points="248,65 258,70 248,75" fill="#10b981"/>
-    <text x="220" y="58" text-anchor="middle" font-size="11" fill="#10b981" font-weight="700">F = ${pullN} N</text>
+    <text x="220" y="58" text-anchor="middle" font-size="11" fill="#10b981" font-weight="700">${pullText}</text>
     <line x1="105" y1="70" x2="46" y2="70" stroke="#ef4444" stroke-width="2.5"/>
     <polygon points="46,65 36,70 46,75" fill="#ef4444"/>
     <text x="68" y="58" text-anchor="middle" font-size="11" fill="#ef4444" font-weight="700">f = ${frictionN} N</text>
   </svg>`;
 }
 
+export const svgForceBlock = svgForceDiagram;
+
 export function svgCircuit(mode: "series" | "parallel", r1Label: string, r2Label: string, sourceLabel: string): string {
   const formattedSource =
-    sourceLabel.trim() === "U"
-      ? "U (Source)"
-      : sourceLabel.includes("=")
-        ? sourceLabel
-        : `U = ${sourceLabel}`;
+    sourceLabel.trim() === "U" || sourceLabel.trim() === "V"
+      ? `${sourceLabel.trim()} (Source)`
+      : sourceLabel;
   if (mode === "series") {
     return `<svg viewBox="0 0 290 130" class="w-full max-w-sm h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
       <rect x="35" y="26" width="220" height="78" fill="none" stroke="currentColor" stroke-width="2"/>

@@ -77,6 +77,22 @@ export const NAV_COPY = {
     "데모 데이터베이스 초기 상태로 재설정",
     "Tetapkan semula pangkalan data demo"
   ),
+  signOut: c(
+    "退出登录",
+    "Sign Out",
+    "ログアウト",
+    "로그아웃",
+    "Log Keluar",
+    "登出"
+  ),
+  familyOrLoginHandle: c(
+    "孩子账号或家长登录名",
+    "Child Handle or Parent Login",
+    "お子様IDまたは保護者ログイン名",
+    "자녀 계정 또는 학부모 로그인 ID",
+    "ID Anak atau Log Masuk Ibu Bapa",
+    "孩子帳號或家長登入名"
+  ),
 };
 
 export const FOOTER_COPY = {

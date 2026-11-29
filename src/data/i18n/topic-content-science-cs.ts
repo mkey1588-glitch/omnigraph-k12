@@ -20,7 +20,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     masteryCriteria: [
       {
         ja: "陽イオン（e⁻ を失う → +）と陰イオン（e⁻ を受け取る → -）を区別できる",
-        ko: "양이온(e⁻을 잃음 → +)과 음이온(e⁻을 얻음 → -)을 구별할 수 있어요",
+        ko: "양이온(e⁻를 잃음 → +)과 음이온(e⁻를 얻음 → -)을 구별할 수 있어요",
         ms: "Mengenal pasti kation (kehilangan e⁻ → +) dan anion (penerimaan e⁻ → -)",
       },
       {
@@ -31,7 +31,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     ],
     intuition: {
       ja: "陽子は原子核の中にしっかり固定された「正電荷のいかり」（+Z）です。化学変化で陽子は動かず、増えたり減ったりするのは外側の負の電子だけです！負の電荷が 1 つ減れば、正の電荷が +1 だけ余ります。",
-      ko: "양성자는 원자핵 안에 단단히 고정된 '양전하의 닻'(+Z)이에요. 화학 반응에서 양성자는 움직이지 않고, 바깥쪽의 음전하를 띤 전자만 늘거나 줄어들어요! 음전하가 하나 줄면 양전하가 +1만큼 남아요.",
+      ko: "양성자는 원자핵 안에 단단히 고정된 ‘양전하의 닻’(+Z)이에요. 화학 반응에서 양성자는 움직이지 않고, 바깥쪽의 음전하를 띤 전자만 늘거나 줄어들어요! 음전하가 하나 줄면 양전하가 +1만큼 남아요.",
       ms: "Proton kekal terkunci di dalam nukleus (+Z); tindak balas kimia hanya menambah atau mengurangkan elektron negatif di bahagian luar. Kehilangan satu elektron negatif meninggalkan cas bersih +1!",
     },
     steps: [
@@ -42,13 +42,13 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
           ms: "Petua Petala 2-8-8",
         },
         body: {
-          ja: "第 1 殻には最大 2 個、第 2 殻には最大 8 個の電子が入ります。たとえば Mg（Z=12）の電子配置は 2-8-2 で、価電子 2 個を失いやすく、Mg²⁺（電子 10 個）になります。",
-          ko: "첫 번째 껍질에는 최대 2개, 두 번째 껍질에는 최대 8개의 전자가 들어가요. 예를 들어 Mg(Z=12)의 전자 배치는 2-8-2이고, 원자가 전자 2개를 잃기 쉬워 Mg²⁺(전자 10개)이 돼요.",
+          ja: "K殻（第1電子殻）には最大 2 個、L殻（第2電子殻）には最大 8 個の電子が入ります。たとえば Mg（Z=12）の電子配置は 2-8-2 で、価電子 2 個を失いやすく、Mg²⁺（電子 10 個）になります。",
+          ko: "첫 번째 껍질(K껍질)에는 최대 2개, 두 번째 껍질(L껍질)에는 최대 8개의 전자가 들어가요. 예를 들어 Mg(Z=12)의 전자 배치는 2-8-2이고, 원자가 전자 2개를 잃기 쉬워 Mg²⁺(전자 10개)가 돼요.",
           ms: "Petala pertama memuatkan maksimum 2 elektron dan petala kedua maksimum 8. Contohnya, Mg (Z=12) mempunyai susunan 2-8-2 dan melepaskan 2 elektron valens untuk membentuk Mg²⁺ (10 e⁻).",
         },
         checkQuestion: {
           ja: "Al（Z = 13、電子配置 2-8-3）が陽イオン Al³⁺ になったとき、電子は何個残っていますか？",
-          ko: "Al(Z = 13, 전자 배치 2-8-3)이 양이온 Al³⁺이 되면 전자는 몇 개 남을까요?",
+          ko: "Al(Z = 13, 전자 배치 2-8-3)이 양이온 Al³⁺가 되면 전자는 몇 개 남을까요?",
           ms: "Berapakah bilangan elektron yang tinggal dalam ion Al³⁺ (Z = 13, susunan 2-8-3)?",
         },
       },
@@ -57,7 +57,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
       misc_chem_ion_sign_flip: {
         label: {
           ja: "陽イオンなのに電子の数を引かずに足してしまう（「電子を失う」を電子が増えると誤解する）",
-          ko: "양이온인데 전자 수를 빼지 않고 더하기('전자를 잃음'을 전자가 늘어나는 것으로 착각)",
+          ko: "양이온인데 전자 수를 빼지 않고 더하기(‘전자를 잃음’을 전자가 늘어나는 것으로 착각)",
           ms: "Menambah elektron dan bukannya menolak bagi kation bercas positif",
         },
         wrongPattern: {
@@ -156,7 +156,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
       },
       {
         ja: "「V₂ になるまで水を加える」と「水を加えた量」を区別し、希釈後の溶液全体の体積 V₂ を使って c₁V₁ = c₂V₂ を適用できる",
-        ko: "'V₂가 될 때까지 물을 넣음'과 '넣은 물의 양'을 구별하여 희석 후 용액 전체 부피 V₂로 c₁V₁ = c₂V₂를 적용할 수 있어요",
+        ko: "‘V₂가 될 때까지 물을 넣음’과 ‘넣은 물의 양’을 구별하여 희석 후 용액 전체 부피 V₂로 c₁V₁ = c₂V₂를 적용할 수 있어요",
         ms: "Mengaplikasikan c₁V₁ = c₂V₂ menggunakan jumlah isi padu akhir larutan V₂ (bukan isi padu air yang ditambah)",
       },
     ],
@@ -208,9 +208,9 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
   // ==================== BIOLOGY ====================
   mt_bio_cell_transport: {
     description: {
-      ja: "植物細胞と動物細胞のつくり（細胞壁・葉緑体・液胞）を区別し、半透膜を通して水が濃度の低い溶液（低張液）から濃度の高い溶液（高張液）へ移動するしくみを理解します。",
-      ko: "식물 세포와 동물 세포의 구조(세포벽, 엽록체, 액포)를 구별하고, 반투과성 막을 통해 물이 농도가 낮은 용액(저장액)에서 농도가 높은 용액(고장액)으로 이동하는 원리를 이해해요.",
-      ms: "Membandingkan organel sel tumbuhan dan haiwan (dinding sel, kloroplas, vakuol) serta meramalkan pergerakan air merentasi membran separa telap daripada larutan cair (hipotonik) ke larutan pekat (hipertonik).",
+      ja: "植物細胞と動物細胞のつくり（細胞壁・葉緑体・液胞）を区別し、半透膜を通して水が浸透圧（溶質粒子モル濃度）の低い溶液（低張液）から高い溶液（高張液）へ移動するしくみを理解します（質量パーセント濃度は同じ溶質どうしのときだけ直接比較できます）。",
+      ko: "식물 세포와 동물 세포의 구조(세포벽, 엽록체, 액포)를 구별하고, 반투과성 막을 통해 물이 삼투압(용질 입자 몰 농도)이 낮은 용액(저장액)에서 높은 용액(고장액)으로 이동하는 원리를 이해해요(질량 백분율 농도는 같은 용질일 때만 직접 비교할 수 있어요).",
+      ms: "Membandingkan organel sel tumbuhan dan haiwan (dinding sel, kloroplas, vakuol) serta meramalkan pergerakan air merentasi membran separa telap daripada larutan hipotonik (osmolariti rendah) ke larutan hipertonik (osmolariti tinggi); peratusan jisim hanya boleh dibandingkan secara terus bagi zat terlarut yang sama.",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：切ったキュウリに塩をふると、しばらくして水がたくさん出てきます。塩が細胞の中に入ったのでしょうか、それとも細胞の中の水が濃い塩水のほうへ出てきたのでしょうか？",
@@ -219,32 +219,32 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "濃い食塩水の中で植物細胞が水を失う（原形質分離）ことと、真水の中で水を吸ってふくらむことを正しく予想できる",
-        ko: "진한 소금물에서 식물 세포가 물을 잃는 것(원형질 분리)과 맑은 물에서 물을 흡수해 팽팽해지는 것을 정확히 예측할 수 있어요",
-        ms: "Meramalkan plasmolisis dalam larutan garam hipertonik dan kesegahan sel dalam air suling",
+        ja: "濃いスクロース水溶液や食塩水の中で植物細胞が水を失う（原形質分離）ことと、蒸留水の中で水を吸ってふくらむことを正しく予想できる",
+        ko: "진한 설탕물이나 소금물에서 식물 세포가 물을 잃는 것(원형질 분리)과 증류수에서 물을 흡수해 팽팽해지는 것을 정확히 예측할 수 있어요",
+        ms: "Meramalkan plasmolisis dalam larutan hipertonik dan kesegahan sel dalam air suling",
       },
     ],
     intuition: {
-      ja: "水分子にはいつも「濃いほうを薄めに行く」性質があります。溶質の濃度が高い（水の割合が低い）ほうへ、水は半透膜を通って移動します！",
-      ko: "물 분자는 늘 '진한 쪽을 묽히러 가는' 성질이 있어요. 용질 농도가 높은(물의 비율이 낮은) 쪽으로 물이 반투과성 막을 지나 이동해요!",
-      ms: "Air bergerak merentasi membran separa telap ke arah kepekatan zat terlarut yang lebih tinggi untuk menyamakan kepekatan.",
+      ja: "水分子にはいつも「溶質粒子が濃いほうを薄めに行く」性質があります。浸透はモル浸透圧（溶質粒子濃度）で決まるため、質量パーセント（%）をそのまま比べられるのは同じ溶質（例：スクロースどうし）のときだけです！",
+      ko: "물 분자는 늘 ‘용질 입자가 진한 쪽을 묽히러 가는’ 성질이 있어요. 삼투는 몰 삼투압(용질 입자 농도)에 의해 결정되므로, 질량 백분율(%)은 같은 용질(예: 설탕끼리)일 때만 직접 비교해야 해요!",
+      ms: "Air bergerak merentasi membran separa telap ke arah osmolariti (kepekatan zarah zat terlarut) yang lebih tinggi; oleh itu peratusan jisim (%) hanya boleh dibandingkan secara terus bagi zat terlarut yang sama seperti sukrosa!",
     },
     steps: [
       {
         title: {
-          ja: "膜の内側と外側の溶質の濃度（%）を比べる",
-          ko: "막 안팎의 용질 농도(%) 비교하기",
-          ms: "Bandingkan Peratusan Zat Terlarut di Dalam dan di Luar Sel",
+          ja: "同じ溶質（スクロース）で膜の内外の濃度（%）を比べる",
+          ko: "같은 용질(설탕) 기준으로 막 안팎 농도(%) 비교하기",
+          ms: "Bandingkan Peratusan Zat Terlarut yang Sama (Sukrosa) di Dalam & Luar",
         },
         body: {
-          ja: "細胞液の濃度が 2%、外液のショ糖水溶液の濃度が 10% なら → 外のほうが濃い → 水は細胞の外へ出ていき、細胞の質量は減ります。",
-          ko: "세포액 농도가 2%, 바깥 설탕 용액 농도가 10%이면 → 바깥이 더 진함 → 물이 세포 밖으로 빠져나가 세포의 질량이 줄어들어요.",
-          ms: "Jika sap sel mengandungi 2% zat terlarut dan larutan sukrosa di luar ialah 10%, air keluar dari sel dan jisim sel berkurang.",
+          ja: "細胞液が 2% スクロース相当で、外液が 10% スクロース水溶液なら → 外のほうが濃い（高張液） → 水は細胞の外へ出ていき、細胞の質量は減ります。",
+          ko: "세포액이 2% 설탕(수크로스) 상당 농도이고 바깥 용액이 10% 설탕 용액이면 → 바깥이 더 진함(고장액) → 물이 세포 밖으로 빠져나가 세포의 질량이 줄어들어요.",
+          ms: "Jika sap sel setara dengan 2% sukrosa dan larutan sukrosa di luar ialah 10% (hipertonik), air keluar dari sel dan jisim sel berkurang.",
         },
         checkQuestion: {
-          ja: "細胞液の濃度が 3% のジャガイモの棒を 0.5% のうすい食塩水に入れました。ジャガイモの質量は増える（1）、減る（2）のどちらですか？",
-          ko: "세포액 농도가 3%인 감자 막대를 0.5%의 묽은 소금물에 넣었어요. 감자 막대의 질량은 증가(1)할까요, 감소(2)할까요?",
-          ms: "Jalur kentang (zat terlarut dalaman 3%) dimasukkan ke dalam larutan 0.5%. Adakah jisimnya bertambah (1) atau berkurang (2)?",
+          ja: "細胞液が 8% スクロース相当のジャガイモの棒を、2% のうすいスクロース水溶液に入れました。ジャガイモの質量は増える（1）、減る（2）のどちらですか？",
+          ko: "세포액이 8% 설탕(수크로스) 상당 농도인 감자 막대를 2%의 묽은 설탕 수용액에 넣었어요. 감자 막대의 질량은 증가(1)할까요, 감소(2)할까요?",
+          ms: "Jalur kentang (sap sel setara dengan 8% sukrosa) dimasukkan ke dalam larutan sukrosa cair 2%. Adakah jisimnya bertambah (1) atau berkurang (2)?",
         },
       },
     ],
@@ -256,14 +256,14 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
           ms: "Mengelirukan kepekatan zat terlarut dengan keupayaan air (meramalkan air bergerak dari kepekatan zat terlarut tinggi ke rendah)",
         },
         wrongPattern: {
-          ja: "10% の食塩水のほうが濃いので、水は 10% の液から 2% の細胞の中へ流れ込むと答える",
-          ko: "10% 소금물이 더 진하므로 물이 10% 용액에서 2% 세포 안으로 흘러 들어간다고 답함",
-          ms: "Menyatakan air mengalir dari larutan garam 10% ke dalam sel 2%",
+          ja: "10% のスクロース水溶液のほうが濃いので、水は 10% の液から 2% スクロース相当の細胞の中へ流れ込むと答える",
+          ko: "10% 설탕 용액이 더 진하므로 물이 10% 용액에서 2% 설탕 상당의 세포 안으로 흘러 들어간다고 답함",
+          ms: "Menyatakan air mengalir dari larutan sukrosa 10% ke dalam sel 2% sukrosa",
         },
         remediationTip: {
-          ja: "10% の食塩水は水が 90% しかなく、2% の細胞液は水が 98% です！水は 98% のほう → 90% のほう、つまり濃い食塩水のほうへ移動します。",
-          ko: "10% 소금물은 물이 90%뿐이고, 2% 세포액은 물이 98%예요! 물은 98% → 90% 쪽, 즉 진한 소금물 쪽으로 이동해요.",
-          ms: "Garam 10% = 90% air, manakala 2% = 98% air; air mengalir dari 98% → 90%, iaitu ke arah larutan garam yang pekat!",
+          ja: "同じ溶質で比べると、10% スクロース水溶液は水が 90%、2% スクロース水溶液は水が 98% です！水は水分子の割合が高い 98% → 90% のほう（濃い溶液のほう）へ移動します。",
+          ko: "같은 용질끼리 비교하면 10% 설탕 용액은 물이 90%이고, 2% 설탕 용액은 물이 98%예요! 물은 물의 비율이 높은 98% → 90% 쪽(진한 용액 쪽)으로 이동해요.",
+          ms: "Bagi zat terlarut yang sama, larutan sukrosa 10% = 90% air manakala 2% = 98% air; air mengalir dari 98% → 90%, iaitu ke arah larutan yang lebih pekat!",
         },
       },
     },
@@ -289,7 +289,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     ],
     intuition: {
       ja: "葉緑体はお金をかせぐ工場（真の光合成）、ミトコンドリアは一日中お金を使う係（呼吸）です。葉の外のセンサーで測った「見かけの O₂ 放出量」は、自分の呼吸で使った分を差し引いた残りなので、真の光合成 = 見かけの光合成 + 呼吸 となります！",
-      ko: "엽록체는 돈을 버는 공장(총광합성), 미토콘드리아는 하루 종일 돈을 쓰는 곳(호흡)이에요. 잎 밖의 센서로 잰 '순 O₂ 방출량'은 스스로 호흡에 쓴 양을 빼고 남은 양이므로 총광합성 = 순광합성 + 호흡이에요!",
+      ko: "엽록체는 돈을 버는 공장(총광합성), 미토콘드리아는 하루 종일 돈을 쓰는 곳(호흡)이에요. 잎 밖의 센서로 잰 ‘순 O₂ 방출량’은 스스로 호흡에 쓴 양을 빼고 남은 양이므로 총광합성 = 순광합성 + 호흡이에요!",
       ms: "Pembebasan O₂ yang diukur ialah keuntungan BERSIH selepas ditolak respirasi mitokondria yang berterusan: Kasar = Bersih + Respirasi.",
     },
     steps: [
@@ -334,9 +334,9 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
 
   mt_bio_population_ecology: {
     description: {
-      ja: "生態系ではエネルギーが一方向に流れ、栄養段階が上がるごとに減っていくことを理解し、隣り合う栄養段階の 10%–20% の転換効率を使って最大・最小のエネルギー量を計算します。",
-      ko: "생태계에서 에너지는 한 방향으로 흐르며 영양 단계가 올라갈수록 줄어든다는 것을 이해하고, 인접한 영양 단계 사이의 10%–20% 전환 효율로 최대·최소 에너지양을 계산해요.",
-      ms: "Memodelkan aliran tenaga sehala merentasi aras trofik menggunakan had pemindahan tenaga 10%–20%.",
+      ja: "生態系では同化エネルギー（kJ）が一方向に流れ、栄養段階が上がるごとに減っていくことを理解し、隣り合う栄養段階の 10%–20% のエネルギー転換効率を使って最大・最小の同化エネルギー量を計算します（水界の植物プランクトンは回転率が速いため現存量ピラミッドが逆転することがありますが、エネルギーピラミッドは必ず正立します）。",
+      ko: "생태계에서 동화 에너지(kJ)는 한 방향으로 흐르며 영양 단계가 올라갈수록 줄어든다는 것을 이해하고, 인접한 영양 단계 사이의 10%–20% 에너지 전환 효율로 최대·최소 동화 에너지양을 계산해요(수생 생태계의 식물성 플랑크톤은 회전율이 빨라 생체량 피라미드가 역전될 수 있지만 에너지 피라미드는 항상 정립해요).",
+      ms: "Memodelkan aliran tenaga terasimilasi (kJ) sehala merentasi aras trofik menggunakan kecekapan pemindahan tenaga Lindeman 10%–20%, serta memahami bahawa piramid biojisim fitoplankton akuatik boleh terbalik akibat kadar pusing ganti yang pantas manakala piramid tenaga sentiasa tegak.",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：草原では草が一面に広がり、ヒツジは草よりずっと少なく、オオカミはヒツジよりさらに少ないのはなぜでしょうか？栄養段階を 1 つ上がるごとに、エネルギーはどこへ行ってしまうのでしょうか？",
@@ -345,51 +345,51 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "上位の栄養段階の増加量から生産者の量を求めるとき、「少なくとも」なら最大効率 20%（0.2 で割る）、「多くとも」なら 10% を選べる",
-        ko: "상위 영양 단계의 증가량으로 생산자의 양을 구할 때 '최소'이면 최대 효율 20%(0.2로 나눔), '최대'이면 10%를 선택할 수 있어요",
-        ms: "Menggunakan kecekapan pemindahan 20% untuk jumlah minimum pengeluar yang diperlukan dan 10% untuk jumlah maksimum",
+        ja: "上位の栄養段階の同化エネルギー増加量（kJ）から生産者の最小必要エネルギーを求めるとき、「少なくとも」なら最大効率 20%（0.2 で割る）、「多くとも」なら 10% を選べる",
+        ko: "상위 영양 단계의 동화 에너지 증가량(kJ)으로 생산자의 최소 필요 에너지를 구할 때 ‘최소’이면 최대 효율 20%(0.2로 나눔), ‘최대’이면 10%를 선택할 수 있어요",
+        ms: "Menggunakan kecekapan pemindahan 20% untuk tenaga terasimilasi pengeluar minimum (kJ) yang diperlukan dan 10% untuk jumlah maksimum",
       },
     ],
     intuition: {
-      ja: "各栄養段階のエネルギーのおよそ 80%–90% は、呼吸による熱や利用されない部分として失われ、次の段階の体（生物量）になるのは 10%–20% だけです！",
-      ko: "각 영양 단계 에너지의 약 80%–90%는 호흡에 의한 열과 이용되지 않은 부분으로 빠져나가고, 다음 단계의 몸(생물량)이 되는 것은 10%–20%뿐이에요!",
-      ms: "Hanya 10%–20% tenaga pada satu aras trofik menjadi biojisim pada aras seterusnya; selebihnya hilang sebagai haba.",
+      ja: "各栄養段階の同化エネルギー（kJ）のおよそ 80%–90% は呼吸熱や未利用分として失われ、次の段階に同化されるエネルギーは 10%–20% だけです！（※水界では植物プランクトンの世代交代が非常に速いため一瞬の現存量［kg］は逆転しうるので、必ず単位時間・面積あたりのエネルギー［kJ］で計算します。）",
+      ko: "각 영양 단계 동화 에너지(kJ)의 약 80%–90%는 호흡열 등으로 빠져나가고 다음 단계로 전달되는 에너지는 10%–20%뿐이에요! (수생 식물성 플랑크톤은 번식 회전율이 빨라 특정 시점의 생체량[kg] 피라미드가 역전될 수 있으므로 반드시 단위 시간·면적당 동화 에너지[kJ]로 계산해요.)",
+      ms: "Hanya 10%–20% tenaga terasimilasi (kJ) pada satu aras trofik dipindahkan ke aras seterusnya manakala selebihnya hilang sebagai haba respirasi (di ekosistem akuatik, biojisim berdiri fitoplankton [kg] boleh lebih kecil daripada zooplankton kerana pusing ganti pantas, maka hukum 10%–20% mesti dikira dalam unit tenaga kJ!).",
     },
     steps: [
       {
         title: {
-          ja: "「生産者は少なくとも」には最大効率 20% を使う（1 段階ごとに ×5）",
-          ko: "'생산자 최소량'에는 최대 효율 20% 사용하기(단계마다 ×5)",
-          ms: "Pengeluar Minimum Menggunakan Kecekapan 20% (×5 bagi setiap langkah)",
+          ja: "「生産者の同化エネルギーは少なくとも」には最大効率 20% を使う（1 段階ごとに ×5）",
+          ko: "‘생산자 최소 동화 에너지’에는 최대 효율 20% 사용하기(단계마다 ×5)",
+          ms: "Tenaga Pengeluar Minimum Menggunakan Kecekapan 20% (×5 bagi setiap langkah)",
         },
         body: {
-          ja: "草 → ウサギ → タカ：タカが 1 kg 増えるには、ウサギが少なくとも 1 ÷ 0.2 = 5 kg、草が少なくとも 5 ÷ 0.2 = 25 kg 必要です。",
-          ko: "풀 → 토끼 → 매: 매가 1 kg 늘려면 토끼가 최소 1 ÷ 0.2 = 5 kg, 풀이 최소 5 ÷ 0.2 = 25 kg 필요해요.",
-          ms: "Rumput → Arnab → Helang: pertambahan 1 kg helang memerlukan sekurang-kurangnya 1 / 0.2 = 5 kg arnab dan 5 / 0.2 = 25 kg rumput.",
+          ja: "草 → ウサギ → タカ：タカが同化エネルギーを 1 kJ 得るには、ウサギが少なくとも 1 ÷ 0.2 = 5 kJ、草が少なくとも 5 ÷ 0.2 = 25 kJ のエネルギーを固定する必要があります。",
+          ko: "풀 → 토끼 → 매: 매가 동화 에너지 1 kJ을 얻으려면 토끼는 최소 1 ÷ 0.2 = 5 kJ, 풀은 최소 5 ÷ 0.2 = 25 kJ의 에너지를 고정해야 해요.",
+          ms: "Rumput → Arnab → Helang: pertambahan 1 kJ tenaga terasimilasi pada helang memerlukan sekurang-kurangnya 1 / 0.2 = 5 kJ daripada arnab dan 5 / 0.2 = 25 kJ daripada rumput.",
         },
         checkQuestion: {
-          ja: "「植物プランクトン → 小魚 → 大型の魚」の食物連鎖で、大型の魚が 2 kg 増えるには、効率 20% で計算すると植物プランクトンが少なくとも何 kg 必要ですか？",
-          ko: "'식물성 플랑크톤 → 작은 물고기 → 큰 물고기' 먹이 사슬에서 큰 물고기가 2 kg 늘려면(효율 20%로 계산할 때) 식물성 플랑크톤이 최소 몇 kg 필요할까요?",
-          ms: "Dalam rantai Fitoplankton → Ikan Kecil → Ikan Besar, pada kecekapan 20%, berapakah sekurang-kurangnya kg fitoplankton yang diperlukan untuk pertambahan 2 kg Ikan Besar?",
+          ja: "「植物プランクトン → 小魚 → 大型の魚」の食物連鎖で、大型の魚が 2 kJ のエネルギーを同化するには、転換効率 20% のとき植物プランクトンが固定するエネルギーは少なくとも何 kJ 必要ですか？",
+          ko: "‘식물성 플랑크톤 → 작은 물고기 → 큰 물고기’ 먹이 사슬에서 큰 물고기가 2 kJ의 에너지를 동화하려면(전환 효율 20% 기준) 식물성 플랑크톤이 고정한 에너지는 최소 몇 kJ 필요할까요?",
+          ms: "Dalam rantai Fitoplankton → Ikan Kecil → Ikan Besar, pada kecekapan pemindahan 20%, berapakah tenaga minimum (kJ) yang perlu diikat oleh fitoplankton untuk menghasilkan 2 kJ tenaga terasimilasi pada Ikan Besar?",
         },
       },
     ],
     misconceptions: {
       misc_bio_trophic_wrong_bound: {
         label: {
-          ja: "「生産者は少なくとも何 kg 必要か」と問われているのに、20% ではなく 10% を使う（または 1 段階分しか計算しない）",
-          ko: "'생산자가 최소 몇 kg 필요한가'를 묻는데 20%가 아닌 10%를 사용하기(또는 한 단계만 계산하기)",
-          ms: "Menggunakan 10% dan bukannya 20% apabila diminta jumlah MINIMUM pengeluar yang diperlukan",
+          ja: "「生産者の同化エネルギーは少なくとも何 kJ 必要か」と問われているのに、20% ではなく 10% を使う（または 1 段階分しか計算しない）",
+          ko: "‘생산자의 동화 에너지가 최소 몇 kJ 필요한가’를 묻는데 20%가 아닌 10%를 사용하기(또는 한 단계만 계산하기)",
+          ms: "Menggunakan 10% dan bukannya 20% apabila diminta tenaga minimum (kJ) pengeluar yang diperlukan",
         },
         wrongPattern: {
-          ja: "生産者の最小量を求めるのに、5×5 = 25 倍ではなく 10×10 = 100 倍してしまう",
-          ko: "생산자 최소량을 구할 때 5×5 = 25배가 아니라 10×10 = 100배를 곱함",
-          ms: "Mendarab dengan 10×10 = 100 dan bukannya 5×5 = 25 untuk pengeluar minimum",
+          ja: "生産者の最小必要エネルギーを求めるのに、5×5 = 25 倍ではなく 10×10 = 100 倍してしまう",
+          ko: "생산자 최소 필요 에너지를 구할 때 5×5 = 25배가 아니라 10×10 = 100배를 곱함",
+          ms: "Mendarab dengan 10×10 = 100 dan bukannya 5×5 = 25 untuk tenaga pengeluar minimum",
         },
         remediationTip: {
-          ja: "「原料が少なくてすむ」のは転換効率がいちばん高いときです。だから上限の 20%（1 段階さかのぼるごとに ×5）を選びます！",
-          ko: "'원료가 가장 적게 드는' 경우는 전환 효율이 가장 높을 때예요. 그래서 상한인 20%(한 단계 거슬러 올라갈 때마다 ×5)를 선택해요!",
-          ms: "'Input minimum yang diperlukan' sepadan dengan kecekapan maksimum (20%, iaitu ×5 bagi setiap aras trofik).",
+          ja: "「投入エネルギーが少なくてすむ」のは転換効率がいちばん高いときです。だから上限の 20%（1 段階さかのぼるごとに ×5）を選びます！",
+          ko: "‘투입 에너지가 가장 적게 드는’ 경우는 전환 효율이 가장 높을 때예요. 그래서 상한인 20%(한 단계 거슬러 올라갈 때마다 ×5)를 선택해요!",
+          ms: "'Input tenaga minimum yang diperlukan' sepadan dengan kecekapan maksimum (20%, iaitu ×5 bagi setiap aras trofik).",
         },
       },
     },
@@ -416,7 +416,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     ],
     intuition: {
       ja: "Python の `range(a, b)` は半開区間 `[a, b)` の「電車」です。`a` 駅で乗って、`b` 駅の看板が見えたらその手前で降ります（`b` は実行しません）！",
-      ko: "파이썬의 `range(a, b)`는 반열린 구간 `[a, b)`의 '기차'예요. `a`역에서 타고 `b`역 표지판이 보이면 바로 내려요(`b`는 실행하지 않아요)!",
+      ko: "파이썬의 `range(a, b)`는 반열린 구간 `[a, b)`의 ‘기차’예요. `a`역에서 타고 `b`역 표지판이 보이면 바로 내려요(`b`는 실행하지 않아요)!",
       ms: "`range(a, b)` ialah selang separuh terbuka `[a, b)`: ia bermula pada `a` dan berhenti sejurus SEBELUM mencapai `b`.",
     },
     steps: [
@@ -467,7 +467,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：1 から 100 までの整数を 1 つ思い浮かべてもらい、「もっと大きい／もっと小さい／当たり」だけで答える数当てゲームをすると、なぜ 7 回あれば必ず当てられるのでしょうか？",
-      ko: "아이에게 물어보세요: 1부터 100까지의 정수 하나를 떠올리고 '더 크다/더 작다/맞았다'로만 답하는 숫자 맞히기 게임에서 왜 7번이면 반드시 맞힐 수 있을까요?",
+      ko: "아이에게 물어보세요: 1부터 100까지의 정수 하나를 떠올리고 ‘더 크다/더 작다/맞았다’로만 답하는 숫자 맞히기 게임에서 왜 7번이면 반드시 맞힐 수 있을까요?",
       ms: "Tanya anak anda: Dalam permainan 'Teka Nombor Saya' dari 1 hingga 100 dengan petunjuk Lebih Besar/Lebih Kecil, mengapakah 7 tekaan SENTIASA mencukupi?",
     },
     masteryCriteria: [
@@ -515,7 +515,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
         },
         remediationTip: {
           ja: "半分にするのは 1 回だけではなく、「毎回くり返し半分にする」のです！2 の何乗で N をおおえるかを考えましょう。",
-          ko: "절반으로 줄이는 것은 한 번이 아니라 '매번 계속' 하는 거예요! 2의 몇 제곱이 N을 덮을 수 있는지 생각해 보세요.",
+          ko: "절반으로 줄이는 것은 한 번이 아니라 ‘매번 계속’ 하는 거예요! 2의 몇 제곱이 N을 덮을 수 있는지 생각해 보세요.",
           ms: "Carian perduaan membahagi dua BERULANG KALI pada setiap langkah: kira kuasa 2, bukan N ÷ 2!",
         },
       },
@@ -524,9 +524,9 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
 
   mt_cs_algo_complexity: {
     description: {
-      ja: "二重ループの内側の文が実行される総回数を数え、データの規模が k 倍になると O(n²) のアルゴリズムの実行時間は k² 倍になることを理解します。",
-      ko: "이중 반복문 안쪽 문장이 실행되는 총횟수를 세고, 데이터 크기가 k배가 되면 O(n²) 알고리즘의 실행 시간이 k²배가 된다는 것을 이해해요.",
-      ms: "Mengira bilangan pelaksanaan gelung dalam bagi gelung bersarang dan meramalkan penskalaan masa larian k² apabila saiz input digandakan k kali.",
+      ja: "二重ループの内側の文が実行される総回数を数え、漸近的タイトバウンド Θ(n²)（上界 O(n²) だけでなく下界も同じ 2 乗オーダー）のアルゴリズムではデータの規模が k 倍になると実行時間がおよそ k² 倍になることを理解します。",
+      ko: "이중 반복문 안쪽 문장이 실행되는 총횟수를 세고, 점근적 긴밀한 한계 Θ(n²)(단순 상한 O(n²)이 아니라 상·하한이 모두 이차인 경우) 알고리즘에서 데이터 크기가 k배가 되면 실행 시간이 약 k²배가 된다는 것을 이해해요.",
+      ms: "Mengira bilangan pelaksanaan gelung dalam bagi gelung bersarang dan meramalkan penskalaan masa larian k² bagi algoritma dengan batas ketat Θ(n²) (bukan sekadar batas atas O(n²)) apabila saiz input digandakan k kali.",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：クラス全員が自分以外の全員と 1 回ずつ握手するとき、人数が 20 人から 40 人に 2 倍になると、握手の総回数は 2 倍になるでしょうか、それともおよそ 4 倍になるでしょうか？",
@@ -535,15 +535,15 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "O(n²) のアルゴリズムで入力の規模が k 倍になったとき、実行時間が k² 倍になる（T(k·n) = k² · T(n)）ことを正確に予測できる",
-        ko: "O(n²) 알고리즘에서 입력 크기가 k배가 될 때 실행 시간이 k²배가 됨(T(k·n) = k² · T(n))을 정확히 예측할 수 있어요",
-        ms: "Meramalkan T(k·n) = k² · T(n) bagi algoritma kuadratik O(n²)",
+        ja: "Θ(n²)（二次時間）のアルゴリズムで入力の規模が k 倍になったとき、実行時間がおよそ k² 倍になる（T(k·n) ≈ k² · T(n)）ことを正確に予測できる",
+        ko: "Θ(n²)(이차 시간) 알고리즘에서 입력 크기가 k배가 될 때 실행 시간이 약 k²배가 됨(T(k·n) ≈ k² · T(n))을 정확히 예측할 수 있어요",
+        ms: "Meramalkan T(k·n) ≈ k² · T(n) bagi algoritma masa kuadratik Θ(n²)",
       },
     ],
     intuition: {
-      ja: "外側のループが n 回まわり、その 1 回ごとに内側が n 回まわるので、合計の回数は正方形の面積 n×n = n² と同じです！1 辺を 3 倍にすれば、面積は 3² = 9 倍になります。",
-      ko: "바깥 반복문이 n번 돌고, 한 번 돌 때마다 안쪽이 n번 돌므로 총횟수는 정사각형의 넓이 n×n = n²과 같아요! 한 변을 3배로 늘리면 넓이는 3² = 9배가 돼요.",
-      ms: "Gelung bersarang n × n berkelakuan seperti luas segi empat sama: menskalakan sisi n sebanyak k kali menskalakan kerja sebanyak k²!",
+      ja: "外側のループが n 回まわり、その 1 回ごとに内側が n 回まわるので、合計の回数は正方形の面積 n×n = n²（すなわち Θ(n²)）と同じです！1 辺を 3 倍にすれば、面積は 3² = 9 倍になります。",
+      ko: "바깥 반복문이 n번 돌고, 한 번 돌 때마다 안쪽이 n번 돌므로 총횟수는 정사각형의 넓이 n×n = n²(즉 Θ(n²))과 같아요! 한 변을 3배로 늘리면 넓이는 3² = 9배가 돼요.",
+      ms: "Gelung bersarang n × n berkelakuan seperti luas segi empat sama Θ(n²): menskalakan sisi n sebanyak k kali menskalakan kerja sebanyak k²!",
     },
     steps: [
       {
@@ -553,23 +553,23 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
           ms: "Faktor Penskalaan Kuadratik",
         },
         body: {
-          ja: "バブルソートで 1000 件のデータの処理に 2 秒かかるとき、データ量が 3 倍の 3000 件になると、時間はおよそ 2 × 3² = 18 秒になります。",
-          ko: "버블 정렬로 1000개의 데이터를 처리하는 데 2초가 걸리면, 데이터가 3배인 3000개가 될 때 시간은 약 2 × 3² = 18초가 돼요.",
-          ms: "Jika isihan O(n²) mengambil masa 2 s untuk N = 1000, maka bagi N = 3000 (3×) masa yang diambil ≈ 2 × 3² = 18 s.",
+          ja: "Θ(n²) のバブルソートで 1000 件のデータの処理に 2 秒かかるとき、データ量が 3 倍の 3000 件になると、時間はおよそ 2 × 3² = 18 秒になります。",
+          ko: "수행 시간이 Θ(n²)인 버블 정렬로 1000개의 데이터를 처리하는 데 2초가 걸리면, 데이터가 3배인 3000개가 될 때 시간은 약 2 × 3² = 18초가 돼요.",
+          ms: "Jika isihan Θ(n²) mengambil masa 2 s untuk N = 1000, maka bagi N = 3000 (3×) masa yang diambil ≈ 2 × 3² = 18 s.",
         },
         checkQuestion: {
-          ja: "ある O(n²) のアルゴリズムで N=500 の処理に 3 秒かかります。N=1000（2 倍）のとき、およそ何秒かかりますか？",
-          ko: "어떤 O(n²) 알고리즘이 N=500을 처리하는 데 3초가 걸려요. N=1000(2배)일 때 약 몇 초가 걸릴까요?",
-          ms: "Satu algoritma O(n²) mengambil masa 3 s untuk N=500. Anggarkan masa larian (s) bagi N=1000:",
+          ja: "実行時間が Θ(n²) に従うアルゴリズムで N=500 の処理に 3 秒かかります。N=1000（2 倍）のとき、およそ何秒かかりますか？",
+          ko: "수행 시간이 Θ(n²)을 따르는 알고리즘이 N=500을 처리하는 데 3초가 걸려요. N=1000(2배)일 때 약 몇 초가 걸릴까요?",
+          ms: "Satu algoritma dengan masa larian Θ(n²) mengambil masa 3 s untuk N=500. Anggarkan masa larian (s) bagi N=1000:",
         },
       },
     ],
     misconceptions: {
       misc_cs_quad_linear_scale: {
         label: {
-          ja: "O(n²) の実行時間を k² 倍ではなく k 倍の比例で見積もってしまう（倍率の 2 乗を忘れる）",
-          ko: "O(n²)의 실행 시간을 k²배가 아니라 k배로 비례 계산하기(배율의 제곱을 빠뜨림)",
-          ms: "Menskalakan masa larian O(n²) secara linear dengan k dan bukannya secara kuadratik dengan k²",
+          ja: "Θ(n²) の実行時間を k² 倍ではなく k 倍の比例で見積もってしまう（倍率の 2 乗を忘れる）",
+          ko: "Θ(n²)의 실행 시간을 k²배가 아니라 k배로 비례 계산하기(배율의 제곱을 빠뜨림)",
+          ms: "Menskalakan masa larian Θ(n²) secara linear dengan k dan bukannya secara kuadratik dengan k²",
         },
         wrongPattern: {
           ja: "規模が 3 倍になったとき、もとの 2 秒を 2 × 9 = 18 秒ではなく 2 × 3 = 6 秒と計算する",
@@ -577,9 +577,9 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
           ms: "Meramalkan 2 × 3 = 6 s dan bukannya 2 × 9 = 18 s",
         },
         remediationTip: {
-          ja: "O(n²) は指数の 2 に注目しましょう！入力を k 倍にしたら、時間は必ず k² 倍になります。",
-          ko: "O(n²)에서는 지수 2에 주목하세요! 입력이 k배가 되면 시간은 반드시 k²배가 돼요.",
-          ms: "Dalam O(n²), mendarab saiz input dengan k mendarab bilangan operasi dengan k².",
+          ja: "Θ(n²) は指数の 2 に注目しましょう！（注：単なる上界 O(n²) だけでは O(n) のアルゴリズムも含みうるので、倍率予測にはタイトバウンド Θ(n²) を用います。）入力を k 倍にしたら、時間はおよそ k² 倍になります。",
+          ko: "Θ(n²)에서는 지수 2에 주목하세요! (단순 상한 O(n²)에는 선형 시간도 포함될 수 있으므로 배율 예측에는 긴밀한 한계 Θ(n²)을 써요.) 입력이 k배가 되면 시간은 약 k²배가 돼요.",
+          ms: "Dalam algoritma Θ(n²), mendarab saiz input dengan k mendarab bilangan operasi dengan k².",
         },
       },
     },

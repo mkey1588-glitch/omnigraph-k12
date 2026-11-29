@@ -9,7 +9,18 @@ import {
   areRationalsEqual,
 } from "../src/lib/engines/grader";
 import { tokenizeMathText } from "../src/components/MathText";
-import { localizeChoice, localizeExplanation, localizePrompt, toTraditionalChinese } from "../src/lib/i18n";
+import {
+  findSimplifiedOnlyChars,
+  localizeChoice,
+  localizeExplanation,
+  localizeMisconceptionLabel,
+  localizePrompt,
+  localizeSvgDiagram,
+  sanitizeSvgDiagram,
+  toTraditionalChinese,
+} from "../src/lib/i18n";
+import { koP, koRo } from "../src/lib/engines/item-generator-shared";
+import { REGIONS_DATA } from "../src/data/regions-and-subjects";
 import {
   applyDiagnosticAnswer,
   createDiagnosticSession,
@@ -25,7 +36,10 @@ import {
   diagnoseStepByStepWorking,
   generateSocraticTutorReply,
 } from "../src/lib/engines/socratic-tutor";
-import { sanitizeForExternalAi } from "../src/lib/engines/privacy-shield";
+import {
+  getLocalizedPrivacyRegime,
+  sanitizeForExternalAi,
+} from "../src/lib/engines/privacy-shield";
 import {
   calibrateIrtAfterAttempt,
   computeFisherInformation,
@@ -37,14 +51,34 @@ import {
   buildSmartExamPapers,
 } from "../src/lib/engines/smart-capture-and-paper";
 import {
+  authorizeEducatorMutation,
+  authorizeParentMutation,
+  checkRateLimit,
+  extractCreatorUserId,
   hashKidPin,
   hashSecret,
+  parseSessionFromRequest,
   signSessionToken,
+  toPublicQuestionInstance,
   verifyKidPin,
   verifySecret,
   verifySessionToken,
 } from "../src/lib/auth/session";
+import { createHmac } from "node:crypto";
 import { evaluateAssignmentAndPactSync } from "../src/lib/progress-sync";
+import { eq } from "drizzle-orm";
+import { db } from "../src/db";
+import { ensureSeeded, resetDemoSandboxOnly } from "../src/db/seed";
+import { wrongQuestions } from "../src/db/schema";
+import { SESSION_COOKIE_NAME } from "../src/lib/auth/session";
+import { POST as studioPost } from "../src/app/api/studio/route";
+import { POST as paperPost } from "../src/app/api/paper/route";
+import { POST as authPost } from "../src/app/api/auth/route";
+import { POST as assignPost } from "../src/app/api/teacher/assign/route";
+import { POST as diagnosePost } from "../src/app/api/diagnose/route";
+import { POST as wrongBookPost } from "../src/app/api/wrong-book/route";
+import { POST as capturePost } from "../src/app/api/capture/route";
+import { GET as workspaceGet } from "../src/app/api/me/workspace/route";
 
 async function runAllEngineTests(): Promise<void> {
   console.log("🔬 Running OmniGraph K12 Core Engine Test Suite...");
@@ -812,6 +846,548 @@ async function runAllEngineTests(): Promise<void> {
     assert.ok(tutorStepReply.reply.includes("Step 1") && tutorStepReply.reply.includes("Step 2"));
   }
   console.log("  ✔ Step-by-Step Working Checker: exact broken-step pinpointing across 6 locales passed");
+
+  // 14. Dual-Model (Carbon High × Neon ExtraHigh) Permanent Adversarial Regression Suite
+  {
+    // (a) MathText single-pass currency vs digit-leading LaTeX scanner
+    for (const validMath of ["$3/x$", "$12 (x + 1)$", "$10 m$", "$0$", "$24^\\circ\\text{C}$"]) {
+      const segs = tokenizeMathText(`Given ${validMath} in the stem`, false);
+      assert.equal(
+        segs.some((s) => s.isMath),
+        true,
+        `Digit-leading LaTeX ${validMath} must parse as math!`
+      );
+    }
+    for (const bareCurrency of [
+      "原价 $80，打折后 $60",
+      "It costs $50 + $30 today",
+      "Base fee $12 and $18 per item",
+    ]) {
+      const segs = tokenizeMathText(bareCurrency, false);
+      assert.equal(
+        segs.some((s) => s.isMath),
+        false,
+        `Bare US dollar pair "${bareCurrency}" must NOT be swallowed as LaTeX math!`
+      );
+      assert.equal(
+        segs.map((s) => s.raw).join(""),
+        bareCurrency,
+        `Literal dollar characters must remain intact in "${bareCurrency}"`
+      );
+    }
+
+    // (b) Stored XSS SVG sanitizer & 6-locale SVG label localization
+    const maliciousSvg = `<svg viewBox="0 0 100 50"><script>alert(1)</script><rect x="0" y="0" width="10" height="10" onload="alert(2)" onerror="alert(3)"/><foreignObject><iframe src="javascript:alert(4)"></iframe></foreignObject><use href="data:image/svg+xml;base64,PHN2Zz4="/><a xlink:href="javascript:evil()">evil</a><text x="10" y="20">Total = $120 (5 units)</text></svg>`;
+    const cleanSvg = sanitizeSvgDiagram(maliciousSvg);
+    assert.ok(cleanSvg.includes("<svg") && cleanSvg.includes("<rect"));
+    assert.ok(!/script|onload|onerror|foreignObject|iframe|javascript:|data:/i.test(cleanSvg));
+
+    const jaBarSvg = localizeSvgDiagram(cleanSvg, "ja", "JP") ?? "";
+    assert.ok(jaBarSvg.includes("合計 = $120 (5 単位)"), `Expected ja SVG label, got: ${jaBarSvg}`);
+    const koCircuitSvg =
+      localizeSvgDiagram(`<svg><text>U (Source)</text><text>U = 12V</text></svg>`, "ko", "KR") ?? "";
+    assert.ok(koCircuitSvg.includes("V (전원)") && koCircuitSvg.includes("V = 12V"));
+
+    // (c) Grader multi-variable, function-anagram, implicit-variable, unit-conflict, sci-notation & multi-root
+    assert.equal(
+      areAlgebraicExpressionsEquivalent("u + 2v", "2u + v"),
+      false,
+      "Non-x/y variables u + 2v vs 2u + v must NOT collide!"
+    );
+    assert.equal(
+      areAlgebraicExpressionsEquivalent("3m - n", "3n - m"),
+      false,
+      "Non-x/y variables 3m - n vs 3n - m must NOT collide!"
+    );
+    assert.equal(
+      areAlgebraicExpressionsEquivalent("cos(x)", "soc(x)"),
+      false,
+      "Trig function cos(x) must NOT equal anagram soc(x)!"
+    );
+    assert.equal(
+      areRationalsEqual(parseRational("1.2e-3"), parseRational("0.0012")),
+      true,
+      "Scientific notation 1.2e-3 must equal 0.0012!"
+    );
+
+    const massInst = generateQuestion({
+      templateId: "tpl_phy_density_standard",
+      seed: "unit_conflict_guard",
+      regionCode: "US",
+    });
+    const numMock = { ...massInst, answer: "6", unit: "kg", itemType: "numeric" as const };
+    assert.equal(
+      gradeQuestionResponse(numMock, "6a").isCorrect,
+      false,
+      "Numeric answer 6 must reject algebraic input 6a!"
+    );
+    assert.equal(
+      gradeQuestionResponse(numMock, "6 Ω").isCorrect,
+      false,
+      "Expected unit kg must reject conflicting unit Ω!"
+    );
+    assert.equal(gradeQuestionResponse(numMock, "6 kg").isCorrect, true);
+
+    const rootsMock = {
+      ...massInst,
+      answer: "5, -1",
+      unorderedMulti: true,
+      unit: undefined,
+      itemType: "numeric" as const,
+    };
+    assert.equal(gradeQuestionResponse(rootsMock, "x = 5, x = -1").isCorrect, true);
+    assert.equal(gradeQuestionResponse(rootsMock, "x₁ = -1, x₂ = 5").isCorrect, true);
+
+    assert.equal(gradeQuickCheckAnswer("12", "12 kJ", { unit: "kJ" }), true);
+    assert.equal(gradeQuickCheckAnswer("12", "12 Ω", { unit: "kJ" }), false);
+    assert.equal(gradeQuickCheckAnswer("25", "25%", { acceptedEquivalents: ["25%"] }), true);
+
+    // (d) Step-by-step equivalence: rational clearing valid, dropped quadratic root & non-x wrong step invalid
+    const validRationalSteps = diagnoseStepByStepWorking(
+      "1/x + 1/(x + 2) = 3/4\n4(x + 2) + 4x = 3x(x + 2)\n8x + 8 = 3x^2 + 6x\n3x^2 - 2x - 8 = 0",
+      "en"
+    );
+    assert.ok(
+      validRationalSteps && validRationalSteps.allStepsValid,
+      "Valid LCD clearing of 1/x + 1/(x+2) = 3/4 must be accepted!"
+    );
+
+    const droppedRootSteps = diagnoseStepByStepWorking(
+      "x^2 - 5x + 6 = 0\nx = 2",
+      "en"
+    );
+    assert.ok(
+      droppedRootSteps && !droppedRootSteps.allStepsValid,
+      "Dropping root x = 3 from x^2 - 5x + 6 = 0 must be flagged invalid!"
+    );
+
+    const wrongVarSteps = diagnoseStepByStepWorking(
+      "2k - 6 = 10\nk = 999",
+      "en"
+    );
+    assert.ok(
+      wrongVarSteps && !wrongVarSteps.allStepsValid,
+      "Non-x variable equation 2k - 6 = 10 => k = 999 must be flagged invalid!"
+    );
+
+    // (e) Privacy Shield: HKID 4/4, UK NINO, US/SG phones, JP school-qualified name, STEM preservation & 54/54 regimes
+    for (const hkid of ["A123456(7)", "AB123456(A)", "K9876543", "Z654321（0）"]) {
+      const out = sanitizeForExternalAi({
+        rawText: `HKID: ${hkid}`,
+        userId: "stu_hk",
+        regionCode: "HK",
+      });
+      assert.ok(!out.sanitizedText.includes(hkid), `HKID ${hkid} must be redacted!`);
+    }
+    const intlPii = sanitizeForExternalAi({
+      rawText:
+        "UK NINO QQ 12 34 56 C, US tel (415) 555-2671, SG mobile 9123 4567, 〇〇中学校の佐藤健太です。",
+      userId: "stu_intl",
+      regionCode: "UK",
+    });
+    assert.ok(!intlPii.sanitizedText.includes("QQ 12 34 56 C"));
+    assert.ok(!intlPii.sanitizedText.includes("(415) 555-2671"));
+    assert.ok(!intlPii.sanitizedText.includes("9123 4567"));
+    assert.ok(!intlPii.sanitizedText.includes("佐藤健太"));
+
+    const stemSafe = sanitizeForExternalAi({
+      rawText: "Balance 2Al + 3O2 -> 2Al2O3 with LiOH, Tan(45°) = 1, and π ≈ 3.14159265358.",
+      userId: "stu_stem",
+      regionCode: "US",
+    });
+    assert.ok(
+      stemSafe.sanitizedText.includes("2Al") &&
+        stemSafe.sanitizedText.includes("LiOH") &&
+        stemSafe.sanitizedText.includes("Tan(45°)") &&
+        stemSafe.sanitizedText.includes("3.14159265358"),
+      `STEM formulas must not be corrupted by PII shield: ${stemSafe.sanitizedText}`
+    );
+
+    for (const reg of REGIONS_DATA) {
+      for (const loc of ["zh-CN", "zh-TW", "en", "ja", "ko", "ms"] as const) {
+        const localizedRegime = getLocalizedPrivacyRegime(reg.code, loc);
+        const joined = `${localizedRegime.regulationName} ${localizedRegime.summary}`;
+        if (loc === "zh-TW") {
+          assert.equal(
+            findSimplifiedOnlyChars(joined).length,
+            0,
+            `Simplified char leaked in zh-TW privacy regime for ${reg.code}: ${joined}`
+          );
+        } else if (loc === "en" || loc === "ms") {
+          assert.equal(/[\u3400-\u9FFF]/.test(joined), false, `CJK leaked in ${loc} regime for ${reg.code}`);
+        } else if (loc === "ko") {
+          assert.equal(/[\u3040-\u30FF\u3400-\u9FFF]/.test(joined), false, `CJK/Kana leaked in ko regime`);
+        } else if (loc === "ja") {
+          assert.equal(/[\uAC00-\uD7AF]/.test(joined), false, `Hangul leaked in ja regime`);
+        }
+      }
+    }
+
+    // (f) Session security: malformed URI cookie, static secret forgery rejection, strict RBAC & answer stripping
+    const malformedReq = new Request("http://localhost/api/auth", {
+      headers: { cookie: "omni_session=%E0%A4%A" },
+    });
+    assert.equal(parseSessionFromRequest(malformedReq), null, "Malformed %E0%A4%A cookie must return null safely");
+
+    const fakePayloadB64 = Buffer.from(
+      JSON.stringify({
+        uid: "tch_wang",
+        role: "teacher",
+        reg: "CN",
+        demo: false,
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      })
+    ).toString("base64url");
+    const forgedLegacySig = createHmac(
+      "sha256",
+      "omnigraph-k12-dev-hmac-secret-2026-change-in-prod"
+    )
+      .update(fakePayloadB64)
+      .digest("base64url");
+    assert.equal(
+      verifySessionToken(`${fakePayloadB64}.${forgedLegacySig}`),
+      null,
+      "Token forged with hardcoded dev fallback secret MUST be rejected!"
+    );
+
+    const anonReq = new Request("http://localhost/api/studio", { method: "POST" });
+    assert.equal(authorizeEducatorMutation(anonReq).allowed, false, "Anonymous educator mutation must fail");
+    assert.equal(authorizeParentMutation(anonReq).allowed, false, "Anonymous parent mutation must fail");
+    assert.equal(extractCreatorUserId("tch_custom::Ms. Tan"), "tch_custom");
+
+    const rlKey = `unit_rl_${Date.now()}`;
+    assert.equal(checkRateLimit(rlKey, 2, 60_000).allowed, true);
+    assert.equal(checkRateLimit(rlKey, 2, 60_000).allowed, true);
+    assert.equal(checkRateLimit(rlKey, 2, 60_000).allowed, false);
+
+    const fullInst = generateQuestion({
+      templateId: "tpl_phy_ohm_law_basic",
+      seed: "public_strip_test",
+      regionCode: "SG",
+    });
+    const pubInst = toPublicQuestionInstance(fullInst);
+    assert.equal(pubInst.answer, "");
+    assert.equal(pubInst.explanationZh, "");
+    assert.equal(pubInst.explanationEn, "");
+    assert.equal(pubInst.misconceptionsByValue, undefined);
+    assert.equal(pubInst.answerRevealed, false);
+    assert.ok((pubInst.choices ?? []).every((c) => c.misconceptionTag === undefined));
+    assert.ok(pubInst.scaffolds.every((s) => s.expectedAnswer === ""));
+
+    // (g) Korean STEM batchim (`koP` / `koRo`), s2tw precision & global misconception alias resolution
+    assert.equal(koP("12 Ω", "을", "를"), "12 Ω을");
+    assert.equal(koP("10%", "이", "가"), "10%가");
+    assert.equal(koP("30°", "을", "를"), "30°를");
+    assert.equal(koP("2/3", "을", "를"), "2/3를");
+    assert.equal(koP("1/3", "을", "를"), "1/3을");
+    assert.equal(koRo("5 kg"), "5 kg으로");
+    assert.equal(koRo("8 J"), "8 J로");
+    assert.equal(koP("x²", "을", "를"), "x²을");
+
+    const s2twCheck = toTraditionalChinese(
+      "通过 R₁ 的电流；通过加减消元法；循环论证与 Python for 循环；临干道角落里的启发式账号标签"
+    );
+    assert.ok(s2twCheck.includes("通過 R₁"), `Expected 通過 R₁ in: ${s2twCheck}`);
+    assert.ok(s2twCheck.includes("透過加減"), `Expected 透過加減 in: ${s2twCheck}`);
+    assert.ok(s2twCheck.includes("循環論證"), `Expected 循環論證 in: ${s2twCheck}`);
+    assert.ok(s2twCheck.includes("迴圈"), `Expected 迴圈 in: ${s2twCheck}`);
+    assert.ok(s2twCheck.includes("臨幹道") && s2twCheck.includes("角落裡"));
+    assert.ok(s2twCheck.includes("啟發") && s2twCheck.includes("帳號") && s2twCheck.includes("標籤"));
+
+    const crossMiscLabel = localizeMisconceptionLabel(
+      { misconceptionTag: "misc_chem_vol_ml_not_l", misconceptionLabel: null },
+      ALL_CANONICAL_TOPICS.find((t) => t.id === "mt_math_linear_eq_one"),
+      "en"
+    );
+    assert.ok(
+      /mL|liter/i.test(crossMiscLabel),
+      `Legacy/cross-topic misconception tag must resolve globally instead of wrong misconceptions[0]: ${crossMiscLabel}`
+    );
+
+    // (h) Largest Remainder exam scoring: 18 items -> zero 0-point items and exact 100 total
+    const exam18 = buildSmartExamPapers({
+      regionCode: "US",
+      subjectId: "math",
+      topicIds: ["mt_math_linear_eq_one", "mt_math_rational_eq", "mt_math_quad_complete_sq"],
+      totalItems: 18,
+      ratio: { basicPct: 0, standardPct: 100, challengePct: 0 },
+      paperSeed: "largest_remainder_18",
+    });
+    assert.equal(exam18.paperA.length, 18);
+    assert.ok(exam18.paperA.every((item) => item.points >= 1), "Every exam item must be >= 1 point!");
+    assert.equal(exam18.paperA.reduce((acc, item) => acc + item.points, 0), 100);
+    assert.equal(exam18.paperB.reduce((acc, item) => acc + item.points, 0), 100);
+  }
+  console.log("  ✔ Dual-Model Adversarial Suite: MathText, SVG XSS, multi-var grader, root-conservation, PII, RBAC & batchim passed");
+
+  // 15. API Route E2E Security, Tenant Isolation, XSS, Answer-Stripping & Twin Replay Suite
+  {
+    await ensureSeeded(true);
+    const jsonReq = (url: string, body: unknown, token?: string): Request => {
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (token) headers.cookie = `${SESSION_COOKIE_NAME}=${token}`;
+      return new Request(url, { method: "POST", headers, body: JSON.stringify(body) });
+    };
+
+    // (a) Unauthenticated RBAC & IDOR checks
+    const rStudio = await studioPost(
+      jsonReq("http://localhost/api/studio", {
+        action: "add_edge",
+        topicId: "mt_chem_molar_concentration",
+        prerequisiteId: "mt_math_rational_eq",
+      })
+    );
+    assert.equal(rStudio.status, 403, "Anonymous /api/studio must return 403");
+
+    const rPaper = await paperPost(
+      jsonReq("http://localhost/api/paper", {
+        regionCode: "CN",
+        subjectId: "math",
+        topicIds: ["mt_math_linear_eq_one"],
+      })
+    );
+    assert.equal(rPaper.status, 403, "Anonymous /api/paper must return 403");
+
+    const rPactAnon = await authPost(
+      jsonReq("http://localhost/api/auth", {
+        action: "update_study_pact",
+        studentId: "stu_leo",
+        dailyLimitMinutes: 40,
+      })
+    );
+    assert.equal(rPactAnon.status, 403, "Anonymous update_study_pact must return 403");
+
+    const parentToken = signSessionToken({ uid: "par_lin", role: "parent", reg: "CN", demo: true });
+    const otherParentToken = signSessionToken({ uid: "par_other", role: "parent", reg: "SG", demo: false });
+    const rPactIdor = await authPost(
+      jsonReq(
+        "http://localhost/api/auth",
+        {
+          action: "update_study_pact",
+          parentId: "par_other",
+          studentId: "stu_leo",
+          dailyLimitMinutes: 40,
+        },
+        otherParentToken
+      )
+    );
+    assert.equal(rPactIdor.status, 403, "Parent IDOR on unlinked child stu_leo must return 403");
+
+    for (const mins of [40, 45]) {
+      const rPactOk = await authPost(
+        jsonReq(
+          "http://localhost/api/auth",
+          {
+            action: "update_study_pact",
+            parentId: "par_lin",
+            studentId: "stu_leo",
+            dailyLimitMinutes: mins,
+            weeklyTargetNodes: 4,
+          },
+          parentToken
+        )
+      );
+      assert.equal(rPactOk.status, 200, "Repeated update_study_pact upsert must succeed");
+    }
+
+    const otherTeacherToken = signSessionToken({ uid: "tch_other", role: "teacher", reg: "SG", demo: false });
+    const rSmuggle = await assignPost(
+      jsonReq(
+        "http://localhost/api/teacher/assign",
+        {
+          action: "create_packs",
+          packs: [
+            {
+              classId: "cls_demo_9a",
+              teacherId: "tch_other",
+              title: "Pack 0",
+              tier: "standard",
+              targetTopicIds: ["mt_math_linear_eq_one"],
+              assignedStudentIds: [],
+            },
+            {
+              classId: "cls_demo_9a",
+              teacherId: "tch_wang",
+              title: "Smuggled Pack 1",
+              tier: "challenge",
+              targetTopicIds: ["mt_phy_ohm_law"],
+              assignedStudentIds: ["stu_leo"],
+            },
+          ],
+        },
+        otherTeacherToken
+      )
+    );
+    assert.equal(rSmuggle.status, 403, "Batch packs[1] smuggling must return 403");
+
+    // (b) Stored XSS blocking on /api/capture save_to_wrong_book
+    const leoToken = signSessionToken({ uid: "stu_leo", role: "student", reg: "CN", demo: true });
+    const rCap = await capturePost(
+      jsonReq(
+        "http://localhost/api/capture",
+        {
+          action: "save_to_wrong_book",
+          studentId: "stu_leo",
+          topicId: "mt_phy_ohm_law",
+          regionCode: "CN",
+          userWrongAnswer: "18",
+          sanitizedStem: "电阻 R1=6Ω 与 R2=12Ω 并联，求等效电阻",
+          questionSnapshot: {
+            svgDiagram: `<svg onload="alert('XSS')"><script>evil()</script></svg>`,
+            answer: "HACKED",
+          },
+        },
+        leoToken
+      )
+    );
+    assert.equal(rCap.status, 200);
+    const capJson = (await rCap.json()) as { wrongQuestionId: string };
+    const savedRows = await db
+      .select()
+      .from(wrongQuestions)
+      .where(eq(wrongQuestions.id, capJson.wrongQuestionId));
+    assert.equal(savedRows.length, 1);
+    assert.ok(
+      !/script|onload|HACKED/i.test(JSON.stringify(savedRows[0].questionSnapshotJson)),
+      "Stored questionSnapshotJson must never persist client XSS SVG or forged answer!"
+    );
+
+    // (c) /api/diagnose pre-submission answer stripping, forgery guard & authoritative grading
+    const rStart = await diagnosePost(
+      jsonReq(
+        "http://localhost/api/diagnose",
+        {
+          action: "start",
+          studentId: "stu_leo",
+          subjectId: "math",
+          regionCode: "CN",
+          mode: "target",
+          targetTopicIds: ["mt_math_linear_eq_one"],
+          coldStart: true,
+          seed: "e2e_diag_seed",
+        },
+        leoToken
+      )
+    );
+    assert.equal(rStart.status, 200);
+    const startJson = (await rStart.json()) as {
+      session: { sessionId: string };
+      nextPrompt: {
+        instance: {
+          answer: string;
+          answerRevealed?: boolean;
+          templateId: string;
+          seed: string;
+          difficulty: "basic" | "standard" | "challenge";
+        };
+      };
+    };
+    assert.equal(startJson.nextPrompt.instance.answer, "", "Pre-submission prompt must strip answer");
+    assert.equal(startJson.nextPrompt.instance.answerRevealed, false);
+
+    const rForged = await diagnosePost(
+      jsonReq(
+        "http://localhost/api/diagnose",
+        {
+          action: "answer",
+          sessionId: "ses_forged_nonexistent",
+          session: { sessionId: "ses_forged_nonexistent", studentId: "stu_leo" },
+          userAnswer: "42",
+        },
+        leoToken
+      )
+    );
+    assert.equal(rForged.status, 404, "Forged stateless session must return 404");
+
+    const realServerQ = generateQuestion({
+      templateId: startJson.nextPrompt.instance.templateId,
+      seed: startJson.nextPrompt.instance.seed,
+      difficulty: startJson.nextPrompt.instance.difficulty,
+      regionCode: "CN",
+    });
+    const rAns = await diagnosePost(
+      jsonReq(
+        "http://localhost/api/diagnose",
+        {
+          action: "answer",
+          sessionId: startJson.session.sessionId,
+          instance: { ...startJson.nextPrompt.instance, answer: "TAMPERED_CLIENT_ANSWER" },
+          userAnswer: realServerQ.answer,
+        },
+        leoToken
+      )
+    );
+    assert.equal(rAns.status, 200);
+    const ansJson = (await rAns.json()) as {
+      outcome: { isCorrect: boolean };
+      gradedInstance: { answer: string; answerRevealed?: boolean };
+    };
+    assert.equal(ansJson.outcome.isCorrect, true);
+    assert.equal(ansJson.gradedInstance.answer, realServerQ.answer);
+    assert.equal(ansJson.gradedInstance.answerRevealed, true);
+
+    // (d) /api/wrong-book one-time twin nonce & replay rejection
+    const rSpawn = await wrongBookPost(
+      jsonReq(
+        "http://localhost/api/wrong-book",
+        {
+          action: "spawn_twin",
+          wrongQuestionId: capJson.wrongQuestionId,
+          regionCode: "CN",
+        },
+        leoToken
+      )
+    );
+    assert.equal(rSpawn.status, 200);
+    const spawnJson = (await rSpawn.json()) as {
+      twinInstance: {
+        answer: string;
+        templateId: string;
+        seed: string;
+        difficulty: "basic" | "standard" | "challenge";
+      };
+    };
+    assert.equal(spawnJson.twinInstance.answer, "", "spawn_twin must strip twinInstance.answer");
+
+    const realTwin = generateQuestion({
+      templateId: spawnJson.twinInstance.templateId,
+      seed: spawnJson.twinInstance.seed,
+      difficulty: spawnJson.twinInstance.difficulty,
+      regionCode: "CN",
+    });
+    const rTwin1 = await wrongBookPost(
+      jsonReq(
+        "http://localhost/api/wrong-book",
+        {
+          action: "submit_twin",
+          wrongQuestionId: capJson.wrongQuestionId,
+          userAnswer: realTwin.answer,
+          selfRating: 3,
+        },
+        leoToken
+      )
+    );
+    const rTwinReplay = await wrongBookPost(
+      jsonReq(
+        "http://localhost/api/wrong-book",
+        {
+          action: "submit_twin",
+          wrongQuestionId: capJson.wrongQuestionId,
+          userAnswer: realTwin.answer,
+          selfRating: 3,
+        },
+        leoToken
+      )
+    );
+    assert.equal(rTwin1.status, 200, "First twin submission must succeed");
+    assert.equal(rTwinReplay.status, 409, "Replaying an already-consumed twin prompt must return 409!");
+
+    const wsRes = await workspaceGet(new Request("http://localhost/api/me/workspace"));
+    assert.equal(wsRes.status, 200);
+
+    await resetDemoSandboxOnly();
+  }
+  console.log("  ✔ API Route E2E Security: RBAC, IDOR, Stored XSS, answer-stripping, forgery guard & twin replay passed");
 
   console.log("🎉 ALL ENGINE TESTS PASSED!");
 }

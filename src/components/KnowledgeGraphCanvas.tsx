@@ -261,6 +261,11 @@ export function KnowledgeGraphCanvas({
           })}
 
           {/* Directed Edges: prerequisite -> dependent */}
+          <defs>
+            <clipPath id="omni-node-clip">
+              <rect x={4} y={2} width={nodeW - 8} height={nodeH - 4} rx={8} />
+            </clipPath>
+          </defs>
           {visibleEdges.map((edge) => {
             const src = layout.coords.get(edge.prerequisiteId);
             const dst = layout.coords.get(edge.topicId);
@@ -271,10 +276,14 @@ export function KnowledgeGraphCanvas({
             const x2 = dst.x;
             const y2 = dst.y + nodeH / 2;
             const dx = Math.max(45, Math.abs(x2 - x1) * 0.45);
+            const midY = (src.y + dst.y) / 2;
+            const arcOffset = src.y <= dst.y ? -42 : 42;
             const dPath =
               src.x === dst.x
-                ? `M ${src.x + nodeW / 2} ${src.y + nodeH} C ${src.x + nodeW + 36} ${(src.y + dst.y) / 2}, ${dst.x + nodeW + 36} ${(src.y + dst.y) / 2}, ${dst.x + nodeW / 2} ${dst.y}`
-                : `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+                ? `M ${src.x + nodeW - 12} ${src.y <= dst.y ? src.y + nodeH : src.y} C ${src.x + nodeW + 34} ${midY}, ${dst.x + nodeW + 34} ${midY}, ${dst.x + nodeW - 12} ${src.y <= dst.y ? dst.y : dst.y + nodeH}`
+                : src.x > dst.x
+                  ? `M ${src.x} ${y1} C ${src.x - 48} ${y1 + arcOffset}, ${dst.x + nodeW + 48} ${y2 + arcOffset}, ${dst.x + nodeW} ${y2}`
+                  : `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 
             const isRelated =
               edge.topicId === selectedTopicId ||
@@ -338,9 +347,18 @@ export function KnowledgeGraphCanvas({
             return (
               <g
                 key={topic.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${fullTitle} (${getMasteryStatusLabel(status, locale)})`}
                 transform={`translate(${pos.x}, ${pos.y})`}
                 onClick={() => onSelectTopic(topic.id)}
-                className="cursor-pointer transition-opacity"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectTopic(topic.id);
+                  }
+                }}
+                className="cursor-pointer transition-opacity focus:outline-none"
                 style={{ opacity: dimmed ? 0.35 : 1 }}
               >
                 <rect
@@ -360,21 +378,23 @@ export function KnowledgeGraphCanvas({
                   strokeWidth={isSelected ? 2.8 : isUpstream || isDownstream ? 2.1 : 1.5}
                 />
 
-                <text x={10} y={19} fontSize={10} fill="#cbd5e1" fontWeight={600}>
-                  {getSubjectShortBadge(topic.subjectId, locale)} ·{" "}
-                  {aln?.standardCode.slice(0, 14)}
-                </text>
+                <g clipPath="url(#omni-node-clip)">
+                  <text x={10} y={19} fontSize={10} fill="#cbd5e1" fontWeight={600}>
+                    {getSubjectShortBadge(topic.subjectId, locale)} ·{" "}
+                    {aln?.standardCode.slice(0, 14)}
+                  </text>
 
-                <text x={10} y={39} fontSize={11.5} fill="#ffffff" fontWeight={700}>
-                  {shortTitle}
-                </text>
+                  <text x={10} y={39} fontSize={11.5} fill="#ffffff" fontWeight={700}>
+                    {shortTitle}
+                  </text>
 
-                <text x={10} y={55} fontSize={10} fill={palette.stroke} fontWeight={600}>
-                  {getMasteryStatusLabel(status, locale)}
-                  {st?.isRootCause ? pick(CANVAS_COPY.rootTag) : ""}
-                  {isUpstream ? pick(CANVAS_COPY.upstreamTag) : ""}
-                  {isDownstream ? pick(CANVAS_COPY.downstreamTag) : ""}
-                </text>
+                  <text x={10} y={55} fontSize={10} fill={palette.stroke} fontWeight={600}>
+                    {getMasteryStatusLabel(status, locale)}
+                    {st?.isRootCause ? pick(CANVAS_COPY.rootTag) : ""}
+                    {isUpstream ? pick(CANVAS_COPY.upstreamTag) : ""}
+                    {isDownstream ? pick(CANVAS_COPY.downstreamTag) : ""}
+                  </text>
+                </g>
               </g>
             );
           })}

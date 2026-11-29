@@ -70,7 +70,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "除法不是孤立口诀，而是“平均分组后清点剩余”的逆过程；余数一旦够再分一轮，商就该加 1。",
         en: "Division reverses equal grouping; if leftovers can form another group, the quotient increases by 1.",
       },
-      coreFormula: "$N = d \\times q + r \\quad (0 \\le r < d)$",
+      coreFormula: "$N = d \\times q + r \\quad (d > 0, \\; 0 \\le r < d)$",
       visualType: "bar_model",
       steps: [
         {
@@ -135,7 +135,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "通分的本质是“统一测量刻度”——每一份切细 k 倍，拿的份数也同步乘 k 倍，总量丝毫未变。",
         en: "Finding a common denominator means choosing a finer ruler so both fractions use the exact same unit size.",
       },
-      coreFormula: "$\\frac{a}{b} = \\frac{a \\times k}{b \\times k} \\quad (k \\ne 0)$",
+      coreFormula: "$\\frac{a}{b} = \\frac{a \\times k}{b \\times k} \\quad (b \\ne 0, \\; k \\ne 0)$",
       visualType: "bar_model",
       steps: [
         {
@@ -162,7 +162,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
       SG: { grade: 4, code: "SG-MOE-P4-F1.1", chapter: "P4 Equivalent Fractions & Comparing Fractions", edition: "MOE Syllabus" },
       MY: { grade: 4, code: "MY-KSSR-T4-2.1", chapter: "Tahun 4 Pecahan Setara & Permudahkan", edition: "DSKP KSSR" },
       JP: { grade: 5, code: "JP-MEXT-825025A4", chapter: "小5 分数の約分と通分", edition: "学習指導要領" },
-      KR: { grade: 5, code: "KR-2022:[6수01-02]", chapter: "초5 약분과 통분", edition: "2022 개정 교육과정" },
+      KR: { grade: 5, code: "KR-2022:[6수01-06]", chapter: "초5 약분과 통분", edition: "2022 개정 교육과정" },
       UK: { grade: 5, code: "UK-NC-KS2-Y5-F1", chapter: "Year 5 Equivalent Fractions", edition: "England NC" },
       US: { grade: 4, code: "CCSS.MATH.4.NF.A.1", chapter: "Grade 4 Visual Fraction Equivalence", edition: "Common Core" },
     },
@@ -200,7 +200,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "1 个苹果加 1 个西瓜不能叫“2 个苹瓜”——1/2 和 1/3 的分数单位不同，必须先切分成同样大小的 1/6 才能合并计数。",
         en: "You cannot add halves and thirds until both are sliced into sixths—the same unit size.",
       },
-      coreFormula: "$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$",
+      coreFormula: "$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd} \\quad (b \\ne 0, \\; d \\ne 0)$",
       visualType: "bar_model",
       steps: [
         {
@@ -227,7 +227,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
       SG: { grade: 5, code: "SG-MOE-P5-F1.2", chapter: "P5 Addition & Subtraction of Unlike Fractions (CPA Bar Model)", edition: "MOE Primary" },
       MY: { grade: 5, code: "MY-KSSR-T5-2.1", chapter: "Tahun 5 Tambah & Tolak Pecahan", edition: "DSKP KSSR" },
       JP: { grade: 5, code: "JP-MEXT-825025A5", chapter: "小5 異分母の分数の加減", edition: "学習指導要領" },
-      KR: { grade: 5, code: "KR-2022:[6수01-03]", chapter: "초5 분모가 다른 분수의 덧셈과 뺄셈", edition: "2022 개정 교육과정" },
+      KR: { grade: 5, code: "KR-2022:[6수01-08]", chapter: "초5 분모가 다른 분수의 덧셈과 뺄셈", edition: "2022 개정 교육과정" },
       UK: { grade: 6, code: "UK-NC-KS2-Y6-F2", chapter: "Year 6 Add & Subtract Fractions with Different Denominators", edition: "England NC" },
       US: { grade: 5, code: "CCSS.MATH.5.NF.A.1", chapter: "Grade 5 Add & Subtract Fractions with Unlike Denominators", edition: "Common Core" },
     },
@@ -238,7 +238,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     domain: "Number & Operations",
     domainI18n: { "zh-CN": "数与代数", "zh-TW": "數與量", en: "Number & Operations", ja: "数と計算", ko: "수와 연산", ms: "Nombor & Operasi" },
     cognitiveType: "procedural",
-    baselineGrade: 6,
+    baselineGrade: 5,
     centrality: 0.90,
     title: {
       "zh-CN": "分数乘除法与倒数变换",
@@ -265,7 +265,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "除以 1/b 就是问“包含多少个 1/b”——每 1 个单位里都藏着 b 个 1/b，所以总数必然放大 b 倍！",
         en: "Dividing by 1/b asks how many 1/b pieces fit inside; since b pieces fit in each 1, you multiply by b.",
       },
-      coreFormula: "$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$",
+      coreFormula: "$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c} \\quad (b \\ne 0, \\; c \\ne 0, \\; d \\ne 0)$",
       visualType: "bar_model",
       steps: [
         {
@@ -330,7 +330,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "百分数永远绑定一个“基准单位 1”：涨 20% 是在 100 上涨 20 变 120；再降 20% 是在 120 上降 24 变 96！",
         en: "Every percentage acts on a specific base: +20% of 100 gives 120, then -20% of 120 subtracts 24 to leave 96!",
       },
-      coreFormula: "$\\text{Change}\\% = \\frac{\\text{New} - \\text{Old}}{\\text{Old}} \\times 100\\%$",
+      coreFormula: "$\\text{Change}\\% = \\frac{\\text{New} - \\text{Old}}{\\text{Old}} \\times 100\\% \\quad (\\text{Old} \\ne 0)$",
       visualType: "bar_model",
       steps: [
         {
@@ -338,6 +338,8 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
           body: { "zh-CN": "从 80 增至 100，增长率 = (100-80)/80 = 25%；但从 100 降回 80，降低率 = (100-80)/100 = 20%。", en: "From 80 to 100 is +25% (20/80), whereas 100 down to 80 is -20% (20/100)." },
           checkQuestion: { "zh-CN": "某商品原价 80 元，现价 100 元，增长了百分之几？（只填数字）", en: "Price rose from 80 to 100. What is the percentage increase (number only)?" },
           checkAnswer: "25",
+          checkUnit: "%",
+          checkAcceptedEquivalents: ["25%", "25 %"],
         },
       ],
       misconceptions: [
@@ -351,13 +353,13 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "math_ratio_percent",
     regionalCodeOverrides: {
-      CN: { grade: 6, code: "cms-2022:3.NA.08", chapter: "六上 第五单元 百分数 / 六下 第四单元 比例", edition: "人教版 2022课标新教材" },
+      CN: { grade: 6, code: "cms-2022:3.NA.08", chapter: "六上 第四单元 比、第六单元 百分数（一） / 六下 第四单元 比例", edition: "人教版 2022课标新教材" },
       HK: { grade: 6, code: "HK-EDB-KS2-N7", chapter: "P6 百分數應用與中一百分變化", edition: "EDB 數學" },
       TW: { grade: 6, code: "108-Math:N-6-6", chapter: "國小六下 比與比值、基準量與比較量", edition: "108課綱" },
       SG: { grade: 6, code: "SG-MOE-P6-R1.2", chapter: "P6 Ratio & Percentage Change Heuristics (PSLE)", edition: "MOE Primary" },
       MY: { grade: 6, code: "MY-KSSR-T6-4.1", chapter: "Tahun 6 Peratus & Nisbah", edition: "DSKP KSSR" },
       JP: { grade: 6, code: "JP-MEXT-825026C2", chapter: "小5 割合（百分率）と小6 比", edition: "学習指導要領" },
-      KR: { grade: 6, code: "KR-2022:[6수04-03]", chapter: "초6 비와 비율, 비례식", edition: "2022 개정 교육과정" },
+      KR: { grade: 6, code: "KR-2022:[6수04-04]", chapter: "초6 비와 비율, 비례식과 백분율", edition: "2022 개정 교육과정" },
       UK: { grade: 7, code: "UK-NC-KS3-R3", chapter: "KS3 Ratio, Proportion & Percentage Change", edition: "England NC / Oak" },
       US: { grade: 7, code: "CCSS.MATH.7.RP.A.3", chapter: "Grade 7 Multistep Ratio & Percent Problems", edition: "Common Core" },
     },
@@ -395,7 +397,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "两个完全一样的三角形总能拼成一个等底等高的平行四边形，所以三角形面积必然要除以 2；拉歪木框高变矮了，面积随之缩小。",
         en: "Two identical triangles form a parallelogram of the same base and perpendicular height, explaining the ÷2.",
       },
-      coreFormula: "$S_{\\triangle} = \\frac{1}{2} b h, \\quad S_{\\text{trap}} = \\frac{1}{2}(a + b)h$",
+      coreFormula: "$S_{\\triangle} = \\frac{1}{2} b h, \\quad S_{\\text{trap}} = \\frac{1}{2}(a + b)h \\quad (b \\perp h)$",
       visualType: "right_triangle",
       steps: [
         {
@@ -403,6 +405,8 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
           body: { "zh-CN": "斜边长度决定周长，但决定面积的是垂直高度 h，切勿拿斜边充当高相乘。", en: "Slanted sides count toward perimeter, never height; look for the right-angle mark." },
           checkQuestion: { "zh-CN": "底为 10 cm、对应高为 6 cm 的三角形面积是多少 cm²？", en: "Find the area (cm²) of a triangle with base 10 cm and perpendicular height 6 cm." },
           checkAnswer: "30",
+          checkUnit: "cm²",
+          checkAcceptedEquivalents: ["30 cm²", "30cm²", "30 cm^2"],
         },
       ],
       misconceptions: [
@@ -422,7 +426,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
       SG: { grade: 5, code: "SG-MOE-P5-MG1.1", chapter: "P5 Area of Triangle & Composite Figures", edition: "MOE Primary" },
       MY: { grade: 5, code: "MY-KSSR-T5-6.3", chapter: "Tahun 5 Perimeter dan Luas Gabungan", edition: "DSKP KSSR" },
       JP: { grade: 5, code: "JP-MEXT-825025B3", chapter: "小5 三角形・平行四辺形・ひし形・台形の面積", edition: "学習指導要領" },
-      KR: { grade: 5, code: "KR-2022:[6수03-06]", chapter: "초5 다각형의 둘레와 넓이", edition: "2022 개정 교육과정" },
+      KR: { grade: 5, code: "KR-2022:[6수03-13]", chapter: "초5 다각형의 둘레와 넓이", edition: "2022 개정 교육과정" },
       UK: { grade: 6, code: "UK-NC-KS2-Y6-M4", chapter: "Year 6 Area of Parallelograms and Triangles", edition: "England NC" },
       US: { grade: 6, code: "CCSS.MATH.6.G.A.1", chapter: "Grade 6 Area of Triangles & Polygons", edition: "Common Core" },
     },
@@ -589,7 +593,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "等式就像天平：左边托盘放了两件物品，把整个左边放大 2 倍时，每一件物品都必须乘 2，天平才不会倾斜！",
         en: "An equation is a balance scale: doubling one side requires doubling EVERY item sitting on that pan.",
       },
-      coreFormula: "$\\frac{x - a}{b} - k = c \\implies (x - a) - b \\cdot k = b \\cdot c$",
+      coreFormula: "$\\frac{x - a}{b} - k = c \\implies (x - a) - b \\cdot k = b \\cdot c \\quad (b \\ne 0)$",
       visualType: "balance_scale",
       steps: [
         {
@@ -616,8 +620,8 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
       SG: { grade: 7, code: "SG-MOE-S1-A2.1", chapter: "Sec 1 Simple Fractional & Linear Equations", edition: "MOE G3 Math" },
       MY: { grade: 7, code: "MY-KSSM-T1-6.1", chapter: "Form 1 Persamaan Linear", edition: "DSKP KSSM" },
       JP: { grade: 7, code: "JP-MEXT-835027A3", chapter: "中1 一元一次方程式", edition: "学習指導要領" },
-      KR: { grade: 7, code: "KR-2022:[9수02-04]", chapter: "중1 일차방정식의 풀이", edition: "2022 개정 교육과정" },
-      UK: { grade: 8, code: "UK-NC-KS3-A4", chapter: "KS3 Solving Linear Equations with Unknowns on Both Sides", edition: "England NC" },
+      KR: { grade: 7, code: "KR-2022:[9수02-04]", chapter: "중1 일차방정식의 풀이와 활용", edition: "2022 개정 교육과정" },
+      UK: { grade: 8, code: "UK-NC-KS3-A17", chapter: "KS3 Solving Linear Equations with Unknowns on Both Sides", edition: "England NC" },
       US: { grade: 8, code: "CCSS.MATH.8.EE.C.7", chapter: "Grade 8 Linear Equations in One Variable", edition: "Common Core" },
     },
   },
@@ -654,7 +658,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "对比两张购物小票找差价，就是“加减消元法”的直觉原型：相同的部分抵消掉，剩下的差价只由单一未知量产生。",
         en: "Comparing two receipts with identical tea counts cancels out tea, isolating the cake price—pure elimination.",
       },
-      coreFormula: "$\\{ a_1 x + b_1 y = c_1, \\; a_2 x + b_2 y = c_2 \\}$",
+      coreFormula: "$\\{ a_1 x + b_1 y = c_1, \\; a_2 x + b_2 y = c_2 \\} \\quad (a_1 b_2 - a_2 b_1 \\ne 0)$",
       steps: [
         {
           title: { "zh-CN": "同号相减、异号相加", en: "Same Sign Subtract, Opposite Sign Add" },
@@ -680,7 +684,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
       SG: { grade: 8, code: "SG-MOE-S2-A2.2", chapter: "Sec 2 Simultaneous Linear Equations", edition: "MOE G3 Math" },
       MY: { grade: 7, code: "MY-KSSM-T1-6.3", chapter: "Form 1 Persamaan Linear Serentak", edition: "DSKP KSSM" },
       JP: { grade: 8, code: "JP-MEXT-835028A2", chapter: "中2 連立二元一次方程式", edition: "学習指導要領" },
-      KR: { grade: 8, code: "KR-2022:[9수02-08]", chapter: "중2 연립일차방정식", edition: "2022 개정 교육과정" },
+      KR: { grade: 8, code: "KR-2022:[9수02-13]", chapter: "중2 미지수가 2개인 연립일차방정식", edition: "2022 개정 교육과정" },
       UK: { grade: 9, code: "UK-NC-KS3-A7", chapter: "Year 9 (KS3) Simultaneous Linear Equations", edition: "England NC KS3" },
       US: { grade: 8, code: "CCSS.MATH.8.EE.C.8", chapter: "Grade 8 / Algebra 1 Linear Systems", edition: "Common Core" },
     },
@@ -695,11 +699,11 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     centrality: 0.91,
     title: {
       "zh-CN": "平面直角坐标系、斜率与一次函数 y = kx + b",
-      "zh-TW": "直角坐標平面、斜率與線型函數 y = kx + b",
+      "zh-TW": "直角座標平面、斜率 m 與線型函數 y = mx + b",
       en: "Coordinate Plane, Slope Rate of Change & Linear Functions",
       ja: "座標平面・変化の割合（傾き）と一次関数 y = ax + b",
       ko: "좌표평면과 일차함수 y = ax + b의 기울기·절편",
-      ms: "Satah Cartes, Kecerunan & Fungsi Linear",
+      ms: "Satah Cartes, Kecerunan & Fungsi Linear y = mx + c",
     },
     description: {
       "zh-CN": "连接代数表达式与几何直线：理解斜率 k = Δy/Δx 代表变化率与增减性，截距 b 代表与 y 轴交点。",
@@ -718,7 +722,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "斜率 k 是“每向右走 1 步，高度变化多少步（Δy/Δx）”；k > 0 爬坡，k < 0 下坡，b 是 x = 0 时的初始高度。",
         en: "Slope k is vertical rise per unit horizontal step (Δy/Δx); b is where the line crosses the vertical axis at x = 0.",
       },
-      coreFormula: "$k = \\frac{y_2 - y_1}{x_2 - x_1}, \\quad y = kx + b$",
+      coreFormula: "$k = \\frac{y_2 - y_1}{x_2 - x_1} \\; (x_1 \\ne x_2), \\quad y = kx + b \\; (k \\ne 0)$",
       visualType: "parabola",
       steps: [
         {
@@ -739,13 +743,13 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "math_linear_func",
     regionalCodeOverrides: {
-      CN: { grade: 8, code: "cms-2022:4.NA.11", chapter: "八下 第二十二章 函数与一次函数", edition: "人教版 2024 审定" },
+      CN: { grade: 8, code: "cms-2022:4.NA.11", chapter: "八下 第十九章 一次函数", edition: "人教版初中数学（2022课标）", note: "2024新编连章版对应八下第二十二章" },
       HK: { grade: 8, code: "HK-EDB-KS3-MG3", chapter: "S2–S3 Coordinate Geometry of Straight Lines", edition: "EDB 初中數學" },
       TW: { grade: 7, code: "108-Math:A-7-6", chapter: "國中七下 二元一次方程式的圖形 / 八下 線型函數", edition: "108課綱" },
       SG: { grade: 8, code: "SG-MOE-S2-A3.1", chapter: "Sec 2 Linear Functions, Graphs & Gradient", edition: "MOE G3 Math" },
-      MY: { grade: 8, code: "MY-KSSM-T2-9.1", chapter: "Form 2–3 Garis Lurus (Gradient & y = mx + c)", edition: "DSKP KSSM" },
+      MY: { grade: 9, code: "MY-KSSM-T3-9.1", chapter: "Tingkatan 3 Bab 9 Garis Lurus (Kecerunan & y = mx + c)", edition: "DSKP KSSM" },
       JP: { grade: 8, code: "JP-MEXT-835028C1", chapter: "中2 一次関数（変化の割合・傾きと切片）", edition: "学習指導要領" },
-      KR: { grade: 8, code: "KR-2022:[9수02-10]", chapter: "중2 일차함수와 그 그래프", edition: "2022 개정 교육과정" },
+      KR: { grade: 8, code: "KR-2022:[9수02-16]", chapter: "중2 일차함수와 그 그래프", edition: "2022 개정 교육과정" },
       UK: { grade: 8, code: "UK-NC-KS3-A9", chapter: "Year 8 (KS3) y = mx + c, Gradient & Intercepts", edition: "England NC KS3" },
       US: { grade: 8, code: "CCSS.MATH.8.F.B.4", chapter: "Grade 8 Linear Functions & Rate of Change", edition: "Common Core" },
     },
@@ -807,9 +811,9 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
       HK: { grade: 8, code: "HK-EDB-KS3-NA5", chapter: "S2 Identities & Factorization (恆等式與因式分解)", edition: "EDB 初中數學" },
       TW: { grade: 8, code: "108-Math:A-8-1", chapter: "國中八上 乘法公式與因式分解", edition: "108課綱" },
       SG: { grade: 8, code: "SG-MOE-S2-A1.3", chapter: "Sec 2 Expansion & Factorisation using Special Algebraic Identities", edition: "MOE G3 Math" },
-      MY: { grade: 8, code: "MY-KSSM-T2-2.1", chapter: "Form 2 Pemfaktoran dan Pecahan Algebra", edition: "DSKP KSSM" },
+      MY: { grade: 8, code: "MY-KSSM-T2-2.2", chapter: "Tingkatan 2 Bab 2.1–2.2 Kembangan & Pemfaktoran", edition: "DSKP KSSM" },
       JP: { grade: 9, code: "JP-MEXT-835029A1", chapter: "中3 多項式の展開と因数分解", edition: "学習指導要領" },
-      KR: { grade: 9, code: "KR-2022:[9수02-11]", chapter: "중3 다항식의 곱셈과 인수분해", edition: "2022 개정 교육과정" },
+      KR: { grade: 9, code: "KR-2022:[9수02-19]", chapter: "중3 다항식의 곱셈과 인수분해", edition: "2022 개정 교육과정" },
       UK: { grade: 9, code: "UK-NC-KS3-A4", chapter: "Year 9 (KS3) Expanding Quadratics & Factorising", edition: "England NC KS3" },
       US: { grade: 9, code: "CCSS.MATH.HSA.SSE.A.2", chapter: "Algebra 1 Factoring & Structure in Expressions", edition: "Common Core" },
     },
@@ -869,11 +873,11 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 8, code: "cms-2022:4.NA.08", chapter: "八上 第十八章 分式与分式方程", edition: "人教版 2024 审定" },
       HK: { grade: 8, code: "HK-EDB-KS3-NA6", chapter: "S2 Algebraic Fractions & Change of Subject of Formula", edition: "EDB 初中數學" },
-      TW: { grade: 8, code: "108-Math:A-8-3 / A-10-2", chapter: "國中八上 多項式四則與高一分式運算", edition: "108課綱" },
+      TW: { grade: 10, code: "108-Math:A-10-2", chapter: "高一上 多項式的除法與分式方程式（國中等式變形延伸）", edition: "108課綱" },
       SG: { grade: 8, code: "SG-MOE-S2-A1.4", chapter: "Sec 2 Algebraic Fractions & Changing the Subject of a Formula", edition: "MOE G3 Math" },
-      MY: { grade: 8, code: "MY-KSSM-T2-3.1", chapter: "Form 2 Rumus Algebra (Algebraic Formulae)", edition: "DSKP KSSM" },
-      JP: { grade: 8, code: "JP-MEXT-835028A1", chapter: "中2 等式の変形 / 高1 分数式", edition: "学習指導要領" },
-      KR: { grade: 8, code: "KR-2022:[9수02-06]", chapter: "중2 등식의 변형 / 고1 유리식", edition: "2022 개정 교육과정" },
+      MY: { grade: 8, code: "MY-KSSM-T2-2.3", chapter: "Tingkatan 2 Bab 2.3 Pecahan Algebra & Bab 3.1 Rumus Algebra", edition: "DSKP KSSM" },
+      JP: { grade: 10, code: "JP-MEXT-845030II1", chapter: "高1・高2（数学II）分数式の計算と方程式（中2 等式の変形の発展）", edition: "高校学習指導要領" },
+      KR: { grade: 10, code: "KR-2022:[10공수2-03-02]", chapter: "고1 공통수학2 유리식과 유리함수(중2 등식의 변형 연계)", edition: "2022 개정 교육과정" },
       UK: { grade: 9, code: "UK-NC-KS3-A5", chapter: "Year 9 (KS3) Rearranging Formulae & Algebraic Fractions", edition: "England NC KS3" },
       US: { grade: 9, code: "CCSS.MATH.HSA.REI.A.2", chapter: "Algebra 1 & 2 Rational Equations & Extraneous Solutions", edition: "Common Core" },
     },
@@ -911,7 +915,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "勾股定理不是随便三条边平方相加，而是“两条直角边上的正方形面积之和，恰好铺满斜边上的大正方形”。",
         en: "Squares built on the two perpendicular legs have areas summing exactly to the square built on the hypotenuse.",
       },
-      coreFormula: "$a^2 + b^2 = c^2 \\quad (\\angle C = 90^\\circ)$",
+      coreFormula: "$\\sqrt{a^2} = |a| = a \\; (a \\ge 0), \\quad a^2 + b^2 = c^2 \\; (\\angle C = 90^\\circ)$",
       visualType: "right_triangle",
       steps: [
         {
@@ -932,13 +936,13 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "math_pythagoras",
     regionalCodeOverrides: {
-      CN: { grade: 8, code: "cms-2022:4.GG.14", chapter: "八下 第十九章 二次根式 / 第二十章 勾股定理", edition: "人教版 2024 审定" },
+      CN: { grade: 8, code: "cms-2022:4.GG.14", chapter: "八下 第十六章 二次根式 / 第十七章 勾股定理", edition: "人教版初中数学（2022课标）", note: "2024新编连章版对应八下第十九、二十章" },
       HK: { grade: 8, code: "HK-EDB-KS3-MG2", chapter: "S2 Pythagoras' Theorem & Surds (畢氏定理與根式)", edition: "EDB 初中數學" },
       TW: { grade: 8, code: "108-Math:S-8-6", chapter: "國中八上 平方根與畢氏定理", edition: "108課綱" },
       SG: { grade: 8, code: "SG-MOE-S2-G2.1", chapter: "Sec 2 Pythagoras' Theorem", edition: "MOE G3 Math" },
       MY: { grade: 7, code: "MY-KSSM-T1-13.1", chapter: "Form 1 Teorem Pythagoras", edition: "DSKP KSSM" },
       JP: { grade: 9, code: "JP-MEXT-835029B3", chapter: "中3 平方根と三平方の定理", edition: "学習指導要領" },
-      KR: { grade: 8, code: "KR-2022:[9수02-16]", chapter: "중2 피타고라스 정리 / 중3 제곱근", edition: "2022 개정 교육과정" },
+      KR: { grade: 9, code: "KR-2022:[9수03-15]", chapter: "중2 피타고라스 정리 · 중3 제곱근과 실수", edition: "2022 개정 교육과정" },
       UK: { grade: 9, code: "UK-NC-KS3-G6", chapter: "Year 9 (KS3) Pythagoras' Theorem & Roots", edition: "England NC KS3" },
       US: { grade: 8, code: "CCSS.MATH.8.G.B.7", chapter: "Grade 8 Apply the Pythagorean Theorem", edition: "Common Core" },
     },
@@ -976,13 +980,14 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "一元二次方程难在 x² 和 bx 混在一起无法直接移项；“配方法”通过补全 (b/2)² 把它们打包进同一个平方括号 (x + b/2)²，瞬间降为一元一次！",
         en: "Completing the square packs x² and bx into a single squared binomial (x + b/2)², letting a square root reduce degree 2 to degree 1.",
       },
-      coreFormula: "$x^2 + bx + \\left(\\frac{b}{2}\\right)^2 = \\left(x + \\frac{b}{2}\\right)^2, \\quad \\Delta = b^2 - 4ac$",
+      coreFormula: "$x^2 + bx + \\left(\\frac{b}{2}\\right)^2 = \\left(x + \\frac{b}{2}\\right)^2, \\quad x = \\frac{-b \\pm \\sqrt{\\Delta}}{2a} \\; (a \\ne 0, \\; \\Delta = b^2 - 4ac \\ge 0)$",
       steps: [
         {
           title: { "zh-CN": "移常数、配一半平方、开方取正负", en: "Move Constant → Add (b/2)² → Take ±√" },
           body: { "zh-CN": "解 x² - 6x + 5 = 0：移项 x² - 6x = -5 ⇒ 两边加 (-3)²=9 得 (x - 3)² = 4 ⇒ x - 3 = ±2 ⇒ x₁ = 5, x₂ = 1。", en: "x² - 6x = -5 ⇒ add 9 to both sides: (x - 3)² = 4 ⇒ x - 3 = ±2 ⇒ x = 5 or 1." },
           checkQuestion: { "zh-CN": "方程 (x - 2)² = 9 的两个实数根是什么？（用逗号隔开）", en: "Find both solutions of (x - 2)² = 9 (comma-separated)." },
           checkAnswer: "5, -1",
+          checkAcceptedEquivalents: ["-1, 5", "5,-1", "-1,5"],
         },
       ],
       misconceptions: [
@@ -996,13 +1001,13 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "math_quad_complete_sq",
     regionalCodeOverrides: {
-      CN: { grade: 9, code: "cms-2022:4.NA.09", chapter: "九上 第二十三章 一元二次方程（配方法与公式法）", edition: "人教版 2024 审定" },
+      CN: { grade: 9, code: "cms-2022:4.NA.09", chapter: "九上 第二十一章 一元二次方程（配方法与公式法）", edition: "人教版初中数学（2022课标）", note: "2024新编连章版顺延为九上第二十三章" },
       HK: { grade: 10, code: "HK-DSE-Comp-NA2", chapter: "S4 Quadratic Equations in One Unknown (配方法與判別式)", edition: "HKDSE Compulsory" },
       TW: { grade: 8, code: "108-Math:A-8-7", chapter: "國中八上 一元二次方程式（配方法與公式解）", edition: "108課綱" },
       SG: { grade: 9, code: "SG-MOE-S3-A1.1", chapter: "Sec 3 Solving Quadratic Equations by Completing the Square (O-Level 4052)", edition: "MOE E/A-Math" },
       MY: { grade: 10, code: "MY-KSSM-T4-1.1", chapter: "Form 4 Fungsi & Persamaan Kuadratik / Add Math", edition: "DSKP KSSM SPM" },
       JP: { grade: 9, code: "JP-MEXT-835029A3", chapter: "中3 二次方程式（平方完成・解の公式）", edition: "学習指導要領" },
-      KR: { grade: 9, code: "KR-2022:[9수02-14]", chapter: "중3 이차방정식의 풀이(완전제곱식·근의 공식)", edition: "2022 개정 교육과정" },
+      KR: { grade: 9, code: "KR-2022:[9수02-20]", chapter: "중3 이차방정식의 풀이(완전제곱식·근의 공식)", edition: "2022 개정 교육과정" },
       UK: { grade: 10, code: "UK-GCSE-Higher-A18", chapter: "GCSE Higher: Completing the Square & Quadratic Formula", edition: "Edexcel / AQA GCSE" },
       US: { grade: 9, code: "CCSS.MATH.HSA.REI.B.4a", chapter: "Algebra 1 Solve Quadratics by Completing the Square", edition: "Common Core" },
     },
@@ -1040,7 +1045,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "因为平方项 (x - h)² ≥ 0 永远非负：当 x = h 时平方项归零，函数刚好取到顶点极值 k！这就是为什么括号里是减号时顶点横坐标是 +h。",
         en: "Since (x - h)² ≥ 0 vanishes precisely at x = h, the vertex sits at (+h, k), not (-h, k)!",
       },
-      coreFormula: "$y = a(x - h)^2 + k \\implies \\text{Vertex } (h, k), \\; x = h$",
+      coreFormula: "$y = a(x - h)^2 + k \\; (a \\ne 0) \\implies \\text{Vertex } (h, k), \\; x = h$",
       visualType: "parabola",
       steps: [
         {
@@ -1061,13 +1066,13 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "math_quad_parabola",
     regionalCodeOverrides: {
-      CN: { grade: 9, code: "cms-2022:4.NA.12", chapter: "九上 第二十四章 二次函数", edition: "人教版 2024 审定" },
+      CN: { grade: 9, code: "cms-2022:4.NA.12", chapter: "九上 第二十二章 二次函数", edition: "人教版初中数学（2022课标）", note: "2024新编连章版顺延为九上第二十四章" },
       HK: { grade: 10, code: "HK-DSE-Comp-NA4", chapter: "S4 Functions and Graphs (二次函數頂點與極值)", edition: "HKDSE Compulsory" },
       TW: { grade: 9, code: "108-Math:F-9-1", chapter: "國中九下 二次函數的圖形與極值", edition: "108課綱" },
       SG: { grade: 9, code: "SG-MOE-S3-A3.2", chapter: "Sec 3 Quadratic Functions & Sketching Graphs via Completing the Square", edition: "MOE E/A-Math" },
       MY: { grade: 10, code: "MY-KSSM-T4-AddM-2.3", chapter: "Form 4 Additional Math: Quadratic Functions Vertex", edition: "DSKP KSSM" },
       JP: { grade: 10, code: "JP-MEXT-845030I2", chapter: "高1（数学I）二次関数とグラフ・最大最小", edition: "高校学習指導要領" },
-      KR: { grade: 9, code: "KR-2022:[9수02-17]", chapter: "중3 이차함수와 그 그래프 / 고1 최대·최소", edition: "2022 개정 교육과정" },
+      KR: { grade: 9, code: "KR-2022:[9수02-22]", chapter: "중3 이차함수와 그 그래프 / 고1 최대·최소", edition: "2022 개정 교육과정" },
       UK: { grade: 10, code: "UK-GCSE-Higher-A11", chapter: "GCSE Higher: Turning Points of Quadratic Graphs", edition: "Edexcel / AQA GCSE" },
       US: { grade: 9, code: "CCSS.MATH.HSF.IF.C.8a", chapter: "Algebra 1 Extreme Values & Symmetry of Quadratics", edition: "Common Core" },
     },
@@ -1105,7 +1110,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "角度一旦固定，直角三角形无论放大缩小多少倍都是相似三角形，所以“对边/斜边（sin）”等比值永远恒定！",
         en: "All right triangles sharing an acute angle θ are similar, keeping side ratios (SOH-CAH-TOA) invariant across scales.",
       },
-      coreFormula: "$\\sin\\theta = \\frac{\\text{Opp}}{\\text{Hyp}}, \\quad \\cos\\theta = \\frac{\\text{Adj}}{\\text{Hyp}}, \\quad \\tan\\theta = \\frac{\\text{Opp}}{\\text{Adj}}$",
+      coreFormula: "$\\sin\\theta = \\frac{\\text{Opp}}{\\text{Hyp}}, \\quad \\cos\\theta = \\frac{\\text{Adj}}{\\text{Hyp}}, \\quad \\tan\\theta = \\frac{\\text{Opp}}{\\text{Adj}} \\quad (0^\\circ < \\theta < 90^\\circ)$",
       visualType: "right_triangle",
       steps: [
         {
@@ -1126,14 +1131,14 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "math_trig_right",
     regionalCodeOverrides: {
-      CN: { grade: 9, code: "cms-2022:4.GG.22", chapter: "九下 锐角三角函数与解直角三角形", edition: "人教版 2024 审定" },
+      CN: { grade: 9, code: "cms-2022:4.GG.22", chapter: "九下 第二十八章 锐角三角函数与解直角三角形", edition: "人教版初中数学（2022课标）" },
       HK: { grade: 8, code: "HK-EDB-KS3-MG5", chapter: "S2–S3 Trigonometric Ratios (三角比)", edition: "EDB 初中數學" },
       TW: { grade: 9, code: "108-Math:S-9-4", chapter: "國中九上 直角三角形的邊角關係 / 高一三角比", edition: "108課綱" },
       SG: { grade: 8, code: "SG-MOE-S2-G3.1", chapter: "Sec 2–3 Trigonometric Ratios of Acute Angles", edition: "MOE G3 Math" },
       MY: { grade: 9, code: "MY-KSSM-T3-5.1", chapter: "Form 3 Nisbah Trigonometri", edition: "DSKP KSSM" },
       JP: { grade: 10, code: "JP-MEXT-845030I3", chapter: "高1（数学I）図形と計量（三角比）", edition: "高校学習指導要領" },
-      KR: { grade: 9, code: "KR-2022:[9수03-09]", chapter: "중3 삼각비", edition: "2022 개정 교육과정" },
-      UK: { grade: 9, code: "UK-NC-KS3-G20", chapter: "Year 9 (KS3) Right-Angled Trigonometry (SOHCAHTOA)", edition: "England NC KS3" },
+      KR: { grade: 9, code: "KR-2022:[9수03-17]", chapter: "중3 삼각비의 뜻과 활용", edition: "2022 개정 교육과정" },
+      UK: { grade: 10, code: "UK-GCSE-G20", chapter: "KS4 (Year 10–11) GCSE Right-Angled Trigonometry (SOHCAHTOA)", edition: "England NC KS4 / GCSE" },
       US: { grade: 10, code: "CCSS.MATH.HSG.SRT.C.8", chapter: "Geometry Trigonometric Ratios & Right Triangles", edition: "Common Core" },
     },
   },
@@ -1170,7 +1175,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "一次函数的斜率处处相同；弯曲曲线每一点陡峭度都在变，把两点间距 Δx 缩到无穷小，割线斜率就变成了该点的切线斜率 f'(x)！",
         en: "Zooming in on any smooth curve makes it look locally straight; the derivative f'(x) measures that local slope.",
       },
-      coreFormula: "$(x^n)' = n x^{n-1}, \\quad k_{\\text{tan}} = f'(x_0)$",
+      coreFormula: "$(x^n)' = n x^{n-1}, \\quad k_{\\text{tan}} = f'(x_0) = \\lim_{\\Delta x \\to 0}\\frac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$",
       steps: [
         {
           title: { "zh-CN": "指数搬下来乘系数，原指数减 1，常数归 0", en: "Bring Power Down, Subtract 1, Constants Vanish" },
@@ -1192,11 +1197,11 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 11, code: "cms-2017:H.FUN.20", chapter: "选必二 第五章 一元函数的导数及其应用", edition: "人教 A 版 2019" },
       HK: { grade: 11, code: "HK-DSE-M1M2-C2", chapter: "S5 HKDSE M1/M2 Differentiation & Applications", edition: "HKDSE Extended M1/M2" },
-      TW: { grade: 12, code: "108-Math:F-12甲-2", chapter: "高三選修數學甲 微分與導函數應用", edition: "108課綱" },
+      TW: { grade: 12, code: "108-Math:F-12甲-3", chapter: "高三選修數學甲 微分與導函數應用", edition: "108課綱" },
       SG: { grade: 10, code: "SG-MOE-S4-AM-C1", chapter: "Sec 4 Additional Math: Differentiation & Stationary Points (O-Level 4049)", edition: "MOE A-Math" },
       MY: { grade: 11, code: "MY-KSSM-T5-AddM-2.2", chapter: "Form 5 Add Math: Pembezaan (Differentiation)", edition: "DSKP KSSM SPM" },
       JP: { grade: 11, code: "JP-MEXT-845030II5", chapter: "高2（数学II）微分法の考え（導関数と極値）", edition: "高校学習指導要領" },
-      KR: { grade: 11, code: "KR-2022:[12미적I-02]", chapter: "고2 미적분I 미분계수와 도함수", edition: "2022 개정 교육과정" },
+      KR: { grade: 11, code: "KR-2022:[12미적Ⅰ-02-01]", chapter: "고2 미적분Ⅰ 미분계수와 도함수", edition: "2022 개정 교육과정" },
       UK: { grade: 12, code: "UK-ALevel-Math-Pure-Y12", chapter: "A-Level Maths Pure Year 12: Differentiation & Stationary Points", edition: "Edexcel / AQA A-Level Maths" },
       US: { grade: 12, code: "AP-CALC-CHA-2.2", chapter: "AP Calculus AB Defining & Applying Derivatives", edition: "College Board AP" },
     },

@@ -1,5 +1,16 @@
 import type { LocaleCode, RegionCode, SubjectId } from "@/types/taxonomy";
-import { c, findSimplifiedOnlyChars, toTraditionalChinese, uiPick, type UiCopy } from "./index";
+import {
+  c,
+  hasForeignScriptForLocale,
+  toTraditionalChinese,
+  uiPick,
+  type UiCopy,
+} from "./index";
+
+function stripTrailingLatinParen(name: string): string {
+  const stripped = name.replace(/\s*[（(][A-Za-z0-9\s.'&-]+[）)]\s*$/, "").trim();
+  return stripped || name;
+}
 
 export interface CaptureSamplePreset {
   label: string;
@@ -28,11 +39,11 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
       "zh-CN":
         "深圳南山实验中学初三，我是林小宇（电话 13812345678，邮箱 leo.lin@school.cn）：电阻 R1 = 6 Ω 与 R2 = 12 Ω 并联在 12V 电源两端，用欧姆定律求并联等效总电阻 R 是多少 Ω？",
       "zh-TW":
-        "南山國際學校九年級，我是林小宇（電話 0912-345-678，信箱 leo.lin@school.edu.tw）：電阻 R1 = 6 Ω 與 R2 = 12 Ω 並聯在 12V 電源兩端，由歐姆定律（Ohm's Law, 1/R）求並聯等效總電阻 R 是多少 Ω？",
+        "南山國際學校九年級，我是林小宇（電話 0912-345-678，信箱 leo.lin@school.edu.tw）：電阻 R1 = 6 Ω 與 R2 = 12 Ω 並聯在 12V 電源兩端，由歐姆定律求並聯等效總電阻 R 是多少 Ω？",
       en: "Student Name: Alex Chen, Nanshan High School (phone +1-415-555-0192, email alex.chen@school.edu): Resistors R1 = 6 Ω and R2 = 12 Ω are connected in a parallel circuit across a 12V source. Using Ohm's law (1/R), find the equivalent resistance R in Ω.",
-      ja: "南山中学校3年、私は佐藤健太です（電話 090-1234-5678、メール kenta.sato@school.jp）。抵抗 R1 = 6 Ω と R2 = 12 Ω を 12V 電源に並列接続したとき、オームの法則（Ohm's law, 1/R）を用いて合成抵抗 R は何 Ω になりますか？",
-      ko: "남산중학교 3학년 저는 김민준입니다(연락처 010-1234-5678, 이메일 minjun.kim@school.kr): 저항 R1 = 6 Ω과 R2 = 12 Ω이 12V 전원에 병렬 연결되어 있을 때, 옴의 법칙(Ohm's law, 1/R)으로 구한 합성 등가저항 R의 값은 몇 Ω인가요?",
-      ms: "Nama pelajar: Amir Razak, SMK Nanshan (telefon 012-345-6789, e-mel amir.razak@school.edu.my): Perintang R1 = 6 Ω dan R2 = 12 Ω disambung dalam litar selari pada bekalan 12V. Gunakan Hukum Ohm (ohm, 1/R) untuk mencari rintangan setara R dalam Ω.",
+      ja: "南山中学校3年、私は佐藤健太です（電話 090-1234-5678、メール kenta.sato@school.jp）。抵抗 R1 = 6 Ω と R2 = 12 Ω を 12V 電源に並列接続したとき、オームの法則を用いて合成抵抗 R は何 Ω になりますか？",
+      ko: "남산중학교 3학년 저는 김민준입니다(연락처 010-1234-5678, 이메일 minjun.kim@school.kr): 저항 R1 = 6 Ω과 R2 = 12 Ω이 12V 전원에 병렬 연결되어 있을 때, 옴의 법칙으로 구한 합성 등가저항 R의 값은 몇 Ω인가요?",
+      ms: "Nama pelajar: Amir Razak, SMK Nanshan (telefon 012-345-6789, e-mel amir.razak@school.edu.my): Perintang R1 = 6 Ω dan R2 = 12 Ω disambung dalam litar selari pada bekalan 12V. Gunakan Hukum Ohm untuk mencari rintangan setara R dalam Ω.",
     },
     wrongAns: {
       "zh-CN": "18",
@@ -57,11 +68,11 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
       "zh-CN":
         "实验室配制溶液：将 250 mL 物质的量浓度为 2 mol/L 的 NaCl 溶液加水稀释至 500 mL，求溶质的物质的量 n 是多少 mol？",
       "zh-TW":
-        "實驗室配製溶液：將 250 mL 莫耳濃度（molarity）為 2 mol/L 的 NaCl 溶液加水稀釋（dilution, c1V1）至 500 mL，求溶質的莫耳數 n 是多少 mol？",
+        "實驗室配製溶液：將 250 mL 莫耳濃度為 2 mol/L 的 NaCl 溶液加水稀釋至 500 mL，求溶質的莫耳數 n 是多少 mol？",
       en: "Lab dilution problem: 250 mL of a 2 mol/L NaCl solution (molarity) is diluted with water to 500 mL (c1V1 = c2V2). How many moles (mol) of NaCl solute n are present?",
-      ja: "溶液の希釈（molarity / dilution）：モル濃度 2 mol/L の NaCl 水溶液 250 mL に水を加えて 500 mL に希釈（c1V1）したとき、溶質 NaCl の物質量 n は何 mol ですか？",
-      ko: "용액 희석 실험(molarity & dilution): 몰농도 2 mol/L인 NaCl 수용액 250 mL에 물을 넣어 500 mL로 희석(c1V1)할 때, 용질 NaCl의 몰수 n(mol)은 몇 mol인가요?",
-      ms: "Pencairan larutan makmal (molarity & dilution): 250 mL larutan NaCl berkepekatan 2 mol/L dicairkan dengan air sehingga 500 mL (c1V1). Berapakah bilangan mol zat terlarut n?",
+      ja: "溶液の希釈実験：モル濃度 2 mol/L の NaCl 水溶液 250 mL に水を加えて 500 mL に希釈したとき、溶質 NaCl の物質量 n は何 mol ですか？",
+      ko: "용액 희석 실험: 몰농도 2 mol/L인 NaCl 수용액 250 mL에 물을 넣어 500 mL로 희석할 때, 용질 NaCl의 몰수 n은 몇 mol인가요?",
+      ms: "Eksperimen pencairan larutan: 250 mL larutan NaCl berkepekatan 2 mol/L dicairkan dengan air sehingga 500 mL. Berapakah bilangan mol zat terlarut NaCl n?",
     },
     wrongAns: {
       "zh-CN": "500",
@@ -80,17 +91,17 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
       "💻 情報・二分探索と最悪比較回数",
       "💻 정보 이진 탐색 및 최악 비교 횟수",
       "💻 Carian Binari & Kerumitan Masa",
-      "💻 資訊科技二分搜尋與複雜度"
+      "💻 資訊科技二元搜尋與複雜度"
     ),
     stem: {
       "zh-CN":
-        "在长度为 n = 1024 的升序有序数组中执行二分查找（Binary Search），最坏情况下折半查找的时间复杂度与最大比较次数是多少？",
+        "在长度为 n = 1024 的升序有序数组中执行二分查找，最坏情况下折半查找的时间复杂度与最大比较次数是多少？",
       "zh-TW":
-        "在長度為 n = 1024 的升冪有序陣列（array）中執行二分搜尋（Binary Search, mid），最壞情況下的最大比較次數是多少？",
+        "在長度為 n = 1024 的升冪有序陣列中執行二元搜尋，最壞情況下的最大比較次數是多少？",
       en: "When running binary search (mid index) on a sorted array of length n = 1024, what is the worst-case maximum number of comparisons?",
-      ja: "要素数 n = 1024 の昇順ソート済み配列（array）に対して二分探索（binary search, mid）を行うとき、最悪ケースでの最大比較回数は何回ですか？",
-      ko: "길이가 n = 1024인 오름차순 정렬 배열(array)에서 이진 탐색(binary search, mid)을 수행할 때, 최악의 경우 최대 비교 횟수는 몇 번인가요?",
-      ms: "Apabila menjalankan carian binari (binary search, mid) pada tatasusunan terisih (array) sepanjang n = 1024, berapakah bilangan perbandingan maksimum dalam kes terburuk?",
+      ja: "要素数 n = 1024 の昇順ソート済み配列に対して二分探索を行うとき、最悪の場合の最大比較回数は何回ですか？",
+      ko: "길이가 n = 1024인 오름차순 정렬 배열에서 이진 탐색을 수행할 때, 최악의 경우 최대 비교 횟수는 몇 번인가요?",
+      ms: "Apabila menjalankan carian binari pada tatasusunan terisih sepanjang n = 1024, berapakah bilangan perbandingan maksimum dalam kes terburuk?",
     },
     wrongAns: {
       "zh-CN": "512",
@@ -115,11 +126,11 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
       "zh-CN":
         "语法填空错题：This is the science museum ______ we visited with our teacher last Friday. (which / where)",
       "zh-TW":
-        "關係子句（relative clause）語法題：This is the science museum ______ we visited with our teacher last Friday. (which / where)",
+        "關係子句語法題：This is the science museum ______ we visited with our teacher last Friday. (which / where)",
       en: "Relative clause grammar check: This is the science museum ______ we visited with our teacher last Friday. (which / where)",
-      ja: "関係詞節（relative clause）の英文法問題：空欄に入る適切な語はどちらですか？ This is the science museum ______ we visited with our teacher last Friday. (which / where)",
-      ko: "관계사절(relative clause) 영문법 문제: 다음 빈칸에 알맞은 관계사는 무엇인가요? This is the science museum ______ we visited with our teacher last Friday. (which / where)",
-      ms: "Soalan tatabahasa klausa relatif (relative clause): This is the science museum ______ we visited with our teacher last Friday. (which / where)",
+      ja: "関係詞節の英文法問題：空欄に入る適切な語はどちらですか？ This is the science museum ______ we visited with our teacher last Friday. (which / where)",
+      ko: "관계사절 영문법 문제: 다음 빈칸에 알맞은 관계사는 무엇인가요? This is the science museum ______ we visited with our teacher last Friday. (which / where)",
+      ms: "Soalan tatabahasa klausa relatif: This is the science museum ______ we visited with our teacher last Friday. (which / where)",
     },
     wrongAns: {
       "zh-CN": "where",
@@ -142,13 +153,13 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
     ),
     stem: {
       "zh-CN":
-        "阅读论证分析：调查显示『常去图书馆的学生近视率更高，因此去图书馆会导致近视』，指出该推论犯了哪类逻辑谬误？",
+        "阅读论证分析：调查显示「常去图书馆的学生近视率更高，因此去图书馆会导致近视」，指出该推论犯了哪类逻辑谬误？",
       "zh-TW":
-        "閱讀論證分析：調查顯示「常去圖書館的學生近視率更高，因此去圖書館會導致近視」，指出該推論犯了哪類邏輯謬誤（fallacy）？",
+        "閱讀論證分析：調查顯示「常去圖書館的學生近視率更高，因此去圖書館會導致近視」，指出該推論犯了哪類邏輯謬誤？",
       en: "Critical reading argument analysis: A survey shows that students who visit the library frequently have higher myopia rates, concluding that libraries cause myopia. Which logical fallacy (correlation vs. causation or survivorship) does this commit?",
-      ja: "批判的読解・論理的誤謬（fallacy）の分析：「図書館によく通う生徒ほど近視率が高い。したがって図書館に行くと近視になる」という推論には、どのような論理的誤謬が含まれていますか？",
-      ko: "비판적 독해 논리적 오류(fallacy) 분석: '도서관에 자주 가는 학생일수록 근시율이 높으므로 도서관이 근시를 유발한다'라는 추론이 범한 논리적 오류는 무엇인가요?",
-      ms: "Analisis hujah bacaan kritis (fallacy): Tinjauan mendapati pelajar yang kerap ke perpustakaan mempunyai kadar rabun lebih tinggi, lalu menyimpulkan perpustakaan menyebabkan rabun. Apakah falasi logik dalam kesimpulan ini?",
+      ja: "批判的読解・論理的誤謬の分析：「図書館によく通う生徒ほど近視率が高い。したがって図書館に行くと近視になる」という推論には、どのような論理的誤謬が含まれていますか？",
+      ko: "비판적 독해 논리적 오류 분석: ‘도서관에 자주 가는 학생일수록 근시율이 높으므로 도서관이 근시를 유발한다’라는 추론이 범한 논리적 오류는 무엇인가요?",
+      ms: "Analisis hujah bacaan kritis: Tinjauan mendapati pelajar yang kerap ke perpustakaan mempunyai kadar rabun lebih tinggi, lalu menyimpulkan perpustakaan menyebabkan rabun. Apakah falasi logik dalam kesimpulan ini?",
     },
     wrongAns: {
       "zh-CN": "数据造假",
@@ -223,12 +234,12 @@ export function localizeWrongUserAnswer(rawAns: string, locale: LocaleCode): str
     return uiPick(
       locale,
       c(
-        "重排复习 (Again)",
+        "重排复习",
         "Marked Again",
-        "再学習 (Again)",
-        "다시 학습 (Again)",
-        "Ulang semula (Again)",
-        "重排複習 (Again)"
+        "再学習",
+        "다시 학습",
+        "Ulang semula",
+        "重排複習"
       )
     );
   }
@@ -245,25 +256,22 @@ export function localizeWrongUserAnswer(rawAns: string, locale: LocaleCode): str
       )
     );
   }
-  if (locale === "zh-CN") return trimmed;
-  if (locale === "zh-TW") return toTraditionalChinese(trimmed);
-  if (
-    (locale === "en" || locale === "ms" || locale === "ko") &&
-    /[\u3400-\u9FFF]/.test(trimmed)
-  ) {
+  if (locale === "zh-CN" && !hasForeignScriptForLocale(trimmed, "zh-CN")) return trimmed;
+  if (locale === "zh-TW" && !hasForeignScriptForLocale(trimmed, "zh-TW")) {
+    return toTraditionalChinese(trimmed);
+  }
+  if (hasForeignScriptForLocale(trimmed, locale)) {
     return uiPick(
       locale,
       c(
-        trimmed,
+        "已记录误答",
         "Recorded incorrect attempt",
         "記録済み誤答",
         "기록된 오답 시도",
-        "Cubaan salah direkodkan"
+        "Cubaan salah direkodkan",
+        "已記錄誤答"
       )
     );
-  }
-  if (locale === "ja" && findSimplifiedOnlyChars(trimmed).length > 0) {
-    return "記録済み誤答";
   }
   return trimmed;
 }
@@ -445,18 +453,20 @@ export const WRONG_BOOK_COPY = {
     "👈 Klik 'Jana Variasi Kembar & Ulang Latih' pada mana-mana kad di sebelah kiri",
     "👈 點擊左側任意錯題的「產生防背題孿生變式重練」按鈕"
   ),
-  arenaEmptyTip: (studentName: string, locale: LocaleCode) =>
-    uiPick(
+  arenaEmptyTip: (studentName: string, locale: LocaleCode) => {
+    const cleanName = stripTrailingLatinParen(studentName);
+    return uiPick(
       locale,
       c(
         `💡 提示：${studentName} 有错题当前连击已达 2/3，再答对 1 次即可见证「彻底清零晋级」！`,
         `💡 Tip: ${studentName} has an item at 2/3 streak — 1 more Good/Easy clear promotes it to Cleared & upgrades Knowledge Graph mastery!`,
-        `💡 ヒント：${studentName} には進捗 2/3 の問題があります。あと1回正解すると「完全クリア」に昇格します！`,
-        `💡 팁: ${studentName} 학생의 2/3 연속 달성 문항은 1번만 더 맞히면 '완전 클리어'로 승급됩니다!`,
+        `💡 ヒント：${cleanName}さんには進捗 2/3 の問題があります。あと1回正解すると「完全クリア」に昇格します！`,
+        `💡 팁: ${cleanName} 학생의 2/3 연속 달성 문항은 1번만 더 맞히면 ‘완전 클리어’로 승급됩니다!`,
         `💡 Petua: ${studentName} mempunyai item pada rentetan 2/3 — 1 lagi jawapan betul akan melengkapkan penguasaan!`,
         `💡 提示：${studentName} 有錯題目前連擊已達 2/3，再答對 1 次即可見證「徹底清零晉級」！`
       )
-    ),
+    );
+  },
   freshSeedBadge: (seedSuffix: string, locale: LocaleCode) =>
     uiPick(
       locale,
@@ -787,10 +797,10 @@ export const CAPTURE_COPY = {
       c(
         `[拍照识题文件：${fileName}] 已知二次函数 y = (x - 3)^2 - 4，求抛物线顶点坐标与对称轴 x 的值。`,
         `[OCR Image Capture: ${fileName}] Given the quadratic function parabola y = (x - 3)^2 - 4, find the vertex coordinates and the axis of symmetry x.`,
-        `[画像OCR読取：${fileName}] 二次関数の放物線（parabola） y = (x - 3)^2 - 4 について、頂点（vertex）の座標と対称軸（axis of symmetry）x の値を求めてください。`,
-        `[이미지 OCR 인식: ${fileName}] 이차함수 포물선(parabola) y = (x - 3)^2 - 4의 꼭짓점(vertex) 좌표와 대칭축(axis of symmetry) x의 값을 구하시오.`,
-        `[Imbasan OCR Imej: ${fileName}] Diberi fungsi kuadratik parabola y = (x - 3)^2 - 4, cari koordinat verteks (vertex) dan paksi simetri (axis of symmetry) x.`,
-        `[拍照識題檔案：${fileName}] 已知二次函數 y = (x - 3)^2 - 4，求拋物線（parabola）頂點座標（vertex）與對稱軸（axis of symmetry）x 的值。`
+        `[画像OCR読取：${fileName}] 二次関数の放物線 y = (x - 3)^2 - 4 について、頂点の座標と対称軸 x の値を求めてください。`,
+        `[이미지 OCR 인식: ${fileName}] 이차함수 포물선 y = (x - 3)^2 - 4의 꼭짓점 좌표와 대칭축 x의 값을 구하시오.`,
+        `[Imbasan OCR Imej: ${fileName}] Diberi fungsi kuadratik parabola y = (x - 3)^2 - 4, cari koordinat verteks dan paksi simetri x.`,
+        `[拍照識題檔案：${fileName}] 已知二次函數 y = (x - 3)^2 - 4，求拋物線頂點座標與對稱軸 x 的值。`
       )
     ),
   subjectScopeLabel: c(
@@ -1012,7 +1022,7 @@ export const CAPTURE_COPY = {
   savedSuffix: c(
     "），按 90% 记忆保留率自动排期复习！",
     ") — scheduled automatically at 90% target retrievability!",
-    "）— 記憶保持率 90% 基準で自動スケジューリング完了！",
+    "）— 記憶保持率 90% 基準で自動スケジュールしました！",
     ") — 기억 유지율 90% 기준으로 자동 복습 예약 완료!",
     ") — dijadualkan secara automatik pada sasaran ingatan 90%!",
     "），按 90% 記憶保留率自動排程複習！"
@@ -1099,7 +1109,7 @@ export const AUTH_COPY = {
   subtitle: c(
     "全面对齐中国 PIPL、美国 COPPA/FERPA、英国 AADC、新加坡/马来西亚 PDPA、日韩 APPI/PIPA 未成年人数据最小化与监护人可验证授权规范。",
     "Aligned with China PIPL, US COPPA/FERPA, UK Children's Code (AADC), SG/MY PDPA, and JP/KR APPI/PIPA minor data minimization & verifiable guardian consent.",
-    "中国 PIPL・米国 COPPA/FERPA・英国 AADC・シンガポール/マレーシア PDPA・日韓 APPI/PIPA の未成年データ最小化および保護者同意基準に完全準拠。",
+    "中国 PIPL・米国 COPPA/FERPA・英国 AADC・シンガポール/マレーシア PDPA・日韓 APPI/PIPA の未成年データ最小化および保護者同意基準に完全準拠しています。",
     "중국 PIPL, 미국 COPPA/FERPA, 영국 AADC, 싱가포르/말레이시아 PDPA, 한국 PIPA 및 일본 APPI의 아동 데이터 최소화·법정대리인 동의 규정을 준수합니다.",
     "Selaras dengan PIPL China, COPPA/FERPA AS, AADC UK, PDPA SG/MY serta APPI/PIPA JP/KR bagi peminimuman data bawah umur & kebenaran penjaga.",
     "全面對齊中國大陸 PIPL、美國 COPPA/FERPA、英國 AADC、新加坡/馬來西亞 PDPA、日韓 APPI/PIPA 未成年人資料最小化與監護人可驗證授權規範。"
@@ -1111,6 +1121,22 @@ export const AUTH_COPY = {
     "현재 로그인 세션: ",
     "Sesi Aktif: ",
     "目前工作階段身分："
+  ),
+  signOut: c(
+    "退出登录",
+    "Sign Out",
+    "ログアウト",
+    "로그아웃",
+    "Log Keluar",
+    "登出"
+  ),
+  familyOrLoginHandle: c(
+    "孩子账号或家长登录名",
+    "Child Handle or Parent Login",
+    "お子様IDまたは保護者ログイン名",
+    "자녀 계정 또는 학부모 로그인 ID",
+    "ID Anak atau Log Masuk Ibu Bapa",
+    "孩子帳號或家長登入名"
   ),
   card1Title: c(
     "1. 三端账号认证 & 低龄儿童 6 位 PIN 免密登录",
@@ -1252,7 +1278,7 @@ export const AUTH_COPY = {
       c(
         `登录成功！当前身份：${emoji} ${name}（匿名合规令牌：${anonToken}）`,
         `Signed in! Active identity: ${emoji} ${name} (Pseudonymous Token: ${anonToken})`,
-        `ログイン成功！現在のID：${emoji} ${name}（匿名準拠トークン：${anonToken}）`,
+        `ログインしました！現在のID：${emoji} ${name}（匿名準拠トークン：${anonToken}）`,
         `로그인 성공! 현재 계정: ${emoji} ${name} (가명 준수 토큰: ${anonToken})`,
         `Berjaya log masuk! Identiti aktif: ${emoji} ${name} (Token Nama Samaran: ${anonToken})`,
         `登入成功！目前身分：${emoji} ${name}（匿名合規權杖：${anonToken}）`
@@ -1266,18 +1292,20 @@ export const AUTH_COPY = {
     "Log masuk gagal. Sila semak ID atau kod laluan anda.",
     "登入失敗，請檢查帳號或口令。"
   ),
-  pinSuccessMsg: (name: string, regimeName: string, locale: LocaleCode) =>
-    uiPick(
+  pinSuccessMsg: (name: string, regimeName: string, locale: LocaleCode) => {
+    const cleanName = stripTrailingLatinParen(name);
+    return uiPick(
       locale,
       c(
         `🎉 儿童家庭 PIN 免密登录成功！欢迎回来，${name}（受 ${regimeName} 保护）`,
         `🎉 Family Kid PIN verified! Welcome back, ${name} (Protected under ${regimeName})`,
-        `🎉 ファミリーPIN認証成功！おかえりなさい、${name}（${regimeName} 保護適用）`,
-        `🎉 가족 아동 PIN 로그인 성공! 환영합니다, ${name} (${regimeName} 보호 적용)`,
+        `🎉 ファミリーPINで認証しました！おかえりなさい、${cleanName}さん（${regimeName} 保護適用）`,
+        `🎉 가족 아동 PIN 로그인 성공! 환영합니다, ${cleanName}님 (${regimeName} 보호 적용)`,
         `🎉 Log masuk PIN Keluarga berjaya! Selamat kembali, ${name} (Dilindungi di bawah ${regimeName})`,
         `🎉 學童家庭 PIN 免密登入成功！歡迎回來，${name}（受 ${regimeName} 保護）`
       )
-    ),
+    );
+  },
   pinFailFallback: c(
     "PIN 码无效",
     "Invalid Kid PIN",
@@ -1292,7 +1320,7 @@ export const AUTH_COPY = {
       c(
         `注册并登录成功！${kidPin ? `专属 6 位快捷 PIN 码：${kidPin}` : ""}`,
         `Account registered & signed in!${kidPin ? ` Assigned 6-digit Family Kid PIN: ${kidPin}` : ""}`,
-        `登録＆ログイン完了！${kidPin ? `専用6桁ファミリーPIN：${kidPin}` : ""}`,
+        `登録・ログインが完了しました！${kidPin ? `専用6桁ファミリーPIN：${kidPin}` : ""}`,
         `가입 및 로그인 완료!${kidPin ? ` 전용 6자리 가족 PIN: ${kidPin}` : ""}`,
         `Akaun didaftarkan & log masuk!${kidPin ? ` PIN Keluarga 6-digit: ${kidPin}` : ""}`,
         `註冊並登入成功！${kidPin ? `專屬 6 位快捷 PIN 碼：${kidPin}` : ""}`

@@ -1,6 +1,6 @@
 import type { DifficultyTier, TriLocaleText } from "@/types/taxonomy";
 import type { DeterministicRng, RawGeneratedCore } from "./item-generator";
-import { koP } from "./item-generator-shared";
+import { koP, koRo } from "./item-generator-shared";
 
 /**
  * Parameterized Generators for Phase 2's 20 New All-Subject Canonical Micro-Topics
@@ -18,46 +18,46 @@ export function generatePhase2Core(
         // Polyatomic ions: sum of atomic numbers minus net ionic charge
         const polyIons = [
           {
-            nameZh: "铵根离子 NH₄⁺",
-            nameEn: "ammonium ion NH₄⁺",
-            nameJa: "アンモニウムイオン NH₄⁺",
-            nameKo: "암모늄 이온 NH₄⁺",
-            nameMs: "ion amonium NH₄⁺",
-            sym: "\\text{NH}_4^+",
-            zFormulaZh: "Z(\\text{N})=7,\\; Z(\\text{H})=1",
+            nameZh: "铵根离子",
+            nameEn: "ammonium ion",
+            nameJa: "アンモニウムイオン",
+            nameKo: "암모늄 이온",
+            nameMs: "ion amonium",
+            sym: "\\mathrm{NH}_4^+",
+            zFormulaZh: "Z(\\mathrm{N})=7,\\; Z(\\mathrm{H})=1",
             zSum: 11,
             charge: 1,
           },
           {
-            nameZh: "水合氢离子 H₃O⁺",
-            nameEn: "hydronium ion H₃O⁺",
-            nameJa: "オキソニウムイオン H₃O⁺",
-            nameKo: "하이드로늄 이온 H₃O⁺",
-            nameMs: "ion hidronium H₃O⁺",
-            sym: "\\text{H}_3\\text{O}^+",
-            zFormulaZh: "Z(\\text{H})=1,\\; Z(\\text{O})=8",
+            nameZh: "水合氢离子",
+            nameEn: "hydronium ion",
+            nameJa: "オキソニウムイオン",
+            nameKo: "하이드로늄 이온",
+            nameMs: "ion hidronium",
+            sym: "\\mathrm{H}_3\\mathrm{O}^+",
+            zFormulaZh: "Z(\\mathrm{H})=1,\\; Z(\\mathrm{O})=8",
             zSum: 11,
             charge: 1,
           },
           {
-            nameZh: "氢氧根离子 OH⁻",
-            nameEn: "hydroxide ion OH⁻",
-            nameJa: "水酸化物イオン OH⁻",
-            nameKo: "수산화 이온 OH⁻",
-            nameMs: "ion hidroksida OH⁻",
-            sym: "\\text{OH}^-",
-            zFormulaZh: "Z(\\text{O})=8,\\; Z(\\text{H})=1",
+            nameZh: "氢氧根离子",
+            nameEn: "hydroxide ion",
+            nameJa: "水酸化物イオン",
+            nameKo: "수산화 이온",
+            nameMs: "ion hidroksida",
+            sym: "\\mathrm{OH}^-",
+            zFormulaZh: "Z(\\mathrm{O})=8,\\; Z(\\mathrm{H})=1",
             zSum: 9,
             charge: -1,
           },
           {
-            nameZh: "硫氢根离子 HS⁻",
-            nameEn: "bisulfide ion HS⁻",
-            nameJa: "硫化水素イオン HS⁻",
-            nameKo: "황화 수소 이온 HS⁻",
-            nameMs: "ion hidrogen sulfida HS⁻",
-            sym: "\\text{HS}^-",
-            zFormulaZh: "Z(\\text{H})=1,\\; Z(\\text{S})=16",
+            nameZh: "硫氢根离子",
+            nameEn: "bisulfide ion",
+            nameJa: "硫化水素イオン",
+            nameKo: "황화 수소 이온",
+            nameMs: "ion hidrogen sulfida",
+            sym: "\\mathrm{HS}^-",
+            zFormulaZh: "Z(\\mathrm{H})=1,\\; Z(\\mathrm{S})=16",
             zSum: 17,
             charge: -1,
           },
@@ -73,7 +73,6 @@ export function generatePhase2Core(
             ko: `원자 번호가 $${item.zFormulaZh}$일 때, 다원자 이온인 ${item.nameKo}($${item.sym}$)에 들어 있는 전자의 총개수는 몇 개입니까?`,
             ms: `Diberi nombor atom $${item.zFormulaZh}$, berapakah jumlah bilangan elektron dalam ${item.nameMs} ($${item.sym}$)?`,
           },
-          latexFormula: `N_{e^-} = \\sum Z - q = ${item.zSum} - (${item.charge})`,
           answer: `${ans}`,
           explanationZh: `先算各原子质子总数 $\\sum Z = ${item.zSum}$，再按离子电荷 $q = ${item.charge > 0 ? `+${item.charge}` : item.charge}$ 修正：$N_{e^-} = ${item.zSum} - (${item.charge}) = ${ans}$（切勿符号弄反错算成 ${signFlipTrap}）。`,
           explanationEn: `Total protons = ${item.zSum}; total electrons = ${item.zSum} - (${item.charge}) = ${ans} (not ${signFlipTrap}).`,
@@ -101,7 +100,7 @@ export function generatePhase2Core(
               promptEn: `Step 2: Apply N_e = ${item.zSum} - (${item.charge}):`,
               promptI18n: {
                 ja: `ステップ 2：全体の電荷を考慮して ${item.zSum} - (${item.charge}) を計算しなさい：`,
-                ko: `2단계: 전체 전하를 반영하여 ${item.zSum} - (${item.charge})를 계산하시오:`,
+                ko: `2단계: 전체 전하를 반영하여 ${item.zSum} - ${koP(`(${item.charge})`, "을", "를")} 계산하시오:`,
                 ms: `Langkah 2: Kira ${item.zSum} - (${item.charge}) mengikut cas keseluruhan ion:`,
               },
               hintZh: `阳离子减电子，阴离子加电子`,
@@ -124,16 +123,16 @@ export function generatePhase2Core(
       }
 
       const cationPool = [
-        { nameZh: "钠离子 Na⁺", sym: "Na^+", z: 11, charge: 1 },
-        { nameZh: "镁离子 Mg²⁺", sym: "Mg^{2+}", z: 12, charge: 2 },
-        { nameZh: "铝离子 Al³⁺", sym: "Al^{3+}", z: 13, charge: 3 },
-        { nameZh: "钙离子 Ca²⁺", sym: "Ca^{2+}", z: 20, charge: 2 },
+        { nameZh: "钠离子", sym: "\\mathrm{Na}^+", z: 11, charge: 1 },
+        { nameZh: "镁离子", sym: "\\mathrm{Mg}^{2+}", z: 12, charge: 2 },
+        { nameZh: "铝离子", sym: "\\mathrm{Al}^{3+}", z: 13, charge: 3 },
+        { nameZh: "钙离子", sym: "\\mathrm{Ca}^{2+}", z: 20, charge: 2 },
       ] as const;
       const anionPool = [
-        { nameZh: "氧离子 O²⁻", sym: "O^{2-}", z: 8, charge: -2 },
-        { nameZh: "氟离子 F⁻", sym: "F^-", z: 9, charge: -1 },
-        { nameZh: "硫离子 S²⁻", sym: "S^{2-}", z: 16, charge: -2 },
-        { nameZh: "氯离子 Cl⁻", sym: "Cl^-", z: 17, charge: -1 },
+        { nameZh: "氧离子", sym: "\\mathrm{O}^{2-}", z: 8, charge: -2 },
+        { nameZh: "氟离子", sym: "\\mathrm{F}^-", z: 9, charge: -1 },
+        { nameZh: "硫离子", sym: "\\mathrm{S}^{2-}", z: 16, charge: -2 },
+        { nameZh: "氯离子", sym: "\\mathrm{Cl}^-", z: 17, charge: -1 },
       ] as const;
       const item = dTier === "standard" ? rng.pick(anionPool) : rng.pick(cationPool);
       const ans = item.z - item.charge;
@@ -143,16 +142,15 @@ export function generatePhase2Core(
         promptEn: `An element has atomic number (protons) $Z = ${item.z}$. How many electrons surround the nucleus in its ion $${item.sym}$?`,
         promptI18n: {
           ja: `原子番号（陽子数）$Z = ${item.z}$ の元素がイオン（$${item.sym}$）になったとき、電子は何個ありますか。`,
-          ko: `원자 번호(양성자 수)가 $Z = ${item.z}$인 원소가 이온($${item.sym}$)이 되었을 때 전자는 몇 개입니까?`,
+          ko: `원자 번호(양성자 수)가 $Z = ${item.z}$인 원소가 안정한 이온($${item.sym}$)으로 되었을 때 전자는 모두 몇 개입니까?`,
           ms: `Satu unsur mempunyai nombor atom (proton) $Z = ${item.z}$. Berapakah bilangan elektron dalam ion $${item.sym}$?`,
         },
-        latexFormula: `N_{e^-} = Z - q = ${item.z} - (${item.charge})`,
         answer: `${ans}`,
         explanationZh: `原子得失电子时质子数 $Z=${item.z}$ 不变；离子电荷 $q = ${item.charge > 0 ? `+${item.charge}` : item.charge}$，故核外电子数 $N_{e^-} = Z - q = ${ans}$（切勿把符号弄反错算成 ${signFlipTrap}）。`,
         explanationEn: `Protons stay fixed at ${item.z}; electron count = Z - charge = ${item.z} - (${item.charge}) = ${ans}.`,
         explanationI18n: {
           ja: `陽子数は ${item.z} のまま変わりません。電子数 = Z - 電荷 = ${item.z} - (${item.charge}) = ${ans} 個です（符号を逆にして ${signFlipTrap} 個としないよう注意しましょう）。`,
-          ko: `양성자 수는 ${item.z}로 변하지 않습니다. 전자 수 = Z - 전하 = ${item.z} - (${item.charge}) = ${ans}개입니다(부호를 반대로 하여 ${signFlipTrap}개로 계산하지 않도록 주의하십시오).`,
+          ko: `양성자 수는 ${koRo(item.z)} 변하지 않습니다. 전자 수 = Z - 전하 = ${item.z} - (${item.charge}) = ${ans}개입니다(부호를 반대로 하여 ${signFlipTrap}개로 계산하지 않도록 주의하십시오).`,
           ms: `Bilangan proton kekal ${item.z}; bilangan elektron = Z - cas = ${item.z} - (${item.charge}) = ${ans} (jangan terbalikkan tanda sehingga mendapat ${signFlipTrap}).`,
         },
         scaffolds: [
@@ -174,7 +172,7 @@ export function generatePhase2Core(
             promptEn: `Adjust for ionic charge:`,
             promptI18n: {
               ja: `イオン（$${item.sym}$）になるときの電子の増減を考えると、最終的な電子数はいくつですか。`,
-              ko: `이온($${item.sym}$)이 될 때 전자의 증감을 반영하면 최종 전자 수는 얼마입니까?`,
+              ko: `이온($${item.sym}$)으로 될 때 전자의 증감을 반영하면 최종 전자 수는 얼마입니까?`,
               ms: `Laraskan mengikut cas ion $${item.sym}$:`,
             },
             hintZh: `阳离子减电子，阴离子加电子`,
@@ -201,29 +199,29 @@ export function generatePhase2Core(
       if (dTier === "challenge") {
         // Polyatomic ions: sum of oxidation states equals overall ionic charge q != 0
         const polyOx = [
-          { formula: "\\text{Cr}_2\\text{O}_7^{2-}", plain: "Cr₂O₇²⁻", target: "Cr", tCount: 2, oCount: 7, netCharge: -2, ans: 6, zeroSumTrap: 7 },
-          { formula: "\\text{SO}_4^{2-}", plain: "SO₄²⁻", target: "S", tCount: 1, oCount: 4, netCharge: -2, ans: 6, zeroSumTrap: 8 },
-          { formula: "\\text{NO}_3^-", plain: "NO₃⁻", target: "N", tCount: 1, oCount: 3, netCharge: -1, ans: 5, zeroSumTrap: 6 },
-          { formula: "\\text{PO}_4^{3-}", plain: "PO₄³⁻", target: "P", tCount: 1, oCount: 4, netCharge: -3, ans: 5, zeroSumTrap: 8 },
-          { formula: "\\text{ClO}_4^-", plain: "ClO₄⁻", target: "Cl", tCount: 1, oCount: 4, netCharge: -1, ans: 7, zeroSumTrap: 8 },
+          { formula: "\\mathrm{Cr}_2\\mathrm{O}_7^{2-}", target: "Cr", tCount: 2, oCount: 7, netCharge: -2, ans: 6, zeroSumTrap: 7 },
+          { formula: "\\mathrm{SO}_4^{2-}", target: "S", tCount: 1, oCount: 4, netCharge: -2, ans: 6, zeroSumTrap: 8 },
+          { formula: "\\mathrm{NO}_3^-", target: "N", tCount: 1, oCount: 3, netCharge: -1, ans: 5, zeroSumTrap: 6 },
+          { formula: "\\mathrm{PO}_4^{3-}", target: "P", tCount: 1, oCount: 4, netCharge: -3, ans: 5, zeroSumTrap: 8 },
+          { formula: "\\mathrm{ClO}_4^-", target: "Cl", tCount: 1, oCount: 4, netCharge: -1, ans: 7, zeroSumTrap: 8 },
         ] as const;
         const c = rng.pick(polyOx);
         return {
-          promptZh: `根据原子团化合价代数和等于离子所带电荷法则（已知氧为 $-2$ 价），求原子团离子 $${c.formula}$（${c.plain}）中元素 $\\text{${c.target}}$ 的化合价数值（如 $+6$ 填 $6$）：`,
-          promptEn: `Using the polyatomic ion oxidation-state sum rule (with $\\text{O} = -2$), find the oxidation state of $\\text{${c.target}}$ in $${c.formula}$:`,
+          promptZh: `根据原子团化合价代数和等于离子所带电荷法则（已知氧为 $-2$ 价），求多原子离子 $${c.formula}$ 中元素 $\\mathrm{${c.target}}$ 的化合价数值（如 $+1$ 填 $1$）：`,
+          promptEn: `Using the polyatomic ion oxidation-state sum rule (with $\\mathrm{O} = -2$), find the oxidation state of $\\mathrm{${c.target}}$ in $${c.formula}$:`,
           promptI18n: {
-            ja: `多原子イオンの酸化数の総和はイオンの価数に等しいという規則（$\\text{O} = -2$）を用いて、$${c.formula}$ 中の $\\text{${c.target}}$ の酸化数を求めなさい（$+6$ なら $6$ と答える）：`,
-            ko: `다원자 이온에서 산화수의 합은 이온의 전하와 같다는 규칙($\\text{O} = -2$)을 이용하여 $${c.formula}$에서 $\\text{${c.target}}$의 산화수를 구하시오($+6$이면 $6$으로 답함):`,
-            ms: `Menggunakan peraturan hasil tambah nombor pengoksidaan ion poliatom ($\\text{O} = -2$), cari nombor pengoksidaan $\\text{${c.target}}$ dalam $${c.formula}$ (jika $+6$, tulis $6$):`,
+            ja: `多原子イオンの酸化数の総和はイオンの価数に等しいという規則（$\\mathrm{O} = -2$）を用いて、$${c.formula}$ 中の $\\mathrm{${c.target}}$ の酸化数を求めなさい（$+1$ なら $1$ と答える）：`,
+            ko: `다원자 이온에서 산화수의 합은 이온의 전하와 같다는 규칙($\\mathrm{O} = -2$)을 이용하여 $${c.formula}$에서 $\\mathrm{${c.target}}$의 산화수를 구하시오($+1$이면 $1$로 답함):`,
+            ms: `Menggunakan peraturan hasil tambah nombor pengoksidaan ion poliatom ($\\mathrm{O} = -2$), cari nombor pengoksidaan $\\mathrm{${c.target}}$ dalam $${c.formula}$ (jika $+1$, tulis $1$):`,
           },
-          latexFormula: `${c.tCount > 1 ? `${c.tCount}x` : "x"} + ${c.oCount}\\times(-2) = ${c.netCharge}`,
+          latexFormula: c.formula,
           answer: `${c.ans}`,
           acceptedEquivalents: [`+${c.ans}`],
           explanationZh: `多原子离子代数和等于离子电荷 $${c.netCharge}$（而非 $0$！）：$${c.tCount > 1 ? `${c.tCount}x` : "x"} + ${c.oCount}\\times(-2) = ${c.netCharge} \\implies x = +${c.ans}$（若误令右边等于 $0$ 会错得 $+${c.zeroSumTrap}$）。`,
           explanationEn: `Set the sum equal to the ionic charge ${c.netCharge}: ${c.tCount > 1 ? `${c.tCount}x` : "x"} + ${c.oCount}(-2) = ${c.netCharge} ⇒ x = +${c.ans} (setting the sum to 0 wrongly gives +${c.zeroSumTrap}).`,
           explanationI18n: {
             ja: `多原子イオンでは酸化数の総和がイオンの電荷 ${c.netCharge} に等しくなります：${c.tCount > 1 ? `${c.tCount}x` : "x"} + ${c.oCount}(-2) = ${c.netCharge} より x = +${c.ans} です（右辺を 0 と誤ると +${c.zeroSumTrap} になります）。`,
-            ko: `다원자 이온에서 산화수의 합은 이온 전하 ${c.netCharge}와 같습니다: ${c.tCount > 1 ? `${c.tCount}x` : "x"} + ${c.oCount}(-2) = ${c.netCharge}에서 x = +${c.ans}입니다(우변을 0으로 잘못 놓으면 +${c.zeroSumTrap}이 됩니다).`,
+            ko: `다원자 이온에서 산화수의 합은 이온 전하 ${koP(c.netCharge, "과", "와")} 같습니다: ${c.tCount > 1 ? `${c.tCount}x` : "x"} + ${c.oCount}(-2) = ${c.netCharge}에서 x = +${c.ans}입니다(우변을 0으로 잘못 놓으면 +${koP(c.zeroSumTrap, "이", "가")} 됩니다).`,
             ms: `Hasil tambah nombor pengoksidaan ion poliatom menyamai cas ion ${c.netCharge}: ${c.tCount > 1 ? `${c.tCount}x` : "x"} + ${c.oCount}(-2) = ${c.netCharge} ⇒ x = +${c.ans} (menyamanilai dengan 0 secara salah memberikan +${c.zeroSumTrap}).`,
           },
           scaffolds: [
@@ -267,22 +265,22 @@ export function generatePhase2Core(
       }
 
       const compounds = [
-        { formula: "KMnO_4", plain: "KMnO₄", target: "Mn", hOrMetal: "+1 (K)", hSum: 1, oCount: 4, ans: 7, ignoreSubTrap: 1 },
-        { formula: "H_2SO_4", plain: "H₂SO₄", target: "S", hOrMetal: "+1 (H)", hSum: 2, oCount: 4, ans: 6, ignoreSubTrap: 0 },
-        { formula: "HNO_3", plain: "HNO₃", target: "N", hOrMetal: "+1 (H)", hSum: 1, oCount: 3, ans: 5, ignoreSubTrap: 1 },
-        { formula: "Na_2CO_3", plain: "Na₂CO₃", target: "C", hOrMetal: "+1 (Na)", hSum: 2, oCount: 3, ans: 4, ignoreSubTrap: 0 },
-        { formula: "KClO_3", plain: "KClO₃", target: "Cl", hOrMetal: "+1 (K)", hSum: 1, oCount: 3, ans: 5, ignoreSubTrap: 1 },
+        { formula: "\\mathrm{KMnO}_4", target: "Mn", hOrMetal: "$\\mathrm{K} = +1$", hSum: 1, oCount: 4, ans: 7, ignoreSubTrap: 1 },
+        { formula: "\\mathrm{H}_2\\mathrm{SO}_4", target: "S", hOrMetal: "$\\mathrm{H} = +1$", hSum: 2, oCount: 4, ans: 6, ignoreSubTrap: 0 },
+        { formula: "\\mathrm{HNO}_3", target: "N", hOrMetal: "$\\mathrm{H} = +1$", hSum: 1, oCount: 3, ans: 5, ignoreSubTrap: 1 },
+        { formula: "\\mathrm{Na}_2\\mathrm{CO}_3", target: "C", hOrMetal: "$\\mathrm{Na} = +1$", hSum: 2, oCount: 3, ans: 4, ignoreSubTrap: 0 },
+        { formula: "\\mathrm{KClO}_3", target: "Cl", hOrMetal: "$\\mathrm{K} = +1$", hSum: 1, oCount: 3, ans: 5, ignoreSubTrap: 1 },
       ] as const;
       const c = dTier === "standard" ? rng.pick(compounds.slice(0, 3)) : rng.pick(compounds.slice(2));
       return {
-        promptZh: `根据化合物正负化合价代数和为 $0$ 法则，已知氧为 $-2$ 价、${c.hOrMetal}，求 $${c.formula}$（${c.plain}）中中心元素 $\\text{${c.target}}$ 的化合价数值（如 $+6$ 填 $6$）：`,
-        promptEn: `Using the zero-sum oxidation rule (with $\\text{O} = -2$ and ${c.hOrMetal}), find the oxidation state of $\\text{${c.target}}$ in $${c.formula}$:`,
+        promptZh: `根据化合物正负化合价代数和为 $0$ 法则（已知 $\\mathrm{O} = -2$、${c.hOrMetal}），求 $${c.formula}$ 中中心元素 $\\mathrm{${c.target}}$ 的化合价数值（如 $+1$ 填 $1$）：`,
+        promptEn: `Using the zero-sum oxidation rule (with $\\mathrm{O} = -2$ and ${c.hOrMetal}), find the oxidation state of $\\mathrm{${c.target}}$ in $${c.formula}$:`,
         promptI18n: {
-          ja: `化合物中の酸化数の総和は $0$ になるという規則（$\\text{O} = -2$、${c.hOrMetal}）を用いて、$${c.formula}$ 中の $\\text{${c.target}}$ の酸化数を求めなさい（$+6$ なら $6$ と答える）：`,
-          ko: `화합물에서 산화수의 합은 $0$이라는 규칙($\\text{O} = -2$, ${c.hOrMetal})을 이용하여 $${c.formula}$에서 $\\text{${c.target}}$의 산화수를 구하시오($+6$이면 $6$으로 답함):`,
-          ms: `Menggunakan peraturan jumlah sifar nombor pengoksidaan ($\\text{O} = -2$ dan ${c.hOrMetal}), cari nombor pengoksidaan $\\text{${c.target}}$ dalam $${c.formula}$ (jika $+6$, tulis $6$):`,
+          ja: `化合物中の酸化数の総和は $0$ になるという規則（$\\mathrm{O} = -2$、${c.hOrMetal}）を用いて、$${c.formula}$ 中の $\\mathrm{${c.target}}$ の酸化数を求めなさい（$+1$ なら $1$ と答える）：`,
+          ko: `화합물에서 산화수의 합은 $0$이라는 규칙($\\mathrm{O} = -2$ 및 ${c.hOrMetal} 적용)을 이용하여 $${c.formula}$에서 $\\mathrm{${c.target}}$의 산화수를 구하시오($+1$이면 $1$로 답함):`,
+          ms: `Menggunakan peraturan jumlah sifar nombor pengoksidaan ($\\mathrm{O} = -2$ dan ${c.hOrMetal}), cari nombor pengoksidaan $\\mathrm{${c.target}}$ dalam $${c.formula}$ (jika $+1$, tulis $1$):`,
         },
-        latexFormula: `(+${c.hSum}) + x + ${c.oCount}\\times(-2) = 0`,
+        latexFormula: c.formula,
         answer: `${c.ans}`,
         acceptedEquivalents: [`+${c.ans}`],
         explanationZh: `列零和方程：$(+${c.hSum}) + x + ${c.oCount}\\times(-2) = 0 \\implies x = +${c.ans}$。注意氧原子角标 ${c.oCount} 必须乘上 $-2$！`,
@@ -331,7 +329,7 @@ export function generatePhase2Core(
     case "chem_molarity_dilution": {
       if (dTier === "challenge") {
         // Dilution: find volume of distilled water ADDED (Delta V = V2 - V1), assuming additive volumes
-        const c1 = rng.pick([2.0, 2.5, 4.0, 5.0]);
+        const c1 = rng.pick([2.0, 3.0, 4.0, 5.0]);
         const v1Ml = rng.pick([50, 100]);
         const factor = rng.pick([4, 5]);
         const c2 = Math.round((c1 / factor) * 100) / 100;
@@ -345,7 +343,6 @@ export function generatePhase2Core(
             ko: `농도 $c_1 = ${c1}\\text{ mol/L}$인 원액 $V_1 = ${v1Ml}\\text{ mL}$에 증류수를 넣어 $c_2 = ${c2}\\text{ mol/L}$로 희석하려고 합니다(부피 변화 무시). **더 넣어야 하는 증류수의 부피**는 몇 $\\text{mL}$입니까?`,
             ms: `Untuk mencairkan $V_1 = ${v1Ml}\\text{ mL}$ larutan stok $c_1 = ${c1}\\text{ mol/L}$ kepada $c_2 = ${c2}\\text{ mol/L}$ (anggap isi padu bersifat tambah), berapakah isi padu air suling (dalam $\\text{mL}$) yang perlu **ditambah**?`,
           },
-          latexFormula: `c_1 V_1 = c_2 V_2,\\quad \\Delta V = V_2 - V_1`,
           answer: `${addedWaterMl}`,
           unit: "mL",
           explanationZh: `由溶质守恒 $c_1 V_1 = c_2 V_2$ 得稀释后总体积 $V_2 = \\frac{${c1} \\times ${v1Ml}}{${c2}} = ${v2Ml}\\text{ mL}$；注意题目问的是**新加入的水体积** $\\Delta V = V_2 - V_1 = ${v2Ml} - ${v1Ml} = ${addedWaterMl}\\text{ mL}$（切勿直接填总体积 ${v2Ml} mL！）。`,
@@ -403,14 +400,13 @@ export function generatePhase2Core(
           ko: `용질 $n = ${moles}\\text{ mol}$을 녹여 $V = ${volMl}\\text{ mL}$의 용액을 만들었습니다. 이 용액의 몰농도 $c$(단위 $\\text{mol/L}$)를 구하시오:`,
           ms: `Jika $n = ${moles}\\text{ mol}$ zat terlarut dilarutkan untuk menghasilkan $V = ${volMl}\\text{ mL}$ larutan, cari kemolarannya $c$ (dalam $\\text{mol/L}$):`,
         },
-        latexFormula: `c = \\frac{n}{V\\,(\\text{L})}`,
         answer: `${molarity}`,
         unit: "mol/L",
         explanationZh: `先将体积换算为升：$V = ${volMl}\\text{ mL} = ${volL}\\text{ L}$；再算 $c = ${moles} / ${volL} = ${molarity}\\text{ mol/L}$（切忌不换算单位直接除以 ${volMl} 得 ${mlTrap}）。`,
         explanationEn: `Convert ${volMl} mL = ${volL} L first; then c = ${moles} / ${volL} = ${molarity} mol/L.`,
         explanationI18n: {
           ja: `まず ${volMl} mL = ${volL} L に換算し、c = ${moles} / ${volL} = ${molarity} mol/L と求めます（換算せずに ${volMl} で割って ${mlTrap} としないよう注意しましょう）。`,
-          ko: `먼저 ${volMl} mL = ${volL} L로 환산한 뒤 c = ${moles} / ${volL} = ${molarity} mol/L로 계산합니다(단위 환산 없이 ${volMl}로 나누어 ${mlTrap}로 잘못 구하지 마십시오).`,
+          ko: `먼저 ${volMl} mL = ${volL} L로 환산한 뒤 c = ${moles} / ${volL} = ${molarity} mol/L로 계산합니다(단위 환산 없이 ${koRo(volMl)} 나누어 ${koRo(mlTrap)} 잘못 구하지 마십시오).`,
           ms: `Tukar ${volMl} mL = ${volL} L dahulu; kemudian c = ${moles} / ${volL} = ${molarity} mol/L (jangan bahagi terus dengan ${volMl} hingga mendapat ${mlTrap}).`,
         },
         scaffolds: [
@@ -432,7 +428,7 @@ export function generatePhase2Core(
             promptEn: `Compute ${moles} / ${volL}:`,
             promptI18n: {
               ja: `${moles} / ${volL} を計算しなさい：`,
-              ko: `${moles} / ${volL}를 계산하시오:`,
+              ko: `${moles} / ${koP(volL, "을", "를")} 계산하시오:`,
               ms: `Kira ${moles} / ${volL}:`,
             },
             hintZh: `单位 mol/L`,
@@ -460,7 +456,7 @@ export function generatePhase2Core(
         const highConc = isoConc + halfGap;
         const deltaMass = rng.pick([1.2, 1.5, 1.8]);
         return {
-          promptZh: `将相同规格的马铃薯条分别浸入不同浓度蔗糖溶液中：在 $${lowConc}\\%$ 溶液中吸水增重 $+${deltaMass}\\text{ g}$，在 $${highConc}\\%$ 溶液中失水减重 $-${deltaMass}\\text{ g}$。若质量变化与外液浓度在近等渗区呈线性关系，该马铃薯细胞液的等渗蔗糖浓度是多少 $\\%$（填数字，如 $4$）？`,
+          promptZh: `将相同规格的马铃薯条分别浸入不同浓度蔗糖溶液中：在 $${lowConc}\\%$ 溶液中吸水增重 $+${deltaMass}\\text{ g}$，在 $${highConc}\\%$ 溶液中失水减重 $-${deltaMass}\\text{ g}$。若质量变化与外液浓度在近等渗区呈线性关系，该马铃薯细胞液的等渗蔗糖浓度是多少 $\\%$（填数字，如 $2.5$）？`,
           promptEn: `Identical potato strips gain $+${deltaMass}\\text{ g}$ in a $${lowConc}\\%$ sucrose solution and lose $-${deltaMass}\\text{ g}$ in a $${highConc}\\%$ sucrose solution. Assuming linear mass change near the isotonic point, estimate the isotonic sucrose concentration (in $\\%$):`,
           promptI18n: {
             ja: `同じ大きさのジャガイモ片を異なる濃度のスクロース溶液に浸したところ、$${lowConc}\\%$ 溶液では $+${deltaMass}\\text{ g}$ 増加し、$${highConc}\\%$ 溶液では $-${deltaMass}\\text{ g}$ 減少しました。等張付近で質量変化が濃度に比例するとき、細胞液と等張なスクロース濃度（$\\%$）を求めなさい：`,
@@ -474,7 +470,7 @@ export function generatePhase2Core(
           explanationEn: `At the isotonic point Δm = 0. Since +${deltaMass} g and -${deltaMass} g have equal magnitude, the x-intercept lies halfway between ${lowConc}% and ${highConc}%: (${lowConc} + ${highConc}) / 2 = ${isoConc}%.`,
           explanationI18n: {
             ja: `等張点では水の移動がつり合い質量変化が 0 になります。$+${deltaMass}\\text{ g}$ と $-${deltaMass}\\text{ g}$ は大きさが等しいため、等張濃度は $${lowConc}\\%$ と $${highConc}\\%$ の中点 $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$ です。`,
-            ko: `등장점에서는 질량 변화가 0이 됩니다. $+${deltaMass}\\text{ g}$와 $-${deltaMass}\\text{ g}$의 크기가 같으므로 등장 농도는 $${lowConc}\\%$와 $${highConc}\\%$의 중점인 $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$입니다.`,
+            ko: `등장점에서는 질량 변화가 0이 됩니다. ${koP(`$${deltaMass}\\text{ g}$`, "과", "와")} $-${deltaMass}\\text{ g}$의 크기가 같으므로 등장 농도는 $${lowConc}\\%$와 $${highConc}\\%$의 중점인 $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$입니다.`,
             ms: `Pada titik isotonik, perubahan jisim ialah 0. Oleh sebab $+${deltaMass}\\text{ g}$ dan $-${deltaMass}\\text{ g}$ mempunyai magnitud yang sama, kepekatan isotonik ialah titik tengah $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$.`,
           },
           scaffolds: [
@@ -490,8 +486,8 @@ export function generatePhase2Core(
               hintEn: `Zero net water movement`,
               hintI18n: {
                 ja: `水の出入りがつり合い正味の移動は 0 です`,
-                ko: `물의 순이동량이 0입니다`,
-                ms: `Tiada pergerakan bersih air (0)`,
+                ko: `물의 순이동량이 평형을 이룹니다`,
+                ms: `Pergerakan air masuk dan keluar mencapai keseimbangan`,
               },
               expectedAnswer: `0`,
             },
@@ -500,7 +496,7 @@ export function generatePhase2Core(
               promptEn: `Step 2: Find the midpoint of ${lowConc} and ${highConc}:`,
               promptI18n: {
                 ja: `ステップ 2：${lowConc} と ${highConc} の中点を求めなさい：`,
-                ko: `2단계: ${lowConc}와 ${highConc}의 평균(중점)을 구하시오:`,
+                ko: `2단계: ${koP(lowConc, "과", "와")} ${highConc}의 평균(중점)을 구하시오:`,
                 ms: `Langkah 2: Cari titik tengah bagi ${lowConc} dan ${highConc}:`,
               },
               hintZh: `(${lowConc} + ${highConc}) ÷ 2`,
@@ -567,7 +563,7 @@ export function generatePhase2Core(
             promptEn: `Step 2: Compute ${initMass} - ${delta}:`,
             promptI18n: {
               ja: `ステップ 2：${initMass} - ${delta} を計算しなさい：`,
-              ko: `2단계: ${initMass} - ${delta}를 계산하시오:`,
+              ko: `2단계: ${initMass} - ${koP(delta, "을", "를")} 계산하시오:`,
               ms: `Langkah 2: Kira ${initMass} - ${delta}:`,
             },
             hintZh: `${initMass} - ${delta}`,
@@ -603,14 +599,13 @@ export function generatePhase2Core(
             ko: `어떤 식물은 명기에 순광합성으로 $\\text{O}_2$를 $${pNet}\\text{ mg/h}$씩 방출하고, 암기에 호흡으로 $\\text{O}_2$를 $${rDark}\\text{ mg/h}$씩 소비합니다. 하루($24\\text{ h}$) 중 명기가 $${lightHours}\\text{ h}$, 암기가 $${darkHours}\\text{ h}$일 때 하루 동안의 순 $\\text{O}_2$ 축적량(단위 $\\text{mg}$)을 구하시오:`,
             ms: `Sejenis tumbuhan mempunyai kadar pembebasan $\\text{O}_2$ fotosintesis bersih $${pNet}\\text{ mg/h}$ dalam cahaya dan kadar penggunaan $\\text{O}_2$ respirasi $${rDark}\\text{ mg/h}$ dalam gelap. Bagi kitaran $24\\text{ h}$ dengan $${lightHours}\\text{ h}$ cahaya dan $${darkHours}\\text{ h}$ gelap, berapakah jumlah pengumpulan bersih $\\text{O}_2$ (dalam $\\text{mg}$)?`,
           },
-          latexFormula: `\\Delta \\text{O}_2 = ${lightHours} P_{\\text{net}} - ${darkHours} R`,
           answer: `${netDayGain}`,
           unit: "mg",
           explanationZh: `光照期的“净光合速率”$${pNet}\\text{ mg/h}$ 已经扣除了白天的呼吸消耗！因此只需用白天净积累 $${lightHours} \\times ${pNet} = ${lightHours * pNet}\\text{ mg}$ 减去夜间黑暗消耗 $${darkHours} \\times ${rDark} = ${darkHours * rDark}\\text{ mg}$，得 $${netDayGain}\\text{ mg}$（切忌重复扣除白天呼吸错算成 $${doubleCountRespTrap}\\text{ mg}$）。`,
           explanationEn: `Since $P_{\\text{net}}$ already subtracts daytime respiration, net 24 h gain = ${lightHours} × ${pNet} - ${darkHours} × ${rDark} = ${lightHours * pNet} - ${darkHours * rDark} = ${netDayGain} mg (do not subtract daytime respiration twice to get ${doubleCountRespTrap} mg).`,
           explanationI18n: {
             ja: `見かけの光合成速度 $${pNet}\\text{ mg/h}$ にはすでに昼間の呼吸消費が差し引かれています。したがって明期の増加量 ${lightHours} × ${pNet} = ${lightHours * pNet} mg から暗期の消費量 ${darkHours} × ${rDark} = ${darkHours * rDark} mg を引いて ${netDayGain} mg です（昼の呼吸を二重に引いて ${doubleCountRespTrap} mg としないよう注意しましょう）。`,
-            ko: `순광합성 속도 $${pNet}\\text{ mg/h}$에는 이미 낮 동안의 호흡량이 차감되어 있습니다. 따라서 낮 순축적량 ${lightHours} × ${pNet} = ${lightHours * pNet} mg에서 밤 호흡 소비량 ${darkHours} × ${rDark} = ${darkHours * rDark} mg만 빼면 ${netDayGain} mg입니다(낮 호흡을 중복 차감하여 ${doubleCountRespTrap} mg로 계산하지 마십시오).`,
+            ko: `순광합성 속도 $${pNet}\\text{ mg/h}$에는 이미 낮 동안의 호흡량이 차감되어 있습니다. 따라서 낮 순축적량 ${lightHours} × ${pNet} = ${lightHours * pNet} mg에서 밤 호흡 소비량 ${darkHours} × ${rDark} = ${darkHours * rDark} mg만 빼면 ${netDayGain} mg입니다(낮 호흡을 중복 차감하여 ${koRo(`${doubleCountRespTrap} mg`)} 계산하지 마십시오).`,
             ms: `Oleh sebab $P_{\\text{net}}$ sudah menolak respirasi waktu siang, pengumpulan bersih 24 jam = ${lightHours} × ${pNet} - ${darkHours} × ${rDark} = ${netDayGain} mg (jangan tolak respirasi siang dua kali sehingga mendapat ${doubleCountRespTrap} mg).`,
           },
           scaffolds: [
@@ -619,7 +614,7 @@ export function generatePhase2Core(
               promptEn: `Step 1: Net O₂ accumulated during ${lightHours} h of light (${lightHours} × ${pNet}):`,
               promptI18n: {
                 ja: `ステップ 1：明期 ${lightHours} h の正味の O₂ 放出量（${lightHours} × ${pNet}）はいくつですか。`,
-                ko: `1단계: 명기 ${lightHours} h 동안의 순 O₂ 방출량(${lightHours} × ${pNet})은 얼마입니까?`,
+                ko: `1단계: 명기 ${lightHours} h 동안의 순 O₂ 방출량${koP(`(${lightHours} × ${pNet})`, "은", "는")} 얼마입니까?`,
                 ms: `Langkah 1: Jumlah O₂ bersih sepanjang ${lightHours} h cahaya (${lightHours} × ${pNet}):`,
               },
               hintZh: `${lightHours} × ${pNet}`,
@@ -631,7 +626,7 @@ export function generatePhase2Core(
               promptEn: `Step 2: Subtract dark loss ${darkHours} × ${rDark} = ${darkHours * rDark} from ${lightHours * pNet}:`,
               promptI18n: {
                 ja: `ステップ 2：${lightHours * pNet} から暗期の消費量 ${darkHours * rDark} を引きなさい：`,
-                ko: `2단계: ${lightHours * pNet}에서 암기 호흡 소비량 ${darkHours * rDark}를 빼시오:`,
+                ko: `2단계: ${lightHours * pNet}에서 암호흡 소비량 ${koP(darkHours * rDark, "을", "를")} 빼시오:`,
                 ms: `Langkah 2: Tolak penggunaan gelap ${darkHours * rDark} daripada ${lightHours * pNet}:`,
               },
               hintZh: `${lightHours * pNet} - ${darkHours * rDark}`,
@@ -657,17 +652,16 @@ export function generatePhase2Core(
         promptEn: `A plant consumes $${rDark}\\text{ mg/h}$ of $\\text{O}_2$ in darkness (respiration) and shows a net $\\text{O}_2$ release of $${pNet}\\text{ mg/h}$ in light. Find its gross photosynthetic $\\text{O}_2$ production rate ($\\text{mg/h}$):`,
         promptI18n: {
           ja: `ある植物は暗所で $\\text{O}_2$ を $${rDark}\\text{ mg/h}$ 吸収し（呼吸速度）、光を当てると $\\text{O}_2$ を見かけ上 $${pNet}\\text{ mg/h}$ 放出します（見かけの光合成速度）。この光条件での真の光合成速度（$\\text{O}_2$ 発生速度、$\\text{mg/h}$）を求めなさい：`,
-          ko: `어떤 식물은 암실에서 $\\text{O}_2$를 $${rDark}\\text{ mg/h}$ 흡수하고(호흡), 빛을 비추면 $\\text{O}_2$를 $${pNet}\\text{ mg/h}$씩 순방출합니다(순광합성). 이 빛 조건에서 총광합성에 의한 $\\text{O}_2$ 생성 속도($\\text{mg/h}$)를 구하시오:`,
+          ko: `어떤 식물은 암실에서 $\\text{O}_2$를 $${rDark}\\text{ mg/h}$ 흡수하고(호흡), 빛을 비추면 $\\text{O}_2$를 $${pNet}\\text{ mg/h}$씩 순방출합니다(순광합성). 이 빛 조건에서 총광합성에 의한 $\\text{O}_2$ 생성 속도${koP("($\\text{mg/h}$)", "을", "를")} 구하시오:`,
           ms: `Sejenis tumbuhan menggunakan $${rDark}\\text{ mg/h}$ $\\text{O}_2$ dalam gelap (respirasi) dan membebaskan $\\text{O}_2$ bersih sebanyak $${pNet}\\text{ mg/h}$ dalam cahaya. Cari kadar penghasilan $\\text{O}_2$ fotosintesis kasar ($\\text{mg/h}$):`,
         },
-        latexFormula: `P_{\\text{gross}} = P_{\\text{net}} + R_{\\text{resp}}`,
         answer: `${pGross}`,
         unit: "mg/h",
         explanationZh: `光照下呼吸作用照常进行，真光合速率 $P_{\\text{gross}} = P_{\\text{net}} + R = ${pNet} + ${rDark} = ${pGross}\\text{ mg/h}$（切忌误减得 ${subTrap}）。`,
         explanationEn: `Gross photosynthesis = Net O₂ release + Dark respiration = ${pNet} + ${rDark} = ${pGross} mg/h.`,
         explanationI18n: {
           ja: `光の下でも呼吸は続いているため、真の光合成速度 = 見かけの O₂ 放出速度 + 呼吸速度 = ${pNet} + ${rDark} = ${pGross} mg/h です（引き算して ${subTrap} としないよう注意しましょう）。`,
-          ko: `빛이 있을 때도 호흡은 계속되므로 총광합성 속도 = 순 O₂ 방출 속도 + 호흡 속도 = ${pNet} + ${rDark} = ${pGross} mg/h입니다(빼서 ${subTrap}로 계산하지 않도록 주의하십시오).`,
+          ko: `빛이 있을 때도 호흡은 계속되므로 총광합성 속도 = 순 O₂ 방출 속도 + 호흡 속도 = ${pNet} + ${rDark} = ${pGross} mg/h입니다(빼서 ${koRo(subTrap)} 계산하지 않도록 주의하십시오).`,
           ms: `Fotosintesis kasar = Pembebasan O₂ bersih + Respirasi dalam gelap = ${pNet} + ${rDark} = ${pGross} mg/h (respirasi tetap berlaku dalam cahaya; jangan tolak hingga mendapat ${subTrap}).`,
         },
         scaffolds: [
@@ -693,7 +687,7 @@ export function generatePhase2Core(
             promptEn: `Step 2: Add P_net + R (${pNet} + ${rDark}):`,
             promptI18n: {
               ja: `ステップ 2：P_net + R（${pNet} + ${rDark}）を計算しなさい：`,
-              ko: `2단계: P_net + R (${pNet} + ${rDark})를 계산하시오:`,
+              ko: `2단계: P_net + R ${koP(`(${pNet} + ${rDark})`, "을", "를")} 계산하시오:`,
               ms: `Langkah 2: Tambah P_net + R (${pNet} + ${rDark}):`,
             },
             hintZh: `${pNet} + ${rDark}`,
@@ -732,7 +726,7 @@ export function generatePhase2Core(
           explanationEn: `"At most" producer energy corresponds to the minimum 10% transfer rate across 2 steps: ${topGain} / 0.1 / 0.1 = ${maxProducer} kJ (using 20% gives the minimum ${minProducerTrap} kJ).`,
           explanationI18n: {
             ja: `生産者の必要量が「最大」になるのは最小効率 $10\\%$ で 2 段階さかのぼるときです：${topGain} ÷ 0.1 ÷ 0.1 = ${maxProducer} kJ となります（$20\\%$ を使うと最小値の ${minProducerTrap} kJ になります）。`,
-            ko: `'최대' 생산자 에너지는 최소 전달 효율 $10\\%$를 적용해 2단계를 거슬러 올라갈 때입니다: ${topGain} ÷ 0.1 ÷ 0.1 = ${maxProducer} kJ입니다($20\\%$를 쓰면 최솟값 ${minProducerTrap} kJ가 됩니다).`,
+            ko: `'최대' 생산자 에너지는 최소 전달 효율 $10\\%$를 적용해 2단계를 거슬러 올라갈 때입니다: ${topGain} ÷ 0.1 ÷ 0.1 = ${maxProducer} kJ입니다($20\\%$를 쓰면 최솟값 ${koP(`${minProducerTrap} kJ`, "이", "가")} 됩니다).`,
             ms: `Tenaga pengeluar "paling banyak" diperoleh menggunakan kecekapan minimum $10\\%$ merentasi 2 langkah: ${topGain} / 0.1 / 0.1 = ${maxProducer} kJ (kecekapan 20% memberikan nilai minimum ${minProducerTrap} kJ).`,
           },
           scaffolds: [
@@ -741,7 +735,7 @@ export function generatePhase2Core(
               promptEn: `Step 1: At 10% efficiency, Small Fish energy needed (${topGain} × 10):`,
               promptI18n: {
                 ja: `ステップ 1：最小効率 10% のとき、必要な小魚のエネルギー（${topGain} × 10）は何 kJ ですか。`,
-                ko: `1단계: 최소 효율 10%일 때 필요한 작은 물고기 에너지(${topGain} × 10)는 몇 kJ입니까?`,
+                ko: `1단계: 최소 효율 10%일 때 필요한 작은 물고기 ${koP(`에너지(${topGain} × 10)`, "은", "는")} 몇 kJ입니까?`,
                 ms: `Langkah 1: Pada kecekapan 10%, tenaga Ikan Kecil yang diperlukan (${topGain} × 10):`,
               },
               hintZh: `${topGain} × 10`,
@@ -753,7 +747,7 @@ export function generatePhase2Core(
               promptEn: `Step 2: Multiply ${oneStepTenTrap} by 10 again for Phytoplankton:`,
               promptI18n: {
                 ja: `ステップ 2：さらに 10 を掛けて植物プランクトンのエネルギー（kJ）を求めなさい：`,
-                ko: `2단계: 다시 10을 곱하여 식물성 플랑크톤 에너지(kJ)를 구하시오:`,
+                ko: `2단계: 다시 10을 곱하여 식물성 플랑크톤 ${koP("에너지(kJ)", "을", "를")} 구하시오:`,
                 ms: `Langkah 2: Darabkan ${oneStepTenTrap} dengan 10 sekali lagi:`,
               },
               hintZh: `${oneStepTenTrap} × 10`,
@@ -778,42 +772,42 @@ export function generatePhase2Core(
       const tenPctTrap = topGain * 100;
       const oneStepTrap = topGain * 5;
       return {
-        promptZh: `在食物链“牧草 $\\to$ 野兔 $\\to$ 草原狐”中，相邻营养级能量传递效率为 $10\\%\\sim 20\\%$。若草原狐体重增加 $${topGain}\\text{ kg}$，**至少**需要消耗多少 $\\text{kg}$ 牧草？`,
-        promptEn: `In the food chain Grass $\\to$ Rabbit $\\to$ Fox (trophic transfer efficiency $10\\%\\text{–}20\\%$), gaining $${topGain}\\text{ kg}$ of Fox biomass requires **at least** how many $\\text{kg}$ of Grass?`,
+        promptZh: `在食物链“牧草 $\\to$ 野兔 $\\to$ 草原狐”中，相邻营养级能量传递效率为 $10\\%\\sim 20\\%$。若草原狐同化能量增加 $${topGain}\\text{ kJ}$，**至少**需要牧草提供多少 $\\text{kJ}$ 同化能量？`,
+        promptEn: `In the food chain Grass $\\to$ Rabbit $\\to$ Fox (trophic energy transfer efficiency $10\\%\\text{–}20\\%$), gaining $${topGain}\\text{ kJ}$ of assimilated energy in the Fox population requires **at least** how many $\\text{kJ}$ of assimilated energy from Grass?`,
         promptI18n: {
-          ja: `食物連鎖「草 $\\to$ ウサギ $\\to$ キツネ」（栄養段階間のエネルギー効率 $10\\%\\text{–}20\\%$）において、キツネの体重が $${topGain}\\text{ kg}$ 増加するには、草が**少なくとも**何 $\\text{kg}$ 必要ですか。`,
-          ko: `먹이 사슬 "풀 $\\to$ 토끼 $\\to$ 여우"(영양 단계 간 에너지 전달 효율 $10\\%\\text{–}20\\%$)에서 여우의 몸무게가 $${topGain}\\text{ kg}$ 늘어나려면 풀이 **최소** 몇 $\\text{kg}$ 필요합니까?`,
-          ms: `Dalam rantai makanan Rumput $\\to$ Arnab $\\to$ Musang (kecekapan pemindahan tenaga antara aras trofik $10\\%\\text{–}20\\%$), untuk menambah $${topGain}\\text{ kg}$ biojisim musang, **sekurang-kurangnya** berapa $\\text{kg}$ rumput diperlukan?`,
+          ja: `食物連鎖「草 $\\to$ ウサギ $\\to$ キツネ」（栄養段階間のエネルギー伝達効率 $10\\%\\text{–}20\\%$）において、キツネの同化エネルギーが $${topGain}\\text{ kJ}$ 増加するには、草の同化エネルギーが**少なくとも**何 $\\text{kJ}$ 必要ですか。`,
+          ko: `먹이 사슬 "풀 $\\to$ 토끼 $\\to$ 여우"(영양 단계 간 에너지 전달 효율 $10\\%\\text{–}20\\%$)에서 여우의 동화 에너지가 $${topGain}\\text{ kJ}$ 증가하려면 풀의 동화 에너지가 **최소** 몇 $\\text{kJ}$ 필요합니까?`,
+          ms: `Dalam rantai makanan Rumput $\\to$ Arnab $\\to$ Musang (kecekapan pemindahan tenaga antara aras trofik $10\\%\\text{–}20\\%$), pertambahan $${topGain}\\text{ kJ}$ tenaga terasimilasi pada musang memerlukan **sekurang-kurangnya** berapa $\\text{kJ}$ tenaga terasimilasi daripada rumput?`,
         },
         answer: `${minProducer}`,
-        unit: "kg",
-        explanationZh: `求“至少消耗生产者”取最高传递率 $20\\%$（即每级反推除以 $0.2$ 相当于乘 $5$）：跨越两级需 $${topGain} \\div 20\\% \\div 20\\% = ${topGain} \\times 25 = ${minProducer}\\text{ kg}$。`,
-        explanationEn: `Minimum producer corresponds to maximum 20% transfer across 2 steps: ${topGain} / 0.2 / 0.2 = ${minProducer} kg.`,
+        unit: "kJ",
+        explanationZh: `求“至少需要生产者同化能量”取最高传递效率 $20\\%$（即每级反推除以 $0.2$ 相当于乘 $5$）：跨越两级需 $${topGain} \\div 20\\% \\div 20\\% = ${topGain} \\times 25 = ${minProducer}\\text{ kJ}$。`,
+        explanationEn: `Minimum producer energy corresponds to maximum 20% transfer across 2 steps: ${topGain} / 0.2 / 0.2 = ${minProducer} kJ.`,
         explanationI18n: {
-          ja: `生産者の量を最小にするには最大効率 20% を使って 2 段階さかのぼります（1 段階ごとに 0.2 で割る = 5 倍）：${topGain} / 0.2 / 0.2 = ${minProducer} kg です。`,
-          ko: `생산자의 양을 최소로 하려면 최대 효율 20%로 2단계를 거슬러 계산합니다(단계마다 0.2로 나눔 = 5배): ${topGain} / 0.2 / 0.2 = ${minProducer} kg입니다.`,
-          ms: `Jumlah pengeluar minimum sepadan dengan pemindahan maksimum 20% merentasi 2 aras (setiap aras bahagi dengan 0.2 = darab 5): ${topGain} / 0.2 / 0.2 = ${minProducer} kg.`,
+          ja: `生産者の必要エネルギーを最小にするには最大効率 20% を使って 2 段階さかのぼります（1 段階ごとに 0.2 で割る = 5 倍）：${topGain} / 0.2 / 0.2 = ${minProducer} kJ です。`,
+          ko: `생산자의 동화 에너지를 최소로 하려면 최대 효율 20%로 2단계를 거슬러 계산합니다(단계마다 0.2로 나눔 = 5배): ${topGain} / 0.2 / 0.2 = ${minProducer} kJ입니다.`,
+          ms: `Tenaga pengeluar minimum sepadan dengan pemindahan maksimum 20% merentasi 2 aras (setiap aras bahagi dengan 0.2 = darab 5): ${topGain} / 0.2 / 0.2 = ${minProducer} kJ.`,
         },
         scaffolds: [
           {
-            promptZh: `求“至少”应选最高传递效率 20%，先求至少需要多少 kg 野兔（${topGain} ÷ 0.2）？`,
-            promptEn: `At 20% efficiency, kg of Rabbit needed (${topGain} × 5):`,
+            promptZh: `求“至少”应选最高传递效率 20%，先求至少需要野兔同化能量多少 kJ（${topGain} ÷ 0.2）？`,
+            promptEn: `At 20% efficiency, kJ of Rabbit assimilated energy needed (${topGain} × 5):`,
             promptI18n: {
-              ja: `効率 20% のとき、必要なウサギは何 kg ですか（${topGain} × 5）：`,
-              ko: `효율이 20%일 때 필요한 토끼는 몇 kg입니까 (${topGain} × 5):`,
-              ms: `Pada kecekapan 20%, jisim arnab yang diperlukan dalam kg (${topGain} × 5):`,
+              ja: `効率 20% のとき、必要なウサギの同化エネルギーは何 kJ ですか（${topGain} × 5）：`,
+              ko: `효율이 20%일 때 필요한 토끼의 동화 에너지는 몇 kJ입니까 (${topGain} × 5):`,
+              ms: `Pada kecekapan 20%, tenaga terasimilasi arnab yang diperlukan dalam kJ (${topGain} × 5):`,
             },
             hintZh: `${topGain} × 5`,
             hintEn: `${topGain} × 5`,
             expectedAnswer: `${oneStepTrap}`,
           },
           {
-            promptZh: `再反推上一级牧草（${oneStepTrap} ÷ 0.2），至少需要多少 kg 牧草？`,
-            promptEn: `Now multiply by 5 again for Grass:`,
+            promptZh: `再反推上一级牧草（${oneStepTrap} ÷ 0.2），至少需要多少 kJ 牧草同化能量？`,
+            promptEn: `Now multiply by 5 again for Grass (in kJ):`,
             promptI18n: {
-              ja: `さらに 5 を掛けて、必要な草の量（kg）を求めなさい：`,
-              ko: `다시 5를 곱하여 필요한 풀의 양(kg)을 구하시오:`,
-              ms: `Darab dengan 5 sekali lagi untuk mendapatkan jisim rumput:`,
+              ja: `さらに 5 を掛けて、必要な草の同化エネルギー（kJ）を求めなさい：`,
+              ko: `다시 5를 곱하여 필요한 풀의 동화 ${koP("에너지(kJ)", "을", "를")} 구하시오:`,
+              ms: `Darab dengan 5 sekali lagi untuk mendapatkan tenaga terasimilasi rumput (kJ):`,
             },
             hintZh: `${oneStepTrap} × 5`,
             hintEn: `${oneStepTrap} × 5`,
@@ -854,7 +848,7 @@ export function generatePhase2Core(
           explanationEn: `\`range(1, ${stopVal}, 2)\` visits odd integers $1, 3, \\dots, ${stopVal - 1}$ (${k} terms), giving $s = ${k}^2 = ${ans}$.`,
           explanationI18n: {
             ja: `\`range(1, ${stopVal}, 2)\` は 1 から 2 ずつ増え、上限 ${stopVal} 未満の奇数 $1, 3, \\dots, ${stopVal - 1}$（計 ${k} 個）をとります。したがって和は $s = ${k}^2 = ${ans}$ です。`,
-            ko: `\`range(1, ${stopVal}, 2)\`는 1부터 2씩 증가하며 상한 ${stopVal} 미만의 홀수 $1, 3, \\dots, ${stopVal - 1}$(총 ${k}개)을 순회하므로 합은 $s = ${k}^2 = ${ans}$입니다.`,
+            ko: `\`range(1, ${stopVal}, 2)\`는 1부터 2씩 증가하며 상한 ${stopVal} 미만의 홀수 $1, 3, \\dots, ${stopVal - 1}$(총 ${k}개)를 순회하므로 합은 $s = ${k}^2 = ${ans}$입니다.`,
             ms: `\`range(1, ${stopVal}, 2)\` mengambil integer ganjil $1, 3, \\dots, ${stopVal - 1}$ (${k} sebutan), maka hasil tambahnya ialah $s = ${k}^2 = ${ans}$.`,
           },
           scaffolds: [
@@ -895,7 +889,10 @@ export function generatePhase2Core(
           ],
           distractors: [
             { text: `${ignoreStepTrap}`, misconceptionTag: "misc_cs_off_by_one_range" },
-            { text: `${offByOneTrap}`, misconceptionTag: "misc_cs_off_by_one_range" },
+            {
+              text: `${offByOneTrap === ignoreStepTrap ? ans + stopVal - 1 : offByOneTrap}`,
+              misconceptionTag: "misc_cs_off_by_one_range",
+            },
             { text: `${stopVal - 1}` },
           ],
           misconceptionsByValue: {
@@ -922,7 +919,7 @@ export function generatePhase2Core(
         explanationEn: `\`range(1, ${n})\` iterates i = 1 .. ${n - 1}, so s = (${n - 1} × ${n}) / 2 = ${ans}.`,
         explanationI18n: {
           ja: `\`range(1, ${n})\` では i = 1 .. ${n - 1} をとります（上限 ${n} は含みません）。よって s = (${n - 1} × ${n}) / 2 = ${ans} です（誤って ${n} まで足すと ${offByOneTrap} になります）。`,
-          ko: `\`range(1, ${n})\`에서 i는 1 .. ${n - 1}의 값을 가지므로(${koP(n, "은", "는")} 포함되지 않음) s = (${n - 1} × ${n}) / 2 = ${ans}입니다(${n}까지 더하면 ${offByOneTrap}이 됩니다).`,
+          ko: `\`range(1, ${n})\`에서 i는 1 .. ${n - 1}의 값을 가지므로(${koP(n, "은", "는")} 포함되지 않음) s = (${n - 1} × ${n}) / 2 = ${ans}입니다(${n}까지 더하면 ${koP(offByOneTrap, "이", "가")} 됩니다).`,
           ms: `\`range(1, ${n})\` mengulang i = 1 .. ${n - 1} (tidak termasuk ${n}), maka s = (${n - 1} × ${n}) / 2 = ${ans} (jika ${n} turut ditambah, jawapan salah ${offByOneTrap}).`,
         },
         scaffolds: [
@@ -931,7 +928,7 @@ export function generatePhase2Core(
             promptEn: `What is the last integer generated by range(1, ${n})?`,
             promptI18n: {
               ja: `range(1, ${n}) が生成する最後の整数はいくつですか。`,
-              ko: `range(1, ${n})이 생성하는 마지막 정수는 얼마입니까?`,
+              ko: `${koP(`range(1, ${n})`, "이", "가")} 생성하는 마지막 정수는 얼마입니까?`,
               ms: `Apakah integer terakhir yang dijana oleh range(1, ${n})?`,
             },
             hintZh: `上界减 1`,
@@ -990,11 +987,10 @@ export function generatePhase2Core(
         promptI18n: {
           ja: `互いに異なる $N = ${n}$ 個の要素が昇順に並んだ配列で二分探索を行うとき、最悪の場合（最大）に必要な要素の比較回数は何回ですか。`,
           ko: `서로 다른 $N = ${n}$개의 원소가 오름차순으로 정렬된 배열에서 이진 탐색을 할 때, 최악의 경우(최대) 필요한 원소 비교 횟수는 몇 번입니까?`,
-          ms: `Dalam tatasusunan terisih yang mengandungi $N = ${n}$ unsur berbeza, berapakah bilangan perbandingan unsur maksimum (kes terburuk) yang diperlukan oleh carian binari?`,
+          ms: `Dalam tatasusunan terisih yang mengandungi $N = ${n}$ unsur berbeza, berapakah bilangan perbandingan unsur maksimum (kes terburuk) yang diperlukan oleh carian perduaan?`,
         },
-        latexFormula: `C_{\\max}(N) = \\lfloor \\log_2 ${n} \\rfloor + 1`,
         answer: `${kAns}`,
-        explanationZh: `由 $2^{${floorLog}} = ${lowPow2} \\le ${n} < 2^{${kAns}} = ${lowPow2 * 2}$ 知 $\\lfloor \\log_2 ${n} \\rfloor = ${floorLog}$，故最坏情况最多需比較 $${floorLog} + 1 = ${kAns}$ 次（绝不是线性折半算 $N/2 \\approx ${halfTrap}$ 次）。`,
+        explanationZh: `由 $2^{${floorLog}} = ${lowPow2} \\le ${n} < 2^{${kAns}} = ${lowPow2 * 2}$ 知 $\\lfloor \\log_2 ${n} \\rfloor = ${floorLog}$，故最坏情况最多需比较 $${floorLog} + 1 = ${kAns}$ 次（绝不是线性折半算 $N/2 \\approx ${halfTrap}$ 次）。`,
         explanationEn: `Since $2^{${floorLog}} = ${lowPow2} \\le ${n} < 2^{${kAns}} = ${lowPow2 * 2}$, $\\lfloor \\log_2 ${n} \\rfloor + 1 = ${kAns}$ comparisons suffice in the worst case.`,
         explanationI18n: {
           ja: `$2^{${floorLog}} = ${lowPow2} \\le ${n} < 2^{${kAns}} = ${lowPow2 * 2}$ より $\\lfloor \\log_2 ${n} \\rfloor = ${floorLog}$ なので、比較は最大 ${floorLog} + 1 = ${kAns} 回で済みます（$N/2 \\approx ${halfTrap}$ 回ではありません）。`,
@@ -1010,8 +1006,13 @@ export function generatePhase2Core(
               ko: `1단계: $2^m \\le ${n}$을 만족하는 가장 큰 정수 $m$은 얼마입니까?`,
               ms: `Langkah 1: Cari integer terbesar $m$ supaya $2^m \\le ${n}$:`,
             },
-            hintZh: `2^${floorLog} = ${lowPow2}`,
-            hintEn: `2^${floorLog} = ${lowPow2}`,
+            hintZh: `依次列出 2 的整数次幂（2, 4, 8, 16, ...），找不超过 ${n} 的最大项对应的指数`,
+            hintEn: `List powers of 2 (2, 4, 8, 16, ...) and find the exponent of the largest power ≤ ${n}`,
+            hintI18n: {
+              ja: `2 の累乗（2, 4, 8, 16, ...）を並べ、${n} 以下の最大の値に対する指数を求めます`,
+              ko: `2의 거듭제곱(2, 4, 8, 16, ...)을 나열하여 ${n} 이하인 가장 큰 값의 지수를 찾습니다`,
+              ms: `Senaraikan kuasa 2 (2, 4, 8, 16, ...) dan cari eksponen bagi kuasa terbesar ≤ ${n}`,
+            },
             expectedAnswer: `${floorLog}`,
           },
           {
@@ -1054,13 +1055,12 @@ export function generatePhase2Core(
             ko: `시간 복잡도가 $\\Theta(n^2)$인 알고리즘이 $n_0 = ${n0}$을 처리하는 데 $${t0}\\text{ s}$가 걸립니다. 허용 실행 시간이 $${tBudget}\\text{ s}$로 늘어나면 최대 얼마의 입력 크기 $n$까지 처리할 수 있습니까?`,
             ms: `Satu algoritma $\\Theta(n^2)$ mengambil masa $${t0}\\text{ s}$ bagi $n_0 = ${n0}$. Jika had masa ditingkatkan kepada $${tBudget}\\text{ s}$, apakah saiz input maksimum $n$ yang dapat diproses?`,
           },
-          latexFormula: `\\left(\\frac{n}{${n0}}\\right)^2 = \\frac{${tBudget}}{${t0}} = ${scaleK * scaleK}`,
           answer: `${maxN}`,
           explanationZh: `时间放宽为 $\\frac{${tBudget}}{${t0}} = ${scaleK * scaleK}$ 倍；因 $T \\propto n^2$，反推输入规模倍数为 $\\sqrt{${scaleK * scaleK}} = ${scaleK}$ 倍，故最大规模 $n = ${n0} \\times ${scaleK} = ${maxN}$（切忌按线性比例算成 $${linearTrapN}$！）。`,
           explanationEn: `Time increases by ${tBudget}/${t0} = ${scaleK * scaleK}×. Since $T \\propto n^2$, input size scales by $\\sqrt{${scaleK * scaleK}} = ${scaleK}\\times$, giving $n = ${maxN}$ (not ${linearTrapN}).`,
           explanationI18n: {
             ja: `許容時間は ${tBudget}/${t0} = ${scaleK * scaleK} 倍になりました。$T \\propto n^2$ なので、入力サイズはその平方根 $\\sqrt{${scaleK * scaleK}} = ${scaleK}$ 倍となり、$n = ${maxN}$ です（比例と誤って ${linearTrapN} としないよう注意しましょう）。`,
-            ko: `허용 시간이 ${tBudget}/${t0} = ${scaleK * scaleK}배가 되었으므로, $T \\propto n^2$에서 입력 크기는 제곱근인 $\\sqrt{${scaleK * scaleK}} = ${scaleK}$배가 되어 $n = ${maxN}$입니다(선형 비례로 착각해 ${linearTrapN}으로 계산하지 마십시오).`,
+            ko: `허용 시간이 ${tBudget}/${t0} = ${scaleK * scaleK}배가 되었으므로, $T \\propto n^2$에서 입력 크기는 제곱근인 $\\sqrt{${scaleK * scaleK}} = ${scaleK}$배가 되어 $n = ${maxN}$입니다(선형 비례로 착각해 ${koRo(linearTrapN)} 계산하지 마십시오).`,
             ms: `Masa meningkat sebanyak ${tBudget}/${t0} = ${scaleK * scaleK}×. Oleh sebab $T \\propto n^2$, saiz input meningkat sebanyak $\\sqrt{${scaleK * scaleK}} = ${scaleK}\\times$, memberikan $n = ${maxN}$ (bukan ${linearTrapN}).`,
           },
           scaffolds: [
@@ -1110,10 +1110,9 @@ export function generatePhase2Core(
         promptEn: `An $\\Theta(n^2)$ nested-loop algorithm takes $${t0}\\text{ s}$ for $n = 1000$. Estimate its runtime (in $\\text{s}$) when input size increases $${scaleK}\\times$ to $n = ${scaleK * 1000}$:`,
         promptI18n: {
           ja: `計算量が $\\Theta(n^2)$ の二重ループのアルゴリズムは、$n = 1000$ のとき $${t0}\\text{ s}$ かかります。入力サイズが $${scaleK}$ 倍の $n = ${scaleK * 1000}$ になったときの実行時間（単位 $\\text{s}$）を見積もりなさい：`,
-          ko: `시간 복잡도가 $\\Theta(n^2)$인 이중 반복문 알고리즘이 $n = 1000$일 때 $${t0}\\text{ s}$가 걸립니다. 입력 크기가 $${scaleK}$배인 $n = ${scaleK * 1000}$이 되면 실행 시간(단위 $\\text{s}$)은 약 얼마입니까?`,
+          ko: `시간 복잡도가 $\\Theta(n^2)$인 이중 반복문 알고리즘이 $n = 1000$일 때 $${t0}\\text{ s}$가 걸립니다. 입력 크기가 $${scaleK}$배인 $n = ${scaleK * 1000}$이 되면 실행 시간(단위: $\\text{s}$)은 약 얼마입니까?`,
           ms: `Satu algoritma gelung bersarang $\\Theta(n^2)$ mengambil masa $${t0}\\text{ s}$ untuk $n = 1000$. Anggarkan masa larian (dalam $\\text{s}$) apabila saiz input meningkat $${scaleK}\\times$ kepada $n = ${scaleK * 1000}$:`,
         },
-        latexFormula: `T(${scaleK}n) \\approx ${scaleK}^2 \\cdot T(n)`,
         answer: `${ans}`,
         unit: "s",
         explanationZh: `二次复杂度 $\\Theta(n^2)$ 耗时与规模平方成正比：规模乘 $${scaleK}$，耗时乘 $${scaleK}^2 = ${scaleK * scaleK}$，故约需 $${t0} \\times ${scaleK * scaleK} = ${ans}\\text{ s}$。`,
@@ -1454,6 +1453,18 @@ export function generatePhase2Core(
           explKo: `가정법 과거완료에서 \`If\`를 생략하면 조동사 도치가 일어나 \`Had + 주어 + 과거분사\`("Had the sensors detected") 형태가 됩니다. 조건절 안에 "would have"는 쓸 수 없습니다.`,
           explMs: `Pengguguran "If" dalam ayat syarat ketiga menghasilkan songsangan "Had + subjek + partisipel lampau" ("Had the sensors detected"), bukannya "would have" dalam klausa syarat.`,
         },
+        {
+          sentence: "______ the lens calibration drift before launch, the satellite camera would have captured sharp images.",
+          ans: "Had the engineers noticed",
+          trap: "If the engineers would have noticed",
+          d2: "Did the engineers notice",
+          d3: "Were the engineers noticing",
+          explZh: `主句 \`would have captured\` 表示与过去事实相反的结果，句首省略 \`If\` 时条件从句须倒装为 \`Had + 主语 + 过去分词\`（\`Had the engineers noticed\`），不能用 \`would have\`。`,
+          explEn: `With main clause "would have captured", omitting "If" requires inverted past perfect "Had the engineers noticed" rather than "If ... would have noticed".`,
+          explJa: `主節が "would have captured" の仮定法過去完了で \`If\` を省略すると、倒置形 "Had the engineers noticed" を用います（条件節に "would have" は不可）。`,
+          explKo: `주절이 "would have captured"인 가정법 과거완료에서 \`If\`를 생략하면 도치형 "Had the engineers noticed"를 쓰며, 조건절에 "would have"는 쓸 수 없습니다.`,
+          explMs: `Dengan klausa utama "would have captured", pengguguran "If" memerlukan bentuk songsang "Had the engineers noticed" dan bukannya "would have" dalam klausa syarat.`,
+        },
       ] as const;
 
       const baseItems = [
@@ -1496,7 +1507,7 @@ export function generatePhase2Core(
       ] as const;
 
       const it = dTier === "challenge"
-        ? challengeItems[0]
+        ? rng.pick(challengeItems)
         : dTier === "standard"
           ? rng.pick(baseItems.slice(1))
           : rng.pick(baseItems.slice(0, 2));
@@ -1571,10 +1582,9 @@ export function generatePhase2Core(
           promptEn: `Base Camp sits at $${hBase}\\text{ m}$ elevation with an air temperature of $${tBase}^\\circ\\text{C}$. Using the environmental lapse rate ($-0.6^\\circ\\text{C}$ per $100\\text{ m}$), find the **elevation** (in $\\text{m}$) of the $0^\\circ\\text{C}$ freezing level:`,
           promptI18n: {
             ja: `標高 $${hBase}\\text{ m}$ のベースキャンプの気温は $${tBase}^\\circ\\text{C}$ です。気温減率（$100\\text{ m}$ につき $-0.6^\\circ\\text{C}$）を用いて、気温がちょうど $0^\\circ\\text{C}$ になる地点の**標高**（単位 $\\text{m}$）を求めなさい：`,
-            ko: `해발 고도 $${hBase}\\text{ m}$인 베이스캠프의 기온이 $${tBase}^\\circ\\text{C}$입니다. 기온 감률($100\\text{ m}$당 $-0.6^\\circ\\text{C}$)을 적용할 때 기온이 정확히 $0^\\circ\\text{C}$가 되는 지점의 **해발 고도**(단위 $\\text{m}$)를 구하시오:`,
+            ko: `해발 고도 $${hBase}\\text{ m}$인 베이스캠프의 기온이 $${tBase}^\\circ\\text{C}$입니다. ${koP("기온 감률($100\\text{ m}$당 $-0.6^\\circ\\text{C}$)", "을", "를")} 적용할 때 기온이 정확히 $0^\\circ\\text{C}$가 되는 지점의 **해발 고도**(단위: $\\text{m}$)를 구하시오:`,
             ms: `Kem Pangkalan terletak pada ketinggian $${hBase}\\text{ m}$ dengan suhu udara $${tBase}^\\circ\\text{C}$. Menggunakan kadar susut suhu ($-0.6^\\circ\\text{C}$ bagi setiap $100\\text{ m}$), cari **ketinggian** (dalam $\\text{m}$) bagi aras beku $0^\\circ\\text{C}$:`,
           },
-          latexFormula: `h_{0^\\circ\\text{C}} = ${hBase} + \\frac{${tBase}}{0.6}\\times 100`,
           answer: `${hFreeze}`,
           unit: "m",
           explanationZh: `从 $${tBase}^\\circ\\text{C}$ 降至 $0^\\circ\\text{C}$ 需降温 $${tBase}^\\circ\\text{C}$，对应相对升高 $\\Delta h = \\frac{${tBase}}{0.6} \\times 100 = ${deltaH}\\text{ m}$；再加上大本营起始海拔 $${hBase}\\text{ m}$，得 $0^\\circ\\text{C}$ 线海拔为 $${hBase} + ${deltaH} = ${hFreeze}\\text{ m}$（切忌漏加起始海拔只填相对高差 $${deltaH}\\text{ m}$！）。`,
@@ -1635,10 +1645,9 @@ export function generatePhase2Core(
         promptEn: `Station A at $${hBase}\\text{ m}$ elevation records $${tBase}^\\circ\\text{C}$. Using the environmental lapse rate ($-0.6^\\circ\\text{C}$ per $100\\text{ m}$), estimate air temperature ($^\\circ\\text{C}$) at summit Station B ($${hTop}\\text{ m}$):`,
         promptI18n: {
           ja: `標高 $${hBase}\\text{ m}$ の山麓の地点 A で気温 $${tBase}^\\circ\\text{C}$ を観測しました。気温減率（$100\\text{ m}$ につき $-0.6^\\circ\\text{C}$）を用いて、同じ時刻の標高 $${hTop}\\text{ m}$ の山頂の地点 B の気温（$^\\circ\\text{C}$）を推定しなさい：`,
-          ko: `해발 고도 $${hBase}\\text{ m}$인 산기슭 A 지점의 기온은 $${tBase}^\\circ\\text{C}$입니다. 기온 감률($100\\text{ m}$당 $-0.6^\\circ\\text{C}$)을 이용하여 같은 시각 해발 고도 $${hTop}\\text{ m}$인 산꼭대기 B 지점의 기온($^\\circ\\text{C}$)을 추정하시오:`,
+          ko: `해발 고도 $${hBase}\\text{ m}$인 산기슭 A 지점의 기온은 $${tBase}^\\circ\\text{C}$입니다. ${koP("기온 감률($100\\text{ m}$당 $-0.6^\\circ\\text{C}$)", "을", "를")} 이용하여 같은 시각 해발 고도 $${hTop}\\text{ m}$인 산꼭대기 B 지점의 ${koP("기온($^\\circ\\text{C}$)", "을", "를")} 추정하시오:`,
           ms: `Stesen A pada ketinggian $${hBase}\\text{ m}$ mencatatkan suhu $${tBase}^\\circ\\text{C}$. Menggunakan kadar susut suhu ($-0.6^\\circ\\text{C}$ bagi setiap $100\\text{ m}$), anggarkan suhu udara ($^\\circ\\text{C}$) di Stesen B di puncak ($${hTop}\\text{ m}$):`,
         },
-        latexFormula: `T_B = T_A - 0.6 \\times \\frac{${hTop} - ${hBase}}{100}`,
         answer: `${tTop}`,
         unit: "°C",
         explanationZh: `先算两站相对高差 $\\Delta h = ${hTop} - ${hBase} = ${deltaKm * 1000}\\text{ m}$；降温幅度为 $${deltaKm} \\times 6 = ${drop}^\\circ\\text{C}$，故山顶气温为 $${tBase} - ${drop} = ${tTop}^\\circ\\text{C}$（切勿直接拿绝对海拔 ${hTop} m 算得 ${absHTrap}°C）。`,
@@ -1697,14 +1706,13 @@ export function generatePhase2Core(
         const latAns = zenithDist + 23.5; // 48.5, 43.5, 38.5, 33.5
         const subTrap = Math.abs(23.5 - zenithDist); // 1.5, 3.5, 8.5, 13.5 (actually inside tropics south of 23.5°N!)
         return {
-          promptZh: `北半球夏至日（太阳直射北回归线 $\\delta = +23.5^\\circ\\text{N}$），位于北回归线以北的某气象站测得正午太阳高度角为 $H = ${noonH}^\\circ$。求该气象站的地理纬度（单位：$^\\circ\\text{N}$，填数字如 $38.5$）：`,
+          promptZh: `北半球夏至日（太阳直射北回归线 $\\delta = +23.5^\\circ\\text{N}$），位于北回归线以北的某气象站测得正午太阳高度角为 $H = ${noonH}^\\circ$。求该气象站的地理纬度（单位：$^\\circ\\text{N}$，填数字如 $21.5$）：`,
           promptEn: `On the June solstice ($\\delta = 23.5^\\circ\\text{N}$), a weather station located north of the Tropic of Cancer records a noon solar altitude of $H = ${noonH}^\\circ$. Find the station's latitude (in $^\\circ\\text{N}$):`,
           promptI18n: {
             ja: `夏至の日（太陽の直射点は北回帰線 $\\delta = 23.5^\\circ\\text{N}$）、北回帰線より北にある気象観測所で南中高度 $H = ${noonH}^\\circ$ を観測しました。この観測所の北緯（単位：$^\\circ\\text{N}$）を求めなさい：`,
             ko: `하지(태양 직하점이 북회귀선 $\\delta = 23.5^\\circ\\text{N}$)에 북회귀선보다 북쪽에 위치한 기상 관측소에서 남중 고도 $H = ${noonH}^\\circ$를 관측했습니다. 이 관측소의 북위(단위: $^\\circ\\text{N}$)를 구하시오:`,
             ms: `Pada solstis Jun ($\\delta = 23.5^\\circ\\text{N}$), sebuah stesen kaji cuaca di utara Garisan Sartan mencatatkan sudut altitud suria tengah hari $H = ${noonH}^\\circ$. Cari latitud stesen tersebut (dalam $^\\circ\\text{N}$):`,
           },
-          latexFormula: `90^\\circ - (\\varphi - 23.5^\\circ) = ${noonH}^\\circ \\implies \\varphi = ${zenithDist}^\\circ + 23.5^\\circ`,
           answer: `${latAns}`,
           unit: "°N",
           explanationZh: `由 $H = 90^\\circ - |\\varphi - 23.5^\\circ| = ${noonH}^\\circ$ 得纬度差 $|\\varphi - 23.5^\\circ| = 90^\\circ - ${noonH}^\\circ = ${zenithDist}^\\circ$；因站点位于北回归线以北（$\\varphi > 23.5^\\circ\\text{N}$），故 $\\varphi = 23.5^\\circ + ${zenithDist}^\\circ = ${latAns}^\\circ\\text{N}$。`,
@@ -1741,11 +1749,11 @@ export function generatePhase2Core(
             },
           ],
           distractors: [
-            { text: `${subTrap}`, misconceptionTag: "misc_geo_solar_same_sign" },
+            { text: `${subTrap}`, misconceptionTag: "misc_dist_neg_sign" },
             { text: `${zenithDist}` },
             { text: `${noonH - 23.5}` },
           ],
-          misconceptionsByValue: { [`${subTrap}`]: "misc_geo_solar_same_sign" },
+          misconceptionsByValue: { [`${subTrap}`]: "misc_dist_neg_sign" },
         };
       }
 
@@ -1762,7 +1770,6 @@ export function generatePhase2Core(
           ko: `12월 동지(태양 직하점이 남위 $23.5^\\circ$, $\\delta = 23.5^\\circ\\text{S}$)에 북위 $${latN}^\\circ$($${latN}^\\circ\\text{N}$)에 있는 도시의 남중 고도 $H$(단위: 도)를 구하시오:`,
           ms: `Pada solstis Disember (deklinasi titik subsuria $\\delta = 23.5^\\circ\\text{S}$), hitung sudut altitud suria tengah hari $H$ (dalam darjah) di latitud $${latN}^\\circ\\text{N}$:`,
         },
-        latexFormula: `H = 90^\\circ - |+${latN}^\\circ - (-23.5^\\circ)|`,
         answer: `${ans}`,
         unit: "°",
         explanationZh: `观测地（北纬 $+${latN}^\\circ$）与直射点（南纬 $-23.5^\\circ$）分处南北异半球，纬度差相加为 $${latN}^\\circ + 23.5^\\circ = ${latDiff}^\\circ$，故 $H = 90^\\circ - ${latDiff}^\\circ = ${ans}^\\circ$（若误相减会算成夏至日的 ${sameSignTrap}°）。`,
@@ -1791,7 +1798,7 @@ export function generatePhase2Core(
             promptEn: `Compute 90 - ${latDiff}:`,
             promptI18n: {
               ja: `90 - ${latDiff} を計算しなさい：`,
-              ko: `90 - ${latDiff}를 계산하시오:`,
+              ko: `90 - ${koP(latDiff, "을", "를")} 계산하시오:`,
               ms: `Kira 90 - ${latDiff}:`,
             },
             hintZh: `90 - ${latDiff}`,
@@ -1828,7 +1835,6 @@ export function generatePhase2Core(
             ko: `[경제 사료: 비중과 절대액의 구분] 기록에 따르면 A년 수출 총액은 $${totalY1}$만 은화(생사 비중 $${shareY1}\\%$)였고, B년 수출 총액은 $${totalY2}$만 은화로 늘어난 반면 생사 비중은 $${shareY2}\\%$로 낮아졌습니다. B년 생사의 실제 수출액은 A년보다 몇 만 은화 **순증가**했습니까?`,
             ms: `[Data Ekonomi Sejarah: Peratusan lwn Nilai Mutlak] Pada Tahun A, jumlah eksport ialah $${totalY1}$ puluh ribu dolar perak (sutera $${shareY1}\\%$). Pada Tahun B, jumlah eksport meningkat kepada $${totalY2}$ puluh ribu dolar perak manakala bahagian sutera turun kepada $${shareY2}\\%$. Berapakah **pertambahan bersih** nilai eksport sutera (dalam unit 10,000 dolar perak) dari Tahun A ke Tahun B?`,
           },
-          latexFormula: `\\Delta V = ${totalY2}\\times ${shareY2}\\% - ${totalY1}\\times ${shareY1}\\%`,
           answer: `${netIncrease}`,
           explanationZh: `切忌把“比重下降”误判为“绝对额减少”！甲年生丝出口额 $= ${totalY1} \\times ${shareY1}\\% = ${valY1}$ 万银元；乙年生丝出口额 $= ${totalY2} \\times ${shareY2}\\% = ${valY2}$ 万银元；实际净增加 $${valY2} - ${valY1} = ${netIncrease}$ 万银元。`,
           explanationEn: `A falling share inside a rapidly expanding pie can still yield higher absolute volume: Year A = ${valY1}, Year B = ${valY2}, net increase = ${valY2} - ${valY1} = ${netIncrease}.`,
@@ -1843,7 +1849,7 @@ export function generatePhase2Core(
               promptEn: `Step 1: Compute Year B's actual silk export value (${totalY2} × ${shareY2}%):`,
               promptI18n: {
                 ja: `ステップ 1：B 年の生糸の実際の輸出額（${totalY2} × ${shareY2}%）を求めなさい：`,
-                ko: `1단계: B년 생사의 실제 수출액(${totalY2} × ${shareY2}%)을 구하시오:`,
+                ko: `1단계: B년 생사의 실제 수출액${koP(`(${totalY2} × ${shareY2}%)`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Kira nilai sebenar eksport sutera Tahun B (${totalY2} × ${shareY2}%):`,
               },
               hintZh: `${totalY2} × 0.3`,
@@ -1855,7 +1861,7 @@ export function generatePhase2Core(
               promptEn: `Step 2: Subtract Year A's silk export value (${valY1}) from ${valY2}:`,
               promptI18n: {
                 ja: `ステップ 2：${valY2} から A 年の実額 ${valY1} を引きなさい：`,
-                ko: `2단계: ${valY2}에서 A년 실제 수출액 ${valY1}을 빼시오:`,
+                ko: `2단계: ${valY2}에서 A년 실제 수출액 ${koP(valY1, "을", "를")} 빼시오:`,
                 ms: `Langkah 2: Tolak nilai Tahun A (${valY1}) daripada ${valY2}:`,
               },
               hintZh: `${valY2} - ${valY1}`,
@@ -1919,7 +1925,7 @@ export function generatePhase2Core(
             promptEn: `Step 2: Subtract imports ${importsVal} from exports ${exportsVal}:`,
             promptI18n: {
               ja: `ステップ 2：輸出額 ${exportsVal} から輸入額 ${importsVal} を引きなさい：`,
-              ko: `2단계: 수출액 ${exportsVal}에서 수입액 ${importsVal}을 빼시오:`,
+              ko: `2단계: 수출액 ${exportsVal}에서 수입액 ${koP(importsVal, "을", "를")} 빼시오:`,
               ms: `Langkah 2: Tolak import ${importsVal} daripada eksport ${exportsVal}:`,
             },
             hintZh: `${exportsVal} - ${importsVal}`,
@@ -2100,7 +2106,7 @@ export function generatePhase2Core(
             ko: "2단계: 다중 중심지 발전과 중화학 공업화 특징을 정확히 설명한 보기를 고르시오:",
             ms: "Langkah 2: Pilih penjelasan yang menepati perindustrian berat berbilang pusat Revolusi Kedua:",
           },
-          d1: "珍妮纺纱机与水利织布机在美、德手工作坊的首次发明",
+          d1: "珍妮纺纱机与水力织布机在美、德手工作坊的首次发明",
           d1En: "Initial invention of the spinning jenny and water-powered looms in US and German workshops",
           d1I18n: {
             ja: "ジェニー紡績機と水力織機が米・独の手仕事場で初めて発明されたこと",
@@ -2712,7 +2718,7 @@ export function generatePhase2Core(
             ko: "'여름철 폭염과 피서객 급증'이라는 공통 교란 변수가 아이스크림 판매량과 구조 건수를 동시에 높인 것이지 직접적인 인과 관계가 아니다",
             ms: "Cuaca panas musim panas dan pertambahan pengunjung bertindak sebagai pemboleh ubah pengeliru yang meningkatkan kedua-dua jualan aiskrim dan kes kecemasan pantai",
           },
-          explZh: "夏季炎热高温与海滩游客激增（第三混杂变量 / `pemboleh ubah pengeliru`）既让人们大量购买雪糕，又导致更多下水者发生中暑或抽筋；禁售雪糕丝毫不会降低气温或减少溺水风险。",
+          explZh: "夏季炎热高温与海滩游客激增（共同混杂变量）既让人们大量购买雪糕，又导致更多下水者发生中暑或抽筋；禁售雪糕丝毫不会降低气温或减少溺水风险。",
           explEn: "Hot summer weather and larger beach crowds simultaneously boost ice-cream purchases and heat/swimming emergencies; banning ice cream removes a co-symptom while leaving the true confounder untouched.",
           explI18n: {
             ja: "夏の高温と遊泳客の増加という共通の交絡変数が、アイスの購入増と熱中症・水難事故増の双方を引き起こしています。アイスを禁止しても真の原因は解消されません。",
@@ -2749,18 +2755,175 @@ export function generatePhase2Core(
             ms: "Operasi menyelamat di pantai sebenarnya yang menghasilkan aiskrim di kedai berhampiran",
           },
         },
+        {
+          // Basic B: Confounding variable (shoe size & reading score across grades -> age/grade confounder)
+          promptZh: `【批判思辨：相关性与因果辨析】某项跨年级抽样调查发现：“小学生的鞋码越大，其阅读词汇量测试得分也越高；因此给低年级学生换穿大号鞋子有助于提高阅读能力。”\n该推论最核心的逻辑谬误是：`,
+          promptEn: `[Logical Fallacy Audit] Survey claim: "Across elementary grades 1–6, pupils with larger shoe sizes score higher on vocabulary tests; therefore, wearing oversized shoes boosts reading ability."\nWhat is the primary flaw in this argument?`,
+          promptI18n: {
+            ja: `【論理的誤謬の診断】調査報告：「小学校 1〜6 年生を調べたところ、靴のサイズが大きい児童ほど語彙テストの得点が高いことが分かりました。したがって、大きめの靴を履けば読解力が向上します。」\nこの推論の最も重大な欠陥は何ですか。`,
+            ko: `[논리적 오류 진단] 조사 주장: "초등학교 1~6학년을 조사한 결과 신발 치수가 큰 학생일수록 어휘력 시험 점수가 높았습니다. 따라서 큰 신발을 신으면 독해력이 향상됩니다."\n이 논증의 가장 핵심적인 오류는 무엇입니까?`,
+            ms: `[Audit Kesilapan Logik] Dakwaan tinjauan: "Merentasi Tahun 1 hingga Tahun 6, murid yang memakai kasut bersaiz lebih besar memperoleh markah ujian kosa kata lebih tinggi; oleh itu, memakai kasut besar meningkatkan kemahiran membaca."\nApakah kelemahan utama dalam hujah ini?`,
+          },
+          ansZh: "忽略了“年龄与受教育年限增长”这一共同混杂变量，把伴随发育的相关性误判为直接因果",
+          ansEn: "Ignoring age and schooling years as a confounding variable while mistaking correlation for causation",
+          ansI18n: {
+            ja: "「年齢と学習年数の増加」という交絡変数を見落とし、成長に伴う相関を因果関係と混同している",
+            ko: "'연령 및 학년 상승'이라는 공통 교란 변수를 간과하고 상관관계를 직접적인 인과 관계로 오인하였다",
+            ms: "Mengabaikan umur dan tahun persekolahan sebagai pemboleh ubah pengeliru sambil menyamakan korelasi dengan sebab-akibat",
+          },
+          explZh: "随着学生年龄和年级增长（混杂变量），身体发育使鞋码增大，同时课堂学习积累使词汇量提升；二者只是同受年龄驱动的伴随相关，换穿大鞋绝不会提高词汇量。",
+          explEn: "Age and grade level act as a confounding factor simultaneously increasing foot size and vocabulary; changing shoe size has zero causal effect on literacy.",
+          explI18n: {
+            ja: "年齢・学年の上昇という共通の交絡変数が、足の成長と語彙の蓄積の両方を同時に進めています。靴のサイズを変えても読解力は上がりません。",
+            ko: "나이와 학년의 증가라는 공통 교란 변수가 발 크기 성장과 어휘력 향상을 동시에 이끈 것이므로 신발 크기를 키워도 독해력은 변하지 않습니다.",
+            ms: "Umur dan tahap darjah ialah pemboleh ubah pengeliru yang meningkatkan saiz kaki serta kosa kata secara serentak; menukar saiz kasut tidak memberi kesan sebab-akibat.",
+          },
+          step1Cue: "1",
+          step1PromptZh: "第一步：同时驱动“鞋码变大”与“词汇量增加”的隐藏第三变量是年龄增长（填 1）还是鞋底材质（填 2）？",
+          step1PromptEn: "Step 1: Which hidden third variable drives both larger shoe size and higher vocabulary — age/grade growth (1) or sole material (2)?",
+          step1PromptI18n: {
+            ja: "ステップ 1：靴のサイズと語彙力の両方を同時に高める隠れた要因は、年齢・学年の上昇（1）ですか、靴底の素材（2）ですか？（1 / 2）",
+            ko: "1단계: 신발 치수와 어휘력을 동시에 높이는 숨은 제3의 요인은 나이·학년 증가(1)입니까, 밑창 재질(2)입니까? (1/2)",
+            ms: "Langkah 1: Apakah faktor ketiga tersembunyi yang memacu saiz kasut dan kosa kata — peningkatan umur/darjah (1) atau bahan tapak kasut (2)?",
+          },
+          d1Zh: "只要把调查人数从 500 人增加到 5000 人，就能证实穿大鞋能提分",
+          d1En: "Increasing the sample from 500 to 5,000 pupils would prove oversized shoes raise test scores",
+          d1I18n: {
+            ja: "調査対象を 500 人から 5,000 人に増やせば、大きい靴で成績が上がると証明できる",
+            ko: "표본을 500명에서 5,000명으로 늘리기만 하면 큰 신발이 성적을 올린다는 점이 증명된다",
+            ms: "Menambah sampel daripada 500 kepada 5,000 murid akan membuktikan kasut besar meningkatkan markah",
+          },
+          d2Zh: "调查没有按运动鞋系带方式对受访学生做细致分类",
+          d2En: "The survey failed to classify pupils according to how they tie their shoelaces",
+          d2I18n: {
+            ja: "靴ひもの結び方によって児童を細かく分類していないことが欠陥である",
+            ko: "신발끈을 묶는 방식에 따라 학생들을 세분화하지 않은 것이 결함이다",
+            ms: "Tinjauan itu gagal mengelaskan murid mengikut cara mengikat tali kasut",
+          },
+          d3Zh: "该研究证明阅读书籍会直接促进脚部骨骼迅速变长",
+          d3En: "The data proves that reading vocabulary books directly accelerates foot bone growth",
+          d3I18n: {
+            ja: "読書をすることが足の骨の成長を直接促進することを証明している",
+            ko: "독서 활동이 발뼈의 성장을 직접 촉진한다는 사실을 증명한다",
+            ms: "Data itu membuktikan bahawa membaca buku secara langsung mempercepat pertumbuhan tulang kaki",
+          },
+        },
+        {
+          // Standard B: Survivorship bias (returning aircraft armor problem)
+          promptZh: `【批判思辨：经典统计抽样偏差】二战期间统计返航战机弹孔分布发现：机翼与机尾弹孔最密集，而发动机舱几乎没有弹孔。指挥部据此提议“只给弹孔最多的机翼加装厚装甲”。统计学家瓦尔德立即反驳了该建议，其核心依据是：`,
+          promptEn: `[Statistical Sampling Audit] Engineers inspecting bombers that returned from missions found heavy bullet damage on wings and tails, but almost none on engines, and proposed armoring only the wings. Why did statistician Abraham Wald reject this conclusion?`,
+          promptI18n: {
+            ja: `【統計的標本バイアスの診断】帰還した航空機の弾痕を調べたところ、主翼や尾翼に弾痕が集中し、エンジン部にはほとんどありませんでした。そこで「弾痕が多い主翼だけを補強すべきだ」と提案されましたが、統計学者ウォールドがこれを退けた核心的な理由は何ですか。`,
+            ko: `[통계적 표집 편향 진단] 임무에서 귀환한 항공기의 탄흔을 분석한 결과 날개와 꼬리에는 탄흔이 많았으나 엔진 부위에는 거의 없었습니다. 이에 '탄흔이 많은 날개만 보강하자'는 제안이 나왔을 때, 통계학자 발트(Wald)가 이를 반박한 핵심 근거는 무엇입니까?`,
+            ms: `[Audit Persampelan Statistik] Pemeriksaan ke atas pesawat yang selamat kembali mendapati banyak kesan peluru pada sayap tetapi hampir tiada pada enjin, lalu dicadangkan supaya perisai dipasang pada sayap sahaja. Mengapakah ahli statistik Abraham Wald menolak cadangan ini?`,
+          },
+          ansZh: "返航飞机属于“幸存样本”，发动机中弹的飞机大多未能返航而被排除在统计视野之外",
+          ansEn: "Survivorship bias — planes hit in the engines crashed and never returned to be counted in the sample",
+          ansI18n: {
+            ja: "帰還機は「生き残った標本」にすぎず、エンジンに被弾した機体は墜落してデータから欠落している（生存者バイアス）",
+            ko: "귀환기는 '생존 표본'일 뿐이며, 엔진에 피격된 항공기는 추락하여 통계에서 누락되었기 때문이다(생존자 편향)",
+            ms: "Pincang kemandirian — pesawat yang terkena tembakan pada enjin telah terhempas dan hilang daripada sampel pemerhatian",
+          },
+          explZh: "机翼布满弹孔仍能飞回，恰恰说明机翼受损尚可幸存；发动机没有弹孔并非不会中弹，而是中弹者几乎全部坠毁未能返航。只看幸存样本会得出完全相反的错误决策。",
+          explEn: "Wings showed bullet holes precisely because planes could survive wing hits; engine-hit planes went down and were missing from the observed sample — classic survivorship bias.",
+          explI18n: {
+            ja: "主翼に弾痕が多いのは被弾しても帰還できた証拠であり、エンジンに弾痕がないのは被弾機が墜落して観測されなかったためです（生存者バイアス）。",
+            ko: "날개에 탄흔이 많은 것은 피격 후에도 버티고 귀환했음을 뜻하며, 엔진 탄흔이 없는 것은 피격기가 추락해 표본에서 빠졌기 때문입니다(생존자 편향).",
+            ms: "Sayap mempunyai banyak kesan tembakan kerana pesawat masih mampu bertahan, manakala pesawat yang terkena enjin terhempas dan tercicir daripada sampel (pincang kemandirian).",
+          },
+          step1Cue: "1",
+          step1PromptZh: "第一步：发动机中弹而坠毁的飞机有没有进入基地的统计样本？（填 1 表示缺失未计入，填 2 表示已全部计入）",
+          step1PromptEn: "Step 1: Were planes shot down after engine hits missing from the base inspection sample (1) or fully included (2)?",
+          step1PromptI18n: {
+            ja: "ステップ 1：エンジンに被弾して墜落した機体は、基地の調査標本から欠落していますか（1）、すべて含まれていますか（2）？（1 / 2）",
+            ko: "1단계: 엔진 피격으로 추락한 항공기는 기지 조사 표본에서 누락되었습니까(1), 모두 포함되었습니까(2)? (1/2)",
+            ms: "Langkah 1: Adakah pesawat yang terhempas akibat tembakan enjin tercicir daripada sampel pemeriksaan (1) atau termasuk sepenuhnya (2)?",
+          },
+          d1Zh: "如果再多统计 20 架返航飞机，机翼加厚装甲的结论就完全正确",
+          d1En: "Inspecting 20 more returning planes would validate armoring only the wings",
+          d1I18n: {
+            ja: "帰還機をあと 20 機多く調べれば、主翼だけを補強する結論が正しくなる",
+            ko: "귀환한 항공기를 20대만 더 조사하면 날개만 보강하자는 결론이 타당해진다",
+            ms: "Memeriksa 20 buah lagi pesawat yang kembali akan mengesahkan cadangan memasang perisai pada sayap sahaja",
+          },
+          d2Zh: "敌方防空炮火具有磁力排斥，物理上永远无法击中发动机舱",
+          d2En: "Enemy anti-aircraft shells are magnetically repelled from hitting engine compartments",
+          d2I18n: {
+            ja: "対空砲弾は磁気で反発するため、物理的にエンジン部には絶対に当たらない",
+            ko: "대공포탄은 자기력으로 밀려나므로 물리적으로 엔진 부위에는 절대 맞지 않는다",
+            ms: "Peluru musuh ditolak secara magnetik sehingga mustahil mengenai bahagian enjin",
+          },
+          d3Zh: "任何防护装甲都会降低航速，因此所有部位都不应做任何防护",
+          d3En: "Armor adds weight, proving that every aircraft component requires zero protection",
+          d3I18n: {
+            ja: "装甲は重量を増やすため、どの部位にも一切の防護を施すべきではない",
+            ko: "장갑은 무게를 늘리므로 모든 부위에 어떠한 방호도 해서는 안 된다",
+            ms: "Perisai menambah berat, maka semua bahagian pesawat langsung tidak memerlukan perlindungan",
+          },
+        },
+        {
+          // Challenge B: Case-mix / baseline severity confounding (tertiary trauma hospitals vs minor clinics)
+          promptZh: `【高阶基线混杂与选择偏差审查】某自媒体对比医疗公开数据称：“全市顶级三甲急诊创伤中心的术后总死亡率为 3.2%，而社区轻症门诊手术室仅为 0.1%；可见三甲创伤中心医术远不如社区门诊。”\n该结论最严重的统计归因错误在于：`,
+          promptEn: `[Case-Mix Confounding Audit] A blog argues: "The city's Level-1 trauma center has a 3.2% post-operative mortality rate compared with just 0.1% at neighborhood minor-procedure clinics; therefore, the trauma center provides inferior surgical care."\nWhich methodological critique best refutes this claim?`,
+          promptI18n: {
+            ja: `【重症度交絡（ケースミックス）の検証】ある記事の主張：「市内の高度救命救急センターの術後死亡率は 3.2% であるのに対し、地域の軽症クリニックは 0.1% にすぎません。したがって救命救急センターの医療水準はクリニックより劣っています。」\nこの主張の最も重大な統計上の誤りはどれですか。`,
+            ko: `[중증도 교란(케이스 믹스) 검증] 어느 칼럼의 주장: "시내 권역응급외상센터의 수술 후 사망률은 3.2%인 반면 동네 경증 의원 수술실은 0.1%에 불과합니다. 따라서 외상센터의 의술이 동네 의원보다 떨어집니다."\n이 결론의 가장 치명적인 통계적 귀인 오류는 무엇입니까?`,
+            ms: `[Audit Pengeliru Keterukan Pesakit] Sebuah blog mendakwa: "Pusat trauma utama mencatatkan kadar kematian selepas pembedahan 3.2% berbanding hanya 0.1% di klinik prosedur ringan komuniti; oleh itu, mutu pembedahan pusat trauma lebih rendah."\nKritikan metodologi manakah yang paling tepat menyangkal dakwaan ini?`,
+          },
+          ansZh: "忽略了“患者入院初始危重程度”这一核心混杂变量，急诊中心集中收治高危重症患者导致基线风险截然不同",
+          ansEn: "Ignoring baseline patient severity as a confounding variable — Level-1 trauma centers treat life-threatening cases that minor clinics refer away",
+          ansI18n: {
+            ja: "「搬送時の患者の重症度」という交絡変数を無視しており、重篤な救急患者が集中する施設と軽症施設を単純比較している",
+            ko: "'내원 환자의 초기 중증도'라는 핵심 교란 변수를 무시하고 위중증 응급 환자가 집중되는 기관과 경증 의원을 단순 비교하였다",
+            ms: "Mengabaikan tahap keterukan awal pesakit sebagai pemboleh ubah pengeliru kerana pusat trauma merawat kes kritikal yang dirujuk dari klinik biasa",
+          },
+          explZh: "医院收治病患的“初始病情危重度”是同时影响转诊去向（越危重越送往顶级创伤中心）与死亡风险的强混杂变量；未做病情风险分层校正就直接对比粗死亡率，属于典型的基线混杂（辛普森悖论诱因）。",
+          explEn: "Baseline patient severity is a strong confounder driving both referral to Level-1 trauma centers and mortality risk; comparing unadjusted crude rates without risk stratification is invalid.",
+          explI18n: {
+            ja: "患者の初期重症度は、搬送先の選択と死亡リスクの双方を左右する強力な交絡変数です。重症度補正をせずに粗死亡率だけを比べることはできません。",
+            ko: "환자의 초기 중증도는 이송 병원 선택과 사망 위험 모두에 영향을 주는 강력한 교란 변수이므로 중증도 보정 없이 단순 사망률을 비교하는 것은 타당하지 않습니다.",
+            ms: "Keterukan awal pesakit ialah pemboleh ubah pengeliru utama yang menentukan rujukan ke pusat trauma serta risiko kematian; perbandingan kadar kasar tanpa pelarasan risiko adalah tidak sah.",
+          },
+          step1Cue: "1",
+          step1PromptZh: "第一步：危重多发伤患者会被优先送往创伤中心而非社区轻症门诊，两类机构的“患者基线危重度”相同吗？（填 1 表示不同、存在严重混杂，填 2 表示完全相同）",
+          step1PromptEn: "Step 1: Since life-threatening cases are routed to the trauma center, is baseline patient risk severely confounded across the two settings (1) or identical (2)?",
+          step1PromptI18n: {
+            ja: "ステップ 1：重篤な患者ほど救命救急センターに搬送されるため、両施設の患者の初期リスクには交絡がありますか（1）、完全に同一ですか（2）？（1 / 2）",
+            ko: "1단계: 위중증 환자가 외상센터로 집중 이송되므로 두 기관의 환자 초기 위험도에는 교란이 있습니까(1), 완전히 동일합니까(2)? (1/2)",
+            ms: "Langkah 1: Memandangkan kes kritikal dihantar ke pusat trauma, adakah risiko asas pesakit mengalami pengeliru antara dua fasiliti (1) atau sama sepenuhnya (2)?",
+          },
+          d1Zh: "只要把统计小数位精确到小数点后四位，就能证实社区门诊医术更高",
+          d1En: "Reporting mortality rates to four decimal places would confirm minor clinics have superior surgeons",
+          d1I18n: {
+            ja: "死亡率を小数第 4 位まで表示すれば、クリニックのほうが技術が高いと証明できる",
+            ko: "사망률을 소수점 아래 넷째 자리까지 표시하면 동네 의원의 의술이 더 높다는 것이 증명된다",
+            ms: "Melaporkan kadar kematian sehingga empat tempat perpuluhan akan mengesahkan klinik ringan mempunyai pakar bedah lebih hebat",
+          },
+          d2Zh: "该自媒体忘记比较两家机构停车场车位数量的差异",
+          d2En: "The blog failed to compare the number of parking spaces at the two medical facilities",
+          d2I18n: {
+            ja: "両施設の駐車台数の違いを比較し忘れていることが最大の問題である",
+            ko: "두 의료 기관의 주차 공간 대수 차이를 비교하지 않은 것이 핵심 문제이다",
+            ms: "Blog itu terlupa membandingkan bilangan petak parkir di kedua-dua kemudahan perubatan",
+          },
+          d3Zh: "所有危重创伤患者今后都应禁止前往三甲急诊中心救治",
+          d3En: "Critically injured trauma patients should henceforth avoid Level-1 trauma centers altogether",
+          d3I18n: {
+            ja: "重症の外傷患者は今後すべて救命救急センターでの治療を避けるべきである",
+            ko: "중증 외상 환자는 앞으로 권역응급외상센터 진료를 전면 피해야 한다",
+            ms: "Semua pesakit trauma kritikal harus mengelakkan pusat trauma utama sama sekali",
+          },
+        },
       ] as const;
 
-      const f = dTier === "challenge" ? fallacies[2] : dTier === "standard" ? fallacies[1] : fallacies[0];
+      const f =
+        dTier === "challenge"
+          ? rng.pick([fallacies[2], fallacies[5]])
+          : dTier === "standard"
+            ? rng.pick([fallacies[1], fallacies[4]])
+            : rng.pick([fallacies[0], fallacies[3]]);
       // Repair tiny Arabic-script typo guard in Malay survivorship text so 100% Latin script is preserved:
-      const cleanAnsI18n: TriLocaleText =
-        dTier === "standard"
-          ? {
-              ja: f.ansI18n.ja,
-              ko: f.ansI18n.ko,
-              ms: "Pincang kemandirian (survivorship bias) — hanya meninjau golongan berjaya sambil mengabaikan majoriti yang mengambil risiko sama tetapi muflis",
-            }
-          : f.ansI18n;
+      const cleanAnsI18n: TriLocaleText = f.ansI18n;
 
       return {
         promptZh: f.promptZh,
@@ -2829,7 +2992,7 @@ export function generatePhase2Core(
           promptZh: `【PISA 多源规则与脚注交叉核验】\n• 市政图书馆选址准则（须**全部满足**）：\n  ① 步行至最近地铁口距离 $\\le 500\\text{ m}$；\n  ② 日间环境噪音实测值 $\\le ${maxNoise}\\text{ dB}$（注：若临近主干道但加装双层隔音幕墙，可按实测值减 $8\\text{ dB}$ 折算）；\n  ③ 地块绿化透水率 $\\ge ${minGreen}\\%$。\n• 勘测数据：\n  - 地块 X：距地铁 $320\\text{ m}$，噪音 $${maxNoise - 4}\\text{ dB}$（无幕墙），绿化率 $${minGreen - 5}\\%$\n  - 地块 Y：距地铁 $460\\text{ m}$，临干道实测噪音 $${maxNoise + 5}\\text{ dB}$（承诺加装双层隔音幕墙），绿化率 $${minGreen + 4}\\%$\n  - 地块 Z：距地铁 $610\\text{ m}$，噪音 $${maxNoise - 9}\\text{ dB}$（无幕墙），绿化率 $${minGreen + 12}\\%$\n综合正文与脚注折算规则，最终符合选址资格的是：`,
           promptEn: `[PISA Multi-Source Policy & Footnote Synthesis]\n• Public Library Siting Rules (ALL three required):\n  (1) Metro walk $\\le 500\\text{ m}$;\n  (2) Daytime noise $\\le ${maxNoise}\\text{ dB}$ *(Footnote: sites installing double-glazed acoustic facades deduct $8\\text{ dB}$ from raw readings)*;\n  (3) Permeable green ratio $\\ge ${minGreen}\\%$.\n• Survey Data:\n  - Site X: $320\\text{ m}$ metro, $${maxNoise - 4}\\text{ dB}$ (no facade), $${minGreen - 5}\\%$ green\n  - Site Y: $460\\text{ m}$ metro, $${maxNoise + 5}\\text{ dB}$ raw (installs double-glazed facade), $${minGreen + 4}\\%$ green\n  - Site Z: $610\\text{ m}$ metro, $${maxNoise - 9}\\text{ dB}$ (no facade), $${minGreen + 12}\\%$ green\nWhich site qualifies?`,
           promptI18n: {
-            ja: `【複数資料と注記の統合読解】\n• 図書館建設地の選定基準（**3 条件すべて**必須）：\n  (1) 最寄り駅からの徒歩距離 $\\le 500\\text{ m}$；\n  (2) 昼間騒音 $\\le ${maxNoise}\\text{ dB}$（※注：二重防音壁を設置する場合は実測値から $8\\text{ dB}$ 差し引いて判定）；\n  (3) 緑化透水率 $\\ge ${minGreen}\\%$。\n• 調査データ：\n  - 候補地 X：駅 $320\\text{ m}$、騒音 $${maxNoise - 4}\\text{ dB}$（防音壁なし）、緑化率 $${minGreen - 5}\\%$\n  - 候補地 Y：駅 $460\\text{ m}$、実測騒音 $${maxNoise + 5}\\text{ dB}$（二重防音壁を設置）、緑化率 $${minGreen + 4}\\%$\n  - 候補地 Z：駅 $610\\text{ m}$、騒音 $${maxNoise - 9}\\text{ dB}$（防音壁なし）、緑化率 $${minGreen + 12}\\%$\nすべての基準を満たす候補地はどれですか。`,
+            ja: `【複数資料と注記の統合読解】\n• 図書館建設地の選定基準（**3 条件すべて**必須）：\n  (1) 最寄り駅からの徒歩距離 $\\le 500\\text{ m}$、\n  (2) 昼間騒音 $\\le ${maxNoise}\\text{ dB}$（※注：二重防音壁を設置する場合は実測値から $8\\text{ dB}$ 差し引いて判定）、\n  (3) 緑化透水率 $\\ge ${minGreen}\\%$。\n• 調査データ：\n  - 候補地 X：駅 $320\\text{ m}$、騒音 $${maxNoise - 4}\\text{ dB}$（防音壁なし）、緑化率 $${minGreen - 5}\\%$\n  - 候補地 Y：駅 $460\\text{ m}$、実測騒音 $${maxNoise + 5}\\text{ dB}$（二重防音壁を設置）、緑化率 $${minGreen + 4}\\%$\n  - 候補地 Z：駅 $610\\text{ m}$、騒音 $${maxNoise - 9}\\text{ dB}$（防音壁なし）、緑化率 $${minGreen + 12}\\%$\nすべての基準を満たす候補地はどれですか。`,
             ko: `[다중 자료 및 각주 통합 해석]\n• 공공 도서관 부지 선정 기준(**세 조건 모두** 충족 필수):\n  (1) 지하철역 도보 거리 $\\le 500\\text{ m}$;\n  (2) 주간 소음 $\\le ${maxNoise}\\text{ dB}$ (*각주: 이중 방음 외벽 설치 시 실측치에서 $8\\text{ dB}$을 차감하여 판정*);\n  (3) 녹지 투수율 $\\ge ${minGreen}\\%$.\n• 조사 자료:\n  - 후보지 X: 역 $320\\text{ m}$, 소음 $${maxNoise - 4}\\text{ dB}$(방음벽 없음), 녹지율 $${minGreen - 5}\\%$\n  - 후보지 Y: 역 $460\\text{ m}$, 실측 소음 $${maxNoise + 5}\\text{ dB}$(이중 방음 외벽 설치), 녹지율 $${minGreen + 4}\\%$\n  - 후보지 Z: 역 $610\\text{ m}$, 소음 $${maxNoise - 9}\\text{ dB}$(방음벽 없음), 녹지율 $${minGreen + 12}\\%$\n최종 적격 후보지는 어디입니까?`,
             ms: `[Sintesis Pelbagai Sumber & Nota Kaki PISA]\n• Syarat Tapak Perpustakaan Awam (**KETIGA-TIGA** syarat wajib dipenuhi):\n  (1) Jarak berjalan ke stesen metro $\\le 500\\text{ m}$;\n  (2) Bunyi bising siang $\\le ${maxNoise}\\text{ dB}$ *(Nota kaki: pemasangan fasad akustik dwilapis menolak $8\\text{ dB}$ daripada bacaan asal)*;\n  (3) Nisbah hijau telap air $\\ge ${minGreen}\\%$.\n• Data Tinjauan:\n  - Tapak X: metro $320\\text{ m}$, $${maxNoise - 4}\\text{ dB}$ (tiada fasad), hijau $${minGreen - 5}\\%$\n  - Tapak Y: metro $460\\text{ m}$, $${maxNoise + 5}\\text{ dB}$ asal (pasang fasad dwilapis), hijau $${minGreen + 4}\\%$\n  - Tapak Z: metro $610\\text{ m}$, $${maxNoise - 9}\\text{ dB}$ (tiada fasad), hijau $${minGreen + 12}\\%$\nTapak manakah yang layak?`,
           },
@@ -2840,7 +3003,7 @@ export function generatePhase2Core(
           explanationEn: `Site X fails green ratio (${minGreen - 5}% < ${minGreen}%); Site Z fails metro distance (610 m > 500 m); Site Y's adjusted noise is ${maxNoise + 5} - 8 = ${maxNoise - 3} dB ≤ ${maxNoise} dB, passing all three rules.`,
           explanationI18n: {
             ja: `候補地 X は緑化率（${minGreen - 5}% < ${minGreen}%）で不適格、候補地 Z は駅距離（610 m > 500 m）で不適格です。候補地 Y は注記の防音壁補正により騒音が ${maxNoise + 5} - 8 = ${maxNoise - 3} dB ≤ ${maxNoise} dB となり、3 条件すべてを満たします。`,
-            ko: `후보지 X는 녹지율(${minGreen - 5}% < ${minGreen}%) 미달, 후보지 Z는 역 거리(610 m > 500 m) 초과로 탈락합니다. 후보지 Y는 각주의 방음벽 차감 규정을 적용하면 소음이 ${maxNoise + 5} - 8 = ${maxNoise - 3} dB ≤ ${maxNoise} dB가 되어 세 기준을 모두 충족합니다.`,
+            ko: `후보지 X는 녹지율(${minGreen - 5}% < ${minGreen}%) 미달, 후보지 Z는 역 거리(610 m > 500 m) 초과로 탈락합니다. 후보지 Y는 각주의 방음벽 차감 규정을 적용하면 소음이 ${maxNoise + 5} - 8 = ${maxNoise - 3} dB ≤ ${koP(`${maxNoise} dB`, "이", "가")} 되어 세 기준을 모두 충족합니다.`,
             ms: `Tapak X gagal syarat hijau (${minGreen - 5}% < ${minGreen}%); Tapak Z gagal jarak metro (610 m > 500 m); bunyi terlaras Tapak Y ialah ${maxNoise + 5} - 8 = ${maxNoise - 3} dB ≤ ${maxNoise} dB, maka lulus ketiga-tiga syarat.`,
           },
           scaffolds: [
@@ -2857,15 +3020,15 @@ export function generatePhase2Core(
               expectedAnswer: `${maxNoise - 3}`,
             },
             {
-              promptZh: `第二步：对比 X（差在绿化）、Y（三项全过）、Z（差在地铁距离），选出最终合格项：`,
+              promptZh: `第二步：将折算后的噪音结果与地铁距离、绿化透水率三项硬指标逐一对照，选出最终合格项：`,
               promptEn: `Step 2: Cross-check all 3 conditions across X, Y, and Z to select the qualifying option:`,
               promptI18n: {
                 ja: `ステップ 2：X・Y・Z の 3 条件をすべて照合し、適格な選択肢を選びなさい：`,
                 ko: `2단계: X, Y, Z의 세 가지 기준 충족 여부를 모두 대조하여 알맞은 보기를 고르시오:`,
                 ms: `Langkah 2: Semak silang ketiga-tiga syarat bagi X, Y, dan Z untuk memilih jawapan yang tepat:`,
               },
-              hintZh: `不可遗漏脚注与任一硬性门槛`,
-              hintEn: `Every rule plus the footnote must be satisfied`,
+              hintZh: `不可遗漏脚注折算与任一硬性门槛`,
+              hintEn: `Every rule plus the footnote adjustment must be satisfied`,
               hintI18n: {
                 ja: `3 つの基準と注記の条件をすべて満たす必要があります`,
                 ko: `세 가지 기준과 각주 조건을 모두 충족해야 합니다`,
@@ -2878,32 +3041,32 @@ export function generatePhase2Core(
           ],
           distractors: [
             {
-              text: "三个地块均不符合资格（因忽略了地块 Y 的隔音折算脚注）",
-              textEn: "None of the three sites qualify (ignoring Site Y's facade footnote)",
+              text: "三个地块均不符合全部选址准则",
+              textEn: "None of the three sites satisfies all criteria",
               textI18n: {
-                ja: "3 つの候補地はいずれも基準を満たさない（注記の控除を見落とした場合）",
-                ko: "세 후보지 모두 부적격이다(후보지 Y의 각주 차감 조건을 놓친 경우)",
-                ms: "Tiada satu pun tapak yang layak (mengabaikan nota kaki fasad Tapak Y)",
+                ja: "3 つの候補地はいずれもすべての基準を満たさない",
+                ko: "세 후보지 모두 기준을 충족하지 못한다",
+                ms: "Tiada satu pun daripada tiga tapak tersebut memenuhi kesemua kriteria",
               },
               misconceptionTag: "misc_lit_single_criterion",
             },
             {
-              text: "地块 X（因其距离地铁口最近仅 320 m）",
-              textEn: "Site X (because its 320 m metro walk is the shortest)",
+              text: "仅地块 X 符合全部选址准则",
+              textEn: "Only Site X satisfies all criteria",
               textI18n: {
-                ja: "候補地 X（駅からの距離が 320 m で最も近いから）",
-                ko: "후보지 X (지하철역 거리가 320 m로 가장 가깝기 때문)",
-                ms: "Tapak X (kerana jarak berjalan ke metro 320 m adalah paling dekat)",
+                ja: "候補地 X のみがすべての基準を満たす",
+                ko: "후보지 X만 모든 기준을 충족한다",
+                ms: "Hanya Tapak X yang memenuhi kesemua kriteria",
               },
               misconceptionTag: "misc_lit_single_criterion",
             },
             {
-              text: "地块 Z（因其原始噪音最低且绿化率最高）",
-              textEn: "Site Z (because it has the lowest raw noise and highest green ratio)",
+              text: "仅地块 Z 符合全部选址准则",
+              textEn: "Only Site Z satisfies all criteria",
               textI18n: {
-                ja: "候補地 Z（実測騒音が最も低く緑化率も最も高いから）",
-                ko: "후보지 Z (실측 소음이 가장 낮고 녹지율이 가장 높기 때문)",
-                ms: "Tapak Z (kerana bunyi asalnya paling rendah dan nisbah hijaunya paling tinggi)",
+                ja: "候補地 Z のみがすべての基準を満たす",
+                ko: "후보지 Z만 모든 기준을 충족한다",
+                ms: "Hanya Tapak Z yang memenuhi kesemua kriteria",
               },
               misconceptionTag: "misc_lit_single_criterion",
             },
@@ -2921,17 +3084,17 @@ export function generatePhase2Core(
         ms: "Hanya Makmal B yang layak",
       };
       return {
-        promptZh: `【PISA 多源非连续性文本决策】\n• 政策细则：申请“绿色示范实验室”认证须**同时满足**：① 可再生绿电占比 $\\ge ${minShare}\\%$；② 单位算力能耗 $\\le ${limitEnergy}\\text{ W}$。\n• 实测数据表：\n  - 甲馆：绿电占比 $78\\%$，单位能耗 $${limitEnergy + 6}\\text{ W}$\n  - 乙馆：绿电占比 $${labBShare}\\%$，单位能耗 $${limitEnergy - 3}\\text{ W}$\n  - 丙馆：绿电占比 $${labCShare}\\%$，单位能耗 $${limitEnergy - 8}\\text{ W}$\n最终哪座场馆符合认证资格？`,
-        promptEn: `[Multi-Source Synthesis]\n• Policy Rule: Certification requires BOTH (1) Renewable share $\\ge ${minShare}\\%$ AND (2) Energy intensity $\\le ${limitEnergy}\\text{ W}$.\n• Data: Lab A ($78\\%, ${limitEnergy + 6}\\text{ W}$); Lab B ($${labBShare}\\%, ${limitEnergy - 3}\\text{ W}$); Lab C ($${labCShare}\\%, ${limitEnergy - 8}\\text{ W}$).\nWhich lab qualifies?`,
+        promptZh: `【PISA 多源非连续性文本决策】\n• 政策细则：申请“绿色示范实验室”认证须**同时满足**：① 可再生绿电占比 $\\ge ${minShare}\\%$；② 单位算力功耗 $\\le ${limitEnergy}\\text{ W}$。\n• 实测数据表：\n  - 甲馆：绿电占比 $78\\%$，单位算力功耗 $${limitEnergy + 6}\\text{ W}$\n  - 乙馆：绿电占比 $${labBShare}\\%$，单位算力功耗 $${limitEnergy - 3}\\text{ W}$\n  - 丙馆：绿电占比 $${labCShare}\\%$，单位算力功耗 $${limitEnergy - 8}\\text{ W}$\n最终哪座场馆符合认证资格？`,
+        promptEn: `[Multi-Source Synthesis]\n• Policy Rule: Certification requires BOTH (1) Renewable share $\\ge ${minShare}\\%$ AND (2) Power draw per compute unit $\\le ${limitEnergy}\\text{ W}$.\n• Data: Lab A ($78\\%, ${limitEnergy + 6}\\text{ W}$); Lab B ($${labBShare}\\%, ${limitEnergy - 3}\\text{ W}$); Lab C ($${labCShare}\\%, ${limitEnergy - 8}\\text{ W}$).\nWhich lab qualifies?`,
         promptI18n: {
           ja: `【複数資料の統合】\n• 規定：認証には (1) 再生可能エネルギーの割合 $\\ge ${minShare}\\%$ と (2) 演算単位あたりの消費電力 $\\le ${limitEnergy}\\text{ W}$ の**両方**を満たす必要があります。\n• データ：ラボ A ($78\\%, ${limitEnergy + 6}\\text{ W}$)、ラボ B ($${labBShare}\\%, ${limitEnergy - 3}\\text{ W}$)、ラボ C ($${labCShare}\\%, ${limitEnergy - 8}\\text{ W}$)。\n認証を受けられるのはどのラボですか。`,
           ko: `[다중 자료 종합]\n• 정책 규정: 인증을 받으려면 (1) 재생 에너지 비율 $\\ge ${minShare}\\%$와 (2) 연산 단위당 전력 소비 $\\le ${limitEnergy}\\text{ W}$를 **모두** 충족해야 합니다.\n• 자료: 연구실 A ($78\\%, ${limitEnergy + 6}\\text{ W}$), 연구실 B ($${labBShare}\\%, ${limitEnergy - 3}\\text{ W}$), 연구실 C ($${labCShare}\\%, ${limitEnergy - 8}\\text{ W}$).\n인증 자격을 갖춘 연구실은 어디입니까?`,
-          ms: `[Sintesis Pelbagai Sumber]\n• Peraturan Dasar: Pensijilan memerlukan KEDUA-DUA (1) Bahagian tenaga boleh baharu $\\ge ${minShare}\\%$ DAN (2) Keamatan tenaga $\\le ${limitEnergy}\\text{ W}$.\n• Data: Makmal A ($78\\%, ${limitEnergy + 6}\\text{ W}$); Makmal B ($${labBShare}\\%, ${limitEnergy - 3}\\text{ W}$); Makmal C ($${labCShare}\\%, ${limitEnergy - 8}\\text{ W}$).\nMakmal manakah yang layak?`,
+          ms: `[Sintesis Pelbagai Sumber]\n• Peraturan Dasar: Pensijilan memerlukan KEDUA-DUA (1) Bahagian tenaga boleh baharu $\\ge ${minShare}\\%$ DAN (2) Penggunaan kuasa seunit pengiraan $\\le ${limitEnergy}\\text{ W}$.\n• Data: Makmal A ($78\\%, ${limitEnergy + 6}\\text{ W}$); Makmal B ($${labBShare}\\%, ${limitEnergy - 3}\\text{ W}$); Makmal C ($${labCShare}\\%, ${limitEnergy - 8}\\text{ W}$).\nMakmal manakah yang layak?`,
         },
         answer: "仅乙馆符合资格",
         answerEn: "Only Lab B qualifies",
         answerI18n,
-        explanationZh: `逐条交叉核验双重约束：甲馆绿电最高但能耗 $${limitEnergy + 6} > ${limitEnergy}$ 超标淘汰；丙馆能耗最低但绿电 $${labCShare}\\% < ${minShare}\\%$ 不达标；唯有乙馆两项指标同时达标！`,
+        explanationZh: `逐条交叉核验双重约束：甲馆绿电最高但单位算力功耗 $${limitEnergy + 6} > ${limitEnergy}$ 超标淘汰；丙馆功耗最低但绿电 $${labCShare}\\% < ${minShare}\\%$ 不达标；唯有乙馆两项指标同时达标！`,
         explanationEn: `Lab A fails Condition 2 (${limitEnergy + 6} > ${limitEnergy}); Lab C fails Condition 1 (${labCShare}% < ${minShare}%); only Lab B satisfies both.`,
         explanationI18n: {
           ja: `ラボ A は条件 2 を満たさず（${limitEnergy + 6} > ${limitEnergy}）、ラボ C は条件 1 を満たしません（${labCShare}% < ${minShare}%）。両方の条件を満たすのはラボ B だけです。`,
@@ -2940,18 +3103,18 @@ export function generatePhase2Core(
         },
         scaffolds: [
           {
-            promptZh: `第一步：甲馆虽然绿电高达 78%，但它的单位能耗 ${limitEnergy + 6} W 满足 ≤ ${limitEnergy} W 吗？（填 yes 或 no）`,
-            promptEn: `Step 1: Does Lab A's energy intensity (${limitEnergy + 6} W) satisfy the rule ≤ ${limitEnergy} W? (yes/no)`,
+            promptZh: `第一步：甲馆虽然绿电高达 78%，但它的单位算力功耗 ${limitEnergy + 6} W 满足 ≤ ${limitEnergy} W 吗？（填 yes 或 no）`,
+            promptEn: `Step 1: Does Lab A's power draw per compute unit (${limitEnergy + 6} W) satisfy the rule ≤ ${limitEnergy} W? (yes/no)`,
             promptI18n: {
               ja: `ステップ 1：ラボ A の消費電力（${limitEnergy + 6} W）は基準（≤ ${limitEnergy} W）を満たしますか？（yes / no）`,
-              ko: `1단계: 연구실 A의 전력 소비(${limitEnergy + 6} W)는 기준(≤ ${limitEnergy} W)을 충족합니까? (yes/no)`,
-              ms: `Langkah 1: Adakah keamatan tenaga Makmal A (${limitEnergy + 6} W) memenuhi syarat ≤ ${limitEnergy} W? (yes/no)`,
+              ko: `1단계: 연구실 A의 전력 소비(${limitEnergy + 6} W)는 ${koP(`기준(≤ ${limitEnergy} W)`, "을", "를")} 충족합니까? (yes/no)`,
+              ms: `Langkah 1: Adakah penggunaan kuasa seunit pengiraan Makmal A (${limitEnergy + 6} W) memenuhi syarat ≤ ${limitEnergy} W? (yes/no)`,
             },
             hintZh: `比较 ${limitEnergy + 6} 与 ${limitEnergy}`,
             hintEn: `Compare ${limitEnergy + 6} against ${limitEnergy}`,
             hintI18n: {
               ja: `${limitEnergy + 6} と基準値 ${limitEnergy} を比べます`,
-              ko: `${limitEnergy + 6}과 기준치 ${limitEnergy}을 비교합니다`,
+              ko: `${koP(limitEnergy + 6, "과", "와")} 기준치 ${koP(limitEnergy, "을", "를")} 비교합니다`,
               ms: `Bandingkan ${limitEnergy + 6} dengan had ${limitEnergy}`,
             },
             expectedAnswer: `no`,
@@ -2974,22 +3137,22 @@ export function generatePhase2Core(
         ],
         distractors: [
           {
-            text: "甲馆（因其绿电占比 78% 位居第一）",
-            textEn: "Lab A (because its 78% renewable share is the highest)",
+            text: "仅甲馆符合资格",
+            textEn: "Only Lab A qualifies",
             textI18n: {
-              ja: "ラボ A（再生可能エネルギーの割合 78% が最も高いから）",
-              ko: "연구실 A (재생 에너지 비율 78%가 가장 높기 때문)",
-              ms: "Makmal A (kerana bahagian tenaga boleh baharunya 78% adalah yang tertinggi)",
+              ja: "ラボ A のみが条件を満たす",
+              ko: "연구실 A만 자격을 갖춘다",
+              ms: "Hanya Makmal A yang layak",
             },
             misconceptionTag: "misc_lit_single_criterion",
           },
           {
-            text: "丙馆（因其单位能耗最低最节能）",
-            textEn: "Lab C (because its energy intensity per compute unit is the lowest)",
+            text: "仅丙馆符合资格",
+            textEn: "Only Lab C qualifies",
             textI18n: {
-              ja: "ラボ C（演算単位あたりの消費電力が最も低いから）",
-              ko: "연구실 C (연산 단위당 전력 소비가 가장 낮기 때문)",
-              ms: "Makmal C (kerana keamatan tenaga bagi setiap unit pengkomputerannya adalah yang terendah)",
+              ja: "ラボ C のみが条件を満たす",
+              ko: "연구실 C만 자격을 갖춘다",
+              ms: "Hanya Makmal C yang layak",
             },
             misconceptionTag: "misc_lit_single_criterion",
           },

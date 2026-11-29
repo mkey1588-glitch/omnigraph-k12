@@ -26,8 +26,12 @@ body {
   background: #475569;
 }
 
-/* Crisp A4 print stylesheet for /parent/print */
+/* Crisp A4 print stylesheet for /parent/print and /paper-builder */
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
   :root {
     color-scheme: light;
   }
@@ -46,6 +50,14 @@ body {
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
+  }
+  .print-sheet strong {
+    color: #0f172a !important;
+  }
+  .print-sheet code {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
   }
   .print-card {
     break-inside: avoid;

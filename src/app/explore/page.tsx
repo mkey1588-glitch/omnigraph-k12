@@ -120,7 +120,10 @@ function ExploreContent() {
   const handleCheckAnswer = () => {
     if (!firstStep?.checkAnswer) return;
     setCheckFeedback(
-      gradeQuickCheckAnswer(firstStep.checkAnswer, checkInput)
+      gradeQuickCheckAnswer(firstStep.checkAnswer, checkInput, {
+        unit: firstStep.checkUnit,
+        acceptedEquivalents: firstStep.checkAcceptedEquivalents,
+      })
         ? "right"
         : "wrong"
     );

@@ -18,21 +18,91 @@ export interface TokenizedMathSegment {
 
 const CURRENCY_TOKEN = "\u0000CUR\u0000";
 
+const PROSE_WORD_IN_CURRENCY_RE =
+  /\b(?:and|or|to|for|with|from|when|where|if|then|than|per|each|off|at|in|on|of|is|are|was|were|be|by|as|the|base|fee|tax|cost|price|total|save|pay|buy|sold|discount|after|before)\b/i;
+
+function hasUnwrappedNonAsciiProse(inner: string): boolean {
+  const withoutTextMacros = inner.replace(
+    /\\(?:text|mathrm|mathbf|mathit)\s*\{[^{}]*\}/g,
+    ""
+  );
+  return /[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uFF01-\uFF5E\u3000-\u303F]/.test(
+    withoutTextMacros
+  );
+}
+
+/**
+ * Protects bare US currency `$` signs (`$85`, `$80 ... $60`, `$50 + $30`, `$12 and $18`)
+ * via a single-pass line scanner so valid digit-leading LaTeX (`$3/x$`, `$12 (x + 1)$`,
+ * `$10 m$`, `$0$`, `$24^\circ\text{C}$`) is never broken.
+ */
+function protectBareCurrencyDollars(input: string): string {
+  return input
+    .split("\n")
+    .map((line) => {
+      let out = "";
+      let i = 0;
+      while (i < line.length) {
+        if (line[i] === "$" && line[i + 1] === "$") {
+          const closeBlock = line.indexOf("$$", i + 2);
+          if (closeBlock !== -1) {
+            out += line.slice(i, closeBlock + 2);
+            i = closeBlock + 2;
+            continue;
+          }
+        }
+        if (line[i] === "$") {
+          const closeIdx = line.indexOf("$", i + 1);
+          if (closeIdx === -1) {
+            out += CURRENCY_TOKEN;
+            i += 1;
+            continue;
+          }
+          const inner = line.slice(i + 1, closeIdx);
+          const nextChar = line[closeIdx + 1] ?? "";
+          const startsWithDigit = /^\d/.test(inner);
+          const nextIsDigit = /\d/.test(nextChar);
+          const hasLatexSyntax = /\\[A-Za-z]+|[_^{}]/.test(inner);
+          const looksLikeCurrencyPair =
+            startsWithDigit &&
+            (nextIsDigit ||
+              hasUnwrappedNonAsciiProse(inner) ||
+              (!hasLatexSyntax && PROSE_WORD_IN_CURRENCY_RE.test(inner)));
+
+          if (looksLikeCurrencyPair) {
+            out += CURRENCY_TOKEN;
+            i += 1;
+            continue;
+          }
+          out += line.slice(i, closeIdx + 1);
+          i = closeIdx + 1;
+          continue;
+        }
+        out += line[i];
+        i += 1;
+      }
+      return out;
+    })
+    .join("\n");
+}
+
 /**
  * Tokenizes mixed prose + LaTeX (`$$...$$`, `\[...\]`, `\(...\)`, `$...$`) while safely
  * preserving escaped `\$`, prefixed currencies (`HK$`, `NT$`, `S$`, `US$`), and bare US dollar
- * amounts (`$85`, `$10 base`, `$3/km`) without corrupting digit-leading math (`$0$`, `$13\text{ g}$`, `$24^\circ\text{C}$`).
+ * amounts without corrupting digit-leading math (`$3/x$`, `$12 (x + 1)$`, `$10 m$`, `$24^\circ\text{C}$`).
  */
 export function tokenizeMathText(text: string, displayMode = false): TokenizedMathSegment[] {
   if (!text) return [];
 
   if (displayMode) {
-    // Strip outer $...$ or $$...$$ if caller passed delimited formula into displayMode
     const trimmed = text.trim();
     const unwrapped =
       trimmed.startsWith("$$") && trimmed.endsWith("$$") && trimmed.length > 4
         ? trimmed.slice(2, -2)
-        : trimmed.startsWith("$") && trimmed.endsWith("$") && trimmed.length > 2 && !trimmed.slice(1, -1).includes("$")
+        : trimmed.startsWith("$") &&
+            trimmed.endsWith("$") &&
+            trimmed.length > 2 &&
+            !trimmed.slice(1, -1).includes("$")
           ? trimmed.slice(1, -1)
           : text;
     try {
@@ -45,6 +115,8 @@ export function tokenizeMathText(text: string, displayMode = false): TokenizedMa
             displayMode: true,
             throwOnError: false,
             strict: false,
+            maxSize: 10,
+            maxExpand: 100,
           }),
         },
       ];
@@ -53,19 +125,12 @@ export function tokenizeMathText(text: string, displayMode = false): TokenizedMa
     }
   }
 
-  // 1. Protect explicit `\$` escapes and regional currency prefixes (`HK$`, `NT$`, `S$`, `US$`)
   let protectedText = text
     .replace(/\\\$/g, CURRENCY_TOKEN)
     .replace(/(?:HK|NT|S|US)\$(?=\d)/g, (m) => `${m.slice(0, -1)}${CURRENCY_TOKEN}`);
 
-  // 2. Protect bare US dollar prices like "$85", "$32, and", "$10 base", "$3/km":
-  //    Only triggers when `$<digits>` is NOT closed by `$` and NOT followed by math operators/commands (`\`, `^`, `_`, `+`, `-`, `*`, `/ `, `=`, `<`, `>`).
-  protectedText = protectedText.replace(
-    /\$(?=\d+(?:,\d{3})*(?:\.\d{1,2})?(?:\/[A-Za-z]+|(?:[.,;:!?)\]，。；：！？、（）]?(?:\s+|$))(?!\s*[\d+\-*/=<>\\^_$])))/g,
-    CURRENCY_TOKEN
-  );
+  protectedText = protectBareCurrencyDollars(protectedText);
 
-  // 3. Match block/inline LaTeX spans
   const regex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\n$]+?\$)/g;
   const segments: TokenizedMathSegment[] = [];
   let lastIndex = 0;
@@ -95,6 +160,8 @@ export function tokenizeMathText(text: string, displayMode = false): TokenizedMa
           displayMode: isBlock,
           throwOnError: false,
           strict: false,
+          maxSize: 10,
+          maxExpand: 100,
         }),
       });
     } catch {
@@ -117,8 +184,8 @@ export function tokenizeMathText(text: string, displayMode = false): TokenizedMa
 }
 
 /**
- * Renders lightweight inline Markdown (`**bold**`, `` `code` ``) and preserves line breaks / leading indentation
- * inside plain-text segments without touching math nodes.
+ * Renders lightweight inline Markdown (`**bold**`, `*italic*`, `` `code` ``) and preserves line breaks /
+ * leading indentation inside plain-text segments without touching math nodes.
  */
 function renderFormattedProse(raw: string, keyPrefix: string): React.ReactNode {
   const lines = raw.split("\n");
@@ -129,7 +196,7 @@ function renderFormattedProse(raw: string, keyPrefix: string): React.ReactNode {
       : line;
 
     const inlineNodes: React.ReactNode[] = [];
-    const inlineRe = /(`[^`\n]+`|\*\*[^*\n]+\*\*)/g;
+    const inlineRe = /(`[^`\n]+`|\*\*[^*\n]+\*\*|(?<![*\d\w])\*(?!\s|\*)([^*\n]+?)(?<!\s|\*)\*(?![*\d\w]))/g;
     let last = 0;
     let m: RegExpExecArray | null;
     let tokIdx = 0;
@@ -143,16 +210,25 @@ function renderFormattedProse(raw: string, keyPrefix: string): React.ReactNode {
         inlineNodes.push(
           <code
             key={`${keyPrefix}-c-${lineIdx}-${tokIdx++}`}
-            className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[0.92em] text-amber-200 border border-slate-700/70"
+            className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[0.92em] text-amber-200 border border-slate-700/70 print:bg-slate-100 print:text-slate-900 print:border-slate-300"
           >
             {tok.slice(1, -1)}
           </code>
         );
       } else if (tok.startsWith("**") && tok.endsWith("**")) {
         inlineNodes.push(
-          <strong key={`${keyPrefix}-b-${lineIdx}-${tokIdx++}`} className="font-semibold text-white">
+          <strong
+            key={`${keyPrefix}-b-${lineIdx}-${tokIdx++}`}
+            className="font-bold text-current print:text-slate-950"
+          >
             {tok.slice(2, -2)}
           </strong>
+        );
+      } else if (tok.startsWith("*") && tok.endsWith("*") && tok.length > 2) {
+        inlineNodes.push(
+          <em key={`${keyPrefix}-i-${lineIdx}-${tokIdx++}`} className="italic text-current">
+            {tok.slice(1, -1)}
+          </em>
         );
       }
       last = inlineRe.lastIndex;

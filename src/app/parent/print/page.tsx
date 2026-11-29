@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Printer, ArrowLeft, Eye, EyeOff, RefreshCw } from "lucide-react";
@@ -46,47 +46,61 @@ function PrintableWorksheetContent() {
 
   const student = data?.users.find((u) => u.id === targetStudentId);
 
+  const pendingWrongSpecsKey = useMemo(() => {
+    if (!data) return "";
+    return data.wrongQuestions
+      .filter((w) => w.studentId === targetStudentId && w.status !== "cleared")
+      .map(
+        (w) =>
+          `${w.id}::${w.topicId}::${w.misconceptionTag ?? ""}::${w.misconceptionLabel ?? ""}`
+      )
+      .join("||");
+  }, [data, targetStudentId]);
+
   useEffect(() => {
     if (!data) return;
-    const wqs = data.wrongQuestions.filter(
-      (w) => w.studentId === targetStudentId && w.status !== "cleared"
-    );
+    if (!pendingWrongSpecsKey) {
+      setTwinItems([]);
+      return;
+    }
+    const specs = pendingWrongSpecsKey.split("||").map((raw) => {
+      const [id, topicId, misconceptionTag, misconceptionLabel] = raw.split("::");
+      return {
+        id,
+        topicId,
+        misconceptionTag: misconceptionTag || null,
+        misconceptionLabel: misconceptionLabel || null,
+      };
+    });
 
     let cancelled = false;
     async function loadFreshTwins() {
-      const generated: Array<{
-        topicId: string;
-        misconceptionTag: string | null;
-        misconceptionLabel: string | null;
-        instance: GeneratedQuestionInstance;
-      }> = [];
-
-      for (let i = 0; i < wqs.length; i++) {
-        const wq = wqs[i];
-        const res = await fetch("/api/diagnose", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "preview_question",
-            topicId: wq.topicId,
-            difficulty: "standard",
-            regionCode,
-            seed: `print_${targetStudentId}_${seedTick}_${i}`,
-            variantIndex: seedTick + i,
-          }),
-        });
-        const json = await res.json();
-        if (json.ok) {
-          generated.push({
+      const results = await Promise.all(
+        specs.map(async (wq, i) => {
+          const res = await fetch("/api/diagnose", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "preview_question",
+              topicId: wq.topicId,
+              difficulty: "standard",
+              regionCode,
+              seed: `print_${targetStudentId}_${seedTick}_${i}`,
+              variantIndex: seedTick + i,
+            }),
+          });
+          const json = await res.json();
+          if (!json.ok) return null;
+          return {
             topicId: wq.topicId,
             misconceptionTag: wq.misconceptionTag,
             misconceptionLabel: wq.misconceptionLabel,
             instance: json.instance as GeneratedQuestionInstance,
-          });
-        }
-      }
+          };
+        })
+      );
       if (!cancelled) {
-        setTwinItems(generated);
+        setTwinItems(results.filter((x): x is NonNullable<typeof x> => Boolean(x)));
       }
     }
 
@@ -94,7 +108,7 @@ function PrintableWorksheetContent() {
     return () => {
       cancelled = true;
     };
-  }, [data, targetStudentId, regionCode, seedTick]);
+  }, [Boolean(data), pendingWrongSpecsKey, targetStudentId, regionCode, seedTick]);
 
   if (loading || !data) {
     return (
@@ -268,7 +282,7 @@ function PrintableWorksheetContent() {
 
         {/* Toggleable Parent Answer Key */}
         {showAnswerKey && twinItems.length > 0 && (
-          <div className="border-t-2 border-dashed border-slate-400 pt-5 space-y-3">
+          <div className="border-t-2 border-dashed border-slate-400 pt-5 space-y-3 print:break-before-page">
             <h2 className="text-sm font-bold text-slate-900">
               {pick(PRINT_COPY.answerKeyTitle)}
             </h2>

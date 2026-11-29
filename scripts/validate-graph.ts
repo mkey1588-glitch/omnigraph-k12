@@ -5,6 +5,7 @@ import {
   ALL_REGIONAL_ALIGNMENTS,
   CANONICAL_EDGES,
 } from "../src/data/canonical-graph";
+import { generateQuestion } from "../src/lib/engines/item-generator";
 
 function validateGraph(): void {
   const errors: string[] = [];
@@ -128,16 +129,28 @@ function validateGraph(): void {
     }
   }
 
-  // 5. Full 9-Region alignment check
+  // 5. Full 9-Region alignment check + unique (regionCode, standardCode) invariant
   const alignmentSet = new Set<string>();
+  const alignmentByKey = new Map<string, (typeof ALL_REGIONAL_ALIGNMENTS)[number]>();
+  const standardCodeOwner = new Map<string, string>();
   for (const aln of ALL_REGIONAL_ALIGNMENTS) {
     const k = `${aln.topicId}::${aln.regionCode}`;
     if (alignmentSet.has(k)) {
       errors.push(`Duplicate regional alignment: ${k}`);
     }
     alignmentSet.add(k);
+    alignmentByKey.set(k, aln);
     if (!aln.standardCode || aln.standardCode.trim().length < 3) {
       errors.push(`Empty/invalid standardCode for ${k}`);
+    }
+    const codeKey = `${aln.regionCode}::${aln.standardCode.trim()}`;
+    const prevTopic = standardCodeOwner.get(codeKey);
+    if (prevTopic && prevTopic !== aln.topicId) {
+      errors.push(
+        `Duplicate standardCode "${aln.standardCode}" in region ${aln.regionCode} shared by ${prevTopic} and ${aln.topicId}`
+      );
+    } else {
+      standardCodeOwner.set(codeKey, aln.topicId);
     }
   }
 
@@ -150,7 +163,35 @@ function validateGraph(): void {
     }
   }
 
-  // 6. Question template coverage check
+  // 5b. Grade progression monotonicity check on `hard` prerequisite edges (baseline + all 9 regions)
+  for (const edge of CANONICAL_EDGES) {
+    if (edge.relationType !== "hard") continue;
+    const down = topicById.get(edge.topicId);
+    const up = topicById.get(edge.prerequisiteId);
+    if (!down || !up) continue;
+
+    if (up.baselineGrade > down.baselineGrade) {
+      errors.push(
+        `Baseline grade inversion on hard edge ${up.id} (G${up.baselineGrade}) -> ${down.id} (G${down.baselineGrade})`
+      );
+    }
+
+    for (const region of REGIONS_DATA) {
+      const upAln = alignmentByKey.get(`${up.id}::${region.code}`);
+      const downAln = alignmentByKey.get(`${down.id}::${region.code}`);
+      if (upAln && downAln && upAln.localGrade > downAln.localGrade) {
+        errors.push(
+          `Regional (${region.code}) grade inversion on hard edge ${up.id} (G${upAln.localGrade}) -> ${down.id} (G${downAln.localGrade})`
+        );
+      }
+    }
+  }
+
+  // 6. Question template coverage & misconceptionTag catalog integrity check
+  const allDefinedMisconceptionTags = new Set<string>(
+    ALL_CANONICAL_TOPICS.flatMap((t) => t.microLesson.misconceptions.map((m) => m.tag))
+  );
+
   for (const topic of ALL_CANONICAL_TOPICS) {
     for (const tier of ["basic", "standard", "challenge"] as const) {
       const found = ALL_QUESTION_TEMPLATES.some(
@@ -158,6 +199,31 @@ function validateGraph(): void {
       );
       if (!found) {
         errors.push(`Missing '${tier}' question template for topic ${topic.id}`);
+      }
+    }
+  }
+
+  for (const tpl of ALL_QUESTION_TEMPLATES) {
+    for (let s = 0; s < 4; s++) {
+      const inst = generateQuestion({
+        templateId: tpl.id,
+        seed: `graph_misc_check_${s}`,
+        regionCode: "CN",
+        variantIndex: s,
+      });
+      for (const ch of inst.choices ?? []) {
+        if (ch.misconceptionTag && !allDefinedMisconceptionTags.has(ch.misconceptionTag)) {
+          errors.push(
+            `Template ${tpl.id} choice references undefined misconceptionTag "${ch.misconceptionTag}"`
+          );
+        }
+      }
+      for (const tag of Object.values(inst.misconceptionsByValue ?? {})) {
+        if (tag && !allDefinedMisconceptionTags.has(tag)) {
+          errors.push(
+            `Template ${tpl.id} misconceptionsByValue references undefined misconceptionTag "${tag}"`
+          );
+        }
       }
     }
   }

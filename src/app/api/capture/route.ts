@@ -1,8 +1,11 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureSeeded } from "@/db/seed";
 import {
+  classMemberships,
+  classrooms,
   customSchoolEdges,
   privacyAuditLogs,
   studentTopicStates,
@@ -15,13 +18,21 @@ import type {
   RegionCode,
   SubjectId,
 } from "@/types/taxonomy";
-import { c, uiPick } from "@/lib/i18n";
+import { c, sanitizeSvgDiagram, uiPick } from "@/lib/i18n";
 import { CAPTURE_COPY } from "@/lib/i18n/copy-capture-clearance-auth";
-import { sanitizeForExternalAi } from "@/lib/engines/privacy-shield";
+import {
+  getLocalizedPrivacyRegime,
+  sanitizeForExternalAi,
+} from "@/lib/engines/privacy-shield";
 import { analyzeCapturedWrongQuestion } from "@/lib/engines/smart-capture-and-paper";
 import { createInitialWrongCard } from "@/lib/engines/fsrs-engine";
 import { generateQuestion } from "@/lib/engines/item-generator";
-import { authorizeStudentAccess } from "@/lib/auth/session";
+import {
+  authorizeStudentAccess,
+  extractCreatorUserId,
+  isDemoUserId,
+} from "@/lib/auth/session";
+import { ALL_CANONICAL_TOPICS } from "@/data/canonical-graph";
 
 interface VisionOcrExtraction {
   stemText: string;
@@ -64,7 +75,7 @@ async function runMultimodalVisionOcr(params: {
     "You are an educational K12 worksheet Vision OCR & LaTeX formula extractor.",
     "Extract ONLY the academic problem stem, formulas (use concise inline LaTeX or ASCII math), any visible student wrong answer, and any handwritten working steps.",
     "PRIVACY RULE: Immediately omit and redact any student name, student ID, school name, class header, phone number, or email visible on the page.",
-    "Return ONLY valid JSON with keys: {\"stemText\": string, \"wrongAnswer\": string, \"handwrittenSteps\": string, \"detectedSubjectId\": \"math\"|\"physics\"|\"chemistry\"|\"biology\"|\"english\"|\"computing\"|\"geography\"|\"history\"|\"literacy\"}.",
+    'Return ONLY valid JSON with keys: {"stemText": string, "wrongAnswer": string, "handwrittenSteps": string, "detectedSubjectId": "math"|"physics"|"chemistry"|"biology"|"english"|"computing"|"geography"|"history"|"literacy"}.',
   ].join("\n");
 
   const validSubjects = new Set<SubjectId>([
@@ -225,6 +236,7 @@ export async function POST(req: Request) {
       const locale: LocaleCode = (body.locale as LocaleCode) || "zh-CN";
       const preferredSubjectId =
         (body.preferredSubjectId as SubjectId | "all") || "all";
+      const clientHeaderMasked = Boolean(body.clientHeaderMasked);
 
       if (!imageDataUrl.startsWith("data:image/")) {
         return NextResponse.json(
@@ -250,36 +262,64 @@ export async function POST(req: Request) {
         .select()
         .from(users)
         .where(eq(users.id, studentId));
+      const displayName = userRows[0]?.displayName;
 
-      const shield = sanitizeForExternalAi({
+      // Scrub ALL extracted text fields (stemText + wrongAnswer + handwrittenSteps)
+      const stemShield = sanitizeForExternalAi({
         rawText: ocr.stemText,
         userId: studentId,
-        displayName: userRows[0]?.displayName,
+        displayName,
+        regionCode,
+      });
+      const wrongAnsShield = sanitizeForExternalAi({
+        rawText: ocr.wrongAnswer,
+        userId: studentId,
+        displayName,
+        regionCode,
+      });
+      const stepsShield = sanitizeForExternalAi({
+        rawText: ocr.handwrittenSteps,
+        userId: studentId,
+        displayName,
         regionCode,
       });
 
+      const combinedRedacted = Array.from(
+        new Set([
+          ...stemShield.redactedTypes,
+          ...wrongAnsShield.redactedTypes,
+          ...stepsShield.redactedTypes,
+          ...(clientHeaderMasked ? ["VISION_CLIENT_CANVAS_MASKED"] : []),
+        ])
+      );
+      const localizedRegime = getLocalizedPrivacyRegime(regionCode, locale);
+
       await db.insert(privacyAuditLogs).values({
-        id: `pal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: `pal_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`,
         timestamp: new Date().toISOString(),
-        actorAnonToken: shield.anonToken,
+        actorAnonToken: stemShield.anonToken,
         regionCode,
-        regulation: shield.regulation,
+        regulation: localizedRegime.regulationName,
         endpoint: "/api/capture:vision_ocr",
         redactedFieldsJson:
-          shield.redactedTypes.length > 0
-            ? shield.redactedTypes
-            : ["VISION_HEADER_MASKED"],
-        payloadPreview: shield.sanitizedText.slice(0, 150),
+          combinedRedacted.length > 0
+            ? combinedRedacted
+            : ["NO_RAW_PII_DETECTED"],
+        payloadPreview: stemShield.sanitizedText.slice(0, 150),
       });
 
       return NextResponse.json({
         ok: true,
         provider: ocr.provider,
-        stemText: shield.sanitizedText,
-        wrongAnswer: ocr.wrongAnswer,
-        handwrittenSteps: ocr.handwrittenSteps,
+        stemText: stemShield.sanitizedText,
+        wrongAnswer: wrongAnsShield.sanitizedText,
+        handwrittenSteps: stepsShield.sanitizedText,
         detectedSubjectId: ocr.detectedSubjectId,
-        privacyShield: shield,
+        privacyShield: {
+          ...stemShield,
+          redactedTypes: combinedRedacted,
+          regulation: localizedRegime.regulationName,
+        },
       });
     }
 
@@ -297,7 +337,8 @@ export async function POST(req: Request) {
 
       const regionCode = ((body.regionCode as RegionCode) || "CN") as RegionCode;
       const locale = (body.locale as LocaleCode | undefined) ?? undefined;
-      const preferredSubjectId = (body.preferredSubjectId as SubjectId | "all") || "all";
+      const preferredSubjectId =
+        (body.preferredSubjectId as SubjectId | "all") || "all";
 
       if (rawQuestionText.trim().length < 3) {
         const errLocale: LocaleCode = locale ?? "zh-CN";
@@ -319,24 +360,60 @@ export async function POST(req: Request) {
         );
       }
 
+      const allowedTeachers = new Set<string>(["tch_wang"]);
+      if (!isDemoUserId(studentId)) {
+        const memberships = await db
+          .select()
+          .from(classMemberships)
+          .where(eq(classMemberships.studentId, studentId));
+        if (memberships.length > 0) {
+          const clsRows = await db
+            .select()
+            .from(classrooms)
+            .where(
+              inArray(
+                classrooms.id,
+                memberships.map((m) => m.classId)
+              )
+            );
+          for (const cl of clsRows) {
+            allowedTeachers.add(cl.teacherId);
+          }
+        }
+      }
+
       const [userRows, schoolEdgeRows] = await Promise.all([
         db.select().from(users).where(eq(users.id, studentId)),
         db.select().from(customSchoolEdges),
       ]);
+      const displayName = userRows[0]?.displayName;
 
       const shield = sanitizeForExternalAi({
         rawText: rawQuestionText,
         userId: studentId,
-        displayName: userRows[0]?.displayName,
+        displayName,
         regionCode,
       });
+      const sanitizedWrongAns = studentWrongAnswer
+        ? sanitizeForExternalAi({
+            rawText: studentWrongAnswer,
+            userId: studentId,
+            displayName,
+            regionCode,
+          }).sanitizedText
+        : undefined;
+
+      const localizedRegime = getLocalizedPrivacyRegime(
+        regionCode,
+        locale ?? "zh-CN"
+      );
 
       await db.insert(privacyAuditLogs).values({
-        id: `pal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: `pal_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`,
         timestamp: new Date().toISOString(),
         actorAnonToken: shield.anonToken,
         regionCode,
-        regulation: shield.regulation,
+        regulation: localizedRegime.regulationName,
         endpoint: "/api/capture",
         redactedFieldsJson:
           shield.redactedTypes.length > 0
@@ -345,13 +422,19 @@ export async function POST(req: Request) {
         payloadPreview: shield.sanitizedText.slice(0, 150),
       });
 
+      const scopedEdges = schoolEdgeRows.filter(
+        (e) =>
+          e.id === "cse_chem_molar_rational" ||
+          allowedTeachers.has(extractCreatorUserId(e.createdBy))
+      );
+
       const analysis = analyzeCapturedWrongQuestion({
         sanitizedQuestionText: shield.sanitizedText,
-        studentWrongAnswer: studentWrongAnswer || undefined,
+        studentWrongAnswer: sanitizedWrongAns,
         regionCode,
         locale,
         preferredSubjectId,
-        extraEdges: schoolEdgeRows.map((e) => ({
+        extraEdges: scopedEdges.map((e) => ({
           topicId: e.topicId,
           prerequisiteId: e.prerequisiteId,
           relationType:
@@ -364,7 +447,10 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ok: true,
         analysis,
-        privacyShield: shield,
+        privacyShield: {
+          ...shield,
+          regulation: localizedRegime.regulationName,
+        },
       });
     }
 
@@ -379,13 +465,78 @@ export async function POST(req: Request) {
       }
       const regionCode = ((body.regionCode as RegionCode) || "CN") as RegionCode;
       const locale: LocaleCode = (body.locale as LocaleCode) || "zh-CN";
-      const topicId = String(body.topicId ?? "");
-      const snapshot = body.canonicalSnapshot as GeneratedQuestionInstance;
+      const topicId = String(body.topicId ?? "").trim();
+
+      const validTopic = ALL_CANONICAL_TOPICS.find((t) => t.id === topicId);
+      if (!validTopic) {
+        return NextResponse.json(
+          { ok: false, error: "Invalid canonical topicId." },
+          { status: 400 }
+        );
+      }
+
+      const userRows = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, studentId));
+      const displayName = userRows[0]?.displayName;
+
+      // CRITICAL XSS DEFENSE (P0-01): NEVER persist untrusted client `svgDiagram` or arbitrary HTML!
+      // Generate a clean server-side canonical snapshot and overlay only PII-scrubbed plain text.
+      const clientSnap = (body.canonicalSnapshot ?? {}) as Partial<GeneratedQuestionInstance>;
+      const serverBase = generateQuestion({
+        topicId,
+        difficulty: "standard",
+        regionCode,
+        seed: `captured_${studentId}_${Date.now()}`,
+      });
+
+      const rawStemCandidate = String(
+        clientSnap.promptZh || clientSnap.promptEn || ""
+      )
+        .trim()
+        .slice(0, 1200);
+      const scrubbedStem = rawStemCandidate
+        ? sanitizeForExternalAi({
+            rawText: rawStemCandidate,
+            userId: studentId,
+            displayName,
+            regionCode,
+          }).sanitizedText
+        : "";
+
+      const safeSnapshot: GeneratedQuestionInstance = scrubbedStem
+        ? {
+            ...serverBase,
+            promptZh: scrubbedStem,
+            promptEn: scrubbedStem,
+            promptI18n: {
+              ...(serverBase.promptI18n ?? {}),
+              ...(locale === "ja" || locale === "ko" || locale === "ms"
+                ? { [locale]: scrubbedStem }
+                : {}),
+            },
+            // Never accept client-supplied svgDiagram; sanitize even server SVG for defense-in-depth
+            svgDiagram: undefined,
+          }
+        : {
+            ...serverBase,
+            svgDiagram: serverBase.svgDiagram
+              ? sanitizeSvgDiagram(serverBase.svgDiagram)
+              : undefined,
+          };
+
       const wrongUserAnswer = String(
         body.wrongUserAnswer ||
+          body.studentWrongAnswer ||
           uiPick(locale, c("待订正", "Pending review", "要復習", "복습 대기", "Belum disemak"))
+      )
+        .trim()
+        .slice(0, 200);
+      const misconceptionTag = String(body.misconceptionTag || "misc_captured").slice(
+        0,
+        80
       );
-      const misconceptionTag = String(body.misconceptionTag || "misc_captured");
       const misconceptionLabel = String(
         body.misconceptionLabel ||
           uiPick(
@@ -398,19 +549,21 @@ export async function POST(req: Request) {
               "Salah tanggapan dikesan oleh Smart Capture"
             )
           )
-      );
+      ).slice(0, 200);
 
       const now = new Date();
       const nowIso = now.toISOString();
       const card = createInitialWrongCard(now);
-      const newId = `wq_cap_${Date.now().toString(36)}`;
+      const newId = `wq_cap_${Date.now().toString(36)}_${crypto
+        .randomBytes(2)
+        .toString("hex")}`;
 
       await db.insert(wrongQuestions).values({
         id: newId,
         studentId,
         topicId,
-        templateId: snapshot.templateId,
-        questionSnapshotJson: snapshot,
+        templateId: serverBase.templateId,
+        questionSnapshotJson: safeSnapshot,
         wrongUserAnswer,
         misconceptionTag,
         misconceptionLabel,
@@ -425,7 +578,6 @@ export async function POST(req: Request) {
         nextReviewAt: card.nextReviewAt,
       });
 
-      // Mark topic as at least 'shaky' if untested so student knowledge map highlights it
       const existingState = await db
         .select()
         .from(studentTopicStates)
@@ -455,7 +607,7 @@ export async function POST(req: Request) {
 
       const nextTwin = generateQuestion({
         topicId,
-        templateId: snapshot.templateId,
+        templateId: serverBase.templateId,
         difficulty: "standard",
         regionCode,
         seed: `cap_twin_${newId}`,
@@ -470,13 +622,13 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(
-      { ok: false, error: `Unknown capture action: ${action}` },
+      { ok: false, error: "Unsupported capture action." },
       { status: 400 }
     );
   } catch (error) {
     console.error("Smart Capture API error:", error);
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Internal smart capture error." },
       { status: 500 }
     );
   }

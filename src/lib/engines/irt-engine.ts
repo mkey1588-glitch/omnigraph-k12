@@ -21,7 +21,8 @@ export function priorBetaForDifficulty(tier: DifficultyTier, baselineGrade = 7):
  * Convert BKT mastery probability p in (0, 1) to latent trait ability theta in [-2.6, +2.6]
  */
 export function masteryToTheta(pMastery: number): number {
-  const clamped = Math.max(0.05, Math.min(0.95, pMastery));
+  const safeP = Number.isFinite(pMastery) ? pMastery : 0.5;
+  const clamped = Math.max(0.05, Math.min(0.95, safeP));
   const logit = Math.log(clamped / (1 - clamped));
   return Math.round(Math.max(-2.6, Math.min(2.6, logit * 0.85)) * 100) / 100;
 }
@@ -35,7 +36,10 @@ export function irt2PLProbability(
   beta: number,
   alpha = 1.1
 ): number {
-  const z = Math.max(-12, Math.min(12, alpha * (theta - beta)));
+  const safeTheta = Number.isFinite(theta) ? theta : 0;
+  const safeBeta = Number.isFinite(beta) ? beta : 0;
+  const safeAlpha = Number.isFinite(alpha) ? alpha : 1.1;
+  const z = Math.max(-12, Math.min(12, safeAlpha * (safeTheta - safeBeta)));
   return 1 / (1 + Math.exp(-z));
 }
 

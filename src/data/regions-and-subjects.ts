@@ -10,7 +10,7 @@ export const REGIONS_DATA: RegionMetadata[] = [
     primaryLocale: "zh-CN",
     secondaryLocale: "en",
     schoolSystem: "小学6 + 初中3 + 高中3（兼容上海/山东五四制）",
-    curriculumName: "教育部 2022 义务教育课标（2025 修订）& 2017/2025 普通高中课标",
+    curriculumName: "教育部 2022 义务教育课标 / 2017(2020修订) 普通高中课标",
     flagshipExams: ["中考", "新高考（3+1+2 / 3+3）"],
     privacyRegulation: "PIPL（《个人信息保护法》未成年人专章）",
     gradeLabels: {
@@ -156,14 +156,14 @@ export const REGIONS_DATA: RegionMetadata[] = [
     code: "KR",
     flag: "🇰🇷",
     nameZh: "韩国",
-    nameLocal: "대한민국（2022 개정 교육과정）",
+    nameLocal: "대한민국 (2022 개정 교육과정)",
     nameEn: "South Korea",
     primaryLocale: "ko",
     secondaryLocale: "en",
-    schoolSystem: "초등학교 1–6 + 중학교 1–3 + 고등학교 1–3（고교학점제）",
-    curriculumName: "교육부 2022 개정 교육과정 성취기준（공통수학 / 대수 / 미적분）",
-    flagshipExams: ["학교 내신", "대학수학능력시험（CSAT 수능）"],
-    privacyRegulation: "PIPA（개인정보 보호법 아동 특례）",
+    schoolSystem: "초등학교 1–6 + 중학교 1–3 + 고등학교 1–3 (고교학점제)",
+    curriculumName: "교육부 2022 개정 교육과정 성취기준 (공통수학 / 대수 / 미적분Ⅰ)",
+    flagshipExams: ["학교 내신", "대학수학능력시험 (CSAT 수능)"],
+    privacyRegulation: "PIPA (개인정보 보호법 아동 특례)",
     gradeLabels: {
       1: "초1", 2: "초2", 3: "초3", 4: "초4", 5: "초5", 6: "초6",
       7: "중1", 8: "중2", 9: "중3",
@@ -209,7 +209,7 @@ export const REGIONS_DATA: RegionMetadata[] = [
     nameEn: "United States",
     primaryLocale: "en",
     schoolSystem: "Elementary (K–5) + Middle School (6–8) + High School (9–12)",
-    curriculumName: "Common Core State Standards (CCSS) + NGSS + College Board AP",
+    curriculumName: "Common Core State Standards (CCSS) + NGSS & AP (US Customary & SI Metric)",
     flagshipExams: ["NWEA MAP Growth", "SAT / ACT", "AP Calculus / AP Physics"],
     privacyRegulation: "COPPA & FERPA (Verifiable Parental Consent <13)",
     gradeLabels: {
@@ -220,6 +220,7 @@ export const REGIONS_DATA: RegionMetadata[] = [
     notation: {
       currencySymbol: "$",
       currencyCode: "USD",
+      // US Customary + metric in K–8 everyday math; SI metric across NGSS & AP STEM
       measurementSystem: "imperial_mixed",
       defaultBilingual: false,
       divisionLayout: "us_uk",

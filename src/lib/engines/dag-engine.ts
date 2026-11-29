@@ -237,6 +237,110 @@ export function updateBktMastery(
   return Math.round(Math.max(0.04, Math.min(0.99, nextMastery)) * 100) / 100;
 }
 
+const CROSS_SUBJECT_TOOL_LABELS: Record<
+  string,
+  { zh: string; en: string; ja: string; ko: string; ms: string }
+> = {
+  math: {
+    zh: "前置数学工具",
+    en: "prerequisite math tool",
+    ja: "前提となる数学ツール",
+    ko: "선수 수학 도구",
+    ms: "alat matematik prasyarat",
+  },
+  physics: {
+    zh: "前置物理基础",
+    en: "prerequisite physics foundation",
+    ja: "前提となる物理基礎",
+    ko: "선수 물리 기초",
+    ms: "asas fizik prasyarat",
+  },
+  chemistry: {
+    zh: "前置化学基础",
+    en: "prerequisite chemistry foundation",
+    ja: "前提となる化学基礎",
+    ko: "선수 화학 기초",
+    ms: "asas kimia prasyarat",
+  },
+  biology: {
+    zh: "前置生物基础",
+    en: "prerequisite biology foundation",
+    ja: "前提となる生物基礎",
+    ko: "선수 생물 기초",
+    ms: "asas biologi prasyarat",
+  },
+  english: {
+    zh: "前置英语能力",
+    en: "prerequisite English skill",
+    ja: "前提となる英語スキル",
+    ko: "선수 영어 역량",
+    ms: "kemahiran bahasa Inggeris prasyarat",
+  },
+  computing: {
+    zh: "前置计算思维基础",
+    en: "prerequisite computing foundation",
+    ja: "前提となる情報・計算基礎",
+    ko: "선수 정보·컴퓨팅 기초",
+    ms: "asas sains komputer prasyarat",
+  },
+  cs: {
+    zh: "前置计算思维基础",
+    en: "prerequisite computing foundation",
+    ja: "前提となる情報・計算基礎",
+    ko: "선수 정보·컴퓨팅 기초",
+    ms: "asas sains komputer prasyarat",
+  },
+  geography: {
+    zh: "前置地理基础",
+    en: "prerequisite geography foundation",
+    ja: "前提となる地理基礎",
+    ko: "선수 지리 기초",
+    ms: "asas geografi prasyarat",
+  },
+  history: {
+    zh: "前置历史基础",
+    en: "prerequisite history foundation",
+    ja: "前提となる歴史基礎",
+    ko: "선수 역사 기초",
+    ms: "asas sejarah prasyarat",
+  },
+  literacy: {
+    zh: "前置语文与逻辑基础",
+    en: "prerequisite language & reasoning skill",
+    ja: "前提となる読解・論理スキル",
+    ko: "선수 독해·논리 기초",
+    ms: "asas bahasa dan penaakulan prasyarat",
+  },
+  literature: {
+    zh: "前置语文与逻辑基础",
+    en: "prerequisite language & reasoning skill",
+    ja: "前提となる読解・論理スキル",
+    ko: "선수 독해·논리 기초",
+    ms: "asas bahasa dan penaakulan prasyarat",
+  },
+};
+
+function getCrossSubjectToolLabel(subjectId: string) {
+  return (
+    CROSS_SUBJECT_TOOL_LABELS[subjectId] ?? {
+      zh: "前置跨学科基础",
+      en: "cross-subject prerequisite",
+      ja: "前提となる他教科基礎",
+      ko: "선수 타 교과 기초",
+      ms: "prasyarat rentas subjek",
+    }
+  );
+}
+
+function getRegionalLocalGrade(
+  topicId: string,
+  regionCode: RegionCode
+): number | undefined {
+  return ALL_REGIONAL_ALIGNMENTS.find(
+    (a) => a.topicId === topicId && a.regionCode === regionCode
+  )?.localGrade;
+}
+
 export interface CreateSessionOptions {
   sessionId?: string;
   studentId: string;
@@ -246,6 +350,7 @@ export interface CreateSessionOptions {
   targetTopicIds: string[];
   confirmRequired?: number;
   maxQuestions?: number;
+  maxAllowedGrade?: number;
   seed?: string;
   initialKnownMastery?: Record<string, MasteryStatus>;
   extraEdges?: CustomEdgeRef[];
@@ -259,8 +364,14 @@ export interface CreateSessionOptions {
 export function createDiagnosticSession(
   opts: CreateSessionOptions
 ): DiagnosticSessionState {
-  const confirmRequired = opts.confirmRequired ?? 2;
-  const maxQuestions = opts.maxQuestions ?? 14;
+  const rawConfirm = opts.confirmRequired ?? 2;
+  const confirmRequired = Number.isFinite(rawConfirm)
+    ? Math.max(1, Math.floor(rawConfirm))
+    : 2;
+  const rawMaxQ = opts.maxQuestions ?? 14;
+  const maxQuestions = Number.isFinite(rawMaxQ)
+    ? Math.max(1, Math.floor(rawMaxQ))
+    : 14;
   const seed = opts.seed ?? `diag_${Date.now().toString(36)}`;
   const sessionId = opts.sessionId ?? `ses_${Date.now().toString(36)}`;
 
@@ -270,7 +381,27 @@ export function createDiagnosticSession(
       ? validTargets
       : ["mt_math_quad_complete_sq"];
 
-  const ancestors = getAncestors(fallbackTargets, true, opts.extraEdges);
+  const targetRegionalGrades = fallbackTargets
+    .map((id) => getRegionalLocalGrade(id, opts.regionCode))
+    .filter((g): g is number => typeof g === "number" && Number.isFinite(g));
+  const effectiveMaxGrade =
+    typeof opts.maxAllowedGrade === "number" && Number.isFinite(opts.maxAllowedGrade)
+      ? opts.maxAllowedGrade
+      : targetRegionalGrades.length > 0
+        ? Math.max(...targetRegionalGrades)
+        : undefined;
+
+  const rawAncestors = getAncestors(fallbackTargets, true, opts.extraEdges);
+  const targetSet = new Set(fallbackTargets);
+  const ancestors =
+    effectiveMaxGrade !== undefined
+      ? rawAncestors.filter((ancId) => {
+          if (targetSet.has(ancId)) return true;
+          const prereqLocalGrade = getRegionalLocalGrade(ancId, opts.regionCode);
+          return prereqLocalGrade === undefined || prereqLocalGrade <= effectiveMaxGrade;
+        })
+      : rawAncestors;
+
   const scopeTopicIds = topologicalSort(
     [...new Set([...fallbackTargets, ...ancestors])],
     opts.regionCode,
@@ -291,7 +422,11 @@ export function createDiagnosticSession(
   // Top of stack is last element -> orderedTargets[orderedTargets.length - 1] tested first
   const stack = orderedTargets.filter((id) => statusByTopic[id] === "untested");
 
-  return {
+  const warmStartExemptIds = Object.entries(opts.initialKnownMastery ?? {})
+    .filter(([, st]) => st === "mastered" || st === "inferred_mastered")
+    .map(([id]) => id);
+
+  const sessionState: DiagnosticSessionState = {
     sessionId,
     studentId: opts.studentId,
     subjectId: opts.subjectId,
@@ -311,7 +446,15 @@ export function createDiagnosticSession(
     customEdges: opts.extraEdges,
     studentTheta: opts.studentTheta,
     warmStartSkippedCount: opts.warmStartSkippedCount ?? 0,
+    warmStartExemptIds,
   };
+
+  if (effectiveMaxGrade !== undefined) {
+    (sessionState as DiagnosticSessionState & { maxAllowedGrade?: number }).maxAllowedGrade =
+      effectiveMaxGrade;
+  }
+
+  return sessionState;
 }
 
 export interface NextDiagnosticPrompt {
@@ -396,17 +539,18 @@ export function getNextDiagnosticQuestion(
     }
     if (originTopic) {
       const isCross = originTopic.subjectId !== topic.subjectId;
+      const toolLabel = getCrossSubjectToolLabel(topic.subjectId);
       whyAskedZh = isCross
-        ? `【跨科根因回溯】因下游「${originTopic.title["zh-CN"]}」连续受阻，自动跨学科回溯检测前置数学工具「${topic.title["zh-CN"]}」`
+        ? `【跨科根因回溯】因下游「${originTopic.title["zh-CN"]}」连续受阻，自动跨学科回溯检测${toolLabel.zh}「${topic.title["zh-CN"]}」`
         : `【先修回溯排查】因下游「${originTopic.title["zh-CN"]}」受阻，沿 DAG 先修边向上游排查「${topic.title["zh-CN"]}」`;
       whyAskedEn = isCross
-        ? `[Cross-Subject Backtrack] Triggered by difficulty in "${originTopic.title.en}" → checking prerequisite math tool "${topic.title.en}"`
+        ? `[Cross-Subject Backtrack] Triggered by difficulty in "${originTopic.title.en}" → checking ${toolLabel.en} "${topic.title.en}"`
         : `[Prerequisite Backtrack] Triggered by "${originTopic.title.en}" → checking upstream foundation "${topic.title.en}"`;
       whyAskedI18n = isCross
         ? {
-            ja: `【教科横断の根本原因さかのぼり】「${tj(originTopic)}」でつまずいたため、前提となる数学ツール「${tj(topic)}」を確認します`,
-            ko: `[교과 간 근본 원인 역추적] '${tk(originTopic)}'에서 막혀 선수 수학 도구 '${tk(topic)}' 단원을 점검합니다`,
-            ms: `[Jejak Balik Rentas Subjek] Dicetuskan oleh kesukaran dalam "${tm(originTopic)}" → menyemak alat matematik prasyarat "${tm(topic)}"`,
+            ja: `【教科横断の根本原因さかのぼり】「${tj(originTopic)}」でつまずいたため、${toolLabel.ja}「${tj(topic)}」を確認します`,
+            ko: `[교과 간 근본 원인 역추적] '${tk(originTopic)}'에서 막혀 ${toolLabel.ko} '${tk(topic)}' 단원을 점검합니다`,
+            ms: `[Jejak Balik Rentas Subjek] Dicetuskan oleh kesukaran dalam "${tm(originTopic)}" → menyemak ${toolLabel.ms} "${tm(topic)}"`,
           }
         : {
             ja: `【前提単元さかのぼり】「${tj(originTopic)}」でつまずいたため、上流の基礎「${tj(topic)}」を確認します`,
@@ -520,6 +664,11 @@ export function applyDiagnosticAnswer(
   const prunedAncestors: string[] = [];
   const pushedPrerequisites: string[] = [];
 
+  const effectiveConfirmRequired = Number.isFinite(session.confirmRequired)
+    ? Math.max(1, Math.floor(session.confirmRequired))
+    : 2;
+  session.confirmRequired = effectiveConfirmRequired;
+
   // Check consecutive correct tail
   let consecutiveCorrect = 0;
   for (let i = attempts.length - 1; i >= 0; i--) {
@@ -527,7 +676,7 @@ export function applyDiagnosticAnswer(
     else break;
   }
 
-  if (consecutiveCorrect >= session.confirmRequired) {
+  if (consecutiveCorrect >= effectiveConfirmRequired) {
     // 1. Confirmed MASTERED -> Ancestor Mastery Closure Pruning!
     session.statusByTopic[topicId] = "mastered";
     const ancestors = getAncestors([topicId], true, session.customEdges);
@@ -548,6 +697,19 @@ export function applyDiagnosticAnswer(
     session.statusByTopic[topicId] = "weak";
     const prereqEdges = getDirectPrerequisites(topicId, true, session.customEdges);
 
+    const sessionMaxGrade = (session as DiagnosticSessionState & { maxAllowedGrade?: number })
+      .maxAllowedGrade;
+    const topicLocalGrade = getRegionalLocalGrade(topicId, session.regionCode);
+    const targetLocalGrades = session.targets
+      .map((id) => getRegionalLocalGrade(id, session.regionCode))
+      .filter((g): g is number => typeof g === "number" && Number.isFinite(g));
+    const maxAllowedGrade =
+      typeof sessionMaxGrade === "number" && Number.isFinite(sessionMaxGrade)
+        ? sessionMaxGrade
+        : topicLocalGrade !== undefined || targetLocalGrades.length > 0
+          ? Math.max(topicLocalGrade ?? 0, ...targetLocalGrades)
+          : undefined;
+
     // Priority order to test FIRST: 'hard' -> 'cross_subject' -> 'soft'
     // Since stack is LIFO, push in reverse priority ('soft', then 'cross_subject', then 'hard')!
     const priorityRank = (rel: string) =>
@@ -557,12 +719,31 @@ export function applyDiagnosticAnswer(
       (a, b) => priorityRank(a.relationType) - priorityRank(b.relationType)
     );
 
+    const warmStartExemptSet = new Set(session.warmStartExemptIds ?? []);
     for (const edge of sortedForLifoPush) {
       const pId = edge.prerequisiteId;
+      // Suppress grade-inverted prerequisites when regional localGrade exceeds maxAllowedGrade
+      const prereqLocalGrade = getRegionalLocalGrade(pId, session.regionCode);
       if (
-        (session.statusByTopic[pId] ?? "untested") === "untested" &&
+        maxAllowedGrade !== undefined &&
+        prereqLocalGrade !== undefined &&
+        prereqLocalGrade > maxAllowedGrade
+      ) {
+        continue;
+      }
+
+      const st = session.statusByTopic[pId] ?? "untested";
+      const prevAttemptsCount = session.attemptsByTopic[pId]?.length ?? 0;
+      const canChallengeInferred =
+        st === "inferred_mastered" &&
+        !warmStartExemptSet.has(pId) &&
+        prevAttemptsCount === 0;
+      if (
+        (st === "untested" || canChallengeInferred) &&
+        prevAttemptsCount === 0 &&
         !session.stack.includes(pId)
       ) {
+        session.statusByTopic[pId] = "untested";
         session.stack.push(pId);
         session.backtrackOriginByTopic[pId] = topicId;
         pushedPrerequisites.push(pId);
@@ -650,10 +831,17 @@ export function summarizeDiagnosis(
   const weakSet = new Set(weakIds);
 
   // A weak topic is a ROOT CAUSE if none of its upstream prerequisites are also weak!
-  const weakRootIds = weakIds.filter((id) => {
+  let weakRootIds = weakIds.filter((id) => {
     const anc = getAncestors([id], true, session.customEdges);
     return !anc.some((a) => weakSet.has(a));
   });
+
+  // Fallback for cyclic custom edge subgraphs: ensure weakRootIds is never empty when weakIds is non-empty!
+  if (weakRootIds.length === 0 && weakIds.length > 0) {
+    const gradeOf = (id: string) => TOPIC_MAP.get(id)?.baselineGrade ?? 99;
+    const minGrade = Math.min(...weakIds.map(gradeOf));
+    weakRootIds = weakIds.filter((id) => gradeOf(id) === minGrade);
+  }
 
   const remedialPathIds = topologicalSort(
     [...weakIds, ...shakyIds],

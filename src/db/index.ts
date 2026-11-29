@@ -33,6 +33,8 @@ const globalForDb = globalThis as unknown as {
   libsqlClient?: Client;
   drizzleDb?: LibSQLDatabase<typeof schema>;
   schemaInitialized?: boolean;
+  schemaInitPromise?: Promise<void> | null;
+  sqliteTxTail?: Promise<unknown>;
 };
 
 export const libsqlClient =
@@ -50,8 +52,11 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 function makeDdlStatementIdempotent(rawStmt: string): string {
-  return rawStmt
+  const withoutLeadingComments = rawStmt
     .trim()
+    .replace(/^(?:\s*--[^\n]*(?:\n|$))+/, "")
+    .trim();
+  return withoutLeadingComments
     .replace(/^CREATE TABLE\s+(?!IF NOT EXISTS)/i, "CREATE TABLE IF NOT EXISTS ")
     .replace(
       /^CREATE UNIQUE INDEX\s+(?!IF NOT EXISTS)/i,
@@ -93,9 +98,41 @@ function loadVersionedMigrationStatements(): string[] {
  */
 export async function ensureSchema(): Promise<void> {
   if (globalForDb.schemaInitialized) return;
-  const statements = loadVersionedMigrationStatements();
-  for (const sql of statements) {
-    await libsqlClient.execute(sql);
+  if (globalForDb.schemaInitPromise) {
+    await globalForDb.schemaInitPromise;
+    return;
   }
-  globalForDb.schemaInitialized = true;
+  globalForDb.schemaInitPromise = (async () => {
+    if (dbUrl.startsWith("file:")) {
+      await libsqlClient.execute("PRAGMA journal_mode = WAL;");
+      await libsqlClient.execute("PRAGMA busy_timeout = 5000;");
+    }
+    await libsqlClient.execute("PRAGMA foreign_keys = ON;");
+    const statements = loadVersionedMigrationStatements();
+    for (const sql of statements) {
+      await libsqlClient.execute(sql);
+    }
+    globalForDb.schemaInitialized = true;
+  })().finally(() => {
+    globalForDb.schemaInitPromise = null;
+  });
+  await globalForDb.schemaInitPromise;
+}
+
+export type DbTransactionClient = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * Runs a Drizzle transaction safely across both cloud LibSQL (`libsql://`) and local/Vercel `/tmp` SQLite (`file:`).
+ * On `file:` SQLite, serializes concurrent transactions in-process so `BEGIN DEFERRED` lock upgrades never collide with `SQLITE_BUSY`.
+ */
+export async function runDbTransaction<T>(
+  fn: (tx: DbTransactionClient) => Promise<T>
+): Promise<T> {
+  if (!dbUrl.startsWith("file:")) {
+    return db.transaction(fn);
+  }
+  const prev = globalForDb.sqliteTxTail ?? Promise.resolve();
+  const next = prev.catch(() => undefined).then(() => db.transaction(fn));
+  globalForDb.sqliteTxTail = next;
+  return next;
 }

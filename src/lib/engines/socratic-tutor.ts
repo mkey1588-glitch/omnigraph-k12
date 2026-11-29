@@ -15,9 +15,13 @@ import {
 import { getDirectPrerequisites, getTopicById } from "./dag-engine";
 import {
   areAlgebraicExpressionsEquivalent,
+  buildDynamicSampleEnvironments,
+  canParseAlgebraicExpression,
   evaluateAlgebraicExpression,
+  extractExpressionVariables,
   normalizeAnswerText,
 } from "./grader";
+import { sanitizeForExternalAi } from "./privacy-shield";
 
 export interface TutorChatMessage {
   role: "user" | "assistant";
@@ -46,6 +50,8 @@ export interface SocraticTutorRequest {
   regionCode: RegionCode;
   locale?: LocaleCode;
   bilingual?: boolean;
+  userId?: string;
+  displayName?: string;
   question?: GeneratedQuestionInstance;
   studentWrongAnswer?: string;
   detectedMisconceptionTag?: string;
@@ -61,19 +67,44 @@ export interface SocraticTutorResponse {
   stepDiagnosis?: WorkingStepDiagnosis | null;
 }
 
-const STEP_EVAL_ENVS: Array<Record<string, number>> = [
-  { x: 1.7, y: -2.3, a: 3.1, b: -1.4, m: 2.2, n: 0.9, t: 1.5, r: 2.4 },
-  { x: -2.9, y: 1.6, a: -1.8, b: 2.7, m: -0.7, n: 3.3, t: 2.8, r: 1.3 },
-  { x: 0.65, y: 3.4, a: 1.25, b: 4.1, m: 1.9, n: -2.1, t: -1.3, r: 3.7 },
-  { x: 4.2, y: -0.8, a: -2.5, b: -3.2, m: 3.6, n: 1.4, t: 0.45, r: 0.8 },
-];
+/**
+ * Korean batchim-aware particle selector (`을`/`를`, `이`/`가`, `은`/`는`, etc.)
+ * Inspects final Hangul syllable, digit, or Latin letter (ignoring trailing markdown backticks/`$`/brackets).
+ */
+function koP(text: string, withBatchim: string, withoutBatchim: string): string {
+  if (!text) return "";
+  const stripped = text.replace(/[`$*_\s)\]}]+$/g, "");
+  const lastChar = stripped[stripped.length - 1];
+  if (!lastChar) return `${text}${withoutBatchim}`;
+  const code = lastChar.charCodeAt(0);
+  let hasBatchim = false;
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    hasBatchim = (code - 0xac00) % 28 !== 0;
+  } else if (/[013678]/.test(lastChar)) {
+    hasBatchim = true;
+  } else if (/[lmnrLMNR]/.test(lastChar)) {
+    hasBatchim = true;
+  }
+  return `${text}${hasBatchim ? withBatchim : withoutBatchim}`;
+}
 
 function cleanSingleWorkingLine(line: string): string {
   return line
     .trim()
-    .replace(/^(?:step\s*\d+|第\s*\d+\s*步|ステップ\s*\d+|\d+\s*단계|langkah\s*\d+)\s*[:：.)）-]?\s*/i, "")
+    .replace(
+      /^(?:step\s*\d+|第\s*\d+\s*步|ステップ\s*\d+|\d+\s*단계|langkah\s*\d+)\s*[:：.)）-]?\s*/i,
+      ""
+    )
     .replace(/^(?:\(\d+\)|\d+[.)）]|[①②③④⑤⑥⑦⑧⑨•\-*])\s*/, "")
     .trim();
+}
+
+function hasExplicitStepArrow(raw: string): boolean {
+  return /\\implies|\\Rightarrow|⟹|⇒|->|=>|→/.test(raw);
+}
+
+function hasInequalityOperator(step: string): boolean {
+  return /[<>≤≥≠]|!=/.test(step);
 }
 
 function splitWorkingSteps(raw: string): string[] {
@@ -85,8 +116,9 @@ function splitWorkingSteps(raw: string): string[] {
     .map(cleanSingleWorkingLine)
     .filter(Boolean);
 
-  // Also support single-line chained expression simplifications like `(x+3)^2 = x^2 + 9 = ...`
-  if (rawLines.length === 1) {
+  // Support single-line chained expression simplifications like `(x+3)^2 = x^2 + 9 = ...`
+  // only when no inequality operators are present
+  if (rawLines.length === 1 && !hasInequalityOperator(rawLines[0])) {
     const eqParts = rawLines[0]
       .split("=")
       .map((p) => p.trim())
@@ -99,20 +131,173 @@ function splitWorkingSteps(raw: string): string[] {
   return rawLines;
 }
 
+/**
+ * Dense grid + bisection + golden-section minimum root finder on `[-25, 25]` for 1-variable residual `expr(v) = 0`.
+ * Accurately locates both odd-multiplicity sign-change roots and even-multiplicity tangent roots (e.g. `(x - 3)^2 = 0`)
+ * while strictly filtering out poles / vertical asymptotes (`1/x`, `1/(x + 2)`).
+ */
+function findVerifiedRealRoots(expr: string, varName: string): number[] {
+  const MIN_X = -25;
+  const MAX_X = 25;
+  const GRID_STEPS = 2000;
+  const dx = (MAX_X - MIN_X) / GRID_STEPS; // 0.025
+
+  const evalAt = (x: number): number | null =>
+    evaluateAlgebraicExpression(expr, { [varName]: x });
+
+  const isTrueZero = (r: number): boolean => {
+    const fr = evalAt(r);
+    if (fr === null || !Number.isFinite(fr)) return false;
+    const h = 1e-5;
+    const fL = evalAt(r - h);
+    const fR = evalAt(r + h);
+    if (fL === null && fR === null) return false;
+    const localSlope =
+      fL !== null && fR !== null
+        ? Math.abs(fR - fL) / (2 * h)
+        : fL !== null
+          ? Math.abs(fr - fL) / h
+          : Math.abs((fR ?? fr) - fr) / h;
+    if (!Number.isFinite(localSlope) || localSlope > 1e7) return false;
+    const tol = Math.max(1e-5, 1e-4 * Math.min(1000, localSlope));
+    return Math.abs(fr) <= tol;
+  };
+
+  const xs: number[] = new Array(GRID_STEPS + 1);
+  const ys: Array<number | null> = new Array(GRID_STEPS + 1);
+  for (let k = 0; k <= GRID_STEPS; k++) {
+    const x = MIN_X + k * dx;
+    xs[k] = x;
+    ys[k] = evalAt(x);
+  }
+
+  const rawCandidates: number[] = [];
+
+  for (let k = 0; k <= GRID_STEPS; k++) {
+    const yk = ys[k];
+    if (yk !== null && Math.abs(yk) < 1e-8 && isTrueZero(xs[k])) {
+      rawCandidates.push(xs[k]);
+    }
+    if (k < GRID_STEPS) {
+      const yNext = ys[k + 1];
+      if (yk !== null && yNext !== null && yk * yNext < 0) {
+        let lo = xs[k];
+        let hi = xs[k + 1];
+        let fLo = yk;
+        let poleHit = false;
+        for (let it = 0; it < 52; it++) {
+          const mid = 0.5 * (lo + hi);
+          const fMid = evalAt(mid);
+          if (fMid === null) {
+            poleHit = true;
+            break;
+          }
+          if (Math.abs(fMid) < 1e-13) {
+            lo = mid;
+            hi = mid;
+            break;
+          }
+          if (fLo * fMid <= 0) {
+            hi = mid;
+          } else {
+            lo = mid;
+            fLo = fMid;
+          }
+        }
+        if (!poleHit) {
+          const root = 0.5 * (lo + hi);
+          if (isTrueZero(root)) {
+            rawCandidates.push(root);
+          }
+        }
+      }
+    }
+    if (k > 0 && k < GRID_STEPS) {
+      const yPrev = ys[k - 1];
+      const yCurr = ys[k];
+      const yNext = ys[k + 1];
+      if (yPrev !== null && yCurr !== null && yNext !== null) {
+        const a0 = Math.abs(yPrev);
+        const a1 = Math.abs(yCurr);
+        const a2 = Math.abs(yNext);
+        if (a1 <= a0 && a1 <= a2 && a1 < 0.25) {
+          // Golden-section search for even-multiplicity tangent roots like (x - 3)^2 = 0
+          const phi = (Math.sqrt(5) - 1) / 2;
+          let a = xs[k - 1];
+          let b = xs[k + 1];
+          let cPt = b - phi * (b - a);
+          let dPt = a + phi * (b - a);
+          let fc = Math.abs(evalAt(cPt) ?? Infinity);
+          let fd = Math.abs(evalAt(dPt) ?? Infinity);
+          for (let it = 0; it < 50; it++) {
+            if (fc < fd) {
+              b = dPt;
+              dPt = cPt;
+              fd = fc;
+              cPt = b - phi * (b - a);
+              fc = Math.abs(evalAt(cPt) ?? Infinity);
+            } else {
+              a = cPt;
+              cPt = dPt;
+              fc = fd;
+              dPt = a + phi * (b - a);
+              fd = Math.abs(evalAt(dPt) ?? Infinity);
+            }
+          }
+          const minX = 0.5 * (a + b);
+          if (isTrueZero(minX)) {
+            rawCandidates.push(minX);
+          }
+        }
+      }
+    }
+  }
+
+  rawCandidates.sort((a, b) => a - b);
+  const deduped: number[] = [];
+  for (const r of rawCandidates) {
+    if (deduped.length === 0 || Math.abs(r - deduped[deduped.length - 1]) > 1e-3) {
+      deduped.push(r);
+    }
+  }
+  return deduped;
+}
+
 function checkEquationTransition(
   lhsA: string,
   rhsA: string,
   lhsB: string,
   rhsB: string
-): { valid: boolean; errorType?: WorkingStepTransitionIssue["errorType"] } | null {
+): { valid: boolean; errorType?: WorkingStepTransitionIssue["errorType"] } {
+  // Reject unparseable expressions immediately (never skip!)
+  if (
+    !canParseAlgebraicExpression(lhsA) ||
+    !canParseAlgebraicExpression(rhsA) ||
+    !canParseAlgebraicExpression(lhsB) ||
+    !canParseAlgebraicExpression(rhsB)
+  ) {
+    return { valid: false, errorType: "non_equivalent" };
+  }
+
   const resA = `(${lhsA}) - (${rhsA})`;
   const resB = `(${lhsB}) - (${rhsB})`;
+
+  const allVars = [
+    ...new Set([
+      ...extractExpressionVariables(lhsA),
+      ...extractExpressionVariables(rhsA),
+      ...extractExpressionVariables(lhsB),
+      ...extractExpressionVariables(rhsB),
+    ]),
+  ].sort();
+
+  const sampleEnvs = buildDynamicSampleEnvironments(allVars);
 
   const ratios: number[] = [];
   const diffs: number[] = [];
   let validPairs = 0;
 
-  for (const env of STEP_EVAL_ENVS) {
+  for (const env of sampleEnvs) {
     const dA = evaluateAlgebraicExpression(resA, env);
     const dB = evaluateAlgebraicExpression(resB, env);
     if (dA === null || dB === null) continue;
@@ -123,10 +308,13 @@ function checkEquationTransition(
     }
   }
 
-  if (validPairs < 3) return null;
+  // Division by zero (`16/0`), everywhere-undefined domain (`sqrt(-5)`), or NaN/Infinity -> strictly invalid!
+  if (validPairs < 4) {
+    return { valid: false, errorType: "non_equivalent" };
+  }
 
-  // 1. Non-zero constant scalar multiple: D_B(x) === c * D_A(x), c != 0
-  if (ratios.length >= 3) {
+  // 1. Non-zero constant scalar multiple: D_B(vars) === c * D_A(vars), c != 0
+  if (ratios.length >= 4) {
     const c0 = ratios[0];
     const allSameRatio =
       Math.abs(c0) > 1e-7 &&
@@ -136,43 +324,46 @@ function checkEquationTransition(
     }
   }
 
-  // 2. Root-implication check for valid square-root / factor branch steps
-  // e.g. `(x - 3)^2 = 16 => x - 3 = 4` where x* = 7 satisfies D_A(7) = 0
-  const varMatches = [
-    ...new Set(
-      [...`${lhsA} ${rhsA} ${lhsB} ${rhsB}`.matchAll(/[a-zA-Z]/g)].map((m) =>
-        m[0].toLowerCase()
-      )
-    ),
-  ];
-  if (varMatches.length === 1) {
-    const v = varMatches[0];
-    const b0 = evaluateAlgebraicExpression(resB, { [v]: 0 });
-    const b1 = evaluateAlgebraicExpression(resB, { [v]: 1 });
-    const b2 = evaluateAlgebraicExpression(resB, { [v]: 2 });
-    if (b0 !== null && b1 !== null && b2 !== null) {
-      const slope1 = b1 - b0;
-      const slope2 = b2 - b1;
-      // Linear in `v` with non-zero slope
-      if (Math.abs(slope1 - slope2) < 1e-6 && Math.abs(slope1) > 1e-7) {
-        const root = -b0 / slope1;
-        const aAtRoot = evaluateAlgebraicExpression(resA, { [v]: root });
-        if (aAtRoot !== null && Math.abs(aAtRoot) < 1e-5) {
-          return { valid: true };
-        }
+  // 2. 1-Variable Root-Set Conservation Check on [-25, 25]:
+  //    - Valid denominator clearing (`1/x + 1/(x + 2) = 3/4 => 4(x + 2) + 4x = 3x(x + 2)`) preserves {-4/3, 2} -> VALID!
+  //    - Dropped roots (`x^2 - 5x + 6 = 0 => x = 2`, `x^2 = 9 => x = 3`, `(x - 3)(x + 2) = 0 => x - 3 = 0`)
+  //      shrink the root set (|R_B| < |R_A|) -> INVALID (`valid: false`)!
+  if (allVars.length === 1 && /^[a-df-z]$/.test(allVars[0])) {
+    const v = allVars[0];
+    const rootsA = findVerifiedRealRoots(resA, v);
+    const rootsB = findVerifiedRealRoots(resB, v);
+
+    if (
+      rootsA.length >= 1 &&
+      rootsA.length <= 12 &&
+      rootsA.length === rootsB.length
+    ) {
+      const bijectiveMatch = rootsA.every((rA, idx) => {
+        const rB = rootsB[idx];
+        if (Math.abs(rA - rB) >= 1e-3) return false;
+        // Ensure neither rA nor rB is a pole of the other equation
+        const aAtRb = evaluateAlgebraicExpression(resA, { [v]: rB });
+        const bAtRa = evaluateAlgebraicExpression(resB, { [v]: rA });
+        return aAtRb !== null && bAtRa !== null;
+      });
+      if (bijectiveMatch) {
+        return { valid: true };
       }
+    }
+
+    if (rootsA.length > rootsB.length && rootsB.length >= 1) {
+      return { valid: false, errorType: "non_equivalent" };
     }
   }
 
-  // Classify why equivalence broke:
-  // If parentheses/brackets were expanded across this step, a constant-only discrepancy happens when
-  // the outer factor multiplied the variable term but missed the constant inside the brackets
-  // (e.g. `2(x - 3) = 8 => 2x - 3 = 8`), which is a classic distributive error.
+  // Classify why equivalence broke
   const expandedBrackets =
     /[()[\]]/.test(`${lhsA} ${rhsA}`) && !/[()[\]]/.test(`${lhsB} ${rhsB}`);
-  const diff0 = diffs[0];
+  const diff0 = diffs[0] ?? 0;
   const isConstantShift =
-    Math.abs(diff0) > 1e-6 && diffs.every((d) => Math.abs(d - diff0) < 1e-5);
+    diffs.length >= 4 &&
+    Math.abs(diff0) > 1e-6 &&
+    diffs.every((d) => Math.abs(d - diff0) < 1e-5);
 
   return {
     valid: false,
@@ -183,9 +374,21 @@ function checkEquationTransition(
   };
 }
 
+function looksLikeConversationalProseLine(line: string): boolean {
+  // Strip known math functions first; if 2+ multi-letter Latin words or CJK question sentences without `=`/`+-*/^` appear, it's prose
+  const withoutMathFuncs = line.replace(
+    /\b(?:sqrt|asin|acos|atan|sin|cos|tan|cot|sec|csc|abs|log|exp|ln|kos)\b/gi,
+    ""
+  );
+  const proseWords = withoutMathFuncs.match(/\b[a-zA-Z]{3,}\b/g) ?? [];
+  if (proseWords.length >= 2) return true;
+  if (!/[=<>≤≥≠+\-*/^\d]/.test(line)) return true;
+  return false;
+}
+
 /**
  * Deterministic Algebraic Step-by-Step Working Checker:
- * Evaluates multi-line student derivations (`2x - 6 = 10 => 2x = 4 => x = 2` or `(x+3)^2 => x^2 + 9`)
+ * Evaluates multi-line student derivations (`2k - 6 = 10 => 2k = 16 => k = 8`, `1/x + 1/(x+2) = 3/4 => ...`, `(x+3)^2 => x^2 + 9`)
  * and pinpoints the exact first line transition (`Step k -> Step k+1`) where equivalence broke!
  */
 export function diagnoseStepByStepWorking(
@@ -195,6 +398,25 @@ export function diagnoseStepByStepWorking(
   const steps = splitWorkingSteps(rawStepsText);
   if (steps.length < 2) return null;
 
+  const explicitArrow = hasExplicitStepArrow(rawStepsText);
+  // If student sent normal multi-line chat prose without explicit derivation arrows, return null cleanly
+  if (
+    !explicitArrow &&
+    steps.every((s) => looksLikeConversationalProseLine(s))
+  ) {
+    return null;
+  }
+  if (
+    !explicitArrow &&
+    steps.length === 2 &&
+    (looksLikeConversationalProseLine(steps[0]) ||
+      looksLikeConversationalProseLine(steps[1])) &&
+    !steps[0].includes("=") &&
+    !steps[1].startsWith("=")
+  ) {
+    return null;
+  }
+
   let checkedTransitions = 0;
   let brokenIssue: WorkingStepTransitionIssue | undefined;
 
@@ -202,69 +424,122 @@ export function diagnoseStepByStepWorking(
     const rawA = steps[i];
     const rawB = steps[i + 1];
 
+    // 1. Reject unsupported inequality operators (`>=`, `<=`, `>`, `<`, `≥`, `≤`, `≠`, `!=`) — never claim equivalence!
+    if (hasInequalityOperator(rawA) || hasInequalityOperator(rawB)) {
+      checkedTransitions += 1;
+      brokenIssue = {
+        fromStepIndex: i + 1,
+        toStepIndex: i + 2,
+        fromStepText: rawA,
+        toStepText: rawB,
+        errorType: "non_equivalent",
+      };
+      break;
+    }
+
     const normA = normalizeAnswerText(rawA);
     const normB = normalizeAnswerText(rawB);
 
+    const isContinuationA = normA.startsWith("=");
+    const isContinuationB = normB.startsWith("=");
     const eqSplitA = normA.replace(/^=\s*/, "").split("=");
     const eqSplitB = normB.replace(/^=\s*/, "").split("=");
 
-    if (
-      !normA.startsWith("=") &&
-      !normB.startsWith("=") &&
-      eqSplitA.length === 2 &&
-      eqSplitB.length === 2
-    ) {
+    // 2. Equation-to-equation transition (`LHS_A = RHS_A` -> `LHS_B = RHS_B`)
+    if (!isContinuationA && !isContinuationB && (normA.includes("=") || normB.includes("="))) {
+      checkedTransitions += 1;
+      if (eqSplitA.length !== 2 || eqSplitB.length !== 2 || !eqSplitA[0].trim() || !eqSplitA[1].trim() || !eqSplitB[0].trim() || !eqSplitB[1].trim()) {
+        brokenIssue = {
+          fromStepIndex: i + 1,
+          toStepIndex: i + 2,
+          fromStepText: rawA,
+          toStepText: rawB,
+          errorType: "non_equivalent",
+        };
+        break;
+      }
+
       const check = checkEquationTransition(
         eqSplitA[0],
         eqSplitA[1],
         eqSplitB[0],
         eqSplitB[1]
       );
-      if (check) {
-        checkedTransitions += 1;
-        if (!check.valid) {
-          brokenIssue = {
-            fromStepIndex: i + 1,
-            toStepIndex: i + 2,
-            fromStepText: rawA,
-            toStepText: rawB,
-            errorType: check.errorType ?? "non_equivalent",
-          };
-          break;
-        }
-      }
-      continue;
-    }
-
-    // Expression simplification chain (e.g. `3(x - 2) + 4` -> `= 3x - 2 + 4`)
-    const exprA = normA.replace(/^=\s*/, "").trim();
-    const exprB = normB.replace(/^=\s*/, "").trim();
-    const probeA = evaluateAlgebraicExpression(exprA, STEP_EVAL_ENVS[0]);
-    const probeB = evaluateAlgebraicExpression(exprB, STEP_EVAL_ENVS[0]);
-    if (probeA !== null && probeB !== null) {
-      checkedTransitions += 1;
-      if (!areAlgebraicExpressionsEquivalent(exprA, exprB)) {
-        const expandedBrackets =
-          /[()[\]]/.test(exprA) && !/[()[\]]/.test(exprB);
-        const d0 =
-          (evaluateAlgebraicExpression(exprB, STEP_EVAL_ENVS[0]) ?? 0) -
-          (evaluateAlgebraicExpression(exprA, STEP_EVAL_ENVS[0]) ?? 0);
-        const d1 =
-          (evaluateAlgebraicExpression(exprB, STEP_EVAL_ENVS[1]) ?? 0) -
-          (evaluateAlgebraicExpression(exprA, STEP_EVAL_ENVS[1]) ?? 0);
-        const isConstShift = Math.abs(d0 - d1) < 1e-5;
+      if (!check.valid) {
         brokenIssue = {
           fromStepIndex: i + 1,
           toStepIndex: i + 2,
           fromStepText: rawA,
           toStepText: rawB,
-          errorType:
-            isConstShift && !expandedBrackets
-              ? "sign_or_constant"
-              : "coefficient_or_distribution",
+          errorType: check.errorType ?? "non_equivalent",
         };
         break;
       }
+      continue;
+    }
+
+    // 3. Expression simplification chain (e.g. `3(x - 2) + 4` -> `= 3x - 2 + 4`)
+    const exprA = normA.replace(/^=\s*/, "").trim();
+    const exprB = normB.replace(/^=\s*/, "").trim();
+
+    checkedTransitions += 1;
+    if (!canParseAlgebraicExpression(exprA) || !canParseAlgebraicExpression(exprB)) {
+      brokenIssue = {
+        fromStepIndex: i + 1,
+        toStepIndex: i + 2,
+        fromStepText: rawA,
+        toStepText: rawB,
+        errorType: "non_equivalent",
+      };
+      break;
+    }
+
+    // Verify neither expression has division-by-zero (`16/0`) or everywhere-non-finite evaluation
+    const exprVars = [
+      ...new Set([
+        ...extractExpressionVariables(exprA),
+        ...extractExpressionVariables(exprB),
+      ]),
+    ].sort();
+    const exprEnvs = buildDynamicSampleEnvironments(exprVars);
+    const finiteSamples = exprEnvs.filter(
+      (env) =>
+        evaluateAlgebraicExpression(exprA, env) !== null &&
+        evaluateAlgebraicExpression(exprB, env) !== null
+    );
+
+    if (finiteSamples.length < 4) {
+      brokenIssue = {
+        fromStepIndex: i + 1,
+        toStepIndex: i + 2,
+        fromStepText: rawA,
+        toStepText: rawB,
+        errorType: "non_equivalent",
+      };
+      break;
+    }
+
+    if (!areAlgebraicExpressionsEquivalent(exprA, exprB)) {
+      const expandedBrackets =
+        /[()[\]]/.test(exprA) && !/[()[\]]/.test(exprB);
+      const d0 =
+        (evaluateAlgebraicExpression(exprB, finiteSamples[0]) ?? 0) -
+        (evaluateAlgebraicExpression(exprA, finiteSamples[0]) ?? 0);
+      const d1 =
+        (evaluateAlgebraicExpression(exprB, finiteSamples[1]) ?? 0) -
+        (evaluateAlgebraicExpression(exprA, finiteSamples[1]) ?? 0);
+      const isConstShift = Math.abs(d0 - d1) < 1e-5;
+      brokenIssue = {
+        fromStepIndex: i + 1,
+        toStepIndex: i + 2,
+        fromStepText: rawA,
+        toStepText: rawB,
+        errorType:
+          isConstShift && !expandedBrackets
+            ? "sign_or_constant"
+            : "coefficient_or_distribution",
+      };
+      break;
     }
   }
 
@@ -277,7 +552,7 @@ export function diagnoseStepByStepWorking(
         `✅ **逐行步骤等价校验通过（共 ${steps.length} 步）**！\n你的每一步代数变形都保持了严格的等式/代数等价性。请检查是否已化到最简形式，直接填入左侧答案框提交吧！`,
         `✅ **Step-by-Step Equivalence Verified (${steps.length} steps)**!\nEvery algebraic transition in your working preserves equivalence. Double-check simplest form and submit your final value!`,
         `✅ **途中式の行ごと等値チェック完了（全 ${steps.length} ステップ合格）**！\nすべての式変形が数学的に正しく保たれています。最も簡単な形になっているか確認して解答欄から提出しましょう！`,
-        `✅ **단계별 풀이 동치 검증 통과 (총 ${steps.length}단계)**!\n모든 대수 변형 단계가 등식 동치성을 정확히 유지하고 있습니다. 기약 형태인지 확인한 뒤 답안란에 제출해 보세요!`,
+        `✅ **단계별 풀이 동치 검증 통과 (총 ${steps.length}단계)**!\n모든 대수 변형 단계가 등식 동치성을 정확히 유지하고 있습니다. 기약 형태인지 확인한 뒤 답안란에 제출하시기 바랍니다!`,
         `✅ **Semakan Kesetaraan Langkah demi Langkah Lulus (${steps.length} langkah)**!\nSetiap langkah transformasi algebra anda adalah setara. Pastikan bentuk termudah dan hantar jawapan anda!`
       )
     );
@@ -296,20 +571,27 @@ export function diagnoseStepByStepWorking(
   const hintByType =
     errorType === "sign_or_constant"
       ? c(
-          "常数项或移项符号在跨过等号时出现了偏差（移项变号或正负数加减失误）。试着在原第 " +
-            `${fromStepIndex} 步等号两边同时做相同的加减运算，重新写出第 ${toStepIndex} 步会是什么？`,
+          `常数项或移项符号在跨过等号时出现了偏差（移项变号或正负数加减失误）。试着在原第 ${fromStepIndex} 步等号两边同时做相同的加减运算，重新写出第 ${toStepIndex} 步会是什么？`,
           `The constant term shifted inconsistently (likely a transposition sign flip or signed arithmetic slip). Try applying the exact same inverse operation to BOTH sides of Step ${fromStepIndex} — what should Step ${toStepIndex} become?`,
           `定数項または移項時の符号にずれが生じています（移項の符号反転ミスまたは正負の計算ミス）。ステップ ${fromStepIndex} の両辺に同じ逆演算を行うと、ステップ ${toStepIndex} はどうなりますか？`,
-          `상수항 또는 이항 부호에서 오차가 발생했습니다(이항 시 부호 반전 누락 또는 부호 계산 실수). ${fromStepIndex}단계 양변에 똑같은 역연산을 적용하면 ${toStepIndex}단계는 어떻게 바뀌나요?`,
+          `상수항 또는 이항 부호에서 오차가 발생했습니다(이항 시 부호 반전 누락 또는 부호 계산 실수). ${fromStepIndex}단계 양변에 똑같은 역연산을 적용하면 ${toStepIndex}단계는 어떻게 바뀝니까?`,
           `Sebutan pemalar berubah secara tidak konsisten (kemungkinan kesilapan tanda semasa pemindahan sebutan). Cuba lakukan operasi songsang yang sama pada KEDUA-DUA belah Langkah ${fromStepIndex} — apakah Langkah ${toStepIndex} yang betul?`
         )
-      : c(
-          `系数分配或乘除变形不等价（请检查去括号分配律是否乘到了每一项，或两边同除以系数时是否遗漏某一项）。重新核对第 ${fromStepIndex} 步到第 ${toStepIndex} 步的系数变化吧！`,
-          `Coefficient scaling or bracket expansion broke equivalence (check whether every term inside parentheses or across both sides was multiplied/divided equally). Re-check the coefficients from Step ${fromStepIndex} to Step ${toStepIndex}!`,
-          `係数の処理またはカッコの展開で等値性が崩れています（分配法則ですべての項に掛けたか、両辺を同じ係数で割ったか確認しましょう）。ステップ ${fromStepIndex} からステップ ${toStepIndex} の係数を見直してみてください！`,
-          `계수 처리 또는 괄호 전개에서 동치성이 깨졌습니다(분배법칙이 모든 항에 적용되었는지, 양변을 같은 계수로 나누었는지 확인하세요). ${fromStepIndex}단계에서 ${toStepIndex}단계로 갈 때의 계수를 다시 점검해 볼까요?`,
-          `Pengembangan kurungan atau pembahagian pekali tidak setara (semak sama ada setiap sebutan didarab/dibahagi secara sekata). Semak semula pekali dari Langkah ${fromStepIndex} ke Langkah ${toStepIndex}!`
-        );
+      : errorType === "non_equivalent"
+        ? c(
+            `第 ${fromStepIndex} 步到第 ${toStepIndex} 步破坏了解集同解性或包含无效运算（例如开平方漏掉负根、约去含未知数因式导致丢根、除以 0 或混入不等号）。请检查原方程的全部有效根是否都得到了保留？`,
+            `The transition from Step ${fromStepIndex} to Step ${toStepIndex} lost solution equivalence or introduced an invalid operation (e.g., dropping a root when taking square roots or dividing by a variable factor, dividing by zero, or using an inequality). Are all valid roots of Step ${fromStepIndex} preserved?`,
+            `ステップ ${fromStepIndex} からステップ ${toStepIndex} で解の同値性が崩れたか、無効な演算（平方根での負の解の脱落、文字因数での除算による解の消失、ゼロ除算、不等号の混入など）が含まれています。元の式のすべての解が保たれているか確認しましょう！`,
+            `${fromStepIndex}단계에서 ${toStepIndex}단계로 넘어갈 때 해집합의 동치성이 깨졌거나 유효하지 않은 연산(제곱근에서 음근 누락, 미지수 인수로 나누어 근 손실, 0으로 나누기, 부등호 혼입 등)이 포함되었습니다. ${fromStepIndex}단계의 모든 유효한 해가 보존되었는지 확인해 보시겠습니까?`,
+            `Peralihan daripada Langkah ${fromStepIndex} ke Langkah ${toStepIndex} menghilangkan kesetaraan punca atau mengandungi operasi tidak sah (contohnya tercicir punca negatif, pembahagian dengan sifar, atau ketaksamaan). Adakah semua punca sah daripada Langkah ${fromStepIndex} dikekalkan?`
+          )
+        : c(
+            `系数分配或乘除变形不等价（请检查去括号分配律是否乘到了每一项，或两边同除以系数时是否遗漏某一项）。重新核对第 ${fromStepIndex} 步到第 ${toStepIndex} 步的系数变化吧！`,
+            `Coefficient scaling or bracket expansion broke equivalence (check whether every term inside parentheses or across both sides was multiplied/divided equally). Re-check the coefficients from Step ${fromStepIndex} to Step ${toStepIndex}!`,
+            `係数の処理またはカッコの展開で等値性が崩れています（分配法則ですべての項に掛けたか、両辺を同じ係数で割ったか確認しましょう）。ステップ ${fromStepIndex} からステップ ${toStepIndex} の係数を見直してみてください！`,
+            `계수 처리 또는 괄호 전개에서 동치성이 깨졌습니다(분배법칙이 모든 항에 적용되었는지, 양변을 같은 계수로 나누었는지 확인하시기 바랍니다). ${fromStepIndex}단계에서 ${toStepIndex}단계로 갈 때의 계수를 다시 점검해 보시겠습니까?`,
+            `Pengembangan kurungan atau pembahagian pekali tidak setara (semak sama ada setiap sebutan didarab/dibahagi secara sekata). Semak semula pekali dari Langkah ${fromStepIndex} ke Langkah ${toStepIndex}!`
+          );
 
   const localizedSummary = uiPick(
     locale,
@@ -317,7 +599,7 @@ export function diagnoseStepByStepWorking(
       `🔍 **逐行步骤诊断结果：第 ${fromStepIndex} 步 → 第 ${toStepIndex} 步开始不等价！**\n• 第 ${fromStepIndex} 步：\`${fromStepText}\`\n• 第 ${toStepIndex} 步：\`${toStepText}\` ⚠️\n\n💡 **苏格拉底纠偏提问**：${hintByType.zh}`,
       `🔍 **Step-by-Step Check: Equivalence broke between Step ${fromStepIndex} → Step ${toStepIndex}!**\n• Step ${fromStepIndex}: \`${fromStepText}\`\n• Step ${toStepIndex}: \`${toStepText}\` ⚠️\n\n💡 **Socratic Check**: ${hintByType.en}`,
       `🔍 **途中式ステップ診断：ステップ ${fromStepIndex} → ステップ ${toStepIndex} で等値性が崩れています！**\n• ステップ ${fromStepIndex}：\`${fromStepText}\`\n• ステップ ${toStepIndex}：\`${toStepText}\` ⚠️\n\n💡 **ソクラテス式チェック**：${hintByType.ja ?? hintByType.en}`,
-      `🔍 **단계별 풀이 진단: ${fromStepIndex}단계 → ${toStepIndex}단계에서 등치성이 깨졌습니다!**\n• ${fromStepIndex}단계: \`${fromStepText}\`\n• ${toStepIndex}단계: \`${toStepText}\` ⚠️\n\n💡 **소크라테스 점검 질문**: ${hintByType.ko ?? hintByType.en}`,
+      `🔍 **단계별 풀이 진단: ${fromStepIndex}단계 → ${toStepIndex}단계에서 동치성이 깨졌습니다!**\n• ${fromStepIndex}단계: \`${fromStepText}\`\n• ${toStepIndex}단계: \`${toStepText}\` ⚠️\n\n💡 **소크라테스 점검 질문**: ${hintByType.ko ?? hintByType.en}`,
       `🔍 **Semakan Langkah: Kesetaraan terputus antara Langkah ${fromStepIndex} → Langkah ${toStepIndex}!**\n• Langkah ${fromStepIndex}: \`${fromStepText}\`\n• Langkah ${toStepIndex}: \`${toStepText}\` ⚠️\n\n💡 **Soalan Sokratik**: ${hintByType.ms ?? hintByType.en}`
     )
   );
@@ -344,8 +626,8 @@ const LOCALE_LANGUAGE_NAME: Record<LocaleCode, string> = {
 /**
  * KG-Grounded Socratic AI Tutor:
  *   1. Injects Canonical Topic Mastery Criteria, Regional Standard Code, Upstream Prerequisites, Scaffolds, and Detected Misconception.
- *   2. Never dumps the final answer on Turn 1 — guides step-by-step via Socratic questioning.
- *   3. Supports GEMINI_API_KEY or OPENAI_API_KEY when present, with a rich multi-turn deterministic KG Socratic Coach out-of-the-box!
+ *   2. Enforces a Zero-Bypass Privacy Shield gate over system instructions, problem text, wrong attempts, and ALL chat messages before any external LLM call.
+ *   3. Never dumps the final answer on Turn 1 — guides step-by-step via Socratic questioning.
  */
 export async function generateSocraticTutorReply(
   req: SocraticTutorRequest
@@ -388,23 +670,38 @@ export async function generateSocraticTutorReply(
   const looksLikeMultiStepWorking =
     Boolean(req.checkStepsMode) ||
     (/(?:\r?\n|=>|->|⇒|⟹|→)/.test(lastUserMsg) &&
-      /[=+\-*/^]/.test(lastUserMsg));
+      /[=<>≤≥≠+\-*/^]/.test(lastUserMsg));
   const stepDiagnosis = looksLikeMultiStepWorking
     ? diagnoseStepByStepWorking(lastUserMsg, locale)
     : null;
 
-  const systemInstruction = [
+  const scrubForExternalLlm = (rawText: string): string =>
+    sanitizeForExternalAi({
+      rawText,
+      userId: req.userId ?? "tutor_session",
+      displayName: req.displayName,
+      regionCode: req.regionCode,
+    }).sanitizedText;
+
+  const safeQuestionPrompt = req.question
+    ? scrubForExternalLlm(localizePrompt(req.question, locale, false))
+    : "";
+  const safeWrongAnswer = req.studentWrongAnswer
+    ? scrubForExternalLlm(req.studentWrongAnswer)
+    : "";
+
+  const rawSystemInstruction = [
     `You are the OmniGraph K12 Socratic Tutor strictly grounded in the Knowledge Graph.`,
     `Active Region & Standard: ${req.regionCode} (${groundedStandardCode})`,
     `Micro-Topic: ${topicTitleLoc} (${topic?.title.en ?? ""})`,
     `Core Intuition & Formula: ${intuitionLoc} | ${topic?.microLesson.coreFormula ?? ""}`,
     `Upstream Prerequisites: ${prereqNames.join(", ") || "Root Node"}`,
     req.question
-      ? `Active Problem: ${localizePrompt(req.question, locale, false)} (Internal answer key — DO NOT reveal directly on Turn 1: ${req.question.answer})`
+      ? `Active Problem: ${safeQuestionPrompt} (Internal answer key — DO NOT reveal directly on Turn 1: ${req.question.answer})`
       : "",
-    req.studentWrongAnswer ? `Student's recent attempt: ${req.studentWrongAnswer}` : "",
+    safeWrongAnswer ? `Student's recent attempt: ${safeWrongAnswer}` : "",
     stepDiagnosis
-      ? `Verified Algebraic Step Check: ${stepDiagnosis.englishSummary}`
+      ? `Verified Algebraic Step Check: ${scrubForExternalLlm(stepDiagnosis.englishSummary)}`
       : "",
     misconceptionObj
       ? `Watch for misconception [${misconceptionObj.tag}]: ${miscLabelLoc} — Remediation: ${miscTipLoc}`
@@ -417,6 +714,13 @@ export async function generateSocraticTutorReply(
     .filter(Boolean)
     .join("\n");
 
+  // Zero-Bypass PII Gate across final assembled prompt and ALL user/assistant messages
+  const sanitizedSystemInstruction = scrubForExternalLlm(rawSystemInstruction);
+  const sanitizedMessages: TutorChatMessage[] = req.messages.map((m) => ({
+    role: m.role,
+    content: scrubForExternalLlm(m.content),
+  }));
+
   // 1. Optional Live Gemini API integration
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
@@ -427,8 +731,8 @@ export async function generateSocraticTutorReply(
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: req.messages.map((m) => ({
+            systemInstruction: { parts: [{ text: sanitizedSystemInstruction }] },
+            contents: sanitizedMessages.map((m) => ({
               role: m.role === "assistant" ? "model" : "user",
               parts: [{ text: m.content }],
             })),
@@ -480,8 +784,8 @@ export async function generateSocraticTutorReply(
           temperature: 0.4,
           max_tokens: 350,
           messages: [
-            { role: "system", content: systemInstruction },
-            ...req.messages,
+            { role: "system", content: sanitizedSystemInstruction },
+            ...sanitizedMessages,
           ],
         }),
       });
@@ -528,6 +832,7 @@ export async function generateSocraticTutorReply(
   const matchedPrevScaffold =
     prevScaffoldRaw &&
     lastUserMsg !== "" &&
+    prevScaffoldRaw.expectedAnswer !== "" &&
     (lastUserMsg.toLowerCase().includes(prevScaffoldRaw.expectedAnswer.toLowerCase()) ||
       (prevScaffoldRaw.expectedAnswerEn &&
         lastUserMsg
@@ -548,7 +853,7 @@ export async function generateSocraticTutorReply(
             "你能先写出本题用到的核心公式或第一步关系式吗？",
             "What is the first intermediate quantity or formula we need here?",
             "まずこの問題で使う基本公式や最初のステップを書き出せますか？",
-            "먼저 이 문제에 쓰이는 핵심 공식이나 첫 단계를 적어볼까요?",
+            "먼저 이 문제에 쓰이는 핵심 공식이나 첫 단계를 적어 보시겠습니까?",
             "Apakah formula utama atau kuantiti perantaraan pertama yang diperlukan?"
           )
         );
@@ -560,7 +865,7 @@ export async function generateSocraticTutorReply(
           `我注意到你容易掉进「**${miscLabelLoc}**」这个常见陷阱！\n\n💡 **图谱锚点提示（${groundedStandardCode}）**：${miscTipLoc}\n\n我们先不急着写最终答案，试着回答第 1 小步：\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
           `Watch out for the common misconception **"${miscLabelLoc}"**!\n\n💡 **KG Anchor (${groundedStandardCode})**: ${miscTipLoc}\n\nLet's pause before the final answer and check Step 1:\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
           `よくあるつまずき「**${miscLabelLoc}**」に注意しましょう！\n\n💡 **単元アンカー（${groundedStandardCode}）**：${miscTipLoc}\n\n最終解答の前に、まずステップ1を確認しましょう：\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
-          `자주 발생하는 오개념 「**${miscLabelLoc}**」 함정에 주의하세요!\n\n💡 **지식그래프 앵커 (${groundedStandardCode})**: ${miscTipLoc}\n\n최종 답을 적기 전에 먼저 1단계를 확인해 볼까요?\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
+          `자주 발생하는 오개념 「**${miscLabelLoc}**」 함정에 주의하시기 바랍니다!\n\n💡 **지식그래프 앵커 (${groundedStandardCode})**: ${miscTipLoc}\n\n최종 답을 적기 전에 먼저 1단계를 확인해 보시겠습니까?\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
           `Berhati-hati dengan salah tanggapan lazim **"${miscLabelLoc}"**!\n\n💡 **Sauh Graf (${groundedStandardCode})**: ${miscTipLoc}\n\nMari semak Langkah 1 terlebih dahulu:\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`
         )
       );
@@ -585,7 +890,7 @@ export async function generateSocraticTutorReply(
           `很好的提问！在「**${topicTitleLoc}**」（课标 \`${groundedStandardCode}\`）中，核心直觉是：${intuitionLoc}\n\n${prereqLine}让我们拆解第 1 步：\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
           `Great question! In **${topicTitleLoc}** (\`${groundedStandardCode}\`), the core intuition is: ${intuitionLoc}\n\n${prereqLine}Let's break down Step 1:\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
           `良い質問です！「**${topicTitleLoc}**」（基準 \`${groundedStandardCode}\`）の核心イメージは：${intuitionLoc}\n\n${prereqLine}ステップ1から一緒に解きましょう：\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
-          `좋은 질문이에요! 「**${topicTitleLoc}**」(성취기준 \`${groundedStandardCode}\`)의 핵심 직관은 다음과 같습니다: ${intuitionLoc}\n\n${prereqLine}1단계부터 차근차근 풀어볼까요?\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
+          `좋은 질문입니다! 「**${topicTitleLoc}**」(성취기준 \`${groundedStandardCode}\`)의 핵심 직관은 다음과 같습니다: ${intuitionLoc}\n\n${prereqLine}1단계부터 차근차근 풀어 보시겠습니까?\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`,
           `Soalan yang baik! Dalam **${topicTitleLoc}** (\`${groundedStandardCode}\`), intuisi utamanya ialah: ${intuitionLoc}\n\n${prereqLine}Mari mulakan dengan Langkah 1:\n👉 **${s0 ? s0.prompt : fallbackStepLoc}**`
         )
       );
@@ -602,7 +907,7 @@ export async function generateSocraticTutorReply(
         `✅ 太棒了，中间量 **${prevLoc.expected}** 算得完全准确！\n\n乘胜追击，来看下一步推导：\n👉 **${nextLoc.prompt}**（提示：${nextLoc.hint}）`,
         `✅ Spot on — **${prevLoc.expected}** is completely right!\n\nNow let's take the next step:\n👉 **${nextLoc.prompt}** (Hint: ${nextLoc.hint})`,
         `✅ 素晴らしい！中間値 **${prevLoc.expected}** は大正解です！\n\nこの調子で次のステップに進みましょう：\n👉 **${nextLoc.prompt}**（ヒント：${nextLoc.hint}）`,
-        `✅ 정확해요! 중간값 **${prevLoc.expected}** 계산이 완벽합니다!\n\n이어서 다음 단계를 유도해 볼까요?\n👉 **${nextLoc.prompt}** (힌트: ${nextLoc.hint})`,
+        `✅ 정확합니다! 중간값 **${prevLoc.expected}** 계산이 완벽합니다!\n\n이어서 다음 단계를 유도해 보시겠습니까?\n👉 **${nextLoc.prompt}** (힌트: ${nextLoc.hint})`,
         `✅ Tepat sekali — **${prevLoc.expected}** adalah betul!\n\nSekarang mari teruskan ke langkah seterusnya:\n👉 **${nextLoc.prompt}** (Petunjuk: ${nextLoc.hint})`
       )
     );
@@ -613,6 +918,7 @@ export async function generateSocraticTutorReply(
     const lastEn = lastRaw ? localizeScaffold(lastRaw, "en") : null;
     const rawFormula = topic?.microLesson.coreFormula ?? "";
     const formula = rawFormula.includes("$") ? rawFormula : rawFormula ? `\`${rawFormula}\`` : "";
+    const koFormulaTarget = formula ? koP(formula, "을", "를") : "핵심 공식을";
     primaryReply = uiPick(
       locale,
       c(
@@ -625,9 +931,9 @@ export async function generateSocraticTutorReply(
         `ゴールまであと少しです！基本式 ${formula} を確認しましょう：\n${
           lastLoc ? `• ヒント：${lastLoc.prompt}（手がかり：${lastLoc.hint}）\n` : ""
         }計算結果を解答欄に入力して確認してみましょう。途中式を送っていただければ符号や単位もチェックします！`,
-        `거의 다 왔어요! 핵심 관계식 ${formula}을(를) 다시 확인해 보세요:\n${
+        `거의 다 왔습니다! 핵심 관계식 ${koFormulaTarget} 다시 확인하시기 바랍니다:\n${
           lastLoc ? `• 핵심 단서: ${lastLoc.prompt} (힌트: ${lastLoc.hint})\n` : ""
-        }계산한 값을 답안란에 입력해 제출해 보세요. 부호나 단위가 헷갈리면 풀이 과정을 보내주세요!`,
+        }계산한 값을 답안란에 입력하여 제출하시기 바랍니다. 부호나 단위가 헷갈리면 풀이 과정을 보내주십시오!`,
         `Anda hampir sampai ke jawapan akhir! Semak hubungan teras ${formula}:\n${
           lastLoc ? `• Petunjuk utama: ${lastLoc.prompt} (${lastLoc.hint})\n` : ""
         }Masukkan jawapan anda untuk pengesahan, atau kongsikan jalan kerja anda untuk semakan tanda dan unit!`

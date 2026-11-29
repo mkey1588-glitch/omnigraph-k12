@@ -60,14 +60,31 @@ export default function TeacherWorkbenchPage() {
     getAlignment,
     getStudentTopicState,
     setActiveStudentId,
+    loggedInUserId,
+    sessionActor,
     refreshData,
   } = usePlatform();
 
   const [publishing, setPublishing] = useState(false);
   const [publishedCount, setPublishedCount] = useState<number | null>(null);
   const [packTitlePrefix, setPackTitlePrefix] = useState<string>("");
+  const [selectedClassId, setSelectedClassId] = useState<string>("");
 
-  const classroom = data?.classrooms[0];
+  const effectiveTeacherId =
+    sessionActor?.role === "teacher"
+      ? sessionActor.userId
+      : loggedInUserId.startsWith("tch_") || loggedInUserId.startsWith("tea_")
+        ? loggedInUserId
+        : "tch_wang";
+
+  const teacherClassrooms = useMemo(() => {
+    if (!data) return [];
+    const owned = data.classrooms.filter((c) => c.teacherId === effectiveTeacherId);
+    return owned.length > 0 ? owned : data.classrooms;
+  }, [data, effectiveTeacherId]);
+
+  const classroom =
+    teacherClassrooms.find((c) => c.id === selectedClassId) ?? teacherClassrooms[0];
 
   const classStudents = useMemo(() => {
     if (!data || !classroom) return [];
@@ -167,6 +184,7 @@ export default function TeacherWorkbenchPage() {
       const packs = [
         {
           classId: classroom?.id ?? "cls_global_g9",
+          teacherId: effectiveTeacherId,
           title: TEACHER_COPY.buildPackTitle(
             "foundational",
             effectivePrefix,
@@ -182,6 +200,7 @@ export default function TeacherWorkbenchPage() {
         },
         {
           classId: classroom?.id ?? "cls_global_g9",
+          teacherId: effectiveTeacherId,
           title: TEACHER_COPY.buildPackTitle(
             "standard",
             effectivePrefix,
@@ -196,6 +215,7 @@ export default function TeacherWorkbenchPage() {
         },
         {
           classId: classroom?.id ?? "cls_global_g9",
+          teacherId: effectiveTeacherId,
           title: TEACHER_COPY.buildPackTitle(
             "challenge",
             effectivePrefix,

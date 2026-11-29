@@ -24,8 +24,8 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       ms: "Keselarasan Subjek Teras & Present Perfect",
     },
     description: {
-      "zh-CN": "排除 `of / with / together with` 介词短语就近干扰，依据中心名词单复数确定谓语动词。",
-      en: "Ignore intervening prepositional phrases (`of...`, `along with...`) to match the verb to the true head subject.",
+      "zh-CN": "排除 `of / with / together with` 介词短语就近干扰，依据中心名词单复数确定谓语动词（但 `most / half / 20% of ...` 等部分/百分比量词例外，谓语随 `of` 后名词单复数而定）。",
+      en: "Ignore intervening prepositional phrases (`of...`, `along with...`) to match the verb to the true head subject (except partitive/percentage quantifiers like `most / half / 20% of ...`, where the verb agrees with the noun after `of`).",
     },
     masteryCriteria: [
       { "zh-CN": "在 `The list of items is/are` 结构中精准锁定单数中心词 `list` 选 `is`", en: "Match singular head noun `The list` with `is`, ignoring plural object `items`" },
@@ -36,10 +36,10 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     },
     microLesson: {
       intuition: {
-        "zh-CN": "把介词短语 `of ...` 用括号括起来隐身，剩下的真正主心骨是谁，动词就听谁的！",
-        en: "Bracket out prepositional phrases `(of ...)`: the remaining head noun controls the verb!",
+        "zh-CN": "把普通介词短语 `of ...` 用括号括起来隐身，剩下的真正主心骨是谁，动词就听谁的！（注意 `most / half / 20% of ...` 等表示比例份额的短语例外，要看被切分名词本身的单复数。）",
+        en: "Bracket out ordinary prepositional phrases `(of ...)`: the remaining head noun controls the verb! (Exception: partitive/percentage quantifiers like `most / half / 20% of ...` take the number of the noun after `of`.)",
       },
-      coreFormula: "$\\text{Head Noun}_{\\text{sg}} + (\\text{of Noun}_{\\text{pl}}) \\implies \\text{Verb}_{\\text{sg}}$",
+      coreFormula: "$\\text{Head Noun}_{\\text{sg}} + (\\text{of Noun}_{\\text{pl}}) \\implies \\text{Verb}_{\\text{sg}} \\quad (\\text{except } \\text{most/half/}\\%\\text{ of } N)$",
       steps: [
         {
           title: { "zh-CN": "括号剥离法", en: "Bracket Out Modifiers" },
@@ -53,7 +53,7 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
           tag: "misc_eng_proximity_trap",
           label: { "zh-CN": "就近原则误用：被紧挨着动词的复数宾语带偏谓语单复数", en: "Proximity error: matching verb to the nearest noun inside a prepositional phrase" },
           wrongPattern: { "zh-CN": "`A box of books are heavy`（被复数 `books` 误导选 `are`）", en: "Writing `The list of participants are...` instead of `is...`" },
-          remediationTip: { "zh-CN": "介词后面的名词永远只是宾语配角，绝不能越权决定主句谓语！", en: "Objects of prepositions never govern the main clause verb." },
+          remediationTip: { "zh-CN": "除 `most / half / % of` 等部分量词外，介词后面的名词只是宾语配角，绝不能越权决定主句谓语！", en: "Except after partitive/percentage quantifiers (`most/half/% of`), objects of prepositions never govern the main clause verb." },
         },
       ],
     },
@@ -61,7 +61,7 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 7, code: "CN-2022-Eng-L3-Gram", chapter: "七年级/八年级 核心句法与现在完成时", edition: "义务教育英语课标(2022)" },
       HK: { grade: 6, code: "HK-EDB-Eng-KS2-G3", chapter: "P6/S1 Agreement & Present Perfect", edition: "HK EDB English" },
-      TW: { grade: 8, code: "108-Eng:G-IV-3", chapter: "國中英語 主詞動詞一致與完成式", edition: "108課綱 英語文" },
+      TW: { grade: 8, code: "108-Eng:英Ad-IV-1", chapter: "國中英語 主詞動詞一致與完成式句構", edition: "108課綱 英語文" },
       SG: { grade: 6, code: "SG-EL-P6-Gram-4", chapter: "PSLE Synthesis & Subject-Verb Agreement", edition: "MOE English" },
       MY: { grade: 7, code: "MY-CEFR-B1-Gram1", chapter: "Form 1/2 Grammar: Agreement & Tenses", edition: "KSSM English" },
       JP: { grade: 8, code: "JP-MEXT-Eng-2G", chapter: "中2・中3英語 主語と動詞・現在完了形", edition: "学習指導要領" },
@@ -124,7 +124,7 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 10, code: "CN-2017-Eng-B2", chapter: "高中英语必修 非谓语动词（分词作定语与状语）", edition: "普通高中英语课标(2017/2020)" },
       HK: { grade: 9, code: "HK-EDB-S3-Eng-Part", chapter: "S3 English: Participle Phrases & Passive Voice", edition: "EDB English Language" },
-      TW: { grade: 10, code: "108-Eng:G-V-4", chapter: "高中英文 分詞構句與被動語態", edition: "108課綱 英語文" },
+      TW: { grade: 10, code: "108-Eng:英Ad-V-2", chapter: "高一英文 分詞構句與被動語態", edition: "108課綱 英語文" },
       SG: { grade: 8, code: "SG-O-EL-Editing-3", chapter: "Sec 2/3 Editing: Participle Modifiers", edition: "MOE English" },
       MY: { grade: 9, code: "MY-CEFR-B1-Pass", chapter: "Form 3/4 Passive & Participle Clauses", edition: "KSSM English" },
       JP: { grade: 9, code: "JP-MEXT-Eng-3G1", chapter: "中3・高校英語 分詞の後置修飾と分詞構文", edition: "学習指導要領" },
@@ -150,8 +150,8 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       ms: "Ayat Bersyarat Jenis Ketiga (Counterfactual)",
     },
     description: {
-      "zh-CN": "掌握对过去已发生事实进行反事实假设的从句与主句时态严格配对：从句 `had + p.p.`，主句 `would/could + have + p.p.`。",
-      en: "Pair `If + past perfect (had + p.p.)` in the condition clause with `would/could have + p.p.` in the result clause.",
+      "zh-CN": "掌握对过去已发生事实进行反事实假设的从句与主句时态严格配对：从句 `had + p.p.`，主句按语气选用 `would / could / might + have + p.p.`。",
+      en: "Pair `If + past perfect (had + p.p.)` in the condition clause with `would / could / might have + p.p.` in the result clause.",
     },
     masteryCriteria: [
       { "zh-CN": "严禁在 `If` 条件从句中重复出现 `would have`（即避免 `If I would have...`）", en: "Never use `would have` inside the `if`-clause of a third conditional" },
@@ -162,14 +162,14 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     },
     microLesson: {
       intuition: {
-        "zh-CN": "英语对过去遗憾的“时光倒流法则”：时态整体往过去退一格——过去式退成过去完成 `had done`，主句配 `would have done`！",
-        en: "To express an unreal past, backshift one step further into the past: `If + had done` → `would have done`.",
+        "zh-CN": "英语对过去遗憾的“时光倒流法则”：时态整体往过去退一格——从句退成过去完成 `had done`，主句用 `would have done`（必然结果）、`could have done`（本能够）或 `might have done`（本可能）！",
+        en: "To express an unreal past, backshift one step further into the past: `If + had done` → `would have done` (certain result), `could have done` (past ability/possibility), or `might have done` (past uncertainty).",
       },
-      coreFormula: "$\\text{If } S + \\text{had } V_{\\text{p.p.}}, \\quad S + \\text{would have } V_{\\text{p.p.}}$",
+      coreFormula: "$\\text{If } S + \\text{had } V_{\\text{p.p.}}, \\quad S + \\text{would/could/might have } V_{\\text{p.p.}}$",
       steps: [
         {
           title: { "zh-CN": "主从句时态镜像检验", en: "Check Clause Pairing" },
-          body: { "zh-CN": "看到主句有 `would have arrived`，立刻确认 `If` 从句必须是 `had left`（而非 `left` 或 `would have left`）。", en: "When result has `would have arrived`, the `if`-clause requires `had left`." },
+          body: { "zh-CN": "看到主句有 `would / could / might have arrived`，立刻确认 `If` 从句必须是 `had left`（而非 `left` 或 `would have left`）。", en: "When the result clause has `would / could / might have arrived`, the `if`-clause requires `had left`." },
           checkQuestion: { "zh-CN": "用动词 `check` 的适当形式填空：`If the team ______ (check) the sensor yesterday, the launch would have succeeded.`（填两个英文词）", en: "Complete using the verb 'check': `If the team ______ (check) the sensor yesterday, the launch would have succeeded.`" },
           checkAnswer: "had checked",
         },
@@ -187,11 +187,11 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 11, code: "CN-2017-Eng-XB1", chapter: "高中选择性必修英语 虚拟语气与学术写作", edition: "普通高中英语课标(2017/2020)" },
       HK: { grade: 10, code: "HKDSE-Eng-Cond3", chapter: "S4/S5 Conditional Sentences Type 3", edition: "HKDSE English" },
-      TW: { grade: 11, code: "108-Eng:G-V-6", chapter: "高二英文 與過去事實相反的假設語氣", edition: "108課綱 英語文" },
+      TW: { grade: 11, code: "108-Eng:英Ad-V-4", chapter: "高二英文 與過去事實相反之假設語氣", edition: "108課綱 英語文" },
       SG: { grade: 9, code: "SG-O-EL-Cond-4", chapter: "Upper Sec Grammar: Counterfactual Conditionals", edition: "MOE O-Level English" },
       MY: { grade: 10, code: "MY-CEFR-B2-Cond", chapter: "Form 4/5 Third & Mixed Conditionals", edition: "KSSM English" },
       JP: { grade: 10, code: "JP-MEXT-EngComm-1G", chapter: "高校英語コミュニケーションI 仮定法過去完了", edition: "高校学習指導要領" },
-      KR: { grade: 10, code: "KR-2022:[12영02-04]", chapter: "고등 공통영어 가정법 과거완료", edition: "2022 개정 영어과" },
+      KR: { grade: 10, code: "KR-2022:[10공영1-02-04]", chapter: "고1 공통영어1 가정법 과거완료와 학술 표현", edition: "2022 개정 영어과" },
       UK: { grade: 10, code: "UK-GCSE-Eng-Discourse", chapter: "GCSE Academic Modality & Conditionals", edition: "GCSE English" },
       US: { grade: 10, code: "CCSS.ELA-L.9-10.1", chapter: "Subjunctive/Conditional Mood in Argumentation", edition: "Common Core / SAT" },
     },
@@ -230,13 +230,15 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "对流层大气主要靠地面长波辐射加热——离地面越远越冷！每往上爬 1000 米，温度计就往下掉 6°C。",
         en: "The troposphere is warmed from the ground up: climbing 1000 m drops air temperature by 6°C.",
       },
-      coreFormula: "$T_{\\text{top}} = T_{\\text{base}} - 0.6^\\circ\\text{C} \\times \\frac{h_{\\text{top}} - h_{\\text{base}}}{100}$",
+      coreFormula: "$T_{\\text{top}} = T_{\\text{base}} - 0.6\\,^\\circ\\text{C} \\times \\frac{h_{\\text{top}} - h_{\\text{base}}}{100\\text{ m}} \\quad (\\text{troposphere})$",
       steps: [
         {
           title: { "zh-CN": "先求相对高度差 Δh，再乘 6°C/km", en: "Find Δh in km, Multiply by 6°C" },
           body: { "zh-CN": "山脚海拔 500 m 气温 24°C，山顶海拔 2500 m：高差 Δh = 2000 m = 2 km，降温 2 × 6 = 12°C，山顶为 12°C。", en: "From 500 m (24°C) to 2500 m: Δh = 2 km → drop 12°C → summit is 12°C." },
           checkQuestion: { "zh-CN": "山麓海拔 200 m 处气温为 21°C，求海拔 1200 m 处的理论气温是多少 °C？", en: "At 200 m elevation, T = 21°C. Estimate T (°C) at 1200 m elevation:" },
           checkAnswer: "15",
+          checkUnit: "°C",
+          checkAcceptedEquivalents: ["15°C", "15 °C"],
         },
       ],
       misconceptions: [
@@ -252,13 +254,13 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 7, code: "cgs-2022:Earth-2.2", chapter: "七上 等高线地形图与气温的变化分布", edition: "人教版地理" },
       HK: { grade: 8, code: "HK-EDB-S2-Geog-Map", chapter: "S2 Geography: Map Reading, Relief & Climatic Gradient", edition: "EDB 初中地理" },
-      TW: { grade: 7, code: "108-Soc:Geog-IV-2", chapter: "國中地理 地形與氣候（氣溫垂直遞減）", edition: "108課綱 社會" },
+      TW: { grade: 7, code: "108-Soc:地Ab-IV-1", chapter: "國中地理 等高線地形與氣溫垂直遞減", edition: "108課綱 社會" },
       SG: { grade: 8, code: "SG-O-Geog-Weather-1", chapter: "Weather & Climate: Altitude & Temperature", edition: "MOE Geography" },
       MY: { grade: 8, code: "MY-KSSM-Geog-T2-3", chapter: "Form 2 Ketinggian & Pengaruh terhadap Cuaca", edition: "DSKP Geografi" },
-      JP: { grade: 10, code: "JP-MEXT-GeoComp-2A", chapter: "高校地理総合 地形図の読図と気候要素", edition: "高校学習指導要領" },
+      JP: { grade: 8, code: "JP-MEXT-Geo-2A1", chapter: "中1・中2地理 等高線地形図の読図と標高による気温変化", edition: "学習指導要領" },
       KR: { grade: 8, code: "KR-2022:[9사(지리)02-01]", chapter: "기후 요소와 해발고도에 따른 기온 변화", edition: "2022 개정 사회과" },
       UK: { grade: 8, code: "UK-NC-KS3-Geog-Weather", chapter: "KS3 Geography: Relief, Contour Lines & Microclimates", edition: "England NC KS3" },
-      US: { grade: 8, code: "NGSS.MS-ESS2-2", chapter: "Tropospheric Weather & Elevation Gradient", edition: "NGSS Earth Science" },
+      US: { grade: 8, code: "NGSS.MS-ESS2-5", chapter: "Middle School Weather Conditions & Elevation Temperature Gradient", edition: "NGSS Earth Science" },
     },
   },
   {
@@ -293,13 +295,15 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "直射点头顶是 90°；你离直射点在球面上隔了多少度纬度，太阳高度就从 90° 往下扣多少度！",
         en: "The subsolar point sees the sun at 90°; every 1° of latitudinal separation tilts noon sun down by 1°.",
       },
-      coreFormula: "$H = 90^\\circ - |\\varphi - \\delta| \\quad (\\text{North } +, \\text{ South } -)$",
+      coreFormula: "$H = 90^\\circ - |\\varphi - \\delta| \\quad (\\text{North } +, \\text{ South } -; \\; |\\delta| \\le 23.5^\\circ)$",
       steps: [
         {
           title: { "zh-CN": "北正南负，统一用数轴距离 |φ - δ|", en: "Assign N = +, S = - and Take |φ - δ|" },
           body: { "zh-CN": "求 40°N 在春分日（直射赤道 δ=0°）的正午太阳高度：H = 90° - |40° - 0°| = 50°。", en: "At 40°N on the equinox (δ = 0°): H = 90° - |40° - 0°| = 50°." },
           checkQuestion: { "zh-CN": "春分日太阳直射赤道（0°），北纬 30° 地区的正午太阳高度角是多少度？", en: "On the equinox (subsolar point 0°), find noon solar altitude (°) at 30°N:" },
           checkAnswer: "60",
+          checkUnit: "°",
+          checkAcceptedEquivalents: ["60°", "60 deg", "60 degrees"],
         },
       ],
       misconceptions: [
@@ -315,11 +319,11 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 11, code: "hgs-2017:XB1-1.1", chapter: "高中地理选择性必修1 地球公转的地理意义（正午太阳高度）", edition: "人教版高中地理" },
       HK: { grade: 10, code: "HKDSE-Geog-Solar", chapter: "Solar Insolation & Seasonal Angle", edition: "HKDSE Geography" },
-      TW: { grade: 10, code: "108-Earth:ES-V-1", chapter: "高中地球科學/地理 太陽視運動與正午仰角", edition: "108課綱" },
+      TW: { grade: 10, code: "108-Soc:地Ab-V-1", chapter: "高中地理／地球科學 太陽視運動與正午仰角", edition: "108課綱" },
       SG: { grade: 9, code: "SG-O-Geog-Solar", chapter: "Latitude & Solar Angle", edition: "MOE Geography" },
       MY: { grade: 8, code: "MY-KSSM-Geog-T2-2", chapter: "Form 2 Pergerakan Bumi & Solstis/Ekuinoks", edition: "DSKP Geografi" },
       JP: { grade: 9, code: "JP-MEXT-Sci-3Earth", chapter: "中3理科 地球の公転と太陽の南中高度", edition: "学習指導要領" },
-      KR: { grade: 9, code: "KR-2022:[9과04-02]", chapter: "중학교 과학 태양계와 지구의 운동(계절별 남중 고도)", edition: "2022 개정 과학과" },
+      KR: { grade: 9, code: "KR-2022:[9과07-03]", chapter: "중학교 과학 태양계와 지구의 공전(계절별 남중 고도)", edition: "2022 개정 과학과" },
       UK: { grade: 9, code: "UK-NC-KS3-Geog-Clim", chapter: "KS3 Geography: Latitude, Insolation & Global Climate", edition: "England NC KS3" },
       US: { grade: 8, code: "NGSS.MS-ESS1-1", chapter: "Earth-Sun System & Seasonal Solar Angle", edition: "NGSS Earth & Space" },
     },
@@ -365,6 +369,8 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
           body: { "zh-CN": "某港口出口丝茶 420 万两、进口呢绒 290 万两 → 出超（顺差）= 420 - 290 = 130 万两。", en: "Exports 420 minus Imports 290 yields a trade surplus of +130 units." },
           checkQuestion: { "zh-CN": "史料载某年甲国对乙国出口额为 380 万银元，进口额为 230 万银元，该年甲国贸易顺差（出超）为多少万银元？", en: "Exports = 380 ten-thousand silver dollars (3.8 million), Imports = 230 ten-thousand (2.3 million). Find the trade surplus in ten-thousand silver dollars:" },
           checkAnswer: "150",
+          checkUnit: "万银元",
+          checkAcceptedEquivalents: ["150万银元", "150萬銀元", "1.5 million silver dollars", "1.5 million", "1.5 juta dolar perak", "1.5 juta"],
         },
       ],
       misconceptions: [
@@ -380,13 +386,13 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 8, code: "chs-2022:Mod-2.1", chapter: "八上/高一 中外历史纲要 近代经济结构变动与贸易统计", edition: "统编版历史" },
       HK: { grade: 9, code: "HK-EDB-S3-Hist-DBQ", chapter: "S3 History: Data-Based Economic & Trade Sources", edition: "EDB 初中歷史" },
-      TW: { grade: 8, code: "108-Soc:Hist-IV-4", chapter: "國中八下 近代東亞商貿出超與入超", edition: "108課綱 歷史" },
-      SG: { grade: 9, code: "SG-O-Hist-SBQ", chapter: "Source-Based Case Study: Quantitative Evidence", edition: "MOE History" },
+      TW: { grade: 8, code: "108-Soc:歷Ba-IV-2", chapter: "國中八下 近代東亞商貿出超與入超", edition: "108課綱 歷史" },
+      SG: { grade: 8, code: "SG-MOE-Hist-S2-SBQ", chapter: "Sec 2 Historical Investigation: Quantitative Trade & Demographic Sources", edition: "MOE History" },
       MY: { grade: 9, code: "MY-KSSM-Sej-T3-Perdagangan", chapter: "Form 3 Sejarah Ekonomi & Perdagangan", edition: "DSKP Sejarah" },
       JP: { grade: 10, code: "JP-MEXT-HistComp-2A", chapter: "高校歴史総合 近代の世界市場と貿易統計読解", edition: "高校学習指導要領" },
       KR: { grade: 9, code: "KR-2022:[9역05-02]", chapter: "근대 교역망 확대와 통계 사료 읽기", edition: "2022 개정 역사" },
-      UK: { grade: 9, code: "UK-NC-KS3-Hist-Enq", chapter: "KS3 History: Source Utility & Quantitative Evidence", edition: "England NC KS3" },
-      US: { grade: 10, code: "C3:D2.Eco.1.9-12 / AP-World", chapter: "AP World DBQ: Trade & Demographic Charts", edition: "C3 / AP World" },
+      UK: { grade: 8, code: "UK-NC-KS3-Hist-Enq", chapter: "Year 8 (KS3) History: Source Utility & Quantitative Trade Evidence", edition: "England NC KS3" },
+      US: { grade: 10, code: "C3:D2.Eco.1.9-12", chapter: "AP World DBQ: Trade & Demographic Charts", edition: "C3 / AP World" },
     },
   },
   {
@@ -413,8 +419,8 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       { "zh-CN": "不将内燃机、电灯、飞机等第二次工业革命成果张冠李戴到第一次工业革命（时代错置 Anachronism）", en: "Avoid anachronisms between 18th-century steam era and late-19th-century electrical/oil era" },
     ],
     homeCheckPrompt: {
-      "zh-CN": "问孩子：如果拍一部 1820 年英国伦敦的历史剧，街上出现蒸汽火车和电灯电话，哪一样是“穿帮镜头”？",
-      en: "Ask: In a movie set in London in 1820, if you see both a steam locomotive and an electric lightbulb, which one is a historical anachronism?",
+      "zh-CN": "问孩子：如果拍一部 1840 年英国伦敦的历史剧，街上出现蒸汽火车和电灯电话，哪一样是“穿帮镜头”？",
+      en: "Ask: In a movie set in London in 1840, if you see both a steam locomotive and an electric lightbulb, which one is a historical anachronism?",
     },
     microLesson: {
       intuition: {
@@ -443,13 +449,13 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 9, code: "chs-2022:World-3.2", chapter: "九上/九下 两次工业革命与近代科学与文化", edition: "统编版世界历史" },
       HK: { grade: 9, code: "HK-EDB-S3-Hist-Mod", chapter: "S3 History: Growth & Transformation of Industrial Society", edition: "EDB 初中歷史" },
-      TW: { grade: 9, code: "108-Soc:Hist-IV-6", chapter: "國中九上 工業革命與現代社會變遷", edition: "108課綱 歷史" },
-      SG: { grade: 8, code: "SG-LSH-IndRev", chapter: "Industrialization & Global Impact", edition: "MOE History" },
+      TW: { grade: 9, code: "108-Soc:歷Ba-IV-4", chapter: "國中九上 工業革命與現代社會變遷", edition: "108課綱 歷史" },
+      SG: { grade: 9, code: "SG-MOE-Hist-S3-Mod", chapter: "Sec 3 History: Industrialization & Global Modernization", edition: "MOE History" },
       MY: { grade: 9, code: "MY-KSSM-Sej-T3-1.2", chapter: "Form 3 Kedatangan Kuasa Barat & Revolusi Perindustrian", edition: "DSKP Sejarah" },
       JP: { grade: 10, code: "JP-MEXT-HistComp-1B", chapter: "高校歴史総合 工業化と世界市場の形成", edition: "高校学習指導要領" },
       KR: { grade: 9, code: "KR-2022:[9역04-03]", chapter: "산업혁명과 자본주의의 확산", edition: "2022 개정 역사" },
-      UK: { grade: 8, code: "UK-NC-KS3-Hist-IR", chapter: "KS3 Ideas, Industry & Empire in Britain 1745–1901", edition: "England NC KS3" },
-      US: { grade: 10, code: "C3:D2.His.2.9-12 / AP-World-5.3", chapter: "Industrial Revolution Begins & Spreads", edition: "C3 / AP World History" },
+      UK: { grade: 9, code: "UK-NC-KS3-Hist-IR", chapter: "Year 9 (KS3) Ideas, Industry & Empire in Britain 1745–1901", edition: "England NC KS3" },
+      US: { grade: 10, code: "C3:D2.His.2.9-12", chapter: "Industrial Revolution Begins & Spreads", edition: "C3 / AP World History" },
     },
   },
 
@@ -508,7 +514,7 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 5, code: "cls-2022:Read-3.2", chapter: "五/六年级语文 把握文章主要内容与说明/议论方法", edition: "统编版语文" },
       HK: { grade: 6, code: "HK-EDB-Chi-KS2-R2", chapter: "小六/中一中文 歸納段意與主旨", edition: "EDB 中國語文" },
-      TW: { grade: 6, code: "108-Mandarin:5-III-8", chapter: "國小高年級國語 理解文章主旨與結構", edition: "108課綱 國語文" },
+      TW: { grade: 6, code: "108-Mandarin:國5-III-8", chapter: "國小高年級國語 理解文章主旨與結構", edition: "108課綱 國語文" },
       SG: { grade: 5, code: "SG-CL-P5-Comp", chapter: "Primary Reading Comprehension: Main Idea", edition: "MOE MTL / EL" },
       MY: { grade: 6, code: "MY-KSSR-BM-T6-2.3", chapter: "Membaca & Mengenal Pasti Idea Utama", edition: "DSKP Bahasa" },
       JP: { grade: 5, code: "JP-MEXT-Kokugo-5C", chapter: "小5・小6国語 要旨の把握と事実・意見の区別", edition: "学習指導要領 国語" },
@@ -570,11 +576,11 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 8, code: "cls-2022:Read-4.3", chapter: "初中语文 实用类/论述类文本信息筛选与推断", edition: "统编版语文" },
       HK: { grade: 8, code: "HK-EDB-S2-Chi-Inf", chapter: "中二中國語文：閱讀字面與深層推論", edition: "EDB 初中中國語文" },
-      TW: { grade: 8, code: "108-Mandarin:5-IV-3", chapter: "國中國文 推論文本隱含意義與修辭效果", edition: "108課綱 國語文" },
+      TW: { grade: 8, code: "108-Mandarin:國5-IV-3", chapter: "國中國文 推論文本隱含意義與修辭效果", edition: "108課綱 國語文" },
       SG: { grade: 8, code: "SG-O-EL-Inferential", chapter: "Sec Comprehension: Inferential & Evaluative Questions", edition: "MOE Syllabus" },
       MY: { grade: 8, code: "MY-KSSM-BM-T2-KBAT", chapter: "Form 2 Kemahiran Berfikir Aras Tinggi: Inferens", edition: "DSKP Bahasa" },
       JP: { grade: 8, code: "JP-MEXT-Kokugo-2C", chapter: "中2国語 論拠と表現の効果の吟味", edition: "学習指導要領 国語" },
-      KR: { grade: 8, code: "KR-2022:[9국02-04]", chapter: "중학 국어 생략된 내용과 숨겨진 의도 추론", edition: "2022 개정 국어" },
+      KR: { grade: 8, code: "KR-2022:[9국02-03]", chapter: "중학 국어 생략된 내용과 숨겨진 의도 추론", edition: "2022 개정 국어" },
       UK: { grade: 8, code: "UK-NC-KS3-Eng-Inf", chapter: "KS3 Reading: Explicit & Implicit Inference", edition: "England NC KS3" },
       US: { grade: 8, code: "CCSS.ELA-RI.8.1", chapter: "Cite Strongest Textual Evidence for Inferences", edition: "Common Core / SAT Reading" },
     },
@@ -633,11 +639,11 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 11, code: "cls-2017:XB-Logic-4", chapter: "高中语文选择性必修 逻辑的力量（发现潜藏的逻辑谬误）", edition: "统编版高中语文" },
       HK: { grade: 9, code: "HK-EDB-S3-Chi-Crit", chapter: "中三中國語文：批判性閱讀與論證漏洞辨析", edition: "EDB 初中中國語文" },
-      TW: { grade: 10, code: "108-Mandarin:GSAT-Crit", chapter: "高中學測國寫 知性題邏輯思辨與謬誤分析", edition: "108課綱 國語文" },
+      TW: { grade: 10, code: "108-Mandarin:國5-V-3", chapter: "高中學測國寫 知性題邏輯思辨與謬誤分析", edition: "108課綱 國語文" },
       SG: { grade: 11, code: "SG-GP-8881-Crit", chapter: "JC 1 H1 General Paper: Critical Reading & Argument Evaluation", edition: "SEAB GCE A-Level H1 GP" },
       MY: { grade: 10, code: "MY-MUET-CritRead", chapter: "Form 4/5 Critical Evaluation of Claims & Fallacies", edition: "KSSM / MUET" },
       JP: { grade: 10, code: "JP-MEXT-LogicKokugo-1", chapter: "高校論理国語 論証の妥当性と誤謬の検討", edition: "高校学習指導要領 論理国語" },
-      KR: { grade: 10, code: "KR-2022:[10국02-03]", chapter: "고등 국어 논증의 타당성과 논리적 오류 점검", edition: "2022 개정 국어" },
+      KR: { grade: 10, code: "KR-2022:[10공국1-02-01]", chapter: "고1 공통국어1 논증의 타당성 평가와 논리적 오류 점검", edition: "2022 개정 국어" },
       UK: { grade: 10, code: "UK-GCSE-Eng-ArgEval", chapter: "Evaluating Rhetoric, Bias & Flawed Reasoning", edition: "GCSE / Thinking Skills" },
       US: { grade: 10, code: "CCSS.ELA-RI.9-10.8", chapter: "Delineate & Evaluate Argument & Fallacious Reasoning", edition: "Common Core / AP Lang" },
     },
@@ -648,7 +654,7 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     domain: "Multi-Source Synthesis",
     domainI18n: { "zh-CN": "非连续性多文本互证阅读", "zh-TW": "多文本與圖表非連續閱讀", en: "Multi-Text & Quantitative Chart Synthesis", ja: "複数資料・グラフ統合読解（PISA型）", ko: "복합 지문 및 도표 통합 독해", ms: "Sintesis Pelbagai Teks & Graf" },
     cognitiveType: "modeling",
-    baselineGrade: 10,
+    baselineGrade: 11,
     centrality: 0.81,
     title: {
       "zh-CN": "PISA 型非连续性文本综合：文字政策材料与统计图表交叉核验",
@@ -693,13 +699,13 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "lit_pisa_synthesis",
     regionalCodeOverrides: {
-      CN: { grade: 9, code: "cls-2022:PISA-MultiText", chapter: "中考/高考语文 非连续性实用类多材料阅读", edition: "统编版语文" },
+      CN: { grade: 11, code: "cls-2017:XB-MultiText-5", chapter: "高中语文必修/选必 非连续性多材料互证阅读", edition: "统编版高中语文" },
       HK: { grade: 10, code: "HKDSE-Integrative-Data", chapter: "整合拓展與多源資料交叉判讀", edition: "HKDSE" },
-      TW: { grade: 9, code: "108-Mandarin:PISA-IV", chapter: "國中會考/學測 圖表非連續性文本與雙文對讀", edition: "108課綱 國語文" },
-      SG: { grade: 9, code: "SG-O-EL-VisualText", chapter: "Visual & Multi-Modal Text Comprehension", edition: "MOE Syllabus" },
-      MY: { grade: 9, code: "MY-PISA-Literasi-3", chapter: "Sintesis Maklumat Teks & Jadual", edition: "KSSM Literasi" },
+      TW: { grade: 11, code: "108-Mandarin:國5-V-4", chapter: "高中學測國語文 多文本與圖表非連續閱讀互證", edition: "108課綱 國語文" },
+      SG: { grade: 11, code: "SG-GP-8881-Synth", chapter: "JC 1 H1 General Paper: Multi-Source Synthesis", edition: "SEAB GCE A-Level H1 GP" },
+      MY: { grade: 11, code: "MY-KSSM-BM-T5-Sintesis", chapter: "Tingkatan 5 / MUET Sintesis Pelbagai Teks & Jadual", edition: "KSSM / MUET" },
       JP: { grade: 10, code: "JP-MEXT-ModKokugo-PISA", chapter: "現代の国語 実用的な文章・図表の統合的読解", edition: "学習指導要領（共通テスト型）" },
-      KR: { grade: 10, code: "KR-2022:[10국02-05]", chapter: "복합 양식 매체와 다문서 통합 독해", edition: "2022 개정 국어" },
+      KR: { grade: 10, code: "KR-2022:[10공국2-02-01]", chapter: "고1 공통국어2 복합양식 자료와 다문서 통합 독해", edition: "2022 개정 국어" },
       UK: { grade: 10, code: "UK-GCSE-Eng-Synthesis", chapter: "Paper 2 Non-Fiction Synthesis Across Sources", edition: "GCSE English Language" },
       US: { grade: 10, code: "SAT-RW-CommandOfEvidence", chapter: "Quantitative Command of Evidence (Text + Table)", edition: "Digital SAT / AP Seminar" },
     },

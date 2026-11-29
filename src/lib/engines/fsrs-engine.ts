@@ -89,24 +89,35 @@ export function scheduleFsrsReview(
   rating: FsrsRating,
   now: Date = new Date()
 ): FsrsScheduleResult {
-  const elapsedDays = getElapsedDays(card.lastReviewedAt, now);
-  const retrievabilityBefore = computeRetrievability(card.stability, elapsedDays);
+  const safeRating: FsrsRating =
+    typeof rating === "number" && Number.isFinite(rating)
+      ? (Math.max(1, Math.min(4, Math.round(rating))) as FsrsRating)
+      : 3;
+  const safeNow = Number.isNaN(now.getTime()) ? new Date() : now;
+  const safeDifficulty = Number.isFinite(card.difficulty)
+    ? clamp(card.difficulty, 1.0, 10.0)
+    : 6.4;
+  const safeStability =
+    Number.isFinite(card.stability) && card.stability > 0 ? card.stability : 0.4;
+
+  const elapsedDays = getElapsedDays(card.lastReviewedAt, safeNow);
+  const retrievabilityBefore = computeRetrievability(safeStability, elapsedDays);
 
   // Difficulty update with mean reversion toward D0 = 5.0
-  const deltaD = -0.85 * (rating - 3);
-  const rawD = card.difficulty + deltaD;
+  const deltaD = -0.85 * (safeRating - 3);
+  const rawD = safeDifficulty + deltaD;
   const nextDifficulty = round2(clamp(0.85 * rawD + 0.15 * 5.0, 1.0, 10.0));
 
   let nextStability: number;
-  let nextReps = card.reps;
-  let nextLapses = card.lapses;
-  let nextStreak = card.twinClearStreak;
+  let nextReps = Number.isFinite(card.reps) ? card.reps : 0;
+  let nextLapses = Number.isFinite(card.lapses) ? card.lapses : 0;
+  let nextStreak = Number.isFinite(card.twinClearStreak) ? card.twinClearStreak : 0;
   let nextStatus: WrongQuestionStatus = card.status;
   let scheduledDays: number;
 
-  if (rating === 1) {
+  if (safeRating === 1) {
     // Lapse ("Again"): stability drops sharply, streak resets to 0, re-queued within 6 hours
-    nextStability = round2(Math.max(0.25, card.stability * 0.35));
+    nextStability = round2(Math.max(0.25, safeStability * 0.35));
     nextLapses += 1;
     nextStreak = 0;
     nextStatus = "active";
@@ -120,33 +131,33 @@ export function scheduleFsrsReview(
         3: 3.0,
         4: 6.5,
       };
-      nextStability = baseByRating[rating];
+      nextStability = baseByRating[safeRating];
     } else {
-      const ratingBonus = rating === 2 ? 0.65 : rating === 4 ? 1.45 : 1.0;
+      const ratingBonus = safeRating === 2 ? 0.65 : safeRating === 4 ? 1.45 : 1.0;
       const desirabilityBoost = Math.exp(0.45 * (1 - retrievabilityBefore)) - 0.05;
       const growth =
         1 +
         0.32 *
           (11 - nextDifficulty) *
-          Math.pow(Math.max(0.5, card.stability), -0.2) *
+          Math.pow(Math.max(0.5, safeStability), -0.2) *
           Math.max(0.25, desirabilityBoost) *
           ratingBonus;
-      nextStability = round2(clamp(card.stability * growth, 0.8, 365));
+      nextStability = round2(clamp(safeStability * growth, 0.8, 365));
     }
 
-    if (rating >= 3) {
+    if (safeRating >= 3) {
       nextStreak += 1;
     }
 
     nextStatus = nextStreak >= 3 ? "cleared" : "reviewing";
     scheduledDays =
-      rating === 2
+      safeRating === 2
         ? Math.max(1, Math.round(nextStability * 0.7))
         : Math.max(1, Math.round(nextStability));
   }
 
   const nextReviewDate = new Date(
-    now.getTime() + scheduledDays * 24 * 60 * 60 * 1000
+    safeNow.getTime() + scheduledDays * 24 * 60 * 60 * 1000
   );
 
   return {
@@ -156,7 +167,7 @@ export function scheduleFsrsReview(
     lapses: nextLapses,
     twinClearStreak: nextStreak,
     status: nextStatus,
-    lastReviewedAt: now.toISOString(),
+    lastReviewedAt: safeNow.toISOString(),
     nextReviewAt: nextReviewDate.toISOString(),
     retrievabilityBefore,
     scheduledDays,

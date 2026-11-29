@@ -12,7 +12,11 @@ import {
   classrooms,
   parentChildLinks,
 } from "@/db/schema";
-import type { RegionCode, UserRole } from "@/types/taxonomy";
+import type {
+  GeneratedQuestionInstance,
+  RegionCode,
+  UserRole,
+} from "@/types/taxonomy";
 
 export const SESSION_COOKIE_NAME = "omni_session";
 
@@ -37,10 +41,20 @@ export function isDemoUserId(userId: string | null | undefined): boolean {
 
 function getAuthSecret(): string {
   const configured = process.env.AUTH_SECRET?.trim();
-  if (configured && configured.length >= 16) {
+  if (configured && configured.length >= 32) {
     return configured;
   }
-  return "omnigraph-k12-v1-hmac-session-secret-key-2026";
+  if (process.env.ENFORCE_PRODUCTION_SECRETS === "true") {
+    throw new Error("FATAL: AUTH_SECRET (>= 32 chars) is required");
+  }
+  const g = globalThis as Record<string, unknown>;
+  if (
+    typeof g.__OMNI_RUNTIME_AUTH_SECRET__ !== "string" ||
+    g.__OMNI_RUNTIME_AUTH_SECRET__.length < 32
+  ) {
+    g.__OMNI_RUNTIME_AUTH_SECRET__ = randomBytes(32).toString("hex");
+  }
+  return g.__OMNI_RUNTIME_AUTH_SECRET__ as string;
 }
 
 const SCRYPT_PREFIX = "scrypt$";
@@ -234,7 +248,12 @@ export function parseSessionFromRequest(req: Request): SessionPayload | null {
     if (eqIdx <= 0) continue;
     const key = part.slice(0, eqIdx).trim();
     if (key === SESSION_COOKIE_NAME) {
-      const rawVal = decodeURIComponent(part.slice(eqIdx + 1).trim());
+      let rawVal: string;
+      try {
+        rawVal = decodeURIComponent(part.slice(eqIdx + 1).trim());
+      } catch {
+        return null;
+      }
       return verifySessionToken(rawVal);
     }
   }
@@ -378,31 +397,41 @@ export async function authorizeStudentAccess(
 
 export function authorizeParentMutation(
   req: Request,
-  targetParentId: string
+  claimedParentId?: string
 ): AccessDecision {
   const session = parseSessionFromRequest(req);
-  if (isDemoUserId(targetParentId)) {
-    return {
-      allowed: true,
-      actorId: session?.uid ?? targetParentId,
-      actorRole: session?.role ?? "parent",
-      isDemo: true,
-    };
-  }
-  if (!session || session.uid !== targetParentId || session.role !== "parent") {
+  if (!session) {
     return {
       allowed: false,
-      actorId: session?.uid ?? "anonymous",
-      actorRole: session?.role ?? "student",
+      actorId: "",
+      actorRole: "student",
       isDemo: false,
+      reason: "Authentication required",
+    };
+  }
+  if (session.role !== "parent") {
+    return {
+      allowed: false,
+      actorId: session.uid,
+      actorRole: session.role,
+      isDemo: session.demo,
       reason: "Forbidden: valid parent session required.",
+    };
+  }
+  if (claimedParentId && claimedParentId !== session.uid) {
+    return {
+      allowed: false,
+      actorId: session.uid,
+      actorRole: session.role,
+      isDemo: session.demo,
+      reason: "Forbidden: authenticated parent session does not match parentId.",
     };
   }
   return {
     allowed: true,
     actorId: session.uid,
     actorRole: "parent",
-    isDemo: session.demo,
+    isDemo: Boolean(session.demo),
   };
 }
 
@@ -411,31 +440,148 @@ export function authorizeEducatorMutation(
   claimedTeacherId?: string
 ): AccessDecision {
   const session = parseSessionFromRequest(req);
-  // Block real non-demo students/parents from calling teacher studio / assignment creation endpoints
-  if (session && !session.demo && session.role !== "teacher") {
+  if (!session) {
+    return {
+      allowed: false,
+      actorId: "",
+      actorRole: "student",
+      isDemo: false,
+      reason: "Authentication required",
+    };
+  }
+  if (session.role !== "teacher") {
     return {
       allowed: false,
       actorId: session.uid,
       actorRole: session.role,
-      isDemo: false,
+      isDemo: session.demo,
       reason: "Forbidden: teacher role required for educator studio mutations.",
     };
   }
-  if (claimedTeacherId && !isDemoUserId(claimedTeacherId)) {
-    if (!session || session.uid !== claimedTeacherId || session.role !== "teacher") {
-      return {
-        allowed: false,
-        actorId: session?.uid ?? "anonymous",
-        actorRole: session?.role ?? "student",
-        isDemo: false,
-        reason: "Forbidden: authenticated teacher session does not match teacherId.",
-      };
-    }
+  if (claimedTeacherId && claimedTeacherId !== session.uid) {
+    return {
+      allowed: false,
+      actorId: session.uid,
+      actorRole: session.role,
+      isDemo: session.demo,
+      reason: "Forbidden: authenticated teacher session does not match teacherId.",
+    };
   }
   return {
     allowed: true,
-    actorId: session?.uid ?? claimedTeacherId ?? "tch_wang",
+    actorId: session.uid,
     actorRole: "teacher",
-    isDemo: session ? session.demo : true,
+    isDemo: Boolean(session.demo),
   };
+}
+
+const RATE_LIMIT_GLOBAL_KEY = "__OMNI_RATE_LIMIT_BUCKETS__";
+
+export function checkRateLimit(
+  bucketKey: string,
+  maxAttempts = 8,
+  windowMs = 60_000
+): { allowed: boolean; retryAfterSec: number } {
+  const g = globalThis as Record<string, unknown>;
+  let store = g[RATE_LIMIT_GLOBAL_KEY] as Map<string, number[]> | undefined;
+  if (!(store instanceof Map)) {
+    store = new Map<string, number[]>();
+    g[RATE_LIMIT_GLOBAL_KEY] = store;
+  }
+
+  const now = Date.now();
+  const safeMax = Number.isFinite(maxAttempts)
+    ? Math.max(1, Math.floor(maxAttempts))
+    : 8;
+  const safeWindow = Number.isFinite(windowMs)
+    ? Math.max(1_000, Math.floor(windowMs))
+    : 60_000;
+  const cutoff = now - safeWindow;
+
+  // Prune stale buckets when map grows or entries expire
+  if (store.size > 256) {
+    for (const [k, timestamps] of store.entries()) {
+      const filtered = timestamps.filter((t) => t > cutoff);
+      if (filtered.length === 0) {
+        store.delete(k);
+      } else if (filtered.length !== timestamps.length) {
+        store.set(k, filtered);
+      }
+    }
+  }
+
+  const key = bucketKey || "default";
+  const existing = store.get(key) ?? [];
+  const active = existing.filter((t) => t > cutoff);
+
+  if (active.length >= safeMax) {
+    store.set(key, active);
+    const oldest = active[0] ?? now;
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((oldest + safeWindow - now) / 1000)
+    );
+    return { allowed: false, retryAfterSec };
+  }
+
+  active.push(now);
+  store.set(key, active);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export function toPublicQuestionInstance(
+  inst: GeneratedQuestionInstance
+): GeneratedQuestionInstance {
+  const sanitizedChoices = inst.choices?.map((choice) => {
+    const { misconceptionTag: _strippedTag, ...restChoice } = choice;
+    void _strippedTag;
+    return restChoice;
+  });
+
+  const sanitizedScaffolds = (inst.scaffolds ?? []).map((scaffold) => {
+    const raw = {
+      ...scaffold,
+      expectedAnswer: "",
+      expectedAnswerEn: undefined,
+      expectedAnswerI18n: undefined,
+    } as Record<string, unknown>;
+    if ("expectedAnswerZhTw" in raw) {
+      raw.expectedAnswerZhTw = undefined;
+    }
+    return raw as unknown as GeneratedQuestionInstance["scaffolds"][number];
+  });
+
+  const publicCopy: Record<string, unknown> = {
+    ...inst,
+    answer: "",
+    acceptedEquivalents: undefined,
+    explanationZh: "",
+    explanationEn: "",
+    explanationI18n: undefined,
+    misconceptionsByValue: undefined,
+    _activeTwinPrompt: undefined,
+    choices: sanitizedChoices,
+    scaffolds: sanitizedScaffolds,
+    answerRevealed: false,
+  };
+  if ("explanationZhTw" in publicCopy) {
+    publicCopy.explanationZhTw = undefined;
+  }
+
+  return publicCopy as unknown as GeneratedQuestionInstance;
+}
+
+export function extractCreatorUserId(createdBy: string): string {
+  if (!createdBy) return "";
+  if (createdBy.includes("::")) {
+    return createdBy.split("::")[0];
+  }
+  if (
+    createdBy === "tch_wang" ||
+    createdBy.includes("王知行") ||
+    createdBy.includes("Evelyn Wang")
+  ) {
+    return "tch_wang";
+  }
+  return createdBy;
 }

@@ -97,9 +97,12 @@ export default function WrongBookPage() {
     ? `${activeStudent.avatarEmoji} ${studentDisplayName}`
     : studentDisplayName;
 
+  const submittingTwinRef = React.useRef<boolean>(false);
+
   const spawnTwin = async (wq: EnrichedWrongQuestion) => {
     setBusy(true);
     setActiveWqId(wq.id);
+    setTwinInstance(null);
     setTwinResult(null);
     setTwinAnswer("");
     setSelfRating(3);
@@ -126,12 +129,13 @@ export default function WrongBookPage() {
   };
 
   const submitTwinAttempt = async (overrideAns?: string) => {
-    if (!activeWq || !twinInstance || busy) return;
+    if (!activeWq || !twinInstance || busy || submittingTwinRef.current) return;
     const rawAns = overrideAns ?? twinAnswer;
     const ans =
       rawAns.trim() || (selfRating === 1 ? "__AGAIN__" : "");
     if (!ans) return;
 
+    submittingTwinRef.current = true;
     setBusy(true);
     try {
       const res = await fetch("/api/wrong-book", {
@@ -149,6 +153,9 @@ export default function WrongBookPage() {
       });
       const json = await res.json();
       if (json.ok) {
+        if (json.gradedTwinInstance) {
+          setTwinInstance(json.gradedTwinInstance as GeneratedQuestionInstance);
+        }
         setTwinResult({
           isCorrect: json.grade.isCorrect,
           status: json.scheduled.status,
@@ -159,6 +166,7 @@ export default function WrongBookPage() {
         await refreshData();
       }
     } finally {
+      submittingTwinRef.current = false;
       setBusy(false);
     }
   };

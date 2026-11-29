@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -9,6 +10,7 @@ import {
 } from "@/lib/engines/socratic-tutor";
 import { sanitizeForExternalAi } from "@/lib/engines/privacy-shield";
 import { authorizeStudentAccess } from "@/lib/auth/session";
+import { c, uiPick } from "@/lib/i18n";
 
 function chunkReplyForStream(text: string): string[] {
   const tokens = text.match(/(\s+|\S+)/g) ?? [text];
@@ -33,11 +35,25 @@ export async function POST(req: Request) {
       stream?: boolean;
     };
 
+    const locale = body.locale ?? "zh-CN";
+    const regionCode = body.regionCode || "CN";
     const studentId = body.studentId || "stu_leo";
     const access = await authorizeStudentAccess(req, studentId);
     if (!access.allowed) {
       return NextResponse.json(
-        { ok: false, error: access.reason ?? "Forbidden" },
+        {
+          ok: false,
+          error: uiPick(
+            locale,
+            c(
+              "无权访问该学生的 AI 导师会话。",
+              "Forbidden: unauthorized student tutor session.",
+              "この生徒のAIチューターセッションにアクセスする権限がありません。",
+              "해당 학생의 AI 튜터 세션에 접근할 권한이 없습니다.",
+              "Tiada kebenaran untuk mengakses sesi tutor AI pelajar ini."
+            )
+          ),
+        },
         { status: 403 }
       );
     }
@@ -45,35 +61,54 @@ export async function POST(req: Request) {
     const userRows = await db.select().from(users).where(eq(users.id, studentId));
     const displayName = userRows[0]?.displayName;
 
-    let latestRedacted: string[] = [];
+    const redactedTypeSet = new Set<string>();
     let latestPreview = "";
     let anonToken = "";
     let regulation = "";
 
-    const sanitizedMessages = (body.messages ?? []).map((msg) => {
-      if (msg.role !== "user") return msg;
+    const scrub = (raw: string | undefined): string => {
+      if (!raw) return "";
       const res = sanitizeForExternalAi({
-        rawText: msg.content,
+        rawText: raw,
         userId: studentId,
         displayName,
-        regionCode: body.regionCode,
+        regionCode,
       });
-      latestRedacted = Array.from(new Set([...latestRedacted, ...res.redactedTypes]));
+      for (const t of res.redactedTypes) redactedTypeSet.add(t);
       latestPreview = res.sanitizedText.slice(0, 140);
       anonToken = res.anonToken;
       regulation = res.regulation;
-      return {
-        ...msg,
-        content: res.sanitizedText,
-      };
-    });
+      return res.sanitizedText;
+    };
+
+    const sanitizedMessages = (body.messages ?? []).map((msg) => ({
+      role: msg.role === "assistant" ? ("assistant" as const) : ("user" as const),
+      content: scrub(String(msg.content ?? "")),
+    }));
+
+    const sanitizedWrongAnswer = body.studentWrongAnswer
+      ? scrub(String(body.studentWrongAnswer))
+      : undefined;
+
+    const sanitizedQuestion = body.question
+      ? {
+          ...body.question,
+          promptZh: scrub(body.question.promptZh),
+          promptEn: scrub(body.question.promptEn),
+          promptZhTw: body.question.promptZhTw
+            ? scrub(body.question.promptZhTw)
+            : undefined,
+        }
+      : undefined;
+
+    const latestRedacted = Array.from(redactedTypeSet);
 
     if (anonToken) {
       await db.insert(privacyAuditLogs).values({
-        id: `pal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: `pal_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`,
         timestamp: new Date().toISOString(),
         actorAnonToken: anonToken,
-        regionCode: body.regionCode,
+        regionCode,
         regulation,
         endpoint: "/api/tutor",
         redactedFieldsJson:
@@ -84,6 +119,10 @@ export async function POST(req: Request) {
 
     const response = await generateSocraticTutorReply({
       ...body,
+      regionCode,
+      locale,
+      question: sanitizedQuestion,
+      studentWrongAnswer: sanitizedWrongAnswer,
       messages: sanitizedMessages,
     });
 
@@ -96,12 +135,18 @@ export async function POST(req: Request) {
     if (body.stream) {
       const encoder = new TextEncoder();
       const chunks = chunkReplyForStream(response.reply);
+      let cancelled = false;
       const stream = new ReadableStream<Uint8Array>({
         async start(controller) {
           const sendEvent = (event: string, data: unknown) => {
-            controller.enqueue(
-              encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-            );
+            if (cancelled) return;
+            try {
+              controller.enqueue(
+                encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+              );
+            } catch {
+              cancelled = true;
+            }
           };
 
           sendEvent("meta", {
@@ -113,12 +158,22 @@ export async function POST(req: Request) {
           });
 
           for (const part of chunks) {
+            if (cancelled) break;
             sendEvent("delta", { text: part });
             await new Promise((r) => setTimeout(r, 12));
           }
 
-          sendEvent("done", { ok: true });
-          controller.close();
+          if (!cancelled) {
+            sendEvent("done", { ok: true });
+            try {
+              controller.close();
+            } catch {
+              // Ignore if already closed
+            }
+          }
+        },
+        cancel() {
+          cancelled = true;
         },
       });
 
@@ -139,7 +194,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("Socratic Tutor API error:", error);
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Internal tutor service error." },
       { status: 500 }
     );
   }

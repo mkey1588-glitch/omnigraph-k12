@@ -54,11 +54,11 @@ export interface EdgeSeedDefinition {
 }
 
 /**
- * Directed Acyclic Graph (DAG) Edges (78 Prerequisite & Cross-Subject Edges)
+ * Directed Acyclic Graph (DAG) Edges (80 Prerequisite & Cross-Subject Edges)
  * Convention: `topicId` depends on `prerequisiteId`
  */
 const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
-  // ==================== 1. MATHEMATICS WITHIN-SUBJECT DAG (28 edges) ====================
+  // ==================== 1. MATHEMATICS WITHIN-SUBJECT DAG (29 edges) ====================
   {
     topicId: "mt_math_frac_concept_equiv",
     prerequisiteId: "mt_math_place_value_ops",
@@ -182,7 +182,7 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
     relationType: "hard",
     reason: {
       "zh-CN": "一次函数求 x 轴交点（零点）与给定函数值反求自变量直接转化为一元一次方程",
-      en: "Finding x-intercepts and pre-images of y = kx + b requires solving a linear equation",
+      en: "Finding x-intercepts and pre-images of y = mx + b requires solving a linear equation",
     },
   },
   {
@@ -191,7 +191,7 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
     relationType: "soft",
     reason: {
       "zh-CN": "待定系数法确定直线解析式及求两直线交点坐标需联立二元一次方程组",
-      en: "Determining y = kx + b from two points and finding line intersections require solving 2x2 linear systems",
+      en: "Determining y = mx + b from two points and finding line intersections require solving 2x2 linear systems",
     },
   },
   {
@@ -258,6 +258,15 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
     },
   },
   {
+    topicId: "mt_math_quad_complete_sq",
+    prerequisiteId: "mt_math_linear_eq_one",
+    relationType: "soft",
+    reason: {
+      "zh-CN": "配方法开方后（x + h = ±√k）或因式分解降次后，最终转化为两个一元一次方程求解",
+      en: "Taking square roots after completing the square or factoring reduces a quadratic to two linear equations",
+    },
+  },
+  {
     topicId: "mt_math_quad_function_parabola",
     prerequisiteId: "mt_math_coord_linear_func",
     relationType: "hard",
@@ -312,7 +321,7 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
     },
   },
 
-  // ==================== 2. PHYSICS WITHIN-SUBJECT + CROSS-SUBJECT BRIDGES (11 edges) ====================
+  // ==================== 2. PHYSICS WITHIN-SUBJECT + CROSS-SUBJECT BRIDGES (12 edges) ====================
   {
     topicId: "mt_phy_measurement_density",
     prerequisiteId: "mt_math_ratio_percent",
@@ -412,6 +421,15 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
       en: "[Math Bridge] Kinetic energy E_k = ½mv² scales quadratically with v",
     },
   },
+  {
+    topicId: "mt_phy_work_kinetic_energy",
+    prerequisiteId: "mt_math_trig_right_triangle",
+    relationType: "cross_subject",
+    reason: {
+      "zh-CN": "【跨科数学桥】恒力做功一般式 W = F·s·cos θ 与斜面高度 h = L·sin θ 直接调用锐角三角函数",
+      en: "[Math Bridge] Computing work W = F·s·cos θ and inclined-plane height h = L·sin θ directly applies right-triangle trigonometry",
+    },
+  },
 
   // ==================== 3. CHEMISTRY CONNECTED DAG + BRIDGES ====================
   {
@@ -484,8 +502,8 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
     prerequisiteId: "mt_math_ratio_percent",
     relationType: "cross_subject",
     reason: {
-      "zh-CN": "【跨科数学桥】膜内外溶质质量分数（%）对比与细胞表面积/体积比依赖百分率与比值",
-      en: "[Math Bridge] Comparing solute percentages and surface-area-to-volume ratios relies on ratios",
+      "zh-CN": "【跨科数学桥】同一溶质（如蔗糖）跨膜质量分数（%）对比与细胞表面积/体积比依赖百分率与比值",
+      en: "[Math Bridge] Comparing same-solute mass percentages across membranes and surface-area-to-volume ratios relies on ratios",
     },
   },
   {
@@ -787,7 +805,6 @@ export const CANONICAL_EDGES: EdgeSeedDefinition[] = applyEdgeReasonOverlay(
 
 const EXTENSION_TOPICS = new Set([
   "mt_math_calc_derivative_tangent",
-  "mt_math_func_exp_log",
   "mt_cs_algo_complexity",
 ]);
 

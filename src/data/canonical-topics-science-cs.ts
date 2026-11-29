@@ -61,11 +61,11 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 9, code: "ccs-2022:2.2.1", chapter: "九上 第三单元 物质构成的奥秘：原子的结构", edition: "人教版化学" },
       HK: { grade: 9, code: "HK-EDB-S3-Sci-Atom", chapter: "S3 Junior Secondary Science: Atomic Structure & Ions", edition: "EDB 初中科學" },
-      TW: { grade: 8, code: "108-Sci:Cb-IV-1", chapter: "國中八下 原子結構與週期表", edition: "108課綱 自然" },
+      TW: { grade: 8, code: "108-Sci:Aa-IV-4", chapter: "國中八下 原子結構、元素週期性與週期表", edition: "108課綱 自然" },
       SG: { grade: 8, code: "SG-O-Chem-2.1", chapter: "Sec 2/3 Atomic Structure", edition: "MOE Chemistry" },
       MY: { grade: 10, code: "MY-KSSM-Kimia-T4-2.3", chapter: "Form 4 Struktur Atom & Susunan Elektron", edition: "DSKP Kimia" },
       JP: { grade: 9, code: "JP-MEXT-Sci-3B1", chapter: "中3理科 原子の成り立ちとイオン", edition: "学習指導要領" },
-      KR: { grade: 8, code: "KR-2022:[9과06-01]", chapter: "중2 물질의 구성: 원자와 이온", edition: "2022 개정 과학과" },
+      KR: { grade: 8, code: "KR-2022:[9과11-02]", chapter: "중2 물질의 구성: 원자·주기율표와 이온", edition: "2022 개정 과학과" },
       UK: { grade: 9, code: "UK-NC-KS3-Chem-Atom", chapter: "KS3 Atoms, Elements & Periodic Table", edition: "England NC KS3" },
       US: { grade: 8, code: "NGSS.MS-PS1-1", chapter: "Atomic Composition & Valence Electrons", edition: "NGSS Chemistry" },
     },
@@ -102,13 +102,14 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "电中性化合物就像完美配平的账本：所有正价总收入 + 所有负价总支出 = 0！",
         en: "Every neutral compound is a balanced ledger: sum of all positive and negative oxidation states equals 0.",
       },
-      coreFormula: "$\\sum n_i \\cdot v_i = 0$",
+      coreFormula: "$\\sum n_i \\cdot v_i = 0 \\quad (\\text{neutral compound})$",
       steps: [
         {
           title: { "zh-CN": "列零和方程求未知价态", en: "Set Up the Zero-Sum Equation" },
           body: { "zh-CN": "例如求 KMnO₄ 中 Mn 的化合价：(+1) + x + 4×(-2) = 0 ⇒ x = +7。", en: "In KMnO₄: (+1) + x + 4(-2) = 0 ⇒ x = +7." },
           checkQuestion: { "zh-CN": "在 H₂SO₄ 中（H为+1，O为-2），硫元素 S 的化合价是正几？", en: "Find the oxidation state of S in H₂SO₄ (H=+1, O=-2):" },
           checkAnswer: "6",
+          checkAcceptedEquivalents: ["+6"],
         },
       ],
       misconceptions: [
@@ -124,11 +125,11 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 9, code: "ccs-2022:2.2.3", chapter: "九上 第四单元 化学式与化合价", edition: "人教版化学" },
       HK: { grade: 9, code: "HK-EDB-S3-Sci-Bond", chapter: "S3 Junior Secondary Science: Ionic Bonding & Chemical Formulae", edition: "EDB 初中科學" },
-      TW: { grade: 8, code: "108-Sci:Cb-IV-2", chapter: "國中八下 化學式與離子化合物", edition: "108課綱 自然" },
+      TW: { grade: 8, code: "108-Sci:Aa-IV-5", chapter: "國中八下 元素符號、化學式與離子化合物", edition: "108課綱 自然" },
       SG: { grade: 9, code: "SG-O-Chem-3.2", chapter: "Sec 3 Chemical Bonding & Formulae", edition: "MOE Chemistry" },
       MY: { grade: 10, code: "MY-KSSM-Kimia-T4-3.3", chapter: "Form 4 Formula Kimia & Persamaan", edition: "DSKP Kimia" },
       JP: { grade: 10, code: "JP-MEXT-ChemBasic-1B", chapter: "高校化学基礎 イオン結合・化学式と酸化数", edition: "高校学習指導要領" },
-      KR: { grade: 9, code: "KR-2022:[9과06-03]", chapter: "중2·중3 화합물의 화학식과 이온 결합", edition: "2022 개정 과학과" },
+      KR: { grade: 9, code: "KR-2022:[9과11-01]", chapter: "중2·중3 원소와 화합물의 화학식 및 이온 결합", edition: "2022 개정 과학과" },
       UK: { grade: 9, code: "UK-NC-KS3-Chem-Formula", chapter: "KS3 Chemical Formulae & Compounds", edition: "England NC KS3" },
       US: { grade: 10, code: "NGSS.HS-PS1-2", chapter: "High School Bonding & Oxidation Numbers", edition: "HS Chemistry" },
     },
@@ -166,13 +167,15 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "加水稀释只增加了溶剂水，溶质微粒一颗没多一颗没少！故溶质总量 n = c₁V₁ = c₂V₂ 恒定守恒。",
         en: "Adding water changes total volume V while solute moles n = cV stay strictly constant: c₁V₁ = c₂V₂.",
       },
-      coreFormula: "$c = \\frac{n}{V\\,(\\text{L})}, \\qquad c_1 V_1 = c_2 V_2$",
+      coreFormula: "$c = \\frac{n}{V\\,(\\text{L})} \\; (V > 0), \\qquad c_1 V_1 = c_2 V_2 \\; (n_{\\text{solute}} = \\text{const})$",
       steps: [
         {
           title: { "zh-CN": "稀释比例反比速算", en: "Inverse Scaling in Dilution" },
           body: { "zh-CN": "取 100 mL 2 mol/L 的 NaCl 溶液加水定容至 500 mL：体积扩大 5 倍，浓度变为 2 ÷ 5 = 0.4 mol/L。", en: "Diluting 100 mL of 2 M NaCl to 500 mL scales volume 5×, so c₂ = 2 / 5 = 0.4 mol/L." },
           checkQuestion: { "zh-CN": "将 0.5 mol 溶质配成 250 mL（0.25 L）溶液，物质的量浓度是多少 mol/L？", en: "Dissolve 0.5 mol of solute to make 250 mL (0.25 L) of solution. Find molarity (mol/L):" },
           checkAnswer: "2",
+          checkUnit: "mol/L",
+          checkAcceptedEquivalents: ["2 mol/L", "2mol/L", "2 M"],
         },
       ],
       misconceptions: [
@@ -188,7 +191,7 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 10, code: "hcs-2017:B1-2.3", chapter: "高一必修一 物质的量浓度及溶液配制", edition: "人教版高中化学" },
       HK: { grade: 10, code: "HKDSE-Chem-IV", chapter: "S4 Acids & Bases: Molarity & Dilution", edition: "HKDSE Chemistry" },
-      TW: { grade: 10, code: "108-Chem:Jd-Va-2", chapter: "高一化學 溶液與體積莫耳濃度", edition: "108課綱 化學" },
+      TW: { grade: 10, code: "108-Chem:CJd-Va-2", chapter: "高一必修化學 溶液與體積莫耳濃度", edition: "108課綱 化學" },
       SG: { grade: 9, code: "SG-O-Chem-5.3", chapter: "Sec 3/4 Mole Concept & Stoichiometry", edition: "MOE O-Level Chem" },
       MY: { grade: 10, code: "MY-KSSM-Kimia-T4-6.5", chapter: "Form 4 Kepekatan Larutan Akueus & Pencairan", edition: "DSKP Kimia" },
       JP: { grade: 10, code: "JP-MEXT-ChemBasic-2B", chapter: "高校化学基礎 物質量とモル濃度", edition: "高校学習指導要領" },
@@ -217,36 +220,36 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       ms: "Organel Sel & Osmosis",
     },
     description: {
-      "zh-CN": "区分动植物细胞结构（细胞壁、叶绿体、液泡），掌握水分子顺水势梯度（由低渗稀溶液向高渗浓溶液）跨膜渗透规律。",
-      en: "Contrast plant/animal organelles and predict water flow across semi-permeable membranes from dilute (hypotonic) to concentrated (hypertonic) solutions.",
+      "zh-CN": "区分动植物细胞结构（细胞壁、叶绿体、液泡），掌握水分子顺水势梯度（由低渗透压稀溶液向高渗透压浓溶液）跨膜渗透规律；明确渗透方向取决于溶质微粒摩尔渗透浓度（仅同种溶质可直接比较质量百分比）。",
+      en: "Contrast plant/animal organelles and predict water flow across semi-permeable membranes from lower to higher molar osmolarity (note: mass percentages can only be directly compared for the same solute).",
     },
     masteryCriteria: [
-      { "zh-CN": "准确判断高浓度盐水中植物细胞失水（质壁分离）与清水中吸水膨胀", en: "Predict plasmolysis in hypertonic salt water vs turgidity in pure water" },
+      { "zh-CN": "准确判断高渗蔗糖/盐溶液中植物细胞失水（质壁分离）与蒸馏水中吸水膨胀，且知同种溶质下方可直接比较质量分数", en: "Predict plasmolysis in hypertonic solutions vs. turgidity in distilled water, comparing mass % directly only for identical solutes" },
     ],
     homeCheckPrompt: {
-      "zh-CN": "问孩子：凉拌黄瓜撒上盐一会儿就会渗出很多水，是盐钻进了细胞，还是细胞里的水往浓盐水方向跑出来了？",
+      "zh-CN": "问孩子：凉拌黄瓜撒上盐一会儿就会渗出很多水，是盐钻进了细胞，还是细胞里的水往高渗透压的浓盐水方向跑出来了？",
       en: "Ask: When you sprinkle salt on sliced cucumbers and water comes out, which way did water move across the cell membrane and why?",
     },
     microLesson: {
       intuition: {
-        "zh-CN": "水分子总是“仗义疏财去稀释浓的那一边”：哪里溶质浓度高（水分子占比低），水就穿过半透膜往哪里跑！",
-        en: "Water moves across a semi-permeable membrane toward the higher solute concentration to equalize concentration.",
+        "zh-CN": "水分子总是“去稀释溶质微粒更密的那一边”：渗透压取决于单位体积溶质微粒摩尔数（如 NaCl 会电离，不能与蔗糖直接比质量百分比）；当膜内外为同种不透膜溶质（如蔗糖）时，水由低质量分数流向高质量分数！",
+        en: "Water moves across a semi-permeable membrane toward higher molar osmolarity (solute particle concentration). Mass percentages (%) can only be compared directly when both sides contain the SAME solute (e.g., sucrose)!",
       },
-      coreFormula: "$\\text{Water Flow}: c_{\\text{solute, low}} \\longrightarrow c_{\\text{solute, high}}$",
+      coreFormula: "$\\text{Water Flow}: c_{\\text{osm, low}} \\longrightarrow c_{\\text{osm, high}} \\quad (\\text{same solute}: \\%_{\\text{low}} \\to \\%_{\\text{high}})$",
       steps: [
         {
-          title: { "zh-CN": "比较膜内外溶质浓度百分比", en: "Compare Inside vs Outside Solute %" },
-          body: { "zh-CN": "细胞液浓度 2%，外界蔗糖溶液浓度 10% → 外界更浓 → 水向细胞外流失，细胞质量减小。", en: "If cell sap is 2% solute and external solution is 10%, water exits the cell and cell mass decreases." },
-          checkQuestion: { "zh-CN": "将细胞液浓度为 3% 的马铃薯条放入 0.5% 的稀盐水中，马铃薯条质量会增加（填1）还是减小（填2）？", en: "Potato strips (3% internal solute) are placed in 0.5% solution. Does mass increase (1) or decrease (2)?" },
+          title: { "zh-CN": "同种溶质（蔗糖）下比较膜内外质量百分比", en: "Compare Inside vs. Outside % for the Same Solute (Sucrose)" },
+          body: { "zh-CN": "马铃薯细胞液相当于 2% 蔗糖溶液，放入 10% 浓蔗糖溶液中 → 外界蔗糖浓度更高 → 水向细胞外流失，细胞条质量减小。（注意：因不同溶质摩尔质量与电离度不同，质量百分比仅限同种溶质直接比较！）", en: "If potato cell sap is equivalent to 2% sucrose and external sucrose is 10%, water exits the cell and strip mass decreases. (Only compare mass % directly for the same solute!)" },
+          checkQuestion: { "zh-CN": "将细胞液相当于 8% 蔗糖溶液的马铃薯条放入 2% 的稀蔗糖溶液中，马铃薯条质量会增加（填1）还是减小（填2）？", en: "Potato strips (8% sucrose-equivalent cell sap) are placed in a 2% dilute sucrose solution. Does strip mass increase (1) or decrease (2)?" },
           checkAnswer: "1",
         },
       ],
       misconceptions: [
         {
           tag: "misc_bio_osmosis_reverse",
-          label: { "zh-CN": "混淆“溶质扩散方向”与“水分子渗透方向”，误以为水从高浓溶液流向低浓溶液", en: "Confusing solute concentration with water potential (predicting water moves from high solute to low solute)" },
-          wrongPattern: { "zh-CN": "认为 10% 浓盐水浓度高，所以水会流进 2% 的细胞里", en: "Claiming water flows from 10% salt solution into a 2% cell" },
-          remediationTip: { "zh-CN": "10% 盐水意味着只有 90% 是水，而 2% 细胞液有 98% 是水！水从 98% 流向 90%，即流向浓盐水。", en: "10% salt = 90% water, whereas 2% salt = 98% water; water flows from 98% → 90%!" },
+          label: { "zh-CN": "混淆“溶质扩散方向”与“水分子渗透方向”，或将不同溶质（如食盐与蔗糖）直接按质量百分比比大小", en: "Reversing osmotic water direction (high solute → low solute) or comparing mass % across different solutes" },
+          wrongPattern: { "zh-CN": "认为 10% 浓蔗糖溶液浓度高，所以水会流进 2% 蔗糖等效细胞液里", en: "Claiming water flows from a 10% sucrose solution into a 2% sucrose-equivalent cell" },
+          remediationTip: { "zh-CN": "同为蔗糖溶液时，10% 浓蔗糖水分子占比更低、渗透压更高，水必然从 2% 稀侧流向 10% 浓侧！", en: "For the same solute (sucrose), 2% has higher water potential than 10%—so water flows from 2% → 10%!" },
         },
       ],
     },
@@ -254,11 +257,11 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 7, code: "cbs-2022:1.1.2", chapter: "七上 细胞的生活 / 高一必修一 水进出细胞的原理", edition: "人教版生物" },
       HK: { grade: 9, code: "HK-EDB-S3-Sci-Cell", chapter: "S3 Junior Secondary Science: Cells & Osmosis", edition: "EDB 初中科學" },
-      TW: { grade: 7, code: "108-Sci:Db-IV-1", chapter: "國中七上 細胞的構造與物質進出", edition: "108課綱 自然" },
+      TW: { grade: 7, code: "108-Sci:Fc-IV-2", chapter: "國中七上 細胞的構造與物質進出細胞膜（Da-IV-1 / Fc-IV-2）", edition: "108課綱 自然" },
       SG: { grade: 8, code: "SG-O-Bio-2.1", chapter: "Movement of Substances: Diffusion & Osmosis", edition: "MOE Biology" },
       MY: { grade: 10, code: "MY-KSSM-Bio-T4-3.2", chapter: "Form 4 Pergerakan Bahan Merentasi Membran Plasma", edition: "DSKP Biologi" },
       JP: { grade: 10, code: "JP-MEXT-BioBasic-1A", chapter: "高校生物基礎 細胞の構造と浸透現象", edition: "高校学習指導要領" },
-      KR: { grade: 10, code: "KR-2022:[12생명02-01]", chapter: "생명과학 세포막을 통한 물질 이동(삼투)", edition: "2022 개정 과학과" },
+      KR: { grade: 10, code: "KR-2022:[10통과1-02-03]", chapter: "고1 통합과학1 생명 시스템과 세포막을 통한 물질 이동(삼투)", edition: "2022 개정 과학과" },
       UK: { grade: 9, code: "UK-NC-KS3-Bio-Cells", chapter: "KS3 Cells & Diffusion/Osmosis", edition: "England NC KS3" },
       US: { grade: 7, code: "NGSS.MS-LS1-2", chapter: "Cell Structure & Membrane Transport", edition: "NGSS Life Science" },
     },
@@ -269,7 +272,7 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     domain: "Metabolism & Bioenergetics",
     domainI18n: { "zh-CN": "光合作用与细胞呼吸", "zh-TW": "光合作用與呼吸作用", en: "Photosynthesis & Cellular Respiration", ja: "光合成と呼吸", ko: "광합성과 세포 호흡", ms: "Fotosintesis & Respirasi Sel" },
     cognitiveType: "reasoning",
-    baselineGrade: 8,
+    baselineGrade: 9,
     centrality: 0.84,
     title: {
       "zh-CN": "净光合速率、真光合速率与光补偿点定量关系",
@@ -295,13 +298,15 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "叶绿体像工厂赚钱（真光合），线粒体像全天候花钱（呼吸）：传感器在叶外测到的“净释放 O₂”是扣除自用呼吸后的结余！",
         en: "Measured O₂ release is NET profit after subtracting continuous mitochondrial respiration: Gross = Net + Respiration.",
       },
-      coreFormula: "$P_{\\text{gross}} = P_{\\text{net}} + R_{\\text{resp}}$",
+      coreFormula: "$P_{\\text{gross}} = P_{\\text{net}} + R_{\\text{resp}} \\quad (R_{\\text{resp}} \\ge 0)$",
       steps: [
         {
           title: { "zh-CN": "黑暗测呼吸，光照测净光合", en: "Dark Measures R, Light Measures P_net" },
           body: { "zh-CN": "黑暗中每小时耗氧 5 mg（即 R=5）；光照下每小时净释氧 13 mg（P_net=13），则叶绿体真光合产氧 = 13 + 5 = 18 mg/h。", en: "If dark O₂ uptake R = 5 and light net O₂ release P_net = 13, then P_gross = 13 + 5 = 18." },
           checkQuestion: { "zh-CN": "某植物黑暗下 CO₂ 释放速率为 4 mg/h，光照下 CO₂ 净吸收速率为 11 mg/h，其真光合固定 CO₂ 速率是多少 mg/h？", en: "Dark CO₂ release = 4 mg/h; light net CO₂ uptake = 11 mg/h. Find gross CO₂ fixation (mg/h):" },
           checkAnswer: "15",
+          checkUnit: "mg/h",
+          checkAcceptedEquivalents: ["15 mg/h", "15mg/h"],
         },
       ],
       misconceptions: [
@@ -317,11 +322,11 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 8, code: "cbs-2022:2.2.3", chapter: "七下/高一 绿色植物的光合作用与细胞呼吸", edition: "人教版生物" },
       HK: { grade: 10, code: "HKDSE-Bio-III-Photo", chapter: "S4 Photosynthesis & Respiration Gas Exchange", edition: "HKDSE Biology" },
-      TW: { grade: 7, code: "108-Sci:Db-IV-2", chapter: "國中生物 光合作用與呼吸作用", edition: "108課綱 自然" },
+      TW: { grade: 7, code: "108-Sci:Bc-IV-3", chapter: "國中生物 光合作用與呼吸作用的代謝平衡（Bc-IV-2/3）", edition: "108課綱 自然" },
       SG: { grade: 9, code: "SG-O-Bio-6.2", chapter: "Nutrition in Plants & Compensation Point", edition: "MOE Biology" },
       MY: { grade: 11, code: "MY-KSSM-Bio-T5-2.4", chapter: "Form 5 Fotosintesis & Titik Pampasan", edition: "DSKP Biologi" },
       JP: { grade: 10, code: "JP-MEXT-Bio-1B2", chapter: "高校生物 光合成速度・呼吸速度と補償点", edition: "高校学習指導要領" },
-      KR: { grade: 8, code: "KR-2022:[9과05-02]", chapter: "중2 식물과 에너지(광합성과 호흡)", edition: "2022 개정 과학과" },
+      KR: { grade: 10, code: "KR-2022:[12생과01-03]", chapter: "고1·고2 생명과학 물질대사(광합성과 세포 호흡 에너지 전환)", edition: "2022 개정 과학과" },
       UK: { grade: 9, code: "UK-NC-KS3-Bio-Photo", chapter: "KS3 Bioenergetics: Photosynthesis & Cellular Respiration", edition: "England NC KS3" },
       US: { grade: 9, code: "NGSS.HS-LS1-5", chapter: "Photosynthesis & Cellular Energy Cycling", edition: "NGSS Biology" },
     },
@@ -343,11 +348,11 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       ms: "Piramid Tenaga & Kecekapan Pemindahan",
     },
     description: {
-      "zh-CN": "理解生态系统能量单向流动、逐级递减，掌握相邻营养级 10%–20% 极值能量核算。",
-      en: "Model unidirectional energy flow across trophic levels using 10%–20% transfer bounds.",
+      "zh-CN": "理解生态系统同化能量（kJ）按单位时间与面积单向流动、逐级递减，掌握林德曼 10%–20% 能量传递效率极值核算，并注意水生浮游植物瞬时现存生物量金字塔可因快速周转而倒置。",
+      en: "Model unidirectional assimilated energy flow (kJ per unit area/time) across trophic levels using Lindeman's 10%–20% transfer bounds, noting that aquatic phytoplankton standing-crop biomass pyramids can be inverted due to rapid turnover.",
     },
     masteryCriteria: [
-      { "zh-CN": "已知高营养级增重求“至少”消耗生产者时选最大传递率 20%（除以 0.2），求“至多”选 10%", en: "Use 20% transfer for minimum producer required and 10% for maximum producer required" },
+      { "zh-CN": "以同化能量（kJ）为单位核算：已知高营养级同化能量求“至少”需生产者固定能量时选最高效率 20%（除以 0.2），求“至多”选 10%", en: "Compute in assimilated energy (kJ): use 20% transfer for minimum producer energy fixed and 10% for maximum" },
     ],
     homeCheckPrompt: {
       "zh-CN": "问孩子：为什么草原上的草总是成片成片，羊比草少得多，而狼又比羊稀少得多？能量每往上一级去哪儿了？",
@@ -355,24 +360,26 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     },
     microLesson: {
       intuition: {
-        "zh-CN": "每个营养级约 80%~90% 的能量都通过呼吸散热和未利用流走了，只有 10%~20% 能变成下一级的肉！",
-        en: "Only 10%–20% of energy at one trophic level becomes biomass at the next level; the rest dissipates as heat.",
+        "zh-CN": "每个营养级同化的能量（kJ）中约 80%~90% 通过呼吸散热和未利用流走，仅 10%~20% 流入下一营养级同化量！注意：海洋浮游植物世代短、周转极快，瞬时生物量（kg）金字塔可能上宽下窄倒置，但能量（kJ）金字塔永远正立！",
+        en: "Only 10%–20% of assimilated energy (kJ) at one trophic level transfers to the next; 80%–90% is lost as respiratory heat or unassimilated detritus. Note: aquatic phytoplankton standing-crop biomass pyramids can invert due to rapid turnover, but energy pyramids never invert!",
       },
-      coreFormula: "$E_{k+1} = \\eta \\cdot E_k \\quad (10\\% \\le \\eta \\le 20\\%)$",
+      coreFormula: "$E_{k+1} = \\eta \\cdot E_k \\quad (10\\% \\le \\eta \\le 20\\%, \\; E \\text{ in kJ}\\cdot\\text{m}^{-2}\\cdot\\text{yr}^{-1})$",
       steps: [
         {
-          title: { "zh-CN": "“至少消耗生产者”用最高效率 20%（即乘 5）", en: "Minimum Producer Uses 20% Efficiency (×5 per step)" },
-          body: { "zh-CN": "草 → 兔 → 鹰：鹰增重 1 kg，至少需兔 1 ÷ 20% = 5 kg，至少需草 5 ÷ 20% = 25 kg。", en: "Grass → Rabbit → Hawk: +1 kg hawk requires at least 1 / 0.2 = 5 kg rabbit and 5 / 0.2 = 25 kg grass." },
-          checkQuestion: { "zh-CN": "在“浮游植物 → 小鱼 → 大鱼”链中，大鱼增重 2 kg 至少需要消耗多少 kg 浮游植物（按20%效率算）？", en: "In Phytoplankton → Small Fish → Big Fish, at 20% efficiency, gaining 2 kg of Big Fish requires at least how many kg of phytoplankton?" },
+          title: { "zh-CN": "“至少需生产者固定能量”用最高效率 20%（每级乘 5）", en: "Minimum Producer Energy Uses 20% Efficiency (×5 per step)" },
+          body: { "zh-CN": "草 → 兔 → 鹰：鹰同化增加 1 kJ 能量，至少需兔同化 1 ÷ 20% = 5 kJ，至少需草固定 5 ÷ 20% = 25 kJ。", en: "Grass → Rabbit → Hawk: +1 kJ assimilated by hawks requires at least 1 / 0.2 = 5 kJ from rabbits and 5 / 0.2 = 25 kJ fixed by grass." },
+          checkQuestion: { "zh-CN": "在“浮游植物 → 小鱼 → 大鱼”食物链中，大鱼同化获得 2 kJ 能量，按 20% 传递效率计算，至少需要浮游植物固定多少 kJ 能量？", en: "In Phytoplankton → Small Fish → Big Fish, at 20% efficiency, gaining 2 kJ of assimilated energy in Big Fish requires at least how many kJ fixed by phytoplankton?" },
           checkAnswer: "50",
+          checkUnit: "kJ",
+          checkAcceptedEquivalents: ["50 kJ", "50kJ"],
         },
       ],
       misconceptions: [
         {
           tag: "misc_bio_trophic_wrong_bound",
-          label: { "zh-CN": "求“至少消耗低营养级”时误用 10% 而非 20%，或少算一级传递", en: "Using 10% instead of 20% when asked for MINIMUM producer required" },
-          wrongPattern: { "zh-CN": "跨越两级增重 2 kg，至少消耗生产者错按 10% 算成 200 kg，或只乘一次 5 得 10 kg", en: "Multiplying by 10×10 = 100 instead of 5×5 = 25 for minimum producer" },
-          remediationTip: { "zh-CN": "“至少消耗原料”代表转化率最高、最省料，所以选上限 20%（每级反推乘 5）！", en: "'Minimum input required' corresponds to maximum efficiency (20%, i.e., ×5 per trophic step)." },
+          label: { "zh-CN": "求“至少需低营养级能量”时误用 10% 而非 20%，或把瞬时现存生物量（kg）等同于年同化能量流（kJ）", en: "Using 10% instead of 20% for minimum producer energy, or conflating standing-crop wet biomass with assimilated energy flow (kJ)" },
+          wrongPattern: { "zh-CN": "跨越两级同化 2 kJ，至少需生产者能量错按 10% 算成 200 kJ，或只乘一次 5 得 10 kJ", en: "Multiplying by 10×10 = 100 (200 kJ) instead of 5×5 = 25 (50 kJ) for minimum producer energy" },
+          remediationTip: { "zh-CN": "“至少需固定多少能量”代表转化率最高、最省料，所以选上限 20%（每级反推乘 5）！", en: "'Minimum energy input required' corresponds to maximum transfer efficiency (20%, i.e., ×5 per trophic step)." },
         },
       ],
     },
@@ -384,8 +391,8 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       SG: { grade: 10, code: "SG-O-Bio-15.2", chapter: "Organisms & Environment: Energy Flow", edition: "MOE Biology" },
       MY: { grade: 11, code: "MY-KSSM-Bio-T5-9.1", chapter: "Form 5 Ekosistem & Aliran Tenaga", edition: "DSKP Biologi" },
       JP: { grade: 10, code: "JP-MEXT-BioBasic-4B", chapter: "高校生物基礎 生態系内の物質循環とエネルギーの流れ", edition: "高校学習指導要領" },
-      KR: { grade: 11, code: "KR-2022:[12생명02-03]", chapter: "생명과학 생태계 구성 요소와 에너지 피라미드", edition: "2022 개정 과학과" },
-      UK: { grade: 10, code: "UK-GCSE-Bio-4.7.4", chapter: "GCSE Trophic Levels & Transfer of Biomass", edition: "GCSE Biology" },
+      KR: { grade: 11, code: "KR-2022:[12생과01-06]", chapter: "고2 생명과학 생태계의 구조와 에너지 흐름", edition: "2022 개정 과학과" },
+      UK: { grade: 10, code: "UK-GCSE-Bio-4.7.4", chapter: "GCSE Trophic Levels & Energy/Biomass Pyramids", edition: "GCSE Biology" },
       US: { grade: 9, code: "NGSS.HS-LS2-4", chapter: "Cycling of Matter & Flow of Energy in Ecosystems", edition: "NGSS Biology" },
     },
   },
@@ -423,7 +430,7 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "Python 的 `range(a, b)` 是“左闭右开”站台：从 `a` 上车，一看到 `b` 站牌立刻下车（不执行 `b`）！",
         en: "`range(a, b)` is half-open `[a, b)`: it starts at `a` and halts right BEFORE reaching `b`.",
       },
-      coreFormula: "$\\sum_{i=1}^{n-1} i = \\frac{(n-1)n}{2}$",
+      coreFormula: "$\\sum_{i=1}^{n-1} i = \\frac{(n-1)n}{2} \\quad (n \\ge 1, \\; \\text{range}(1, n))$",
       steps: [
         {
           title: { "zh-CN": "画出每轮 i 与 s 的状态行", en: "Write a 2-Row Trace Table (i, s)" },
@@ -443,13 +450,13 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "cs_loop_trace",
     regionalCodeOverrides: {
-      CN: { grade: 8, code: "cit-2022:Alg-8.2", chapter: "八年级信息科技 算法的控制结构与循环", edition: "2022 信息科技课标" },
+      CN: { grade: 8, code: "cit-2022:Alg-8.2", chapter: "《义务教育信息科技》八年级 算法的控制结构与循环", edition: "《义务教育信息科技课程标准（2022年版）》" },
       HK: { grade: 9, code: "HK-EDB-S3-CL-Alg", chapter: "S3 Computer Literacy: Iteration & Algorithm Tracing", edition: "EDB 初中電腦認知" },
-      TW: { grade: 8, code: "108-Tech:Alg-IV-2", chapter: "國中資訊科技 結構化程式設計（迴圈）", edition: "108課綱 科技" },
+      TW: { grade: 8, code: "108-Info:資P-IV-2", chapter: "國中資訊科技 結構化程式設計（選擇與重複迴圈）", edition: "108課綱 科技領域" },
       SG: { grade: 9, code: "SG-O-Comp-2.2", chapter: "O-Level Computing: Selection & Iteration", edition: "MOE Computing" },
       MY: { grade: 8, code: "MY-KSSM-ASK-T2-3.2", chapter: "Form 2 Asas Sains Komputer: Struktur Kawalan Ulangan", edition: "DSKP ASK" },
       JP: { grade: 10, code: "JP-MEXT-Info1-3A", chapter: "高校情報I アルゴリズムと反復構造", edition: "高校学習指導要領" },
-      KR: { grade: 8, code: "KR-2022:[9정03-03]", chapter: "중학 정보 제어 구조와 반복", edition: "2022 개정 정보" },
+      KR: { grade: 8, code: "KR-2022:[9정03-06]", chapter: "중학교 정보 제어 구조(선택·반복)와 변수 추적", edition: "2022 개정 정보과" },
       UK: { grade: 8, code: "UK-NC-KS3-CS-Prog", chapter: "KS3 Programming: Iteration & Trace Tables", edition: "England NC KS3" },
       US: { grade: 9, code: "AP-CSP-AAP-2.K", chapter: "Iteration & Program State Tracing", edition: "CSTA / AP CSP" },
     },
@@ -486,7 +493,7 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
         "zh-CN": "每问一次正中间那个数，候选范围直接砍半！2⁷ = 128 > 100，所以哪怕 100 个数最多砍 7 刀必见分晓。",
         en: "Each midpoint check halves the search space; since 2⁷ = 128 ≥ 100, at most 7 comparisons find any element.",
       },
-      coreFormula: "$C_{\\max}(N) = \\lfloor \\log_2 N \\rfloor + 1$",
+      coreFormula: "$C_{\\max}(N) = \\lfloor \\log_2 N \\rfloor + 1 \\quad (N \\ge 1, \\text{ sorted})$",
       steps: [
         {
           title: { "zh-CN": "对数折半计数法", en: "Halving Count via Powers of 2" },
@@ -506,9 +513,9 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     },
     generatorKey: "cs_binary_search",
     regionalCodeOverrides: {
-      CN: { grade: 10, code: "cit-2017:B1-Alg-3", chapter: "高中信息科技必修一 二分查找算法效率", edition: "人教/浙教版信息科技" },
+      CN: { grade: 10, code: "cit-2017:B1-Alg-3", chapter: "《普通高中信息技术》必修1 数据与计算（二分查找算法效率）", edition: "人教/浙教版《普通高中信息技术》（2017课标2020修订）" },
       HK: { grade: 10, code: "HKDSE-ICT-D2", chapter: "HKDSE ICT: Linear vs Binary Search", edition: "HKDSE ICT" },
-      TW: { grade: 9, code: "108-Tech:Alg-V-1", chapter: "國中九/高一 搜尋演算法（二分搜尋）", edition: "108課綱 資訊科技" },
+      TW: { grade: 9, code: "108-Info:資A-IV-3", chapter: "國中九年級 陣列與基本搜尋演算法（二分搜尋）", edition: "108課綱 科技領域" },
       SG: { grade: 10, code: "SG-O-Comp-2.4", chapter: "Search Algorithms: Binary Search", edition: "MOE Computing" },
       MY: { grade: 9, code: "MY-KSSM-ASK-T3-3.1", chapter: "Carian Linear & Carian Perduaan", edition: "DSKP ASK" },
       JP: { grade: 10, code: "JP-MEXT-Info1-3B", chapter: "高校情報I 線形探索と二分探索の比較回数", edition: "学習指導要領" },
@@ -534,11 +541,11 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       ms: "Gelung Bersarang & Kerumitan O(n²)",
     },
     description: {
-      "zh-CN": "统计双重循环内层语句执行总次数，理解数据规模扩大 k 倍时 O(n²) 算法耗时扩大 k² 倍。",
-      en: "Count inner-loop executions in nested loops and predict k² runtime scaling when input size scales by k.",
+      "zh-CN": "统计双重循环内层语句执行总次数，理解紧确二次复杂度 Θ(n²)（及 O(n²) 上界主项为 n² 的算法）在数据规模扩大 k 倍时耗时约扩大 k² 倍。",
+      en: "Count inner-loop executions in nested loops and predict k² runtime scaling for tight quadratic Θ(n²) algorithms when input size scales by k.",
     },
     masteryCriteria: [
-      { "zh-CN": "准确推算 O(n²) 算法在输入规模翻 k 倍后的运行时间倍率 k²", en: "Predict T(k·n) = k² · T(n) for quadratic O(n²) algorithms" },
+      { "zh-CN": "区分上界 O(n²) 与紧确界 Θ(n²)，准确推算 Θ(n²) 二次增长算法在输入规模翻 k 倍后的运行时间倍率 k²", en: "Distinguish upper bound O(n²) from tight bound Θ(n²) and predict T(k·n) ≈ k² · T(n) for quadratic Θ(n²) algorithms" },
     ],
     homeCheckPrompt: {
       "zh-CN": "问孩子：班里每个人都要和其他所有人握一次手，人数从 20 人翻倍到 40 人，握手总次数是翻 2 倍，还是翻大约 4 倍？",
@@ -546,32 +553,34 @@ export const SCIENCE_AND_CS_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     },
     microLesson: {
       intuition: {
-        "zh-CN": "外层跑 n 圈、每圈里面又跑 n 步，总步数是面积 n×n = n²！边长翻 3 倍，正方形面积翻 3² = 9 倍。",
-        en: "An n × n nested loop behaves like the area of a square: scaling side n by k scales work by k²!",
+        "zh-CN": "外层跑 n 圈、每圈里面又跑 n 步，总步数是面积 n×n = n²（紧确阶 Θ(n²)）！边长翻 3 倍，正方形面积翻 3² = 9 倍。（注：严格预测耗时比例需紧确界 Θ(n²)，因 O(n²) 仅表示渐进上界。）",
+        en: "An n × n nested loop behaves like the area of a square (tight bound Θ(n²)): scaling side n by k scales work by k²! (Note: O(n²) is an upper bound, while Θ(n²) guarantees quadratic scaling.)",
       },
-      coreFormula: "$T(k \\cdot n) \\approx k^2 \\cdot T(n) \\quad \\text{for } \\Theta(n^2)$",
+      coreFormula: "$T(k \\cdot n) \\approx k^2 \\cdot T(n) \\quad \\text{for } T(n) \\in \\Theta(n^2) \\; (n \\gg 1)$",
       steps: [
         {
-          title: { "zh-CN": "二次倍率速算", en: "Quadratic Scaling Factor" },
-          body: { "zh-CN": "冒泡排序处理 1000 条数据耗时 2 秒；当数据量扩大 3 倍至 3000 条时，耗时约 2 × 3² = 18 秒。", en: "If an O(n²) sort takes 2 s for N = 1000, then for N = 3000 (3×) it takes ≈ 2 × 3² = 18 s." },
-          checkQuestion: { "zh-CN": "某 O(n²) 算法处理 N=500 耗时 3 秒，处理 N=1000（扩大2倍）约耗时多少秒？", en: "An O(n²) algorithm takes 3 s for N=500. Estimate runtime (s) for N=1000:" },
+          title: { "zh-CN": "二次紧确阶 Θ(n²) 倍率速算", en: "Quadratic Θ(n²) Scaling Factor" },
+          body: { "zh-CN": "紧确复杂度为 Θ(n²) 的选择/冒泡排序处理 1000 条数据耗时 2 秒；当数据量扩大 3 倍至 3000 条时，耗时约 2 × 3² = 18 秒。", en: "If a Θ(n²) sort takes 2 s for N = 1000, then for N = 3000 (3×) it takes ≈ 2 × 3² = 18 s." },
+          checkQuestion: { "zh-CN": "某紧确复杂度为 Θ(n²) 的算法处理 N=500 耗时 3 秒，处理 N=1000（扩大2倍）约耗时多少秒？", en: "A Θ(n²) quadratic algorithm takes 3 s for N=500. Estimate runtime (s) for N=1000:" },
           checkAnswer: "12",
+          checkUnit: "s",
+          checkAcceptedEquivalents: ["12 s", "12s", "12秒", "12초", "12 saat"],
         },
       ],
       misconceptions: [
         {
           tag: "misc_cs_quad_linear_scale",
-          label: { "zh-CN": "将 O(n²) 二次复杂度当成线性比例算耗时（漏掉倍率平方）", en: "Scaling O(n²) runtime linearly by k instead of quadratically by k²" },
-          wrongPattern: { "zh-CN": "规模扩大 3 倍，O(n²) 原耗时 2 秒错算成 2 × 3 = 6 秒", en: "Predicting 2 × 3 = 6 s instead of 2 × 9 = 18 s" },
-          remediationTip: { "zh-CN": "O(n²) 看指数 2：输入乘 k，时间必须乘 k²！", en: "In O(n²), multiplying input size by k multiplies operations by k²." },
+          label: { "zh-CN": "将 Θ(n²) 二次复杂度当成线性比例算耗时（漏掉倍率平方），或混淆上界 O 与紧确界 Θ", en: "Scaling Θ(n²) runtime linearly by k instead of quadratically by k², or confusing upper bound O with tight bound Θ" },
+          wrongPattern: { "zh-CN": "规模扩大 3 倍，Θ(n²) 原耗时 2 秒错算成 2 × 3 = 6 秒", en: "Predicting 2 × 3 = 6 s instead of 2 × 9 = 18 s" },
+          remediationTip: { "zh-CN": "紧确二次阶 Θ(n²) 看指数 2：输入乘 k，时间约乘 k²！", en: "For tight quadratic growth Θ(n²), multiplying input size by k multiplies operations by k²." },
         },
       ],
     },
     generatorKey: "cs_complexity_scale",
     regionalCodeOverrides: {
-      CN: { grade: 11, code: "cit-2017:XB1-Alg-4", chapter: "高中选必一 数据结构与算法效率度量", edition: "浙教/人教版" },
+      CN: { grade: 11, code: "cit-2017:XB1-Alg-4", chapter: "《普通高中信息技术》选择性必修1 数据与数据结构（算法效率度量）", edition: "人教/浙教版《普通高中信息技术》（2017课标2020修订）" },
       HK: { grade: 11, code: "HKDSE-ICT-Elective-A", chapter: "S5 ICT Software Dev: Algorithm Efficiency", edition: "HKDSE ICT" },
-      TW: { grade: 10, code: "108-Tech:Alg-V-3", chapter: "高中資訊科技 演算法效能分析", edition: "108課綱 資訊" },
+      TW: { grade: 10, code: "108-Info:資A-V-1", chapter: "高中資訊科技 演算法效能分析與複雜度", edition: "108課綱 科技領域" },
       SG: { grade: 11, code: "SG-A-Comp-H2-2.3", chapter: "H2 Computing: Complexity O(n) vs O(n²)", edition: "GCE A-Level Computing" },
       MY: { grade: 11, code: "MY-KSSM-SK-T5-1.4", chapter: "Form 5 Sains Komputer: Kecekapan Algoritma", edition: "DSKP Sains Komputer" },
       JP: { grade: 11, code: "JP-MEXT-Info2-2A", chapter: "高校情報II アルゴリズムの計算量比較", edition: "高校学習指導要領" },

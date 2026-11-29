@@ -42,10 +42,11 @@ export function InteractiveWidget({
   if (config.kind === "number_line_slider") {
     const span = config.max - config.min || 1;
     const pct = ((val - config.min) / span) * 240 + 30;
+    const showZero = config.min <= 0 && config.max >= 0;
     const zeroX = ((0 - config.min) / span) * 240 + 30;
     return (
       <div className="rounded-xl border border-indigo-500/30 bg-slate-950/80 p-4 space-y-3">
-        <div className="flex items-center justify-between text-xs gap-2">
+        <div className="flex flex-wrap items-center justify-between text-xs gap-2">
           <span className="font-semibold text-indigo-300">
             {pick(WIDGET_COPY.numberLineTitle)}
             {caption}
@@ -56,10 +57,14 @@ export function InteractiveWidget({
         </div>
         <svg viewBox="0 0 300 58" className="w-full max-w-md mx-auto h-auto">
           <line x1="25" y1="30" x2="275" y2="30" stroke="#64748b" strokeWidth="2" />
-          <line x1={zeroX} y1="20" x2={zeroX} y2="40" stroke="#94a3b8" strokeWidth="2" />
-          <text x={zeroX} y="52" textAnchor="middle" fontSize="10" fill="#94a3b8">
-            0
-          </text>
+          {showZero && (
+            <>
+              <line x1={zeroX} y1="20" x2={zeroX} y2="40" stroke="#94a3b8" strokeWidth="2" />
+              <text x={zeroX} y="52" textAnchor="middle" fontSize="10" fill="#94a3b8">
+                0
+              </text>
+            </>
+          )}
           <circle cx={pct} cy="30" r="7" fill="#6366f1" stroke="#ffffff" strokeWidth="2" />
           <text x={pct} y="15" textAnchor="middle" fontSize="11" fill="#a5b4fc" fontWeight="700">
             {val}
@@ -67,6 +72,7 @@ export function InteractiveWidget({
         </svg>
         <input
           type="range"
+          aria-label={caption || pick(WIDGET_COPY.numberLineTitle)}
           min={config.min}
           max={config.max}
           step={config.step}
@@ -80,7 +86,8 @@ export function InteractiveWidget({
 
   if (config.kind === "ohm_parallel_lab") {
     const rFixed = config.fixedParamA ?? 6;
-    const rEq = Math.round(((rFixed * val) / (rFixed + val)) * 100) / 100;
+    const denom = Math.max(1e-6, rFixed + val);
+    const rEq = Math.round(((rFixed * val) / denom) * 100) / 100;
     return (
       <div className="rounded-xl border border-amber-500/30 bg-slate-950/80 p-4 space-y-2.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -94,6 +101,7 @@ export function InteractiveWidget({
         </div>
         <input
           type="range"
+          aria-label={caption || pick(WIDGET_COPY.ohmLabTitle)}
           min={config.min}
           max={config.max}
           step={config.step}
@@ -124,6 +132,7 @@ export function InteractiveWidget({
       </div>
       <input
         type="range"
+        aria-label={caption || pick(WIDGET_COPY.funcProbeTitle)}
         min={config.min}
         max={config.max}
         step={config.step}

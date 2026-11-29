@@ -31,7 +31,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
     ],
     intuition: {
       ja: "密度は「単位体積あたりにどれだけ質量がぎっしり詰まっているか」を表します。物体を半分にすると m も V も半分になるので、m/V はまったく変わりません！",
-      ko: "밀도는 '단위 부피당 질량이 얼마나 빽빽하게 채워져 있는지'를 나타내요. 물체를 반으로 자르면 m과 V가 모두 절반이 되므로 m/V는 전혀 변하지 않아요!",
+      ko: "밀도는 ‘단위 부피당 질량이 얼마나 빽빽하게 채워져 있는지’를 나타내요. 물체를 반으로 자르면 m과 V가 모두 절반이 되므로 m/V는 전혀 변하지 않아요!",
       ms: "Ketumpatan mengukur betapa padatnya jisim tersusun dalam setiap unit isi padu; jika objek dibahagi dua, m dan V sama-sama menjadi separuh, jadi nilai m/V tidak berubah!",
     },
     steps: [
@@ -47,9 +47,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
           ms: "Bagi bongkah logam berjisim m = 54 g dan berisi padu V = 20 cm³: ρ = 54 / 20 = 2.7 g/cm³ = 2700 kg/m³ (aluminium).",
         },
         checkQuestion: {
-          ja: "質量 160 g、体積 20 cm³ の石の密度は何 g/cm³ ですか？",
-          ko: "질량 160 g, 부피 20 cm³인 돌의 밀도는 몇 g/cm³일까요?",
-          ms: "Cari ketumpatan (g/cm³) seketul batu berjisim 160 g dan berisi padu 20 cm³.",
+          ja: "質量 156 g、体積 20 cm³ の鋼鉄のブロックの密度は何 g/cm³ ですか？",
+          ko: "질량 156 g, 부피 20 cm³인 강철 블록의 밀도는 몇 g/cm³일까요?",
+          ms: "Cari ketumpatan (g/cm³) sebuah bongkah keluli berjisim 156 g dan berisi padu 20 cm³.",
         },
       },
     ],
@@ -57,7 +57,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_density_halved: {
         label: {
           ja: "質量が半分になると密度も半分になると考えたり、1 g/cm³ を 0.001 kg/m³ と換算したりする",
-          ko: "질량이 절반이 되면 밀도도 절반이 된다고 생각하거나, 1 g/cm³를 0.001 kg/m³로 환산함",
+          ko: "질량이 절반이 되면 밀도도 절반이 된다고 생각하거나, 1 g/cm³를 0.001 kg/m³로 환산하기",
           ms: "Menyangka ketumpatan menjadi separuh apabila jisim menjadi separuh, atau menukar 1 g/cm³ kepada 0.001 kg/m³",
         },
         wrongPattern: {
@@ -76,9 +76,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
 
   mt_phy_speed_motion_graphs: {
     description: {
-      ja: "全体の平均の速さを「総移動距離 ÷ 総時間」で求め、s-t グラフの傾きと v-t グラフの面積が表す意味を読み取ります。",
-      ko: "전체 평균 속력을 '총 이동 거리 ÷ 총 걸린 시간'으로 구하고, s-t 그래프의 기울기와 v-t 그래프의 넓이가 의미하는 것을 해석해요.",
-      ms: "Mengira laju purata keseluruhan perjalanan sebagai jumlah jarak dibahagi jumlah masa, serta mentafsir kecerunan graf s-t dan luas di bawah graf v-t.",
+      ja: "スカラー量である全体の平均の速さ（総移動距離 ÷ 総時間）とベクトル量である平均の速度（変位 ÷ 総時間、往復なら 0）を明確に区別し、s-t グラフの傾きと v-t グラフの面積（符号付き面積は変位、絶対値の面積の和は移動距離）を読み取ります。",
+      ko: "스칼라양인 평균 속력(‘총 이동 거리 ÷ 총 걸린 시간’)과 벡터양인 평균 속도(‘변위 ÷ 총 걸린 시간’, 왕복 운동이면 0)를 명확히 구분하고, s-t 그래프의 기울기와 v-t 그래프의 넓이(부호 있는 넓이는 변위, 절댓값 넓이의 합은 이동 거리)를 해석해요.",
+      ms: "Membezakan dengan jelas laju purata skalar (jumlah jarak ÷ jumlah masa) daripada halaju purata vektor (sesaran ÷ jumlah masa, iaitu 0 bagi perjalanan pergi-balik), serta mentafsir kecerunan graf s-t dan luas graf v-t (luas bertanda ialah sesaran, jumlah luas mutlak ialah jarak).",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：坂道を秒速 2 m で上り、同じ道を秒速 6 m で走って下りました。往復の平均の速さが (2+6)÷2 = 4 m/s ではなく 3 m/s になるのはなぜでしょうか？",
@@ -87,9 +87,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "平均の速さは必ず「総移動距離 ÷ 総時間」で求め、同じ距離を進む場合でも (v₁ + v₂)/2 としない",
-        ko: "평균 속력은 반드시 '총 이동 거리 ÷ 총 걸린 시간'으로 구하고, 같은 거리를 이동할 때에도 (v₁ + v₂)/2로 계산하지 않아요",
-        ms: "Mengira laju purata melalui Jumlah Jarak / Jumlah Masa, dan tidak sekali-kali menggunakan (v₁ + v₂)/2 bagi jarak yang sama",
+        ja: "平均の速さは必ず「総移動距離 ÷ 総時間」で求め（平均の速度は「変位 ÷ 総時間」）、同じ距離を進む場合でも (v₁ + v₂)/2 としない",
+        ko: "평균 속력은 반드시 ‘총 이동 거리 ÷ 총 걸린 시간’으로 구하고(평균 속도는 ‘변위 ÷ 총 걸린 시간’), 같은 거리를 이동할 때에도 (v₁ + v₂)/2로 계산하지 않아요",
+        ms: "Mengira laju purata melalui Jumlah Jarak ÷ Jumlah Masa (manakala halaju purata ialah Sesaran ÷ Jumlah Masa), dan tidak sekali-kali menggunakan (v₁ + v₂)/2 bagi jarak yang sama",
       },
       {
         ja: "s-t グラフの水平な線（静止）と v-t グラフの水平な線（等速直線運動）を区別できる",
@@ -98,9 +98,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       },
     ],
     intuition: {
-      ja: "秒速 2 m の上りには、秒速 6 m の下りの 3 倍の時間がかかります（往復時間の 3/4）！平均の速さは時間で重みがつくので、必ず「総移動距離 ÷ 総時間」を使いましょう。",
-      ko: "2 m/s로 올라갈 때는 6 m/s로 내려올 때보다 시간이 3배나 걸려요(전체 시간의 3/4)! 평균 속력은 시간에 따라 가중되므로 항상 '총 이동 거리 ÷ 총 걸린 시간'을 사용해요.",
-      ms: "Anda menghabiskan masa 3× lebih lama mendaki pada 2 m/s berbanding menuruni pada 6 m/s (3/4 daripada jumlah masa)! Sentiasa gunakan Jumlah Jarak ÷ Jumlah Masa.",
+      ja: "秒速 2 m の上りには、秒速 6 m の下りの 3 倍の時間がかかります（往復時間の 3/4）！平均の速さは時間で重みがつくので必ず「総移動距離 ÷ 総時間」を使い、出発点に戻ったときの平均の速度（変位 ÷ 時間）は 0 m/s になります。また v-t グラフでは、時間軸より上と下の符号付き面積の和が変位、面積の大きさの和が移動距離を表します。",
+      ko: "2 m/s로 올라갈 때는 6 m/s로 내려올 때보다 시간이 3배나 걸려요(전체 시간의 3/4)! 평균 속력은 시간에 따라 가중되므로 항상 ‘총 이동 거리 ÷ 총 걸린 시간’을 쓰고, 출발점으로 돌아오면 평균 속도(변위 ÷ 시간)는 0 m/s가 돼요. 또한 v-t 그래프에서 부호 있는 넓이는 변위, 넓이의 절댓값 합은 이동 거리를 나타내요.",
+      ms: "Anda menghabiskan masa 3× lebih lama mendaki pada 2 m/s berbanding menuruni pada 6 m/s (3/4 daripada jumlah masa)! Laju purata ialah Jumlah Jarak ÷ Jumlah Masa, manakala halaju purata bagi perjalanan pergi-balik ke titik asal ialah 0 m/s. Pada graf v-t, luas bertanda memberikan sesaran dan jumlah luas mutlak memberikan jarak.",
     },
     steps: [
       {
@@ -111,8 +111,8 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
         },
         body: {
           ja: "片道を 12 m とすると、上りは 12/2 = 6 s、下りは 12/6 = 2 s となり、全体の v = 24 / (6 + 2) = 3 m/s です。",
-          ko: "편도 거리를 12 m로 두면 올라갈 때 12/2 = 6 s, 내려올 때 12/6 = 2 s ⇒ 전체 v = 24 / (6 + 2) = 3 m/s예요.",
-          ms: "Andaikan jarak sehala = 12 m: mendaki mengambil 12/2 = 6 s, menurun 12/6 = 2 s ⇒ v keseluruhan = 24 / (6 + 2) = 3 m/s.",
+          ko: "편도 거리를 12 m로 두면 올라갈 때 12/2 = 6 s, 내려올 때 12/6 = 2 s ⇒ 전체 평균 속력 = 24 / (6 + 2) = 3 m/s예요.",
+          ms: "Andaikan jarak sehala = 12 m: mendaki mengambil 12/2 = 6 s, menurun 12/6 = 2 s ⇒ laju purata keseluruhan = 24 / (6 + 2) = 3 m/s.",
         },
         checkQuestion: {
           ja: "ある車が最初の 2 秒間に 6 m、次の 3 秒間に 14 m 進みました。5 秒間全体の平均の速さは何 m/s ですか？",
@@ -125,7 +125,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_avg_speed_mean: {
         label: {
           ja: "同じ距離を進む2区間の速さを (v₁ + v₂)/2 のように単純に平均してしまう",
-          ko: "같은 거리를 이동한 두 구간의 속력을 (v₁ + v₂)/2처럼 단순 평균함",
+          ko: "같은 거리를 이동한 두 구간의 속력을 (v₁ + v₂)/2처럼 단순 평균하기",
           ms: "Mempuratakan dua laju sebagai (v₁ + v₂)/2 bagi dua bahagian yang sama jarak",
         },
         wrongPattern: {
@@ -193,7 +193,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_newton_ignore_friction: {
         label: {
           ja: "逆向きの摩擦力を引き忘れ、引く力 F をそのまま質量 m で割って加速度を求める",
-          ko: "반대 방향의 마찰력을 빼지 않고 당기는 힘 F를 그대로 질량 m으로 나누어 가속도를 구함",
+          ko: "반대 방향의 마찰력을 빼지 않고 당기는 힘 F를 그대로 질량 m으로 나누어 가속도 구하기",
           ms: "Membahagikan daya yang dikenakan F terus dengan m sambil mengabaikan geseran yang menentang",
         },
         wrongPattern: {
@@ -203,7 +203,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
         },
         remediationTip: {
           ja: "F = ma の F は、いつでも「すべての力を合成した合力 ∑F」です！まず左右の矢印を打ち消し合わせましょう。",
-          ko: "F = ma의 F는 언제나 '모든 힘을 합성한 알짜힘 ∑F'예요! 먼저 반대 방향 화살표끼리 상쇄하세요.",
+          ko: "F = ma의 F는 언제나 ‘모든 힘을 합성한 알짜힘 ∑F’예요! 먼저 반대 방향 화살표끼리 상쇄하세요.",
           ms: "F dalam F = ma SENTIASA bermaksud daya paduan ∑F—tolak anak panah yang bertentangan dahulu!",
         },
       },
@@ -234,9 +234,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       },
     ],
     intuition: {
-      ja: "水の流れでたとえると：直列は1本の水道管で、流れる水の量（電流 I）はどこでも同じ、高さの差（電圧 U）は区間ごとに足し合わされます。並列は川が分かれてまた合流する形で、高さの差（電圧 U）はどの枝も同じ、水の量は I = I₁ + I₂ と足し合わされます！",
-      ko: "물의 흐름에 비유하면: 직렬은 하나의 관이라 흐르는 물의 양(전류 I)이 어디서나 같고 높이 차(전압 U)는 구간별로 더해져요. 병렬은 물길이 갈라졌다가 다시 합쳐지는 것이라 높이 차(전압 U)는 모든 갈래에서 같고 물의 양은 I = I₁ + I₂로 더해져요!",
-      ms: "Analogi paip air: litar bersiri = satu paip (aliran I sama, perbezaan ketinggian U ditambah); litar selari = saluran bercabang (susutan ketinggian U sama, aliran ditambah, I = I₁ + I₂).",
+      ja: "水の流れでたとえると：直列は1本の水道管で、流れる水の量（電流 I）はどこでも同じ、高さの差（電圧 V）は区間ごとに足し合わされます（V = V₁ + V₂）。並列は川が分かれてまた合流する形で、高さの差（電圧 V）はどの枝も同じ、水の量は I = I₁ + I₂ と足し合わされます！",
+      ko: "물의 흐름에 비유하면: 직렬은 하나의 관이라 흐르는 물의 양(전류 I)이 어디서나 같고 높이 차(전압 V)는 구간별로 더해져요(V = V₁ + V₂). 병렬은 물길이 갈라졌다가 다시 합쳐지는 것이라 높이 차(전압 V)는 모든 갈래에서 같고 물의 양은 I = I₁ + I₂로 더해져요!",
+      ms: "Analogi paip air: litar bersiri = satu paip (aliran I sama, perbezaan ketinggian V ditambah: V = V₁ + V₂); litar selari = saluran bercabang (susutan ketinggian V sama, aliran ditambah: I = I₁ + I₂).",
     },
     steps: [
       {
@@ -261,7 +261,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_series_current_drop: {
         label: {
           ja: "直列回路で、電流が電球で「使われて」減っていくと考える",
-          ko: "직렬연결에서 전류가 전구를 지나며 '소모되어' 줄어든다고 생각함",
+          ko: "직렬연결에서 전류가 전구를 지나며 ‘소모되어’ 줄어든다고 생각하기",
           ms: "Mempercayai bahawa arus 'digunakan' oleh mentol dalam litar bersiri",
         },
         wrongPattern: {
@@ -280,20 +280,20 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
 
   mt_phy_ohm_law: {
     description: {
-      ja: "抵抗 R は導体そのものによって決まる（V や I には関係しない）ことを理解し、I = V / R と P = VI を、1つの抵抗にも、合成抵抗を用いた直列・並列回路全体にも適用します。",
-      ko: "저항 R은 도체 자체에 의해 결정됨(V, I와 무관)을 이해하고, I = V / R과 P = VI를 하나의 소자뿐 아니라 합성 저항을 이용해 직렬·병렬 회로 전체에도 적용해요.",
-      ms: "Memahami bahawa rintangan R ditentukan oleh konduktor itu sendiri, dan menggunakan I = V / R serta P = VI bagi komponen tunggal dan keseluruhan rangkaian bersiri/selari melalui rintangan berkesan.",
+      ja: "一定温度のオーム性導体（金属皮膜抵抗など）では抵抗 R は材質・長さ・断面積によって決まり（V や I には関係しない）ことを理解し、I = V / R と P = VI を、1つの抵抗にも、合成抵抗を用いた直列・並列回路全体にも適用します。",
+      ko: "온도가 일정할 때 옴성 도체(금속 피막 저항 등)의 저항 R은 재질·길이·단면적에 의해 결정됨(V, I와 무관)을 이해하고, I = V / R과 P = VI를 하나의 소자뿐 아니라 합성 저항을 이용해 직렬·병렬 회로 전체에도 적용해요.",
+      ms: "Memahami bahawa pada suhu malar, rintangan R bagi konduktor Ohm ditentukan oleh bahan dan geometri konduktor itu sendiri, serta menggunakan I = V / R dan P = VI bagi komponen tunggal dan rangkaian bersiri/selari melalui rintangan berkesan.",
     },
     homeCheckPrompt: {
-      ja: "お子さんに聞いてみましょう：トースターのプラグを抜いて電圧 V が 0 V になったら、電熱線の抵抗 R も 0 Ω になるでしょうか？",
-      ko: "아이에게 물어보세요: 토스터의 플러그를 뽑아 전압 V가 0 V가 되면, 전열선의 저항 R도 0 Ω이 될까요?",
-      ms: "Tanya anak: Apabila plag pembakar roti dicabut sehingga voltan V menjadi 0 V, adakah rintangan R wayar pemanasnya juga menjadi 0 ohm?",
+      ja: "お子さんに聞いてみましょう：一定温度に保たれた金属皮膜抵抗（定抵抗）を回路から外して電圧 V が 0 V になったら、その抵抗 R も 0 Ω になるでしょうか？",
+      ko: "아이에게 물어보세요: 온도가 일정한 금속 피막 저항(정저항)을 회로에서 분리해 양단 전압 V가 0 V가 되면, 그 저항 R도 0 Ω이 될까요?",
+      ms: "Tanya anak: Apabila perintang lapisan logam pada suhu malar ditanggalkan daripada litar sehingga voltan V menjadi 0 V, adakah rintangan R perintang itu turut menjadi 0 ohm?",
     },
     masteryCriteria: [
       {
-        ja: "V、I、R は必ず「同じ抵抗」の「同じ回路の状態」の値どうしを対応させる",
-        ko: "V, I, R은 반드시 '같은 저항', '같은 회로 상태'의 값끼리 대응시켜요",
-        ms: "Memadankan V, I dan R dengan ketat kepada perintang yang SAMA dan keadaan litar yang SAMA",
+        ja: "V、I、R は必ず「同じ定抵抗」の「同じ回路の状態」の値どうしを対応させる",
+        ko: "V, I, R은 반드시 ‘같은 정저항’, ‘같은 회로 상태’의 값끼리 대응시켜요",
+        ms: "Memadankan V, I dan R dengan ketat kepada perintang Ohm yang SAMA dan keadaan litar yang SAMA",
       },
       {
         ja: "並列の合成抵抗 R = R₁R₂/(R₁ + R₂)（1/R = 1/R₁ + 1/R₂）を正確に計算し、どの枝の抵抗よりも小さくなることを確かめる",
@@ -302,9 +302,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       },
     ],
     intuition: {
-      ja: "R = V/I は抵抗を測るための式で、抵抗を決める式ではありません。抵抗は道路の狭さのようなもので、車が走っていなくても（V = 0）道幅は変わりません。並列につなぐのは車線を1本増やすことなので、全体の抵抗は必ず小さくなります！",
-      ko: "R = V/I는 저항을 측정하는 식이지 저항을 결정하는 식이 아니에요. 저항은 도로의 좁은 정도와 같아서 차가 다니지 않아도(V = 0) 도로 폭은 그대로예요. 병렬연결은 차선을 하나 더 여는 것이므로 전체 저항은 반드시 작아져요!",
-      ms: "Rintangan umpama kesempitan jalan—ia kekal walaupun V = 0 (R = V/I hanyalah formula pengukuran), dan membuka lorong selari tambahan sentiasa mengurangkan rintangan keseluruhan!",
+      ja: "温度が一定の定抵抗では、R = V/I は抵抗を測るための式で、抵抗を決める式ではありません（電球のフィラメントや電熱線のように高温で温度が変わる非オーム導体とは区別します）。車が走っていなくても（V = 0）道路の狭さが変わらないのと同じです。並列につなぐのは車線を1本増やすことなので、全体の合成抵抗は必ず小さくなります！",
+      ko: "온도가 일정한 정저항에서 R = V/I는 저항을 측정하는 식이지 결정하는 식이 아니에요(온도에 따라 저항이 변하는 백열전구 필라멘트·전열선과 구분!). 차가 다니지 않아도(V = 0) 도로 폭은 그대로인 것과 같고, 병렬연결은 차선을 하나 더 여는 것이므로 전체 합성 저항은 반드시 작아져요!",
+      ms: "Bagi perintang Ohm pada suhu malar, rintangan umpama kesempitan jalan—ia kekal walaupun V = 0 (R = V/I hanyalah rumus pengukuran), dan membuka lorong selari tambahan sentiasa mengurangkan rintangan berkesan keseluruhan!",
     },
     steps: [
       {
@@ -314,9 +314,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
           ms: "Gunakan V = I·R pada Komponen yang Sama",
         },
         body: {
-          ja: "R₁ = 4Ω と R₂ = 6Ω を直列にして 10V の電源につなぐと、R_eq = 10Ω ⇒ I = 10/10 = 1A ⇒ V₁ = 1×4 = 4V、V₂ = 6V になります。",
-          ko: "R₁ = 4Ω과 R₂ = 6Ω을 직렬로 10V 전원에 연결하면 R_eq = 10Ω ⇒ I = 10/10 = 1A ⇒ V₁ = 1×4 = 4V, V₂ = 6V예요.",
-          ms: "Perintang 4Ω dan 6Ω disambung secara bersiri pada bekalan 10V: R_eq = 10Ω ⇒ I = 1A ⇒ V₁ = 4V, V₂ = 6V.",
+          ja: "R₁ = 4 Ω と R₂ = 6 Ω を直列にして 10 V の電源につなぐと、合成抵抗 R = 10 Ω ⇒ I = 10/10 = 1 A ⇒ V₁ = 1×4 = 4 V、V₂ = 6 V になります。",
+          ko: "R₁ = 4 Ω과 R₂ = 6 Ω을 직렬로 10 V 전원에 연결하면 합성 저항 R = 10 Ω ⇒ I = 10/10 = 1 A ⇒ V₁ = 1×4 = 4 V, V₂ = 6 V예요.",
+          ms: "Perintang 4 Ω dan 6 Ω disambung secara bersiri pada bekalan 10 V: rintangan berkesan R = 10 Ω ⇒ I = 1 A ⇒ V₁ = 4 V, V₂ = 6 V.",
         },
         checkQuestion: {
           ja: "3 Ω と 6 Ω の抵抗を並列につないだときの合成抵抗は何 Ω ですか？",
@@ -328,9 +328,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
     misconceptions: {
       misc_ohm_parallel_add: {
         label: {
-          ja: "並列の抵抗をそのまま足したり、1/R_eq を求めたあと最後に逆数をとるのを忘れたりする",
-          ko: "병렬 저항을 그대로 더하거나, 1/R_eq를 구한 뒤 마지막에 역수를 취하는 것을 잊음",
-          ms: "Menambah terus perintang selari atau terlupa menyongsangkan 1/R_eq pada langkah akhir",
+          ja: "並列の抵抗をそのまま足したり、1/R を求めたあと最後に逆数をとるのを忘れたりする",
+          ko: "병렬 저항을 그대로 더하거나, 1/R을 구한 뒤 마지막에 역수를 취하는 것을 잊기",
+          ms: "Menambah terus perintang selari atau terlupa menyongsangkan 1/R pada langkah akhir",
         },
         wrongPattern: {
           ja: "1/2 の逆数をとって 2 Ω とせず、9 Ω や 0.5 Ω と答える",
@@ -355,7 +355,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：高速道路で速さが 60 km/h から 120 km/h へと2倍になると、急ブレーキの制動距離が2倍ではなく4倍になるのはなぜでしょうか？",
       ko: "아이에게 물어보세요: 고속도로에서 속력이 60 km/h에서 120 km/h로 2배가 되면, 급제동 거리가 2배가 아니라 4배로 늘어나는 이유는 무엇일까요?",
-      ms: "Tanya anak: Apabila laju di lebuh raya berganda daripada 60 kepada 120 km/h, mengapakah jarak brek kecemasan menjadi empat kali ganda (4×) dan bukan dua kali ganda?",
+      ms: "Tanya anak: Apabila laju di lebuh raya berganda daripada 60 kepada 120 km/j, mengapakah jarak brek kecemasan menjadi empat kali ganda (4×) dan bukan dua kali ganda?",
     },
     masteryCriteria: [
       {
@@ -397,12 +397,12 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_ke_linear_v: {
         label: {
           ja: "運動エネルギー ½mv² の計算で v を2乗し忘れたり、1/2 をかけ忘れたりする",
-          ko: "운동 에너지 ½mv²를 계산할 때 v를 제곱하지 않거나 1/2을 곱하지 않음",
+          ko: "운동 에너지 ½mv²을 계산할 때 v를 제곱하지 않거나 1/2을 곱하지 않기",
           ms: "Terlupa mengkuasaduakan halaju v atau meninggalkan faktor 1/2 dalam ½mv²",
         },
         wrongPattern: {
           ja: "m = 2、v = 6 の運動エネルギーを 0.5 × 2 × 36 = 36 J ではなく 2×6 = 12 J や 2×36 = 72 J とする",
-          ko: "m = 2, v = 6일 때 운동 에너지를 0.5 × 2 × 36 = 36 J가 아니라 2×6 = 12 J 또는 2×36 = 72 J로 계산함",
+          ko: "m = 2, v = 6일 때 운동 에너지를 0.5 × 2 × 36 = 36 J이 아니라 2×6 = 12 J 또는 2×36 = 72 J로 계산함",
           ms: "Mengira tenaga kinetik sebagai 12 J atau 72 J dan bukannya 0.5 × 2 × 36 = 36 J",
         },
         remediationTip: {
@@ -461,7 +461,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_chem_alter_subscript: {
         label: {
           ja: "化学式の前の係数ではなく、右下の添え字を変えて原子の数を合わせてしまう",
-          ko: "앞의 계수가 아니라 화학식의 아래 첨자를 바꿔서 원자 수를 맞춤",
+          ko: "앞의 계수가 아니라 화학식의 아래 첨자를 바꿔서 원자 수 맞추기",
           ms: "Mengubah subskrip kimia dan bukannya pekali stoikiometri di hadapan formula",
         },
         wrongPattern: {
@@ -488,7 +488,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：茶色い目で潜性遺伝子をもつ両親（Aa）から、青い目（aa）の子が生まれる確率が 25% になるのはなぜでしょうか？また、1人目の子が青い目だと、2人目の確率は変わりますか？",
       ko: "아이에게 물어보세요: 갈색 눈이면서 열성 유전자를 가진 부모(Aa)에게서 파란 눈(aa)의 아이가 태어날 확률이 25%인 이유는 무엇일까요? 또 첫째 아이가 파란 눈이면 둘째의 확률이 달라질까요?",
-      ms: "Tanya anak: Bagaimanakah dua ibu bapa bermata perang yang membawa gen resesif (Aa) boleh mempunyai 25% peluang mendapat anak bermata biru (aa), dan adakah kelahiran pertama mempengaruhi kelahiran kedua?",
+      ms: "Tanya anak: Bagaimanakah dua ibu bapa bermata perang yang membawa gen resesif (Aa) boleh mempunyai kebarangkalian 25% mendapat anak bermata biru (aa), dan adakah kelahiran pertama mempengaruhi kelahiran kedua?",
     },
     masteryCriteria: [
       {
@@ -525,13 +525,13 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_bio_gambler_fallacy: {
         label: {
           ja: "確率 25% を「4人生まれれば必ず1人は潜性」という決まった結果だと考える（ギャンブラーの誤謬）",
-          ko: "확률 25%를 '아이 4명 중 반드시 1명은 열성'이라는 확정된 결과로 여김(도박사의 오류)",
+          ko: "확률 25%를 ‘아이 4명 중 반드시 1명은 열성’이라는 확정된 결과로 여기기(도박사의 오류)",
           ms: "Menganggap kebarangkalian 25% sebagai jaminan pasti bahawa seorang daripada 4 anak adalah resesif (kekeliruan penjudi)",
         },
         wrongPattern: {
           ja: "1人目がすでに aa だったので「4分の1の枠」は使い切られ、2人目は aa にならないと考える",
-          ko: "첫째가 이미 aa였으니 '4분의 1 자리'를 다 써서 둘째는 aa일 수 없다고 생각함",
-          ms: "Mempercayai bahawa anak kedua tidak mungkin aa kerana anak pertama sudah 'menggunakan' peluang 1 dalam 4",
+          ko: "첫째가 이미 aa였으니 ‘4분의 1 자리’를 다 써서 둘째는 aa일 수 없다고 생각함",
+          ms: "Mempercayai bahawa anak kedua tidak mungkin aa kerana anak pertama sudah 'menggunakan' kebarangkalian 1 dalam 4",
         },
         remediationTip: {
           ja: "受精は1回1回が独立した確率的なできごとです。何人目でも確率はいつも 25% です！",
@@ -550,9 +550,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       ms: "Memilih kata ganti nama relatif atau adverba relatif dengan menganalisis unsur sintaksis yang hilang dalam klausa relatif (subjek/objek → which/that/who, keterangan → where/when, milikan → whose).",
     },
     homeCheckPrompt: {
-      ja: "お子さんに聞いてみましょう：'the museum ___ we visited' と 'the museum ___ we worked' を比べると、同じ博物館なのに、なぜ一方は which、もう一方は where が入るのでしょうか？",
-      ko: "아이에게 물어보세요: 'the museum ___ we visited'와 'the museum ___ we worked'를 비교해 보면, 같은 박물관인데 왜 하나는 which, 다른 하나는 where가 들어갈까요?",
-      ms: "Tanya anak: Bandingkan 'the museum ___ we visited' dengan 'the museum ___ we worked'—mengapakah satu menggunakan 'which' dan satu lagi 'where'?",
+      ja: "お子さんに聞いてみましょう：`the museum ___ we visited` と `the museum ___ we worked` を比べると、同じ博物館なのに、なぜ一方は `which`、もう一方は `where` が入るのでしょうか？",
+      ko: "아이에게 물어보세요: `the museum ___ we visited`와 `the museum ___ we worked`를 비교해 보면, 같은 박물관인데 왜 하나는 `which`, 다른 하나는 `where`가 들어갈까요?",
+      ms: "Tanya anak: Bandingkan `the museum ___ we visited` dengan `the museum ___ we worked`—mengapakah satu menggunakan `which` dan satu lagi `where`?",
     },
     masteryCriteria: [
       {
@@ -589,12 +589,12 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_eng_place_always_where: {
         label: {
           ja: "場所を表す名詞を見ると機械的に where を選び、節に主語や目的語が欠けていることを見落とす",
-          ko: "장소 명사만 보면 기계적으로 where를 고르고, 관계절에 주어나 목적어가 빠진 것을 놓침",
+          ko: "장소 명사만 보면 기계적으로 where를 고르고, 관계절에 주어나 목적어가 빠진 것을 놓치기",
           ms: "Memilih 'where' secara mekanikal selepas sebarang kata nama tempat walaupun klausa itu kekurangan subjek atau objek",
         },
         wrongPattern: {
-          ja: "'The factory ___ produces cars' で、主語が欠けているのに where を選んでしまう",
-          ko: "'The factory ___ produces cars'에서 주어가 빠졌는데도 where를 고름",
+          ja: "`The factory ___ produces cars` で、主語が欠けているのに `where` を選んでしまう",
+          ko: "`The factory ___ produces cars`에서 주어가 빠졌는데도 `where`를 고름",
           ms: "Memilih 'where' dalam 'The factory ___ produces cars' walaupun subjek tiada",
         },
         remediationTip: {
@@ -653,7 +653,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_cs_power_start_one: {
         label: {
           ja: "いちばん右のビットの重みを 2⁰ = 1 ではなく 2 から始めてしまう（全体が2倍になる）",
-          ko: "가장 오른쪽 비트의 자릿값을 2⁰ = 1이 아니라 2부터 시작함(전체 값이 2배가 됨)",
+          ko: "가장 오른쪽 비트의 자릿값을 2⁰ = 1이 아니라 2부터 시작하기(전체 값이 2배가 됨)",
           ms: "Memulakan pemberat bit paling kanan dengan 2 dan bukannya 2⁰ = 1 (nilai keseluruhan menjadi berganda)",
         },
         wrongPattern: {
@@ -698,12 +698,12 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       {
         title: {
           ja: "縮尺の0を5つ取って「1 cm が何 km か」に直す",
-          ko: "축척에서 0을 5개 지워 '1 cm가 몇 km인지'로 바꾸기",
+          ko: "축척에서 0을 5개 지워 ‘1 cm가 몇 km인지’로 바꾸기",
           ms: "Buang Lima Sifar untuk Menukar Skala cm kepada km",
         },
         body: {
           ja: "縮尺 1 : 200,000 は0を5つ取ると「地図上の 1 cm が実際の 2 km」；地図上の 4 cm は実際の 8 km です。",
-          ko: "축척 1 : 200,000에서 0을 5개 지우면 '지도상 1 cm = 실제 2 km'; 지도상 4 cm는 실제 8 km예요.",
+          ko: "축척 1 : 200,000에서 0을 5개 지우면 ‘지도상 1 cm = 실제 2 km’; 지도상 4 cm는 실제 8 km예요.",
           ms: "Skala 1 : 200,000 bermaksud 1 cm di peta = 2 km sebenar (buang lima sifar); 4 cm di peta bersamaan 8 km di atas tanah.",
         },
         checkQuestion: {
@@ -717,7 +717,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_geo_cm_km_zeros: {
         label: {
           ja: "1 km を 100,000 cm ではなく 1,000 cm だと思い込む（m から cm への0を2つ忘れる）",
-          ko: "1 km를 100,000 cm가 아니라 1,000 cm로 착각함(m에서 cm로 갈 때의 0 두 개를 잊음)",
+          ko: "1 km를 100,000 cm가 아니라 1,000 cm로 착각하기(m에서 cm로 갈 때의 0 두 개를 잊음)",
           ms: "Mengelirukan 1 km dengan 1,000 cm dan bukannya 100,000 cm (terlupa dua sifar daripada m ke cm)",
         },
         wrongPattern: {
@@ -738,7 +738,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
   mt_his_chronology_evidence: {
     description: {
       ja: "歴史の年代には「紀元0年」がないこと（紀元前と紀元後にまたがる年数は A + B - 1）を理解して正確に計算し、当事者が残した一次史料と後世の研究による二次資料を区別して信頼性を評価します。",
-      ko: "역사 연대에는 '0년'이 없다는 것(기원전과 기원후에 걸친 기간은 A + B - 1)을 이해해 정확히 계산하고, 당시 사람이 남긴 1차 사료와 후대의 연구 저술인 2차 사료를 구별해 신뢰성을 평가해요.",
+      ko: "역사 연대에는 ‘0년’이 없다는 것(기원전과 기원후에 걸친 기간은 A + B - 1)을 이해해 정확히 계산하고, 당시 사람이 남긴 1차 사료와 후대의 연구 저술인 2차 사료를 구별해 신뢰성을 평가해요.",
       ms: "Mengira tempoh masa merentasi SM/M dengan tepat dengan mengambil kira ketiadaan Tahun 0 (A + B - 1), serta membezakan sumber primer (bahan sezaman) daripada sumber sekunder (kajian kemudian) untuk menilai kebolehpercayaan sumber.",
     },
     homeCheckPrompt: {
@@ -781,7 +781,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_his_year_zero: {
         label: {
           ja: "紀元0年があると考え、A + B - 1 ではなく A + B と計算する",
-          ko: "0년이 있다고 생각해 A + B - 1이 아니라 A + B로 계산함",
+          ko: "0년이 있다고 생각해 A + B - 1이 아니라 A + B로 계산하기",
           ms: "Menganggap Tahun 0 wujud dan mengira A + B dan bukannya A + B - 1",
         },
         wrongPattern: {

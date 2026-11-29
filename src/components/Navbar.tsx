@@ -17,6 +17,7 @@ import {
   FileSpreadsheet,
   FlaskConical,
   ShieldCheck,
+  LogOut,
 } from "lucide-react";
 import { usePlatform } from "./PlatformProvider";
 import type { LocaleCode, RegionCode, UserRole } from "@/types/taxonomy";
@@ -38,6 +39,8 @@ export function Navbar() {
     setActiveRole,
     activeStudentId,
     setActiveStudentId,
+    sessionActor,
+    signOut,
     resetDemoData,
     pick,
     userName,
@@ -222,8 +225,22 @@ export function Navbar() {
               </span>
             </button>
 
+            {/* Sign Out Button for Authenticated Sessions */}
+            {sessionActor && !sessionActor.isDemo && (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                title={pick(NAV_COPY.signOut)}
+                className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-950/30 px-2.5 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-900/40"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>{pick(NAV_COPY.signOut)}</span>
+              </button>
+            )}
+
             {/* Reset Demo DB */}
             <button
+              type="button"
               onClick={() => void resetDemoData()}
               title={pick(NAV_COPY.resetDemoTitle)}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-xs text-slate-400 hover:border-slate-700 hover:text-slate-200"

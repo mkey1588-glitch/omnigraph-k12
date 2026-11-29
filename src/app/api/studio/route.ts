@@ -1,36 +1,68 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureSeeded } from "@/db/seed";
-import { customSchoolEdges, customSchoolQuestions } from "@/db/schema";
+import { customSchoolEdges, customSchoolQuestions, users } from "@/db/schema";
 import type { LocaleCode } from "@/types/taxonomy";
 import { CANONICAL_EDGES } from "@/data/canonical-graph";
 import { c, uiPick } from "@/lib/i18n";
 import { validateCustomEdgeAcyclic } from "@/lib/engines/irt-engine";
-import { authorizeEducatorMutation } from "@/lib/auth/session";
+import {
+  authorizeEducatorMutation,
+  extractCreatorUserId,
+} from "@/lib/auth/session";
 
 export async function POST(req: Request) {
   try {
     await ensureSeeded(false);
-    const access = authorizeEducatorMutation(req);
-    if (!access.allowed) {
-      return NextResponse.json(
-        { ok: false, error: access.reason },
-        { status: 403 }
-      );
-    }
     const body = await req.json();
     const action = String(body.action ?? "");
     const locale: LocaleCode = (body.locale as LocaleCode) || "zh-CN";
 
-    // 1. Add Custom School Prerequisite Edge (Protected by Live DAG Cycle Guard!)
+    const access = authorizeEducatorMutation(req);
+    if (!access.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: uiPick(
+            locale,
+            c(
+              "需要有效的教师登录会话方可修改校本图谱与题库。",
+              "A valid authenticated teacher session is required to modify school graph assets.",
+              "校内グラフや問題バンクを変更するには有効な教員セッションが必要です。",
+              "교내 그래프 및 문제 은행을 수정하려면 유효한 교사 로그인 세션이 필요합니다.",
+              "Sesi log masuk guru yang sah diperlukan untuk mengubah suai aset graf sekolah."
+            )
+          ),
+        },
+        { status: 403 }
+      );
+    }
+
+    const teacherRows = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, access.actorId));
+    const stampedCreatedBy = teacherRows[0]
+      ? `${access.actorId}::${teacherRows[0].displayName}`
+      : access.actorId;
+
+    // 1. Add Custom School Prerequisite Edge (Protected by Live DAG Cycle Guard & Tenant Scope!)
     if (action === "add_edge") {
       const topicId = String(body.topicId ?? "");
       const prerequisiteId = String(body.prerequisiteId ?? "");
-      const relationType = String(body.relationType || "hard");
-      const reasonZh = String(body.reasonZh ?? "").trim() || "校本教研自定义先修依赖";
-      const reasonEn = String(body.reasonEn ?? "").trim() || "Custom school prerequisite";
-      const createdBy = String(body.createdBy || "Ms. Evelyn Wang");
+      const relationType = ["hard", "soft", "cross_subject"].includes(
+        String(body.relationType)
+      )
+        ? String(body.relationType)
+        : "hard";
+      const reasonZh =
+        String(body.reasonZh ?? "").trim().slice(0, 300) ||
+        "校本教研自定义先修依赖";
+      const reasonEn =
+        String(body.reasonEn ?? "").trim().slice(0, 300) ||
+        "Custom school prerequisite";
 
       if (!topicId || !prerequisiteId) {
         return NextResponse.json(
@@ -52,12 +84,16 @@ export async function POST(req: Request) {
       }
 
       const existingCustom = await db.select().from(customSchoolEdges);
+      const scopedCustom = existingCustom.filter((e) => {
+        const ownerId = extractCreatorUserId(e.createdBy);
+        return ownerId === access.actorId || ownerId === "tch_wang";
+      });
       const combinedEdges = [
         ...CANONICAL_EDGES.map((e) => ({
           topicId: e.topicId,
           prerequisiteId: e.prerequisiteId,
         })),
-        ...existingCustom.map((e) => ({
+        ...scopedCustom.map((e) => ({
           topicId: e.topicId,
           prerequisiteId: e.prerequisiteId,
         })),
@@ -83,7 +119,9 @@ export async function POST(req: Request) {
         );
       }
 
-      const newId = `cse_${Date.now().toString(36)}`;
+      const newId = `cse_${Date.now().toString(36)}_${crypto
+        .randomBytes(2)
+        .toString("hex")}`;
       await db.insert(customSchoolEdges).values({
         id: newId,
         topicId,
@@ -91,7 +129,7 @@ export async function POST(req: Request) {
         relationType,
         reasonZh,
         reasonEn,
-        createdBy,
+        createdBy: stampedCreatedBy,
         createdAt: new Date().toISOString(),
       });
 
@@ -101,9 +139,26 @@ export async function POST(req: Request) {
       });
     }
 
-    // 2. Delete Custom School Edge
+    // 2. Delete Custom School Edge (Strict Ownership Verification)
     if (action === "delete_edge") {
-      const id = String(body.id ?? "");
+      const id = String(body.id ?? body.edgeId ?? "");
+      const existing = await db
+        .select()
+        .from(customSchoolEdges)
+        .where(eq(customSchoolEdges.id, id));
+      if (!existing[0]) {
+        return NextResponse.json(
+          { ok: false, error: "Custom edge not found." },
+          { status: 404 }
+        );
+      }
+      const ownerId = extractCreatorUserId(existing[0].createdBy);
+      if (ownerId !== access.actorId) {
+        return NextResponse.json(
+          { ok: false, error: "Forbidden: cannot delete another teacher's custom edge." },
+          { status: 403 }
+        );
+      }
       await db.delete(customSchoolEdges).where(eq(customSchoolEdges.id, id));
       return NextResponse.json({ ok: true });
     }
@@ -111,18 +166,29 @@ export async function POST(req: Request) {
     // 3. Author Custom KaTeX School Question
     if (action === "add_custom_question") {
       const topicId = String(body.topicId ?? "");
-      const difficulty = String(body.difficulty || "standard");
-      const promptZh = String(body.promptZh ?? "").trim();
-      const promptEn = String(body.promptEn ?? "").trim() || promptZh;
-      const latexFormula = String(body.latexFormula ?? "").trim() || null;
+      const difficulty = ["basic", "standard", "challenge"].includes(
+        String(body.difficulty)
+      )
+        ? String(body.difficulty)
+        : "standard";
+      const promptZh = String(body.promptZh ?? "").trim().slice(0, 1200);
+      const promptEn =
+        String(body.promptEn ?? "").trim().slice(0, 1200) || promptZh;
+      const latexFormula =
+        String(body.latexFormula ?? "").trim().slice(0, 600) || null;
       const choicesJson = Array.isArray(body.choicesJson)
-        ? (body.choicesJson as string[]).map((s) => String(s).trim()).filter(Boolean)
+        ? (body.choicesJson as string[])
+            .map((s) => String(s).trim().slice(0, 300))
+            .filter(Boolean)
         : [];
-      const answer = String(body.answer ?? "A").trim();
+      const rawAns = String(body.answer ?? "A").trim();
+      const answer =
+        choicesJson.length === 4 && /^[abcd]$/i.test(rawAns)
+          ? rawAns.toUpperCase()
+          : rawAns;
       const explanationZh =
-        String(body.explanationZh ?? "").trim() ||
+        String(body.explanationZh ?? "").trim().slice(0, 1500) ||
         "Apply the canonical formula step by step.";
-      const createdBy = String(body.createdBy || "Ms. Evelyn Wang");
 
       if (!topicId || (!promptZh && !promptEn)) {
         return NextResponse.json(
@@ -143,7 +209,9 @@ export async function POST(req: Request) {
         );
       }
 
-      const newId = `csq_${Date.now().toString(36)}`;
+      const newId = `csq_${Date.now().toString(36)}_${crypto
+        .randomBytes(2)
+        .toString("hex")}`;
       await db.insert(customSchoolQuestions).values({
         id: newId,
         topicId,
@@ -154,7 +222,7 @@ export async function POST(req: Request) {
         choicesJson,
         answer,
         explanationZh,
-        createdBy,
+        createdBy: stampedCreatedBy,
         createdAt: new Date().toISOString(),
       });
 
@@ -164,9 +232,29 @@ export async function POST(req: Request) {
       });
     }
 
-    // 4. Delete Custom School Question
+    // 4. Delete Custom School Question (Strict Ownership Verification)
     if (action === "delete_custom_question") {
-      const id = String(body.id ?? "");
+      const id = String(body.id ?? body.questionId ?? "");
+      const existing = await db
+        .select()
+        .from(customSchoolQuestions)
+        .where(eq(customSchoolQuestions.id, id));
+      if (!existing[0]) {
+        return NextResponse.json(
+          { ok: false, error: "Custom question not found." },
+          { status: 404 }
+        );
+      }
+      const ownerId = extractCreatorUserId(existing[0].createdBy);
+      if (ownerId !== access.actorId) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "Forbidden: cannot delete another teacher's custom question.",
+          },
+          { status: 403 }
+        );
+      }
       await db
         .delete(customSchoolQuestions)
         .where(eq(customSchoolQuestions.id, id));
@@ -174,13 +262,13 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(
-      { ok: false, error: `Unknown studio action: ${action}` },
+      { ok: false, error: "Unsupported studio action." },
       { status: 400 }
     );
   } catch (error) {
     console.error("School Studio API error:", error);
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Internal studio service error." },
       { status: 500 }
     );
   }

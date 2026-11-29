@@ -17,13 +17,13 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
     ms: "Penambahan atau penolakan pecahan yang berlainan penyebut memerlukan penukaran kepada pecahan setara yang mempunyai penyebut sepunya",
   },
   "mt_math_frac_concept_equiv->mt_math_frac_mul_div": {
-    ja: "分数のかけ算・わり算での途中の約分や逆数をかける変形は、分数の基本的な性質に直接もとづいています",
+    ja: "分数のかけ算・わり算での途中のななめ約分や逆数をかける変形は、分数の基本的な性質に直接もとづいています",
     ko: "분수의 곱셈·나눗셈에서 약분과 역수를 곱하는 변형은 분수의 기본 성질에 직접 의존합니다",
     ms: "Pembatalan silang dan pendaraban dengan salingan bergantung secara langsung pada sifat pecahan setara",
   },
   "mt_math_frac_add_sub->mt_math_frac_mul_div": {
     ja: "分数の四則混合計算や「残り」を求める文章題では、先にたし算・ひき算で部分の量（1 - a/b）を求めてから、かけ算・わり算で対応させることがよくあります",
-    ko: "분수의 혼합 계산과 '남은 양'을 구하는 문장제에서는 먼저 덧셈·뺄셈으로 부분의 양(1 - a/b)을 구한 뒤 곱셈·나눗셈을 적용하는 경우가 많습니다",
+    ko: "분수의 혼합 계산과 ‘남은 양’을 구하는 문장제에서는 먼저 덧셈·뺄셈으로 부분의 양(1 - a/b)를 구한 뒤 곱셈·나눗셈을 적용하는 경우가 많습니다",
     ms: "Masalah berayat pecahan berbilang langkah menggabungkan baki pecahan (1 - a/b) dengan pendaraban dan pembahagian",
   },
   "mt_math_frac_mul_div->mt_math_ratio_percent": {
@@ -63,7 +63,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_frac_add_sub->mt_math_linear_eq_one": {
     ja: "分母を含む一次方程式で「両辺に最小公倍数をかけて分母をはらう」操作は、通分で身につけた公倍数の感覚にもとづいています",
-    ko: "분모가 있는 일차방정식에서 '양변에 최소공배수를 곱해 분모를 없애는' 과정은 통분에서 익힌 공배수 감각에 바탕을 둡니다",
+    ko: "분모가 있는 일차방정식에서 ‘양변에 최소공배수를 곱해 분모를 없애는’ 과정은 통분에서 익힌 공배수 감각에 바탕을 둡니다",
     ms: "Menghapuskan penyebut pecahan dalam persamaan linear bergantung pada kefasihan gandaan sepunya terkecil (GSTK) daripada penambahan pecahan",
   },
   "mt_math_linear_eq_one->mt_math_linear_systems": {
@@ -72,14 +72,14 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
     ms: "Kaedah penghapusan dan penggantian menurunkan sistem persamaan linear 2x2 kepada persamaan linear satu pemboleh ubah",
   },
   "mt_math_linear_eq_one->mt_math_coord_linear_func": {
-    ja: "一次関数 y = kx + b と x 軸との交点を求めたり、y の値から x を逆に求めたりするには、一次方程式を解く必要があります",
-    ko: "일차함수 y = kx + b의 x절편을 구하거나 주어진 함숫값으로부터 x를 거꾸로 구하려면 일차방정식을 풀어야 합니다",
-    ms: "Mencari pintasan-x dan nilai input bagi y = kx + b memerlukan penyelesaian persamaan linear",
+    ja: "一次関数 y = ax + b と x 軸との交点を求めたり、y の値から x を逆に求めたりするには、一次方程式を解く必要があります",
+    ko: "일차함수 y = ax + b의 x절편을 구하거나 주어진 함숫값으로부터 x를 거꾸로 구하려면 일차방정식을 풀어야 합니다",
+    ms: "Mencari pintasan-x dan nilai input bagi y = mx + c memerlukan penyelesaian persamaan linear",
   },
   "mt_math_linear_systems->mt_math_coord_linear_func": {
-    ja: "2 点から直線の式 y = kx + b を決めたり、2 直線の交点の座標を求めたりするには、連立方程式を解く必要があります",
-    ko: "두 점으로 직선의 식 y = kx + b를 정하거나 두 직선의 교점 좌표를 구하려면 연립일차방정식을 풀어야 합니다",
-    ms: "Menentukan y = kx + b daripada dua titik dan mencari titik persilangan dua garis memerlukan penyelesaian sistem persamaan linear 2x2",
+    ja: "2 点から直線の式 y = ax + b を決めたり、2 直線の交点の座標を求めたりするには、連立方程式を解く必要があります",
+    ko: "두 점으로 직선의 식 y = ax + b를 정하거나 두 직선의 교점 좌표를 구하려면 연립일차방정식을 풀어야 합니다",
+    ms: "Menentukan y = mx + c daripada dua titik dan mencari titik persilangan dua garis memerlukan penyelesaian sistem persamaan linear 2x2",
   },
   "mt_math_alg_expressions->mt_math_special_products_factor": {
     ja: "乗法公式（和と差の積・平方の公式）と因数分解は、分配法則による式の展開を逆にたどる構造的な操作です",
@@ -116,14 +116,19 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
     ko: "제곱근을 이용한 풀이와 근의 공식에서 √(b² - 4ac)를 간단히 하려면 근호를 포함한 식의 계산과 양·음의 제곱근을 알아야 합니다",
     ms: "Menggunakan rumus kuadratik dan mencari punca kuasa dua memerlukan permudahan surd dengan tepat",
   },
+  "mt_math_linear_eq_one->mt_math_quad_complete_sq": {
+    ja: "平方完成して平方根をとった後（x + p = ±√q）や因数分解で次数を下げた後は、最終的に 2 つの一次方程式を解くことに帰着します",
+    ko: "완전제곱식으로 변형해 제곱근을 구한 뒤(x + p = ±√q)나 인수분해로 차수를 낮춘 뒤에는 결국 두 개의 일차방정식을 푸는 문제로 바뀝니다",
+    ms: "Selepas mengambil punca kuasa dua melalui penyempurnaan kuasa dua atau pemfaktoran, persamaan kuadratik diturunkan kepada dua persamaan linear",
+  },
   "mt_math_coord_linear_func->mt_math_quad_function_parabola": {
     ja: "二次関数のグラフをかくことや、軸・増加や減少の範囲を読み取ることは、座標平面と一次関数の理解の上に成り立ちます",
     ko: "이차함수 그래프 그리기와 축, 증가·감소 구간 해석은 좌표평면과 일차함수에 대한 이해를 바탕으로 합니다",
     ms: "Melakar graf parabola dan menganalisis selang bergantung pada kefasihan satah Cartes dan fungsi linear",
   },
   "mt_math_quad_complete_sq->mt_math_quad_function_parabola": {
-    ja: "一般形を頂点の形 a(x-h)²+k に変形するには平方完成を使い、放物線と x 軸との交点を求めるには二次方程式 ax² + bx + c = 0 を解きます",
-    ko: "일반형을 꼭짓점 형태 a(x-h)²+k로 바꿀 때는 완전제곱식을 이용하고, 포물선의 x절편을 구할 때는 이차방정식 ax² + bx + c = 0을 풉니다",
+    ja: "一般形を頂点の形 a(x-p)²+q に変形するには平方完成を使い、放物線と x 軸との交点を求めるには二次方程式 ax² + bx + c = 0 を解きます",
+    ko: "일반형을 표준형(꼭짓점 꼴) a(x-p)²+q로 바꿀 때는 완전제곱식을 이용하고, 포물선의 x절편을 구할 때는 이차방정식 ax² + bx + c = 0을 풉니다",
     ms: "Menukar kepada bentuk verteks a(x-h)²+k menggunakan penyempurnaan kuasa dua, dan mencari pintasan-x memerlukan penyelesaian ax² + bx + c = 0",
   },
   "mt_math_radicals_pythagoras->mt_math_trig_right_triangle": {
@@ -150,7 +155,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   // ==================== 2. PHYSICS + CROSS-SUBJECT BRIDGES ====================
   "mt_math_ratio_percent->mt_phy_measurement_density": {
     ja: "【数学ブリッジ】密度 ρ = m/V の比による定義と組立単位の換算は、数学の比例の考え方にもとづいています",
-    ko: "【수학 브리지】 밀도 ρ = m/V의 비율 정의와 복합 단위 환산은 수학의 비례적 사고를 바탕으로 합니다",
+    ko: "[수학 브리지] 밀도 ρ = m/V의 비율 정의와 복합 단위 환산은 수학의 비례적 사고를 바탕으로 합니다",
     ms: "[Jambatan Matematik] Ketumpatan ρ = m/V dan penukaran unit terbitan bergantung pada penaakulan berkadaran",
   },
   "mt_phy_measurement_density->mt_phy_speed_motion_graphs": {
@@ -160,7 +165,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_coord_linear_func->mt_phy_speed_motion_graphs": {
     ja: "【数学ブリッジ】s-t グラフの直線の傾きは、そのまま速度 v = Δs/Δt に対応します（一次関数の傾きの応用）",
-    ko: "【수학 브리지】 s-t 그래프에서 직선의 기울기는 곧 속도 v = Δs/Δt에 해당하며, 이는 일차함수의 기울기를 적용한 것입니다",
+    ko: "[수학 브리지] s-t 그래프에서 직선의 기울기는 곧 속도 v = Δs/Δt에 해당하며, 이는 일차함수의 기울기를 적용한 것입니다",
     ms: "[Jambatan Matematik] Mentafsir kecerunan graf s-t sebagai halaju v = Δs/Δt mengaplikasikan kecerunan fungsi linear",
   },
   "mt_phy_speed_motion_graphs->mt_phy_forces_newton": {
@@ -170,7 +175,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_linear_eq_one->mt_phy_forces_newton": {
     ja: "【数学ブリッジ】力の分析から合力の式 F_net = F_pull - f = ma を立てて未知の量を求めるには、一次方程式を解く必要があります",
-    ko: "【수학 브리지】 힘의 분석으로 알짜힘 식 F_net = F_pull - f = ma를 세워 모르는 양을 구하려면 일차방정식을 풀어야 합니다",
+    ko: "[수학 브리지] 힘의 분석으로 알짜힘 식 F_net = F_pull - f = ma를 세워 모르는 양을 구하려면 일차방정식을 풀어야 합니다",
     ms: "[Jambatan Matematik] Menyelesaikan F_net = F_pull - f = ma memerlukan persamaan linear",
   },
   "mt_phy_measurement_density->mt_phy_circuits_series_parallel": {
@@ -179,9 +184,9 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
     ms: "Membaca ammeter dan voltmeter mengikut kemahiran asas pengukuran fizik",
   },
   "mt_math_linear_eq_one->mt_phy_circuits_series_parallel": {
-    ja: "【数学ブリッジ】直列回路の電圧 U = U₁ + U₂ や並列回路の電流 I = I₁ + I₂ から未知の値を求めるには、一次方程式を立てます",
-    ko: "【수학 브리지】 직렬 회로의 전압 U = U₁ + U₂와 병렬 회로의 전류 I = I₁ + I₂로부터 모르는 값을 구하려면 일차방정식을 세웁니다",
-    ms: "[Jambatan Matematik] Mencari arus dan voltan cabang yang tidak diketahui menggunakan persamaan keabadian (U = U₁ + U₂, I = I₁ + I₂)",
+    ja: "【数学ブリッジ】直列回路の電圧 V = V₁ + V₂ や並列回路の電流 I = I₁ + I₂ から未知の値を求めるには、一次方程式を立てます",
+    ko: "[수학 브리지] 직렬 회로의 전압 V = V₁ + V₂와 병렬 회로의 전류 I = I₁ + I₂로부터 모르는 값을 구하려면 일차방정식을 세웁니다",
+    ms: "[Jambatan Matematik] Mencari arus dan voltan cabang yang tidak diketahui menggunakan persamaan keabadian (V = V₁ + V₂, I = I₁ + I₂)",
   },
   "mt_phy_circuits_series_parallel->mt_phy_ohm_law": {
     ja: "オームの法則で回路を分析するには、まず直列・並列のつなぎ方と、各計器が何を測っているかを正しく判断する必要があります",
@@ -190,8 +195,8 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_rational_eq->mt_phy_ohm_law": {
     ja: "【数学ブリッジ】並列の合成抵抗の式 1/R = 1/R₁ + 1/R₂ を変形して R を求めるのは、典型的な分数方程式の計算です",
-    ko: "【수학 브리지】 병렬 합성 저항 식 1/R = 1/R₁ + 1/R₂를 변형해 R을 구하는 것은 전형적인 분수방정식 계산입니다",
-    ms: "[Jambatan Matematik] Menyelesaikan rintangan selari 1/R = 1/R₁ + 1/R₂ memerlukan kefasihan persamaan pecahan algebra",
+    ko: "[수학 브리지] 병렬 합성 저항 식 1/R = 1/R₁ + 1/R₂를 변형해 R을 구하는 것은 전형적인 분수방정식 계산입니다",
+    ms: "[Jambatan Matematik] Menyelesaikan rintangan berkesan selari 1/R = 1/R₁ + 1/R₂ memerlukan kefasihan persamaan pecahan algebra",
   },
   "mt_phy_forces_newton->mt_phy_work_kinetic_energy": {
     ja: "力がする仕事 W = Fs や、仕事と運動エネルギーの関係は、力の分析とニュートンの運動の法則にもとづいています",
@@ -199,15 +204,20 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
     ms: "Kerja W = Fs dan teorem kerja-tenaga bergantung secara langsung pada analisis daya dan hukum Newton",
   },
   "mt_math_quad_complete_sq->mt_phy_work_kinetic_energy": {
-    ja: "【数学ブリッジ】運動エネルギー E_k = ½mv² は速さの 2 乗を含むため、エネルギーから速さを求めるには平方根をとって二次方程式を解きます",
-    ko: "【수학 브리지】 운동 에너지 E_k = ½mv²는 속력의 제곱을 포함하므로, 에너지로부터 속력을 구하려면 제곱근을 이용해 이차방정식을 풀어야 합니다",
+    ja: "【数学ブリッジ】運動エネルギーの公式（E_k = ½mv²）には速さの 2 乗が含まれるため、エネルギーから速さを求めるには平方根をとって二次方程式を解きます",
+    ko: "[수학 브리지] 운동 에너지 공식(E_k = ½mv²)에는 속력의 제곱이 들어 있으므로, 에너지로부터 속력을 구하려면 제곱근을 이용해 이차방정식을 풀어야 합니다",
     ms: "[Jambatan Matematik] Tenaga kinetik E_k = ½mv² berubah secara kuadratik dengan v, jadi mencari laju daripada tenaga memerlukan punca kuasa dua",
+  },
+  "mt_math_trig_right_triangle->mt_phy_work_kinetic_energy": {
+    ja: "【数学ブリッジ】斜め向きの力がする仕事 W = F·s·cos θ や斜面の高さ h = L·sin θ の計算には、直角三角形の三角比をそのまま使います",
+    ko: "[수학 브리지] 비스듬한 힘이 한 일 W = F·s·cos θ와 빗면의 높이 h = L·sin θ 계산에는 직각삼각형의 삼각비를 그대로 적용합니다",
+    ms: "[Jambatan Matematik] Pengiraan kerja W = F·s·cos θ dan tinggi satah condong h = L·sin θ mengaplikasikan nisbah trigonometri segi tiga bersudut tegak secara langsung",
   },
 
   // ==================== 3. CHEMISTRY ====================
   "mt_math_signed_numbers->mt_chem_atomic_periodic": {
     ja: "【数学ブリッジ】原子核の正電荷 (+Z) と電子の負電荷 (-N_e) から全体の電荷を求めるには、正負の数の加法を使います",
-    ko: "【수학 브리지】 원자핵의 양전하 (+Z)와 전자의 음전하 (-N_e)로 알짜 전하를 구하는 것은 정수의 덧셈을 바탕으로 합니다",
+    ko: "[수학 브리지] 원자핵의 양전하 (+Z)와 전자의 음전하 (-N_e)로 알짜 전하를 구하는 것은 정수의 덧셈을 바탕으로 합니다",
     ms: "[Jambatan Matematik] Cas bersih ion (+Z) + (-N_e) bergantung pada penambahan integer bertanda",
   },
   "mt_chem_atomic_periodic->mt_chem_bonding_formula": {
@@ -217,7 +227,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_linear_eq_one->mt_chem_bonding_formula": {
     ja: "【数学ブリッジ】化合物の酸化数の総和が 0（∑ n_i · v_i = 0）であることから中心原子の酸化数を求めるには、一次方程式を解きます",
-    ko: "【수학 브리지】 화합물의 산화수 총합이 0(∑ n_i · v_i = 0)이라는 조건으로 중심 원자의 산화수를 구하려면 일차방정식을 풉니다",
+    ko: "[수학 브리지] 화합물의 산화수 총합이 0(∑ n_i · v_i = 0)이라는 조건으로 중심 원자의 산화수를 구하려면 일차방정식을 풉니다",
     ms: "[Jambatan Matematik] Menyelesaikan ∑ n_i · v_i = 0 untuk nombor pengoksidaan atom pusat yang tidak diketahui menggunakan persamaan linear",
   },
   "mt_chem_bonding_formula->mt_chem_stoichiometry_conservation": {
@@ -227,7 +237,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_ratio_percent->mt_chem_stoichiometry_conservation": {
     ja: "【数学ブリッジ】化学反応式にもとづく反応物と生成物の質量の計算は、比例式の計算にもとづいています",
-    ko: "【수학 브리지】 화학 반응식에서 반응물과 생성물의 질량 계산은 비례식 계산을 바탕으로 합니다",
+    ko: "[수학 브리지] 화학 반응식에서 반응물과 생성물의 질량 계산은 비례식 계산을 바탕으로 합니다",
     ms: "[Jambatan Matematik] Pengiraan jisim bahan tindak balas kepada hasil tindak balas secara stoikiometri bergantung pada nisbah berkadaran",
   },
   "mt_chem_stoichiometry_conservation->mt_chem_molar_concentration": {
@@ -237,15 +247,15 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_linear_eq_one->mt_chem_molar_concentration": {
     ja: "【数学ブリッジ】希釈の式 c₁V₁ = c₂V₂ から未知の濃度や加える水の量を求めるには、一次方程式を解きます",
-    ko: "【수학 브리지】 희석 식 c₁V₁ = c₂V₂로부터 모르는 농도나 넣을 물의 양을 구하려면 일차방정식을 풉니다",
+    ko: "[수학 브리지] 희석 식 c₁V₁ = c₂V₂로부터 모르는 농도나 넣을 물의 양을 구하려면 일차방정식을 풉니다",
     ms: "[Jambatan Matematik] Menyelesaikan hukum pencairan c₁V₁ = c₂V₂ untuk isi padu yang tidak diketahui menggunakan persamaan linear",
   },
 
   // ==================== 4. BIOLOGY ====================
   "mt_math_ratio_percent->mt_bio_cell_transport": {
-    ja: "【数学ブリッジ】細胞膜の内外の溶質の質量パーセント濃度の比較や、細胞の表面積と体積の比は、百分率と比の考え方にもとづいています",
-    ko: "【수학 브리지】 세포막 안팎의 용질 퍼센트 농도 비교와 세포의 표면적 대 부피의 비는 백분율과 비의 개념을 바탕으로 합니다",
-    ms: "[Jambatan Matematik] Membandingkan peratusan zat terlarut dan nisbah luas permukaan kepada isi padu bergantung pada nisbah",
+    ja: "【数学ブリッジ】同じ溶質（スクロースなど）における細胞膜内外の質量パーセント濃度の比較や、細胞の表面積と体積の比は、百分率と比の考え方にもとづいています",
+    ko: "[수학 브리지] 같은 용질(설탕 등)에서 세포막 안팎의 퍼센트 농도 비교와 세포의 표면적 대 부피의 비는 백분율과 비의 개념을 바탕으로 합니다",
+    ms: "[Jambatan Matematik] Membandingkan peratusan kepekatan bagi zat terlarut yang sama (seperti sukrosa) merentasi membran serta nisbah luas permukaan kepada isi padu bergantung pada nisbah",
   },
   "mt_bio_cell_transport->mt_bio_photosynthesis_resp": {
     ja: "光合成（葉緑体）と呼吸（ミトコンドリア）による気体の交換は、細胞小器官の働きの分担と膜を通した拡散にもとづいています",
@@ -254,7 +264,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_chem_stoichiometry_conservation->mt_bio_photosynthesis_resp": {
     ja: "【化学ブリッジ】光合成と呼吸の反応式における CO₂ と O₂ の量的関係は、化学の質量保存の法則に従います",
-    ko: "【화학 브리지】 광합성과 호흡 반응식에서 CO₂와 O₂의 양적 관계는 화학의 질량 보존 법칙을 따릅니다",
+    ko: "[화학 브리지] 광합성과 호흡 반응식에서 CO₂와 O₂의 양적 관계는 화학의 질량 보존 법칙을 따릅니다",
     ms: "[Jambatan Kimia] Stoikiometri pertukaran gas CO₂ dan O₂ dalam fotosintesis dan respirasi mematuhi hukum keabadian jisim",
   },
   "mt_bio_cell_transport->mt_bio_mendelian_genetics": {
@@ -264,7 +274,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_ratio_percent->mt_bio_mendelian_genetics": {
     ja: "【数学ブリッジ】パネットの方形（遺伝子の組み合わせ表）による配偶子の組み合わせの確率や、3:1・1:2:1 の分離比は、分数と百分率にもとづいています",
-    ko: "【수학 브리지】 퍼넷 사각형으로 구하는 생식세포 조합 확률과 3:1, 1:2:1 분리비는 분수와 백분율을 바탕으로 합니다",
+    ko: "[수학 브리지] 퍼넷 사각형으로 구하는 생식세포 조합 확률과 3:1, 1:2:1 분리비는 분수와 백분율을 바탕으로 합니다",
     ms: "[Jambatan Matematik] Kebarangkalian genotip dan fenotip dalam petak Punnett serta nisbah 3:1 / 1:2:1 bergantung pada pecahan dan peratusan",
   },
   "mt_bio_photosynthesis_resp->mt_bio_population_ecology": {
@@ -274,14 +284,14 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_ratio_percent->mt_bio_population_ecology": {
     ja: "【数学ブリッジ】隣り合う栄養段階の 10%～20% のエネルギー転換効率から逆算するのは、百分率のかけ算・わり算をくり返す計算です",
-    ko: "【수학 브리지】 인접한 영양 단계 사이의 10%~20% 에너지 전환 효율로 거꾸로 계산하는 것은 백분율의 곱셈과 나눗셈을 반복하는 계산입니다",
+    ko: "[수학 브리지] 인접한 영양 단계 사이의 10%~20% 에너지 전환 효율로 거꾸로 계산하는 것은 백분율의 곱셈과 나눗셈을 반복하는 계산입니다",
     ms: "[Jambatan Matematik] Had pemindahan tenaga 10%–20% merentasi beberapa aras trofik mengaplikasikan pendaraban dan pembahagian peratusan berturut-turut",
   },
 
   // ==================== 5. ENGLISH ====================
   "mt_eng_sentence_sva_tense->mt_eng_passive_participle": {
     ja: "述語動詞（主語との一致や時制の制約を受ける）と、修飾語としてはたらく非述語の分詞を見分けるには、まず文の骨格となる主語と動詞のきまりを身につける必要があります",
-    ko: "술어 동사(수 일치와 시제의 제약을 받음)와 수식어로 쓰이는 비술어 분사를 구별하려면 먼저 문장의 뼈대인 주어-동사 구조를 익혀야 합니다",
+    ko: "술어 동사(수 일치와 시제의 제약을 받음)과 수식어로 쓰이는 비술어 분사를 구별하려면 먼저 문장의 뼈대인 주어-동사 구조를 익혀야 합니다",
     ms: "Membezakan kata kerja utama finit daripada partisipel tak finit dibina atas struktur subjek-kata kerja dalam klausa",
   },
   "mt_eng_sentence_sva_tense->mt_eng_relative_clauses": {
@@ -303,7 +313,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   // ==================== 6. COMPUTING & AI ====================
   "mt_math_place_value_ops->mt_cs_binary_logic": {
     ja: "【数学ブリッジ】2 進数を 2ⁿ の位の重みで展開することは、10 進数を 10ⁿ の位で展開することと同じ構造です",
-    ko: "【수학 브리지】 이진수를 2ⁿ 자리의 가중치로 전개하는 것은 십진수를 10ⁿ 자리로 전개하는 것과 같은 구조입니다",
+    ko: "[수학 브리지] 이진수를 2ⁿ 자리의 가중치로 전개하는 것은 십진수를 10ⁿ 자리로 전개하는 것과 같은 구조입니다",
     ms: "[Jambatan Matematik] Pengembangan nilai tempat asas 2 mengitlakkan struktur nilai tempat asas 10",
   },
   "mt_cs_binary_logic->mt_cs_loops_trace": {
@@ -313,7 +323,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_alg_expressions->mt_cs_loops_trace": {
     ja: "【数学ブリッジ】ループ変数の変化の追跡や等差数列の和の公式には、文字式を整理する力が必要です",
-    ko: "【수학 브리지】 반복 변수의 변화를 추적하고 등차수열의 합 공식을 쓰려면 문자식을 간단히 하는 능력이 필요합니다",
+    ko: "[수학 브리지] 반복 변수의 변화를 추적하고 등차수열의 합 공식을 쓰려면 문자식을 간단히 하는 능력이 필요합니다",
     ms: "[Jambatan Matematik] Menjejak pemboleh ubah pengumpul gelung dan hasil tambah aritmetik dibina atas ungkapan algebra",
   },
   "mt_cs_loops_trace->mt_cs_arrays_binary_search": {
@@ -327,20 +337,20 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
     ms: "Membandingkan kecekapan O(log n), O(n) dan O(n²) dibina secara langsung atas analisis gelung algoritma carian dan isihan",
   },
   "mt_math_quad_function_parabola->mt_cs_algo_complexity": {
-    ja: "【数学ブリッジ】O(n²) のアルゴリズムで入力の規模が k 倍になると時間が k² 倍になることは、二次関数の増え方にそのまま対応します",
-    ko: "【수학 브리지】 O(n²) 알고리즘에서 입력 크기가 k배가 되면 시간이 k²배가 되는 것은 이차함수의 증가 특성과 그대로 대응합니다",
-    ms: "[Jambatan Matematik] Pertumbuhan masa larian kuadratik O(n²) mencerminkan penskalaan fungsi kuadratik",
+    ja: "【数学ブリッジ】Θ(n²) のアルゴリズムで入力の規模が k 倍になると時間が k² 倍になることは、二次関数の増え方にそのまま対応します",
+    ko: "[수학 브리지] Θ(n²) 알고리즘에서 입력 크기가 k배가 되면 시간이 k²배가 되는 것은 이차함수의 증가 특성과 그대로 대응합니다",
+    ms: "[Jambatan Matematik] Pertumbuhan masa larian kuadratik Θ(n²) mencerminkan penskalaan fungsi kuadratik",
   },
 
   // ==================== 7. GEOGRAPHY ====================
   "mt_math_ratio_percent->mt_geo_map_scale_timezones": {
     ja: "【数学ブリッジ】地図の縮尺 1 : N から実際の距離を求めることは、比による拡大・縮小そのものです",
-    ko: "【수학 브리지】 지도 축척 1 : N으로 실제 거리를 환산하는 것은 본질적으로 비에 의한 확대·축소입니다",
+    ko: "[수학 브리지] 지도 축척 1 : N으로 실제 거리를 환산하는 것은 본질적으로 비에 의한 확대·축소입니다",
     ms: "[Jambatan Matematik] Penukaran skala peta 1 : N kepada jarak sebenar mengaplikasikan penskalaan nisbah secara langsung",
   },
   "mt_math_signed_numbers->mt_geo_map_scale_timezones": {
     ja: "【数学ブリッジ】UTC+8 と UTC-5 のように東西の時差を計算することは、数直線上での正負の数の差（向きのある距離）を求めることです",
-    ko: "【수학 브리지】 UTC+8과 UTC-5처럼 동서 시간대의 시차를 계산하는 것은 수직선 위에서 양수와 음수 사이의 방향 있는 거리를 구하는 것입니다",
+    ko: "[수학 브리지] UTC+8과 UTC-5처럼 동서 시간대의 시차를 계산하는 것은 수직선 위에서 양수와 음수 사이의 방향 있는 거리를 구하는 것입니다",
     ms: "[Jambatan Matematik] Mengira perbezaan waktu merentasi zon UTC+ dan UTC- menggunakan penolakan nombor bertanda",
   },
   "mt_geo_map_scale_timezones->mt_geo_contour_elevation": {
@@ -350,24 +360,24 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_coord_linear_func->mt_geo_contour_elevation": {
     ja: "【数学ブリッジ】対流圏で気温が高度とともに一定の割合で下がる T = T₀ - 6·Δh_km は、傾きが負の一次関数のモデルです",
-    ko: "【수학 브리지】 대류권에서 기온이 고도에 따라 일정하게 낮아지는 T = T₀ - 6·Δh_km는 기울기가 음수인 일차함수 모델입니다",
+    ko: "[수학 브리지] 대류권에서 기온이 고도에 따라 일정하게 낮아지는 T = T₀ - 6·Δh_km는 기울기가 음수인 일차함수 모델입니다",
     ms: "[Jambatan Matematik] Suhu troposfera T = T₀ - 6·Δh_km ialah fungsi linear dengan kecerunan negatif",
   },
   "mt_geo_contour_elevation->mt_geo_solar_angle_climate": {
     ja: "地域の気候の総合的な特徴は、緯度による太陽高度（日射量）と標高・地形によって決まります",
-    ko: "지역 기후의 종합적 특징은 위도에 따른 태양 고도(일사량)와 해발 고도, 지형에 의해 함께 결정됩니다",
+    ko: "지역 기후의 종합적 특징은 위도에 따른 태양 고도(일사량)과 해발 고도, 지형에 의해 함께 결정됩니다",
     ms: "Sintesis iklim serantau menggabungkan sinaran suria mengikut latitud dengan kesan ketinggian",
   },
   "mt_math_signed_numbers->mt_geo_solar_angle_climate": {
     ja: "【数学ブリッジ】南北の半球をまたぐ緯度差 |φ - δ| の計算は、数直線上の正負の数の絶対値（距離）をそのまま使います",
-    ko: "【수학 브리지】 남북 반구에 걸친 위도 차 |φ - δ|의 계산은 수직선 위 양수와 음수의 절댓값 거리를 그대로 적용합니다",
+    ko: "[수학 브리지] 남북 반구에 걸친 위도 차 |φ - δ|의 계산은 수직선 위 양수와 음수의 절댓값 거리를 그대로 적용합니다",
     ms: "[Jambatan Matematik] Sudut suria merentas hemisfera |φ - δ| mengaplikasikan jarak nilai mutlak nombor bertanda",
   },
 
   // ==================== 8. HISTORY ====================
   "mt_math_signed_numbers->mt_his_chronology_evidence": {
     ja: "【数学ブリッジ】紀元前（BCE）と紀元後（CE）にまたがる年数の差は、数直線上の距離を使い、「0 年がない」ことによるずれを補正して求めます",
-    ko: "【수학 브리지】 기원전(BCE)과 기원후(CE)에 걸친 연도 차는 수직선 위의 거리로 구하되 '0년이 없다'는 점을 보정해야 합니다",
+    ko: "[수학 브리지] 기원전(BCE)과 기원후(CE)에 걸친 연도 차는 수직선 위의 거리로 구하되 ‘0년이 없다’는 점을 보정해야 합니다",
     ms: "[Jambatan Matematik] Jangka masa dari SM (BCE) ke M (CE) dimodelkan sebagai selang nombor bertanda yang dilaraskan kerana tiada Tahun 0",
   },
   "mt_his_chronology_evidence->mt_his_trade_demographics": {
@@ -377,7 +387,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_ratio_percent->mt_his_trade_demographics": {
     ja: "【数学ブリッジ】経済史で「割合（%）の変化」と「絶対量の変化」を区別するには、百分率のもとにする量の考え方が直接必要です",
-    ko: "【수학 브리지】 경제사에서 '비중(%)의 변화'와 '절대량의 변화'를 구별하려면 백분율의 기준량 개념이 직접 필요합니다",
+    ko: "[수학 브리지] 경제사에서 ‘비중(%)의 변화’와 ‘절대량의 변화’를 구별하려면 백분율의 기준량 개념이 직접 필요합니다",
     ms: "[Jambatan Matematik] Membezakan perubahan bahagian % daripada perubahan output mutlak bergantung pada penaakulan kuantiti asas peratusan",
   },
   "mt_his_trade_demographics->mt_his_industrial_modern": {
@@ -399,7 +409,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_cs_binary_logic->mt_lit_logical_fallacy": {
     ja: "【論理ブリッジ】「十分条件と必要条件」の区別や「逆は必ずしも真ならず」（P → Q と Q → P）の判断は、ブール論理の真理値表と同じ根をもちます",
-    ko: "【논리 브리지】 '충분조건과 필요조건'의 구별과 '역은 항상 참이 아니다'(P → Q와 Q → P)라는 판단은 불 논리의 진리표와 뿌리가 같습니다",
+    ko: "[논리 브리지] ‘충분조건과 필요조건’의 구별과 ‘역은 항상 참이 아니다’(P → Q와 Q → P)라는 판단은 불 논리의 진리표와 뿌리가 같습니다",
     ms: "[Jambatan Logik] Membezakan P → Q daripada akasnya Q → P berkongsi logik nilai kebenaran Boolean yang formal",
   },
   "mt_lit_logical_fallacy->mt_lit_classical_comparative": {
@@ -409,7 +419,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_ratio_percent->mt_lit_classical_comparative": {
     ja: "【数学ブリッジ】非連続型テキストの統計グラフや表で、前年比・前期比や割合のしきい値を検証するには、数学の比と百分率の力が必要です",
-    ko: "【수학 브리지】 비연속 텍스트의 통계 그래프와 표에서 전년 대비·전기 대비 변화와 비중의 기준값을 검증하려면 수학의 비와 백분율 능력이 필요합니다",
+    ko: "[수학 브리지] 비연속 텍스트의 통계 그래프와 표에서 전년 대비·전기 대비 변화와 비중의 기준값을 검증하려면 수학의 비와 백분율 능력이 필요합니다",
     ms: "[Jambatan Matematik] Mengesahkan nilai ambang dan trend peratusan dalam jadual teks bukan linear menggunakan kefasihan nisbah dan peratusan",
   },
 };

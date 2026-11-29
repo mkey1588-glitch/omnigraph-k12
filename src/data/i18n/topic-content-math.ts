@@ -81,7 +81,7 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：2/3 と 4/6 では切り分けたケーキの数がちがうのに、食べる量が同じなのはなぜですか？",
-      ko: "아이에게 물어보세요: 2/3와 4/6은 자른 케이크 조각 수가 다른데, 왜 먹는 양은 똑같을까요?",
+      ko: "아이에게 물어보세요: 2/3와 4/6는 자른 케이크 조각 수가 다른데, 왜 먹는 양은 똑같을까요?",
       ms: "Tanya anak anda: 2/3 dan 4/6 mempunyai bilangan potongan yang berbeza — mengapakah jumlah kek yang diperoleh tetap sama?",
     },
     masteryCriteria: [
@@ -110,12 +110,12 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
         },
         body: {
           ja: "3/4 と 5/6 を比べるときは、4 と 6 の最小公倍数 12 を使って 9/12 と 10/12 に直すと、ひと目でわかります。",
-          ko: "3/4와 5/6을 비교할 때는 4와 6의 최소공배수 12를 이용해 9/12와 10/12로 고치면 한눈에 알 수 있어요.",
+          ko: "3/4과 5/6를 비교할 때는 4와 6의 최소공배수 12를 이용해 9/12와 10/12로 고치면 한눈에 알 수 있어요.",
           ms: "Untuk 3/4 dan 5/6, gunakan GSTK(4, 6) = 12 untuk menulis semula sebagai 9/12 dan 10/12.",
         },
         checkQuestion: {
           ja: "12/18 を約分して既約分数にしましょう。",
-          ko: "12/18을 기약분수로 나타내세요.",
+          ko: "12/18를 기약분수로 나타내세요.",
           ms: "Permudahkan 12/18 kepada sebutan terendah.",
         },
       },
@@ -178,12 +178,12 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
         },
         body: {
           ja: "1/2 + 1/3 は、まず 3/6 + 2/6 に直して 5/6 になります。分母 6 は 1 つ分の大きさを表すので、そのまま変えません。",
-          ko: "1/2 + 1/3은 먼저 3/6 + 2/6으로 고쳐서 5/6이 돼요. 분모 6은 한 조각의 크기를 나타내므로 그대로 둬요.",
+          ko: "1/2 + 1/3은 먼저 3/6 + 2/6로 고쳐서 5/6가 돼요. 분모 6은 한 조각의 크기를 나타내므로 그대로 둬요.",
           ms: "1/2 + 1/3 = 3/6 + 2/6 = 5/6; setelah disamakan, penyebut 6 mewakili saiz unit dan tidak berubah.",
         },
         checkQuestion: {
           ja: "1/3 + 1/4 を計算しましょう（a/b の形で答えましょう）。",
-          ko: "1/3 + 1/4를 계산하세요. (a/b 꼴로 답하세요)",
+          ko: "1/3 + 1/4을 계산하세요. (a/b 꼴로 답하세요)",
           ms: "Hitung 1/3 + 1/4 (dalam bentuk a/b).",
         },
       },
@@ -197,12 +197,12 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
         },
         wrongPattern: {
           ja: "1/3 + 1/4 を 2/7 と計算する",
-          ko: "1/3 + 1/4를 2/7로 계산함",
+          ko: "1/3 + 1/4을 2/7로 계산함",
           ms: "Mengira 1/3 + 1/4 sebagai 2/7",
         },
         remediationTip: {
           ja: "数の感覚で確かめましょう：2/7 は 1/3 より小さい！ 正の数をたして小さくなるはずがありません。必ず先に通分して、十二分のいくつかに直しましょう。",
-          ko: "수 감각으로 확인해 봐요: 2/7은 1/3보다 작아요! 양수를 더했는데 더 작아질 수는 없어요. 반드시 먼저 통분해서 12분의 몇으로 바꿔요.",
+          ko: "수 감각으로 확인해 봐요: 2/7는 1/3보다 작아요! 양수를 더했는데 더 작아질 수는 없어요. 반드시 먼저 통분해서 12분의 몇으로 바꿔요.",
           ms: "Semak kewajaran: 2/7 lebih kecil daripada 1/3! Menambah nombor positif tidak mungkin menjadikannya lebih kecil. Sentiasa cari penyebut sepunya (perdua belas) terlebih dahulu.",
         },
       },
@@ -245,8 +245,8 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
           ms: "Kekal – Tukar – Songsang (Pembahagi Sahaja)",
         },
         body: {
-          ja: "(3/4) ÷ (9/8) = (3/4) × (8/9) で、たすきがけに約分すると 2/3 になります。",
-          ko: "(3/4) ÷ (9/8) = (3/4) × (8/9)이고, 대각선으로 약분하면 2/3이 돼요.",
+          ja: "(3/4) ÷ (9/8) = (3/4) × (8/9) で、ななめに約分すると 2/3 になります。",
+          ko: "(3/4) ÷ (9/8) = (3/4) × (8/9)이고, 대각선으로 약분하면 2/3가 돼요.",
           ms: "(3/4) ÷ (9/8) = (3/4) × (8/9) = 2/3 selepas pemansuhan silang.",
         },
         checkQuestion: {
@@ -337,9 +337,9 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
           ms: "Mengira (100-80)/100 = 20% dan bukannya 20/80 = 25%",
         },
         remediationTip: {
-          ja: "変化の割合は必ず「出発点（もとの値 Old）」でわります。到着点（新しい値 New）でわってはいけません！",
-          ko: "변화율은 항상 ‘출발점(원래 값 Old)’으로 나눠요. 도착점(새 값 New)으로 나누면 안 돼요!",
-          ms: "Sentiasa bahagikan perubahan dengan nilai permulaan (Old), bukan nilai akhir (New).",
+          ja: "増減の割合は必ず「出発点（もとの値）」でわります。到着点（新しい値）でわってはいけません！",
+          ko: "증감률은 항상 ‘출발점(원래 값)’으로 나눠요. 도착점(새 값)으로 나누면 안 돼요!",
+          ms: "Sentiasa bahagikan perubahan dengan nilai asal (nilai permulaan), bukan nilai baharu (nilai akhir).",
         },
       },
     },
@@ -687,9 +687,9 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
 
   mt_math_coord_linear_func: {
     description: {
-      ja: "式と直線を結びつけます。傾き k = Δy/Δx は一定の変化の割合（増え方・減り方）を表し、b は直線が y 軸と交わる点（切片）を表すことを理解します。",
-      ko: "식과 직선을 연결해요. 기울기 k = Δy/Δx는 일정한 변화율(증가·감소)을 나타내고, b는 직선이 y축과 만나는 점(y절편)을 나타낸다는 것을 이해해요.",
-      ms: "Menghubungkan persamaan dengan garis lurus: mentafsir kecerunan k = Δy/Δx sebagai kadar perubahan malar dan b sebagai pintasan-y.",
+      ja: "一次関数の式 y = ax + b と直線を結びつけます。傾き a = Δy/Δx は一定の変化の割合（増え方・減り方）を表し、b は直線が y 軸と交わる点（切片）を表すことを理解します。",
+      ko: "일차함수 식 y = ax + b와 직선을 연결해요. 기울기 a = Δy/Δx는 일정한 변화율(증가·감소)을 나타내고, b는 직선이 y축과 만나는 점(y절편)을 나타낸다는 것을 이해해요.",
+      ms: "Menghubungkan persamaan y = mx + c dengan garis lurus: mentafsir kecerunan m = Δy/Δx sebagai kadar perubahan malar dan c sebagai pintasan-y.",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：タクシーの初乗りが 10 ドルで、1 km ごとに 3 ドル（y = 3x + 10）のとき、グラフの出発点の高さと傾きぐあいは、それぞれどの数で決まりますか？",
@@ -698,20 +698,20 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "2 点の座標から傾き k = (y₂ - y₁)/(x₂ - x₁) を、分母と分子を逆にせずに正しく求められる",
-        ko: "두 점의 좌표로 기울기 k = (y₂ - y₁)/(x₂ - x₁)를 분모와 분자를 뒤바꾸지 않고 정확히 구해요",
-        ms: "Mengira kecerunan dengan tepat sebagai Δy / Δx (jarak mencancang ÷ jarak mengufuk)",
+        ja: "2 点の座標から傾き a = (y₂ - y₁)/(x₂ - x₁) を、分母と分子を逆にせずに正しく求められる",
+        ko: "두 점의 좌표로 기울기 a = (y₂ - y₁)/(x₂ - x₁)를 분모와 분자를 뒤바꾸지 않고 정확히 구해요",
+        ms: "Mengira kecerunan m = (y₂ - y₁)/(x₂ - x₁) dengan tepat sebagai Δy / Δx (jarak mencancang ÷ jarak mengufuk)",
       },
       {
-        ja: "k と b の正負から、直線が通る象限や、y が増加するか減少するかをすぐに判断できる",
-        ko: "k와 b의 부호로 직선이 지나는 사분면과 함수의 증가·감소를 바로 판단해요",
-        ms: "Menentukan sukuan yang dilalui garis dan sama ada fungsi menokok atau menyusut berdasarkan tanda k dan b",
+        ja: "a と b の正負から、直線が通る象限や、y が増加するか減少するかをすぐに判断できる",
+        ko: "a와 b의 부호로 직선이 지나는 사분면과 함수의 증가·감소를 바로 판단해요",
+        ms: "Menentukan sukuan yang dilalui garis dan sama ada fungsi menokok atau menyusut berdasarkan tanda m dan c",
       },
     ],
     intuition: {
-      ja: "傾き k は「右へ 1 進むと、高さがどれだけ変わるか（Δy/Δx）」です。k > 0 なら上り坂、k < 0 なら下り坂、b は x = 0 のときのはじめの高さです。",
-      ko: "기울기 k는 ‘오른쪽으로 1칸 갈 때 높이가 얼마나 변하는지(Δy/Δx)’예요. k > 0이면 오르막, k < 0이면 내리막이고, b는 x = 0일 때의 처음 높이예요.",
-      ms: "Kecerunan k ialah kenaikan mencancang bagi setiap satu langkah mengufuk (Δy/Δx); k > 0 mendaki, k < 0 menurun, dan b ialah titik garis menyilang paksi-y apabila x = 0.",
+      ja: "傾き a は「右へ 1 進むと、高さがどれだけ変わるか（Δy/Δx）」です。a > 0 なら上り坂、a < 0 なら下り坂、b は x = 0 のときのはじめの高さです。",
+      ko: "기울기 a는 ‘오른쪽으로 1칸 갈 때 높이가 얼마나 변하는지(Δy/Δx)’예요. a > 0이면 오르막, a < 0이면 내리막이고, b는 x = 0일 때의 처음 높이예요.",
+      ms: "Kecerunan m ialah kenaikan mencancang bagi setiap satu langkah mengufuk (Δy/Δx); m > 0 mendaki, m < 0 menurun, dan c ialah titik garis menyilang paksi-y apabila x = 0.",
     },
     steps: [
       {
@@ -721,14 +721,14 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
           ms: "Perubahan Mencancang Dibahagi Perubahan Mengufuk",
         },
         body: {
-          ja: "2 点 (1, 3) と (3, 7) を通る直線では、k = (7 - 3)/(3 - 1) = 2 です。これを代入すると 3 = 2(1) + b ⇒ b = 1 になります。",
-          ko: "두 점 (1, 3)과 (3, 7)을 지나는 직선은 k = (7 - 3)/(3 - 1) = 2이고, 대입하면 3 = 2(1) + b ⇒ b = 1이에요.",
-          ms: "Melalui (1, 3) dan (3, 7): k = (7 - 3)/(3 - 1) = 2, maka b = 3 - 2(1) = 1.",
+          ja: "2 点 (1, 3) と (3, 7) を通る直線では、a = (7 - 3)/(3 - 1) = 2 です。これを y = ax + b に代入すると 3 = 2(1) + b ⇒ b = 1 になります。",
+          ko: "두 점 (1, 3)과 (3, 7)을 지나는 직선은 a = (7 - 3)/(3 - 1) = 2이고, y = ax + b에 대입하면 3 = 2(1) + b ⇒ b = 1이에요.",
+          ms: "Melalui (1, 3) dan (3, 7): m = (7 - 3)/(3 - 1) = 2, maka dalam y = mx + c diperoleh c = 3 - 2(1) = 1.",
         },
         checkQuestion: {
-          ja: "2 点 (0, 2) と (2, 8) を通る一次関数の傾き k を求めましょう。",
-          ko: "두 점 (0, 2)와 (2, 8)을 지나는 일차함수의 기울기 k를 구하세요.",
-          ms: "Cari kecerunan k bagi garis lurus yang melalui (0, 2) dan (2, 8).",
+          ja: "2 点 (0, 2) と (2, 8) を通る一次関数の傾き a を求めましょう。",
+          ko: "두 점 (0, 2)와 (2, 8)을 지나는 일차함수의 기울기 a를 구하세요.",
+          ms: "Cari kecerunan m bagi garis lurus yang melalui (0, 2) dan (2, 8).",
         },
       },
     ],
@@ -823,9 +823,9 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
 
   mt_math_rational_eq: {
     description: {
-      ja: "分母に文字をふくむ式（物理の I = U/R、1/R = 1/R₁ + 1/R₂ など）を変形し、分数方程式を解いて、分母が 0 になる不適な解（無縁解）を必ず除きます。",
-      ko: "분모에 문자가 있는 식(물리의 I = U/R, 1/R = 1/R₁ + 1/R₂ 등)을 변형하고, 분수방정식을 풀어 분모가 0이 되지 않는지 반드시 확인해요(무연근 제외).",
-      ms: "Memanipulasi rumus algebra dengan pemboleh ubah pada penyebut (cth. I = U/R, 1/R = 1/R₁ + 1/R₂) dan menyelesaikan persamaan pecahan sambil menyemak punca luar (penyebut tidak boleh sifar).",
+      ja: "分母に文字をふくむ式（物理の I = V/R、1/R = 1/R₁ + 1/R₂ など）を変形し、分数方程式を解いて、分母が 0 になる不適な解（無縁解）を必ず除きます。",
+      ko: "분모에 문자가 있는 식(물리의 I = V/R, 1/R = 1/R₁ + 1/R₂ 등)을 변형하고, 분수방정식을 풀어 분모가 0이 되지 않는지 반드시 확인해요(무연근 제외).",
+      ms: "Memanipulasi rumus algebra dengan pemboleh ubah pada penyebut (cth. I = V/R, 1/R = 1/R₁ + 1/R₂) dan menyelesaikan persamaan pecahan sambil menyemak punca luar (penyebut tidak boleh sifar).",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：分数方程式を解いて x = 2 が出たとき、すぐに答えにせず、もとの方程式の分母が x - 2 でないかを確かめるのはなぜでしょうか？",
@@ -834,9 +834,9 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "I = U/R を R = U/I と変形したり、1/f = 1/u + 1/v を通分して f を求めたりと、物理や図形の公式を自在に変形できる",
-        ko: "I = U/R를 R = U/I로 바꾸거나 1/f = 1/u + 1/v를 통분해 f를 구하는 등, 물리·도형 공식을 자유롭게 변형할 수 있어요",
-        ms: "Mengubah perkara rumus pecahan seperti R = U/I dan rintangan selari 1/R = 1/R₁ + 1/R₂",
+        ja: "I = V/R を R = V/I と変形したり、1/f = 1/u + 1/v を通分して f を求めたりと、物理や図形の公式を自在に変形できる",
+        ko: "I = V/R를 R = V/I로 바꾸거나 1/f = 1/u + 1/v를 통분해 f를 구하는 등, 물리·도형 공식을 자유롭게 변형할 수 있어요",
+        ms: "Mengubah perkara rumus pecahan seperti R = V/I dan rintangan berkesan selari 1/R = 1/R₁ + 1/R₂",
       },
       {
         ja: "分数方程式を解いたら、必ず分母に代入して確かめ、分母を 0 にする不適な解（無縁解）を除ける",
@@ -857,9 +857,9 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
           ms: "Hapuskan Penyebut → Selesaikan → Semak Penyebut ≠ 0",
         },
         body: {
-          ja: "この計算は、物理のオームの法則 R = U/I や、並列抵抗の公式を支える数学の土台にもなっています。",
-          ko: "이 계산 방법은 물리의 옴의 법칙 R = U/I와 병렬 저항 공식을 떠받치는 수학적 바탕이기도 해요.",
-          ms: "Kemahiran ini menjadi asas langsung kepada hukum Ohm R = U/I serta persamaan kanta dan perintang selari dalam Fizik.",
+          ja: "この計算は、物理のオームの法則 R = V/I や、並列抵抗の公式を支える数学の土台にもなっています。",
+          ko: "이 계산 방법은 물리의 옴의 법칙 R = V/I와 병렬 저항 공식을 떠받치는 수학적 바탕이기도 해요.",
+          ms: "Kemahiran ini menjadi asas langsung kepada hukum Ohm R = V/I serta persamaan kanta dan perintang selari dalam Fizik.",
         },
         checkQuestion: {
           ja: "分数方程式 12 / (x + 1) = 3 を解き、x の値を求めましょう。",
@@ -959,9 +959,9 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
 
   mt_math_quad_complete_sq: {
     description: {
-      ja: "x² + bx + c = 0 を平方完成して (x + b/2)² = k の形にし、次数を下げて解きます。解の公式と、判別式 D = b^2 - 4ac で実数解の個数を調べる方法も身につけます。",
-      ko: "x² + bx + c = 0을 완전제곱식 (x + b/2)² = k 꼴로 바꾸어 차수를 낮춰 풀고, 근의 공식과 판별식 Δ = b² - 4ac로 실근의 개수를 판단해요.",
-      ms: "Menukar persamaan kuadratik kepada (x + h)² = k melalui penyempurnaan kuasa dua, mengaplikasikan rumus kuadratik, dan menganalisis Δ = b² - 4ac untuk menentukan bilangan punca nyata.",
+      ja: "x² + bx + c = 0 を平方完成して (x + b/2)² = k の形にし、次数を下げて解きます。解の公式と、判別式 $D = b^2 - 4ac$ で実数解の個数を調べる方法も身につけます。",
+      ko: "x² + bx + c = 0을 완전제곱식 (x + b/2)² = k 꼴로 바꾸어 차수를 낮춰 풀고, 근의 공식과 판별식 $D = b^2 - 4ac$로 실근의 개수를 판단해요.",
+      ms: "Menukar persamaan kuadratik kepada (x + h)² = k melalui penyempurnaan kuasa dua, mengaplikasikan rumus kuadratik, dan menganalisis pembezalayan $b^2 - 4ac$ untuk menentukan bilangan punca nyata.",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：(x - 3)² = 16 を解くと、なぜ答えが 2 つ（7 と -1）あるのでしょうか？ 7 だけ答えると、どんな場合を見落としていますか？",
@@ -1027,8 +1027,8 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
 
   mt_math_quad_function_parabola: {
     description: {
-      ja: "平方完成によって一般形を y = a(x - h)² + k の形に直し、グラフの向き（下に凸か上に凸か）、頂点 (h, k)、軸 x = h、およびある範囲での最大値・最小値を求めます。",
-      ko: "완전제곱식을 이용해 일반형을 표준형 y = a(x - h)² + k로 바꾸어, 그래프의 볼록한 방향, 꼭짓점 (h, k), 대칭축 x = h, 주어진 범위에서의 최댓값과 최솟값을 구해요.",
+      ja: "平方完成によって一般形を y = a(x - p)² + q の形に直し、グラフの向き（下に凸か上に凸か）、頂点 (p, q)、軸 x = p、およびある範囲での最大値・最小値を求めます。",
+      ko: "완전제곱식을 이용해 일반형을 표준형 y = a(x - p)² + q로 바꾸어, 그래프의 볼록한 방향, 꼭짓점 (p, q), 대칭축 x = p, 주어진 범위에서의 최댓값과 최솟값을 구해요.",
       ms: "Menukar fungsi kuadratik kepada bentuk verteks y = a(x - h)² + k untuk menentukan arah bukaan graf, verteks (h, k), paksi simetri x = h, serta nilai maksimum atau minimum.",
     },
     homeCheckPrompt: {
@@ -1038,19 +1038,19 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "y = a(x - h)² + k から頂点の座標 (h, k) を正しく読み取り、かっこの中の符号につられて (-h, k) としない",
-        ko: "y = a(x - h)² + k에서 꼭짓점의 좌표 (h, k)를 정확히 읽고, 괄호 안의 부호 때문에 (-h, k)로 착각하지 않아요",
+        ja: "y = a(x - p)² + q から頂点の座標 (p, q) を正しく読み取り、かっこの中の符号につられて (-p, q) としない",
+        ko: "y = a(x - p)² + q에서 꼭짓점의 좌표 (p, q)를 정확히 읽고, 괄호 안의 부호 때문에 (-p, q)로 착각하지 않아요",
         ms: "Membaca koordinat verteks dengan tepat sebagai (h, k) daripada y = a(x - h)² + k, bukan (-h, k)",
       },
       {
-        ja: "グラフの向き（a > 0 なら最小値 k、a < 0 なら最大値 k）と合わせて、面積や利益を最大・最小にする問題を解ける",
-        ko: "그래프의 모양(a > 0이면 최솟값 k, a < 0이면 최댓값 k)과 연결해 넓이나 이익을 최대·최소로 하는 문제를 해결해요",
+        ja: "グラフの向き（a > 0 なら最小値 q、a < 0 なら最大値 q）と合わせて、面積や利益を最大・最小にする問題を解ける",
+        ko: "그래프의 모양(a > 0이면 최솟값 q, a < 0이면 최댓값 q)과 연결해 넓이나 이익을 최대·최소로 하는 문제를 해결해요",
         ms: "Menyelesaikan masalah pengoptimuman luas atau keuntungan menggunakan sifat verteks parabola (a > 0 nilai minimum k, a < 0 nilai maksimum k)",
       },
     ],
     intuition: {
-      ja: "(x - h)² ≥ 0 で、2 乗の部分はいつも 0 以上です。x = h のときちょうど 0 になり、関数は頂点の値 k をとります！ だから、かっこの中が「-」のとき、頂点の x 座標は +h になるのです。",
-      ko: "(x - h)² ≥ 0이라 제곱 부분은 항상 0 이상이에요. x = h일 때 제곱 부분이 0이 되어 함수가 꼭짓점의 값 k를 가져요! 그래서 괄호 안이 ‘-’일 때 꼭짓점의 x좌표는 +h예요.",
+      ja: "(x - p)² ≥ 0 で、2 乗の部分はいつも 0 以上です。x = p のときちょうど 0 になり、関数は頂点の値 q をとります！ だから、かっこの中が「-」のとき、頂点の x 座標は +p になるのです。",
+      ko: "(x - p)² ≥ 0이라 제곱 부분은 항상 0 이상이에요. x = p일 때 제곱 부분이 0이 되어 함수가 꼭짓점의 값 q를 가져요! 그래서 괄호 안이 ‘-’일 때 꼭짓점의 x좌표는 +p예요.",
       ms: "Oleh sebab (x - h)² ≥ 0 dan menjadi sifar tepat pada x = h, fungsi mencapai nilai ekstremum k di situ — maka verteks berada di (+h, k), bukan (-h, k)!",
     },
     steps: [
@@ -1061,8 +1061,8 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
           ms: "Jadikan Sebutan Kuasa Dua Sifar untuk Mencari h",
         },
         body: {
-          ja: "y = 2(x + 3)² - 4 では、x + 3 = 0 から h = -3 となります。よって頂点は (-3, -4) で、グラフは下に凸なので最小値は -4 です。",
-          ko: "y = 2(x + 3)² - 4에서 x + 3 = 0이면 h = -3이므로 꼭짓점은 (-3, -4)이고, 아래로 볼록하므로 최솟값은 -4예요.",
+          ja: "y = 2(x + 3)² - 4 では、x + 3 = 0 から p = -3 となります。よって頂点は (-3, -4) で、グラフは下に凸なので最小値は -4 です。",
+          ko: "y = 2(x + 3)² - 4에서 x + 3 = 0이면 p = -3이므로 꼭짓점은 (-3, -4)이고, 아래로 볼록하므로 최솟값은 -4예요.",
           ms: "Dalam y = 2(x + 3)² - 4, menetapkan x + 3 = 0 memberikan h = -3, maka verteks ialah (-3, -4); graf terbuka ke atas dengan nilai minimum -4.",
         },
         checkQuestion: {
@@ -1075,8 +1075,8 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
     misconceptions: {
       misc_vertex_h_sign: {
         label: {
-          ja: "y = a(x - h)² + k から頂点を読むとき、x 座標の符号を逆にしてしまう",
-          ko: "표준형 y = a(x - h)² + k에서 꼭짓점을 읽을 때 x좌표의 부호를 반대로 읽기",
+          ja: "y = a(x - p)² + q から頂点を読むとき、x 座標の符号を逆にしてしまう",
+          ko: "표준형 y = a(x - p)² + q에서 꼭짓점을 읽을 때 x좌표의 부호를 반대로 읽기",
           ms: "Menyongsangkan tanda h semasa membaca verteks daripada y = a(x - h)² + k",
         },
         wrongPattern: {
