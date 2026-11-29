@@ -1,4 +1,5 @@
 import type { LocaleCode } from "@/types/taxonomy";
+import { koP } from "@/lib/engines/item-generator-shared";
 import { c, toTraditionalChinese, uiPick, type UiCopy } from "./index";
 
 const ROOT_REASON_FALLBACK = c(
@@ -99,29 +100,6 @@ const ROOT_REASON_BY_TOPIC: Record<string, UiCopy> = {
 function stripTrailingLatinParen(name: string): string {
   const stripped = name.replace(/\s*[（(][A-Za-z0-9\s.'&-]+[）)]\s*$/, "").trim();
   return stripped || name;
-}
-
-function koQuoteParticle(val: string): "이라고" | "라고" {
-  const clean = (val ?? "").trim().replace(/['"”’)\]}>%°\s]+$/, "");
-  if (!clean) return "라고";
-  const lastChar = clean[clean.length - 1]!;
-  const code = lastChar.charCodeAt(0);
-  // Hangul syllable: check final consonant (jongseong / batchim)
-  if (code >= 0xac00 && code <= 0xd7a3) {
-    return (code - 0xac00) % 28 !== 0 ? "이라고" : "라고";
-  }
-  // Sino-Korean digit readings: 0(영), 1(일), 3(삼), 6(육), 7(칠), 8(팔) have batchim; 2(이), 4(사), 5(오), 9(구) do not
-  if (/[013678]/.test(lastChar)) {
-    return "이라고";
-  }
-  if (/[2459]/.test(lastChar)) {
-    return "라고";
-  }
-  // Common math/physics symbols & Latin letters ending with Korean consonant sound
-  if (lastChar === "Ω" || /[lmnLMN]/.test(lastChar)) {
-    return "이라고";
-  }
-  return "라고";
 }
 
 export function getLocalizedRootReason(
@@ -810,17 +788,19 @@ export const DIAGNOSE_COPY = {
     studentName: string,
     regionDisplayName: string,
     locale: LocaleCode
-  ): string =>
-    uiPick(
+  ): string => {
+    const cleanName = stripTrailingLatinParen(studentName);
+    return uiPick(
       locale,
       c(
         `选择诊断起点（当前受测学生：${emoji} ${studentName} · ${regionDisplayName} 课标）`,
         `Select Diagnostic Entry Topic (Active Student: ${emoji} ${studentName} · ${regionDisplayName})`,
-        `診断開始ノードを選択（対象生徒：${emoji} ${studentName} ・ ${regionDisplayName} カリキュラム）`,
-        `진단 시작 단원 선택 (현재 학생: ${emoji} ${studentName} · ${regionDisplayName} 교육과정)`,
+        `診断開始ノードを選択（対象生徒：${emoji} ${cleanName}さん ・ ${regionDisplayName} カリキュラム）`,
+        `진단 시작 단원 선택 (현재 학생: ${emoji} ${cleanName} 학생 · ${regionDisplayName} 교육과정)`,
         `Pilih Topik Permulaan Diagnosis (Pelajar Aktif: ${emoji} ${studentName} · Kurikulum ${regionDisplayName})`
       )
-    ),
+    );
+  },
   selectTopicLabel: c(
     "任意微技能靶向溯源（包含上游全部先修链与跨科数学桥）：",
     "Select any micro-skill target (includes full upstream prerequisite chain & cross-subject bridges):",
@@ -853,7 +833,7 @@ export const DIAGNOSE_COPY = {
     "若连续答错物理并联电阻，观察系统如何自动回溯排查「串并联规律」与跨科数学「分式方程 1/x=1/a+1/b」！",
     "Miss parallel resistance twice and watch the engine trace back to Series/Parallel Circuits and cross-subject Math Rational Equations (1/x = 1/a + 1/b)!",
     "並列抵抗で連続不正解になると、物理「直並列回路」さらに数学「分数方程式 1/x=1/a+1/b」へ自動でさかのぼる様子を確認できます！",
-    "물리 병렬 저항을 연속 틀리면 '직병렬 회로 법칙'과 수학 '분수방정식 1/x=1/a+1/b'으로 자동 역추적하는 과정을 확인하세요!",
+    "물리 병렬 저항을 연속 틀리면 '직병렬 회로 법칙'과 수학 '분수방정식 1/x=1/a+1/b'로 자동 역추적하는 과정을 확인하세요!",
     "Jika tersilap perintang selari, lihat bagaimana sistem menjejak balik ke Litar Siri/Selari dan Persamaan Nisbah Matematik (1/x = 1/a + 1/b)!"
   ),
   demoQuadTitle: c(
@@ -1085,17 +1065,22 @@ export const DIAGNOSE_COPY = {
     "우측 소크라테스 AI 튜터와 단계별 복기하기",
     "Ulang Kaji Langkah demi Langkah bersama Tutor Sokratik"
   ),
-  wrongAnswerAutoPrompt: (ans: string, locale: LocaleCode): string =>
-    uiPick(
+  wrongAnswerAutoPrompt: (ans: string, locale: LocaleCode): string => {
+    const cleanAns = String(ans ?? "")
+      .trim()
+      .replace(/^[‘“'"]+|[’”'"]+$/gu, "");
+    const koQuoted = koP(`'${cleanAns}'`, "이라고", "라고");
+    return uiPick(
       locale,
       c(
         `我刚才填了 "${ans}" 答错了，请用苏格拉底提问法一步步带我理清思路！`,
         `I just entered "${ans}" and missed it — please guide me step by step using Socratic questions!`,
         `先ほど「${ans}」と答えて間違えました。ソクラテス式の質問で一歩ずつ考え方を導いてください！`,
-        `방금 ‘${ans}’${koQuoteParticle(ans)} 입력해 틀렸어요. 소크라테스식 질문법으로 한 단계씩 풀이 방향을 이끌어 주세요!`,
+        `방금 ${koQuoted} 입력해 틀렸어요. 소크라테스식 질문법으로 한 단계씩 풀이 방향을 이끌어 주세요!`,
         `Saya baru menjawab "${ans}" dan tersilap — sila bimbing saya langkah demi langkah secara Sokratik!`
       )
-    ),
+    );
+  },
   tutorTitle: c(
     "苏格拉底图谱锚定 AI 导师",
     "KG-Grounded Socratic AI Tutor",

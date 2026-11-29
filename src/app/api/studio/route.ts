@@ -86,7 +86,10 @@ export async function POST(req: Request) {
       const existingCustom = await db.select().from(customSchoolEdges);
       const scopedCustom = existingCustom.filter((e) => {
         const ownerId = extractCreatorUserId(e.createdBy);
-        return ownerId === access.actorId || ownerId === "tch_wang";
+        if (access.isDemo) {
+          return ownerId === access.actorId || ownerId === "tch_wang";
+        }
+        return ownerId === access.actorId;
       });
       const combinedEdges = [
         ...CANONICAL_EDGES.map((e) => ({

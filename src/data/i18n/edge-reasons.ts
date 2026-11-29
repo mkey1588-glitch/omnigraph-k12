@@ -23,7 +23,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_math_frac_add_sub->mt_math_frac_mul_div": {
     ja: "分数の四則混合計算や「残り」を求める文章題では、先にたし算・ひき算で部分の量（1 - a/b）を求めてから、かけ算・わり算で対応させることがよくあります",
-    ko: "분수의 혼합 계산과 ‘남은 양’을 구하는 문장제에서는 먼저 덧셈·뺄셈으로 부분의 양(1 - a/b)를 구한 뒤 곱셈·나눗셈을 적용하는 경우가 많습니다",
+    ko: "분수의 혼합 계산과 ‘남은 양’을 구하는 문장제에서는 먼저 덧셈·뺄셈으로 부분의 양(1 - a/b)을 구한 뒤 곱셈·나눗셈을 적용하는 경우가 많습니다",
     ms: "Masalah berayat pecahan berbilang langkah menggabungkan baki pecahan (1 - a/b) dengan pendaraban dan pembahagian",
   },
   "mt_math_frac_mul_div->mt_math_ratio_percent": {
@@ -36,10 +36,10 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
     ko: "둘레와 넓이 공식 계산 및 단위 환산은 자연수의 사칙연산과 십진 자릿값에 대한 이해를 바탕으로 합니다",
     ms: "Rumus luas dan perimeter serta penukaran unit metrik bergantung pada nilai tempat asas 10 dan empat operasi asas",
   },
-  "mt_math_frac_mul_div->mt_math_geometry_area_perim": {
-    ja: "三角形や台形の面積の公式には 1/2 が含まれ、底辺や高さを逆に求めるときには分数のかけ算・わり算の逆の関係を使います",
-    ko: "삼각형과 사다리꼴의 넓이 공식에는 1/2이 들어 있어, 밑변이나 높이를 거꾸로 구할 때 분수의 곱셈과 나눗셈의 역관계를 이용합니다",
-    ms: "Rumus luas segi tiga dan trapezium melibatkan faktor 1/2, dan mencari tinggi memerlukan operasi songsang iaitu pembahagian",
+  "mt_math_geometry_area_perim->mt_math_frac_mul_div": {
+    ja: "長方形の面積図（縦×横のます目の分割）は分数のかけ算 (a/b)×(c/d) の意味を視覚的に支え、面積から辺の長さを逆算する場面が分数のわり算へとつながります",
+    ko: "직사각형 넓이 모델(가로×세로 격자 분할)은 분수의 곱셈 (a/b)×(c/d)의 기하학적 의미를 직관적으로 뒷받침하며, 넓이에서 변의 길이를 역산하는 과정이 분수의 나눗셈으로 이어집니다",
+    ms: "Model grid luas segi empat tepat menggambarkan maksud pendaraban pecahan (a/b)×(c/d) secara visual, manakala mencari panjang sisi daripada luas menghubungkannya kepada pembahagian pecahan",
   },
   "mt_math_place_value_ops->mt_math_signed_numbers": {
     ja: "正負の数の四則計算や累乗は、0 以上の数での計算の順序のきまりを、数直線の正と負の両方向に広げたものです",
@@ -291,7 +291,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   // ==================== 5. ENGLISH ====================
   "mt_eng_sentence_sva_tense->mt_eng_passive_participle": {
     ja: "述語動詞（主語との一致や時制の制約を受ける）と、修飾語としてはたらく非述語の分詞を見分けるには、まず文の骨格となる主語と動詞のきまりを身につける必要があります",
-    ko: "술어 동사(수 일치와 시제의 제약을 받음)과 수식어로 쓰이는 비술어 분사를 구별하려면 먼저 문장의 뼈대인 주어-동사 구조를 익혀야 합니다",
+    ko: "술어 동사(수 일치와 시제의 제약을 받음)와 수식어로 쓰이는 비술어 분사를 구별하려면 먼저 문장의 뼈대인 주어-동사 구조를 익혀야 합니다",
     ms: "Membezakan kata kerja utama finit daripada partisipel tak finit dibina atas struktur subjek-kata kerja dalam klausa",
   },
   "mt_eng_sentence_sva_tense->mt_eng_relative_clauses": {
@@ -365,7 +365,7 @@ export const EDGE_REASON_I18N: EdgeReasonOverlay = {
   },
   "mt_geo_contour_elevation->mt_geo_solar_angle_climate": {
     ja: "地域の気候の総合的な特徴は、緯度による太陽高度（日射量）と標高・地形によって決まります",
-    ko: "지역 기후의 종합적 특징은 위도에 따른 태양 고도(일사량)과 해발 고도, 지형에 의해 함께 결정됩니다",
+    ko: "지역 기후의 종합적 특징은 위도에 따른 태양 고도(일사량)와 해발 고도, 지형에 의해 함께 결정됩니다",
     ms: "Sintesis iklim serantau menggabungkan sinaran suria mengikut latitud dengan kesan ketinggian",
   },
   "mt_math_signed_numbers->mt_geo_solar_angle_climate": {

@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error("Workspace API error:", error);
     return NextResponse.json(
-      { ok: false, error: (error as Error).message },
+      { ok: false, error: "Internal workspace service error." },
       { status: 500 }
     );
   }

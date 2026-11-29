@@ -26,6 +26,7 @@ import {
   authorizeStudentAccess,
   checkRateLimit,
   clearSessionCookie,
+  getClientIp,
   hashKidPin,
   hashSecret,
   isDemoUserId,
@@ -33,10 +34,26 @@ import {
   verifySecret,
 } from "@/lib/auth/session";
 
-function getClientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip") ?? "local";
+const VALID_REGION_CODES = new Set<RegionCode>([
+  "CN",
+  "HK",
+  "TW",
+  "SG",
+  "MY",
+  "JP",
+  "KR",
+  "UK",
+  "US",
+]);
+
+function parseValidatedRegionCode(raw: unknown): RegionCode | null {
+  if (raw === undefined || raw === null || raw === "") {
+    return "CN";
+  }
+  const normalized = String(raw).trim().toUpperCase();
+  return VALID_REGION_CODES.has(normalized as RegionCode)
+    ? (normalized as RegionCode)
+    : null;
 }
 
 async function generateUniqueSixDigitPin(): Promise<string> {
@@ -71,7 +88,12 @@ export async function POST(req: Request) {
       const secretCode = String(body.secretCode ?? "").trim();
 
       const rl = checkRateLimit(`login_cred:${clientIp}:${handle}`, 10, 60_000);
-      if (!rl.allowed) {
+      const rlAcct = checkRateLimit(
+        `login_cred_acct:${handle || "empty"}`,
+        12,
+        60_000
+      );
+      if (!rl.allowed || !rlAcct.allowed) {
         return NextResponse.json(
           {
             ok: false,
@@ -156,8 +178,13 @@ export async function POST(req: Request) {
         .trim()
         .toLowerCase();
 
-      const rl = checkRateLimit(`login_pin:${clientIp}`, 6, 60_000);
-      if (!rl.allowed) {
+      const rlIp = checkRateLimit(`login_pin:${clientIp}`, 6, 60_000);
+      const rlTarget = checkRateLimit(
+        `login_pin_target:${familyHandle || "bare"}`,
+        10,
+        60_000
+      );
+      if (!rlIp.allowed || !rlTarget.allowed) {
         return NextResponse.json(
           {
             ok: false,
@@ -208,16 +235,12 @@ export async function POST(req: Request) {
 
       candidateRows = candidateRows.filter((r) => verifyKidPin(kidPin, r.kidPin));
 
-      // Filter by explicit familyHandle (child handle, child userId, child displayName, or parent loginHandle) when provided
+      // Disambiguate ONLY by unique child userId, child loginHandle, or verified parent loginHandle (NEVER non-unique displayName!)
       if (familyHandle && candidateRows.length > 0) {
-        const candidateUserIds = candidateRows.map((c) => c.userId);
-        const [candUsers, parentAuthRows] = await Promise.all([
-          db.select().from(users).where(inArray(users.id, candidateUserIds)),
-          db
-            .select()
-            .from(userAuthProfiles)
-            .where(eq(userAuthProfiles.loginHandle, familyHandle)),
-        ]);
+        const parentAuthRows = await db
+          .select()
+          .from(userAuthProfiles)
+          .where(eq(userAuthProfiles.loginHandle, familyHandle));
 
         let linkedChildIds = new Set<string>();
         if (parentAuthRows[0]) {
@@ -228,30 +251,27 @@ export async function POST(req: Request) {
           linkedChildIds = new Set(links.map((l) => l.studentId));
         }
 
-        const nameById = new Map(
-          candUsers.map((u) => [u.id, u.displayName.trim().toLowerCase()])
-        );
-
         candidateRows = candidateRows.filter(
           (r) =>
             r.userId.toLowerCase() === familyHandle ||
             r.loginHandle.toLowerCase() === familyHandle ||
-            nameById.get(r.userId) === familyHandle ||
             linkedChildIds.has(r.userId)
         );
-      } else if (!familyHandle && candidateRows.length > 1) {
-        // CRITICAL SECURITY GUARD: Never arbitrarily return candidates[0] if two families share a PIN!
+      }
+
+      if (candidateRows.length > 1) {
+        // CRITICAL SECURITY GUARD: Never arbitrarily return candidateRows[0] when multiple children (even siblings under one parent) share a PIN!
         return NextResponse.json(
           {
             ok: false,
             error: uiPick(
               locale,
               c(
-                "检测到多个子账号使用相同 PIN 码，请同时填写孩子账号或家长登录名以完成身份核验。",
-                "Multiple child accounts share this PIN. Please enter the Child Handle or Parent Login to disambiguate.",
-                "同じPINを使用する子アカウントが複数あります。お子様IDまたは保護者ログイン名を併せて入力してください。",
-                "동일한 PIN을 사용하는 자녀 계정이 여러 개 있습니다. 자녀 계정 또는 학부모 로그인 ID를 함께 입력해 주세요.",
-                "Terdapat berbilang akaun anak dengan PIN ini. Sila masukkan ID Anak atau Log Masuk Ibu Bapa."
+                "检测到多个子账号使用相同 PIN 码，请输入该孩子的专属子账号标识以完成身份核验。",
+                "Multiple child accounts share this PIN. Please enter the specific child's login handle to sign in.",
+                "同じPINを使用する子アカウントが複数あります。対象のお子様の専用ログインIDを入力してください。",
+                "동일한 PIN을 사용하는 자녀 계정이 여러 개 있습니다. 해당 자녀의 전용 로그인 ID를 입력해 주세요.",
+                "Terdapat berbilang akaun anak dengan PIN ini. Sila masukkan ID log masuk khusus anak tersebut."
               )
             ),
           },
@@ -267,11 +287,11 @@ export async function POST(req: Request) {
             error: uiPick(
               locale,
               c(
-                "未找到匹配的 6 位家庭 PIN 码（演示 PIN：880901 或 660502）。",
-                "No matching 6-digit Kid PIN found (demo PINs: 880901 or 660502).",
-                "一致する6桁のキッズPINが見つかりません（デモPIN：880901 または 660502）。",
-                "일치하는 6자리 어린이 PIN을 찾을 수 없습니다 (데모 PIN: 880901 또는 660502).",
-                "Tiada PIN Kanak-kanak 6 digit yang sepadan ditemui (PIN demo: 880901 atau 660502)."
+                "未找到匹配的 6 位家庭 PIN 码（演示 PIN：880901 或 550502）。",
+                "No matching 6-digit Kid PIN found (demo PINs: 880901 or 550502).",
+                "一致する6桁のキッズPINが見つかりません（デモPIN：880901 または 550502）。",
+                "일치하는 6자리 어린이 PIN을 찾을 수 없습니다 (데모 PIN: 880901 또는 550502).",
+                "Tiada PIN Kanak-kanak 6 digit yang sepadan ditemui (PIN demo: 880901 atau 550502)."
               )
             ),
           },
@@ -312,6 +332,13 @@ export async function POST(req: Request) {
 
     // 3. Switch Sandbox Demo Persona (Strictly gated to DEMO_SEED_USER_IDS + Rate-Limited)
     if (action === "switch_demo_persona") {
+      const rl = checkRateLimit(`switch_demo:${clientIp}`, 30, 60_000);
+      if (!rl.allowed) {
+        return NextResponse.json(
+          { ok: false, error: "Too many persona switch requests. Please wait a moment." },
+          { status: 429 }
+        );
+      }
       if (process.env.DISABLE_PUBLIC_DEMO_SWITCH === "true") {
         return NextResponse.json(
           { ok: false, error: "Public demo persona switching is disabled." },
@@ -375,17 +402,45 @@ export async function POST(req: Request) {
         .toLowerCase()
         .slice(0, 120);
       const secretCode = String(body.secretCode ?? "").trim();
-      const regionCode = ((body.regionCode as RegionCode) || "CN") as RegionCode;
-      const currentGrade = Math.max(1, Math.min(12, Number(body.currentGrade ?? 8)));
+      const validatedRegion = parseValidatedRegionCode(body.regionCode);
+      if (!validatedRegion) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Invalid regionCode. Supported regions: CN, HK, TW, SG, MY, JP, KR, UK, US.",
+          },
+          { status: 400 }
+        );
+      }
+      const regionCode = validatedRegion;
+      const rawGrade = Number(body.currentGrade ?? 8);
+      const currentGrade = Number.isFinite(rawGrade)
+        ? Math.max(1, Math.min(12, Math.floor(rawGrade)))
+        : 8;
       const parentalConsent = Boolean(body.parentConsentVerified ?? true);
 
-      if (role === "teacher" && process.env.TEACHER_INVITE_CODE?.trim()) {
-        const providedTeacherCode = String(body.teacherInviteCode ?? "").trim();
-        if (providedTeacherCode !== process.env.TEACHER_INVITE_CODE.trim()) {
+      if (role === "teacher") {
+        const configuredCode = process.env.TEACHER_INVITE_CODE?.trim();
+        const expectedCode =
+          process.env.NODE_ENV === "production"
+            ? configuredCode || ""
+            : configuredCode || "OMNI-EDU-2026";
+        const providedTeacherCode = String(
+          body.teacherInviteCode ?? body.inviteCode ?? ""
+        ).trim();
+        const expectedBuf = Buffer.from(expectedCode, "utf8");
+        const providedBuf = Buffer.from(providedTeacherCode, "utf8");
+        const validInvite =
+          expectedBuf.length > 0 &&
+          expectedBuf.length === providedBuf.length &&
+          crypto.timingSafeEqual(expectedBuf, providedBuf);
+        if (!validInvite) {
           return NextResponse.json(
             {
               ok: false,
-              error: "Valid school educator invite code required to register a teacher account.",
+              error:
+                "Valid school educator invite code required to register a teacher account.",
             },
             { status: 403 }
           );
@@ -527,8 +582,22 @@ export async function POST(req: Request) {
 
       const effectiveParentId = access.actorId;
       const childName = String(body.childName ?? "").trim().slice(0, 80);
-      const regionCode = ((body.regionCode as RegionCode) || "CN") as RegionCode;
-      const grade = Math.max(1, Math.min(12, Number(body.grade ?? 6)));
+      const validatedRegion = parseValidatedRegionCode(body.regionCode);
+      if (!validatedRegion) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Invalid regionCode. Supported regions: CN, HK, TW, SG, MY, JP, KR, UK, US.",
+          },
+          { status: 400 }
+        );
+      }
+      const regionCode = validatedRegion;
+      const rawChildGrade = Number(body.grade ?? 6);
+      const grade = Number.isFinite(rawChildGrade)
+        ? Math.max(1, Math.min(12, Math.floor(rawChildGrade)))
+        : 6;
       const relationshipLabel =
         String(body.relationshipLabel ?? "").trim() ||
         uiPick(
@@ -585,9 +654,67 @@ export async function POST(req: Request) {
         );
       }
 
-      const plainKidPin = /^\d{6}$/.test(customPin)
-        ? customPin
-        : await generateUniqueSixDigitPin();
+      if (customPin && !/^\d{6}$/.test(customPin)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: uiPick(
+              locale,
+              c(
+                "自定义儿童 PIN 码必须为 6 位数字。",
+                "Custom Kid PIN must be exactly 6 digits.",
+                "カスタムキッズPINは6桁の数字である必要があります。",
+                "사용자 지정 어린이 PIN은 6자리 숫자여야 합니다.",
+                "PIN Kanak-kanak tersuai mestilah tepat 6 digit."
+              )
+            ),
+          },
+          { status: 400 }
+        );
+      }
+
+      if (customPin) {
+        const customPinHash = hashKidPin(customPin);
+        const [matchingPinRows, ownLinks] = await Promise.all([
+          db
+            .select({ userId: userAuthProfiles.userId, kidPin: userAuthProfiles.kidPin })
+            .from(userAuthProfiles)
+            .where(
+              or(
+                eq(userAuthProfiles.kidPin, customPinHash),
+                eq(userAuthProfiles.kidPin, customPin)
+              )
+            ),
+          db
+            .select({ studentId: parentChildLinks.studentId })
+            .from(parentChildLinks)
+            .where(eq(parentChildLinks.parentId, effectiveParentId)),
+        ]);
+        const ownChildIds = new Set(ownLinks.map((l) => l.studentId));
+        const crossFamilyCollision = matchingPinRows.some(
+          (r) => verifyKidPin(customPin, r.kidPin) && !ownChildIds.has(r.userId)
+        );
+        if (crossFamilyCollision) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: uiPick(
+                locale,
+                c(
+                  "该 6 位 PIN 码不可用，请换用其他 6 位数字组合（或留空自动生成唯一 PIN）。",
+                  "This 6-digit PIN is unavailable. Please choose a different 6-digit PIN (or leave blank to auto-generate).",
+                  "この6桁のPINは使用できません。別の6桁の数字を選択してください（空欄で自動生成）。",
+                  "해당 6자리 PIN은 사용할 수 없습니다. 다른 6자리 숫자를 선택해 주세요 (비워 두면 자동 생성).",
+                  "PIN 6 digit ini tidak tersedia. Sila pilih PIN 6 digit yang lain."
+                )
+              ),
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      const plainKidPin = customPin || (await generateUniqueSixDigitPin());
 
       const nowIso = new Date().toISOString();
       const childId = `stu_${Date.now().toString(36)}_${crypto
@@ -678,13 +805,13 @@ export async function POST(req: Request) {
     }
 
     // 7. Student Joins Classroom via Invite Code (e.g. OMNI-9A — Tenant Sandbox Separated)
-    if (action === "join_class_by_code") {
+    if (action === "join_class_by_code" || action === "join_classroom_by_code") {
       const studentId = String(body.studentId || "stu_mia");
       const access = await authorizeStudentAccess(req, studentId);
       if (!access.allowed) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+          { status: access.status ?? 403 }
         );
       }
 
@@ -711,7 +838,7 @@ export async function POST(req: Request) {
                 `邀请码「${inviteCode}」无效（演示班级邀请码：OMNI-9A）。`,
                 `Invalid invite code "${inviteCode}" (demo class code: OMNI-9A).`,
                 `招待コード「${inviteCode}」は無効です（デモ招待コード：OMNI-9A）。`,
-                `초대 코드 '${inviteCode}'가 유효하지 않습니다 (데모 반 코드: OMNI-9A).`,
+                `초대 코드(${inviteCode})에 해당하는 학급을 찾을 수 없습니다 (데모 반 코드: OMNI-9A).`,
                 `Kod jemputan "${inviteCode}" tidak sah (kod kelas demo: OMNI-9A).`
               )
             ),
@@ -726,6 +853,21 @@ export async function POST(req: Request) {
           {
             ok: false,
             error: "Forbidden: demo student personas cannot join private educator classrooms.",
+          },
+          { status: 403 }
+        );
+      }
+
+      // Prevent real non-demo students from joining shared demo sandbox classroom (`cls_global_g9` / `OMNI-9A`)
+      if (
+        !access.isDemo &&
+        !isDemoUserId(studentId) &&
+        (targetClass.id === "cls_global_g9" || isDemoUserId(targetClass.teacherId))
+      ) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "Forbidden: registered student accounts cannot join the public demo sandbox classroom.",
           },
           { status: 403 }
         );
@@ -816,35 +958,52 @@ export async function POST(req: Request) {
       )
         .trim()
         .slice(0, 200);
+      const hasExplicitBadgeUnlocked = body.badgeUnlocked !== undefined;
       const badgeUnlocked = Boolean(body.badgeUnlocked);
       const nowIso = new Date().toISOString();
-      const pactId = `pact_${studentId}`;
 
-      await db
-        .insert(studyPacts)
-        .values({
-          id: pactId,
-          studentId,
-          parentId,
-          dailyLimitMinutes,
-          todayUsedMinutes: 0,
-          weeklyTargetNodes,
-          completedNodesThisWeek: 0,
-          rewardTitle,
-          badgeUnlocked,
-          updatedAt: nowIso,
-        })
-        .onConflictDoUpdate({
-          target: studyPacts.id,
-          set: {
+      await runDbTransaction(async (tx) => {
+        const existingPacts = await tx
+          .select()
+          .from(studyPacts)
+          .where(eq(studyPacts.studentId, studentId));
+
+        if (existingPacts.length > 0) {
+          const primary = existingPacts[0];
+          if (existingPacts.length > 1) {
+            const duplicateIds = existingPacts.slice(1).map((p) => p.id);
+            await tx
+              .delete(studyPacts)
+              .where(inArray(studyPacts.id, duplicateIds));
+          }
+          await tx
+            .update(studyPacts)
+            .set({
+              parentId,
+              dailyLimitMinutes,
+              weeklyTargetNodes,
+              rewardTitle,
+              badgeUnlocked: hasExplicitBadgeUnlocked
+                ? badgeUnlocked
+                : primary.badgeUnlocked,
+              updatedAt: nowIso,
+            })
+            .where(eq(studyPacts.id, primary.id));
+        } else {
+          await tx.insert(studyPacts).values({
+            id: `pact_${studentId}`,
+            studentId,
             parentId,
             dailyLimitMinutes,
+            todayUsedMinutes: 0,
             weeklyTargetNodes,
+            completedNodesThisWeek: 0,
             rewardTitle,
             badgeUnlocked,
             updatedAt: nowIso,
-          },
-        });
+          });
+        }
+      });
 
       return NextResponse.json({ ok: true });
     }
@@ -853,13 +1012,24 @@ export async function POST(req: Request) {
     if (action === "test_privacy_shield") {
       const rawText = String(body.rawText ?? "");
       const studentId = String(body.studentId || "stu_leo");
-      const regionCode = ((body.regionCode as RegionCode) || "CN") as RegionCode;
+      const validatedRegion = parseValidatedRegionCode(body.regionCode);
+      if (!validatedRegion) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Invalid regionCode. Supported regions: CN, HK, TW, SG, MY, JP, KR, UK, US.",
+          },
+          { status: 400 }
+        );
+      }
+      const regionCode = validatedRegion;
 
       const access = await authorizeStudentAccess(req, studentId);
       if (!access.allowed) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+          { status: access.status ?? 403 }
         );
       }
 
@@ -872,6 +1042,7 @@ export async function POST(req: Request) {
         userId: studentId,
         displayName: userRows[0]?.displayName,
         regionCode,
+        locale,
       });
       const localizedRegime = getLocalizedPrivacyRegime(regionCode, locale);
 

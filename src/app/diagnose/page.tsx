@@ -118,10 +118,28 @@ function DiagnoseStudioContent() {
     code?: string;
   }>({});
   const tutorAbortRef = useRef<AbortController | null>(null);
+  const sessionEpochRef = useRef<number>(0);
   const prevStudentIdRef = useRef<string>(activeStudentId);
+
+  const resetSession = useCallback(() => {
+    sessionEpochRef.current += 1;
+    tutorAbortRef.current?.abort();
+    tutorAbortRef.current = null;
+    setTutorLoading(false);
+    setSubmitting(false);
+    setSession(null);
+    setCurrentPrompt(null);
+    setSummary(null);
+    setStepFeedback(null);
+    setUserAnswer("");
+    setRevealedScaffolds(0);
+    setTutorMessages([]);
+    setStepsDraft("");
+  }, []);
 
   useEffect(() => {
     return () => {
+      sessionEpochRef.current += 1;
       tutorAbortRef.current?.abort();
     };
   }, []);
@@ -129,17 +147,9 @@ function DiagnoseStudioContent() {
   useEffect(() => {
     if (prevStudentIdRef.current !== activeStudentId) {
       prevStudentIdRef.current = activeStudentId;
-      tutorAbortRef.current?.abort();
-      setSession(null);
-      setCurrentPrompt(null);
-      setSummary(null);
-      setStepFeedback(null);
-      setUserAnswer("");
-      setRevealedScaffolds(0);
-      setTutorMessages([]);
-      setStepsDraft("");
+      resetSession();
     }
-  }, [activeStudentId]);
+  }, [activeStudentId, resetSession]);
 
   const autoLaunchedQueryRef = useRef<string | null>(null);
 
@@ -155,6 +165,11 @@ function DiagnoseStudioContent() {
       mode: "target" | "grade_screen" = "target"
     ) => {
       if (!data) return;
+      const epoch = ++sessionEpochRef.current;
+      tutorAbortRef.current?.abort();
+      tutorAbortRef.current = null;
+      setTutorLoading(false);
+
       const targets = overrideTopicIds ?? [selectedTargetId];
       const firstTopic = data.topics.find((t) => t.id === targets[0]);
       const subjectId: SubjectId = firstTopic?.subjectId ?? "math";
@@ -183,12 +198,15 @@ function DiagnoseStudioContent() {
           }),
         });
         const json = await res.json();
+        if (epoch !== sessionEpochRef.current) return;
         if (json.ok) {
           setSession(json.session as DiagnosticSessionState);
           setCurrentPrompt(json.nextPrompt as PromptPayload);
         }
       } finally {
-        setSubmitting(false);
+        if (epoch === sessionEpochRef.current) {
+          setSubmitting(false);
+        }
       }
     },
     [data, selectedTargetId, activeStudentId, regionCode, locale]
@@ -214,6 +232,7 @@ function DiagnoseStudioContent() {
     const ans = (overrideChoice ?? userAnswer).trim();
     if (!ans) return;
 
+    const epoch = sessionEpochRef.current;
     setSubmitting(true);
     try {
       const res = await fetch("/api/diagnose", {
@@ -231,6 +250,7 @@ function DiagnoseStudioContent() {
         }),
       });
       const json = await res.json();
+      if (epoch !== sessionEpochRef.current) return;
       if (json.ok) {
         const revealedInstance =
           (json.gradedInstance as GeneratedQuestionInstance | undefined) ??
@@ -253,7 +273,9 @@ function DiagnoseStudioContent() {
         await refreshData();
       }
     } finally {
-      setSubmitting(false);
+      if (epoch === sessionEpochRef.current) {
+        setSubmitting(false);
+      }
     }
   };
 
@@ -420,7 +442,7 @@ function DiagnoseStudioContent() {
     : undefined;
 
   const localizedSvg = currentPrompt
-    ? localizeSvgDiagram(currentPrompt.instance.svgDiagram, locale)
+    ? localizeSvgDiagram(currentPrompt.instance.svgDiagram, locale, regionCode)
     : undefined;
 
   const pendingAssignments = data.assignments.filter(
@@ -445,12 +467,7 @@ function DiagnoseStudioContent() {
 
         {session && (
           <button
-            onClick={() => {
-              setSession(null);
-              setCurrentPrompt(null);
-              setSummary(null);
-              setStepFeedback(null);
-            }}
+            onClick={resetSession}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -634,13 +651,11 @@ function DiagnoseStudioContent() {
               <p className="text-xs text-slate-200">
                 {localizeWhyAsked(currentPrompt, locale)}
               </p>
-              {bilingual &&
-                (locale === "zh-CN" || locale === "zh-TW") &&
-                currentPrompt.whyAskedEn && (
-                  <p className="text-[11px] text-indigo-200/80">
-                    {currentPrompt.whyAskedEn}
-                  </p>
-                )}
+              {bilingual && locale !== "en" && currentPrompt.whyAskedEn && (
+                <p className="text-[11px] text-indigo-200/80">
+                  {currentPrompt.whyAskedEn}
+                </p>
+              )}
             </div>
 
             {/* Question Card */}

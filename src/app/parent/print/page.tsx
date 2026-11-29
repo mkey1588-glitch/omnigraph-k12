@@ -3,10 +3,11 @@
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Printer, ArrowLeft, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Printer, ArrowLeft, Eye, EyeOff, RefreshCw, ShieldAlert } from "lucide-react";
 import { usePlatform } from "@/components/PlatformProvider";
 import { MathText } from "@/components/MathText";
 import {
+  COMMON_COPY,
   localizeChoice,
   localizeExplanation,
   localizeMisconceptionLabel,
@@ -24,6 +25,9 @@ function PrintableWorksheetContent() {
     locale,
     bilingual,
     regionCode,
+    activeRole,
+    setActiveRole,
+    sessionActor,
     activeStudentId,
     pick,
     localizePlain,
@@ -35,6 +39,7 @@ function PrintableWorksheetContent() {
   const targetStudentId = searchParams.get("studentId") || activeStudentId;
   const [showAnswerKey, setShowAnswerKey] = useState(true);
   const [seedTick, setSeedTick] = useState(1);
+  const [permissionDenied, setPermissionDenied] = useState(false);
   const [twinItems, setTwinItems] = useState<
     Array<{
       topicId: string;
@@ -60,6 +65,7 @@ function PrintableWorksheetContent() {
   useEffect(() => {
     if (!data) return;
     if (!pendingWrongSpecsKey) {
+      setPermissionDenied(false);
       setTwinItems([]);
       return;
     }
@@ -75,31 +81,41 @@ function PrintableWorksheetContent() {
 
     let cancelled = false;
     async function loadFreshTwins() {
+      let sawForbidden = false;
       const results = await Promise.all(
         specs.map(async (wq, i) => {
-          const res = await fetch("/api/diagnose", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "preview_question",
+          try {
+            const res = await fetch("/api/diagnose", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "preview_question",
+                topicId: wq.topicId,
+                difficulty: "standard",
+                regionCode,
+                seed: `print_${targetStudentId}_${seedTick}_${i}`,
+                variantIndex: seedTick + i,
+              }),
+            });
+            if (res.status === 401 || res.status === 403) {
+              sawForbidden = true;
+              return null;
+            }
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok || !json.ok) return null;
+            return {
               topicId: wq.topicId,
-              difficulty: "standard",
-              regionCode,
-              seed: `print_${targetStudentId}_${seedTick}_${i}`,
-              variantIndex: seedTick + i,
-            }),
-          });
-          const json = await res.json();
-          if (!json.ok) return null;
-          return {
-            topicId: wq.topicId,
-            misconceptionTag: wq.misconceptionTag,
-            misconceptionLabel: wq.misconceptionLabel,
-            instance: json.instance as GeneratedQuestionInstance,
-          };
+              misconceptionTag: wq.misconceptionTag,
+              misconceptionLabel: wq.misconceptionLabel,
+              instance: json.instance as GeneratedQuestionInstance,
+            };
+          } catch {
+            return null;
+          }
         })
       );
       if (!cancelled) {
+        setPermissionDenied(sawForbidden);
         setTwinItems(results.filter((x): x is NonNullable<typeof x> => Boolean(x)));
       }
     }
@@ -108,7 +124,16 @@ function PrintableWorksheetContent() {
     return () => {
       cancelled = true;
     };
-  }, [Boolean(data), pendingWrongSpecsKey, targetStudentId, regionCode, seedTick]);
+  }, [
+    Boolean(data),
+    pendingWrongSpecsKey,
+    targetStudentId,
+    regionCode,
+    seedTick,
+    activeRole,
+    sessionActor?.role,
+    sessionActor?.userId,
+  ]);
 
   if (loading || !data) {
     return (
@@ -166,6 +191,24 @@ function PrintableWorksheetContent() {
         </div>
       </div>
 
+      {permissionDenied && (
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 text-xs text-amber-200">
+          <div className="flex items-center gap-2 font-semibold">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>{pick(COMMON_COPY.educatorOrParentRequired)}</span>
+          </div>
+          {(!sessionActor || sessionActor.isDemo) && (
+            <button
+              type="button"
+              onClick={() => void setActiveRole("parent")}
+              className="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition"
+            >
+              {pick(COMMON_COPY.switchToParentDemoBtn)}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Printable A4 Sheet */}
       <div className="print-sheet rounded-2xl border border-slate-700 bg-white p-8 text-slate-900 shadow-2xl space-y-6">
         <div className="border-b-2 border-slate-900 pb-4 flex flex-wrap items-end justify-between gap-4">
@@ -190,7 +233,11 @@ function PrintableWorksheetContent() {
           </div>
         </div>
 
-        {twinItems.length === 0 ? (
+        {permissionDenied ? (
+          <p className="py-8 text-center text-sm font-medium text-amber-800">
+            {pick(COMMON_COPY.educatorOrParentRequired)}
+          </p>
+        ) : twinItems.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-600">
             {pick(PRINT_COPY.noPendingMistakes)}
           </p>
@@ -212,7 +259,8 @@ function PrintableWorksheetContent() {
                   : "";
               const svgHtml = localizeSvgDiagram(
                 item.instance.svgDiagram,
-                locale
+                locale,
+                regionCode
               );
 
               return (

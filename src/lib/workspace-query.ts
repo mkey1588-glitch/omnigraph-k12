@@ -19,6 +19,7 @@ import {
 } from "@/db/schema";
 import { CANONICAL_EDGES, type EdgeSeedDefinition } from "@/data/canonical-graph";
 import { computeRetrievability, getElapsedDays } from "@/lib/engines/fsrs-engine";
+import { validateCustomEdgeAcyclic } from "@/lib/engines/irt-engine";
 import {
   DEMO_SEED_USER_IDS,
   extractCreatorUserId,
@@ -35,7 +36,7 @@ export async function loadMergedGraphEdges(allowedTeacherIds?: Set<string>): Pro
   mergedEdges: EdgeSeedDefinition[];
 }> {
   const allCustomRows = await db.select().from(customSchoolEdges);
-  const customEdgesRows = allowedTeacherIds
+  const filteredRows = allowedTeacherIds
     ? allCustomRows.filter(
         (ce) =>
           ce.id === "cse_chem_molar_rational" ||
@@ -47,22 +48,54 @@ export async function loadMergedGraphEdges(allowedTeacherIds?: Set<string>): Pro
           extractCreatorUserId(ce.createdBy) === "tch_wang"
       );
 
-  const mappedCustomEdges: EdgeSeedDefinition[] = customEdgesRows.map((ce) => ({
-    topicId: ce.topicId,
-    prerequisiteId: ce.prerequisiteId,
-    relationType: (ce.relationType as EdgeRelationType) || "hard",
-    reason: {
-      "zh-CN": ce.reasonZh,
-      en: ce.reasonEn,
-    },
-  }));
+  // Prioritize real non-demo teacher edges ahead of demo seed edges so a real teacher's valid custom edge is never blocked by demo `tch_wang` edges
+  const prioritizedRows = [...filteredRows].sort((a, b) => {
+    const aDemo =
+      a.id === "cse_chem_molar_rational" ||
+      isDemoUserId(extractCreatorUserId(a.createdBy));
+    const bDemo =
+      b.id === "cse_chem_molar_rational" ||
+      isDemoUserId(extractCreatorUserId(b.createdBy));
+    return Number(aDemo) - Number(bDemo);
+  });
 
   const existingEdgeKey = new Set(
     CANONICAL_EDGES.map((e) => `${e.topicId}::${e.prerequisiteId}`)
   );
-  const extraEdges = mappedCustomEdges.filter(
-    (ce) => !existingEdgeKey.has(`${ce.topicId}::${ce.prerequisiteId}`)
-  );
+  const customEdgesRows: Array<typeof customSchoolEdges.$inferSelect> = [];
+  const extraEdges: EdgeSeedDefinition[] = [];
+  const runningGraph = CANONICAL_EDGES.map((e) => ({
+    topicId: e.topicId,
+    prerequisiteId: e.prerequisiteId,
+  }));
+
+  for (const ce of prioritizedRows) {
+    const key = `${ce.topicId}::${ce.prerequisiteId}`;
+    if (existingEdgeKey.has(key)) {
+      customEdgesRows.push(ce);
+      continue;
+    }
+    const acyclic = validateCustomEdgeAcyclic(runningGraph, {
+      topicId: ce.topicId,
+      prerequisiteId: ce.prerequisiteId,
+    });
+    if (!acyclic.ok) continue;
+    existingEdgeKey.add(key);
+    runningGraph.push({
+      topicId: ce.topicId,
+      prerequisiteId: ce.prerequisiteId,
+    });
+    customEdgesRows.push(ce);
+    extraEdges.push({
+      topicId: ce.topicId,
+      prerequisiteId: ce.prerequisiteId,
+      relationType: (ce.relationType as EdgeRelationType) || "hard",
+      reason: {
+        "zh-CN": ce.reasonZh,
+        en: ce.reasonEn,
+      },
+    });
+  }
 
   return {
     customEdgesRows,
@@ -87,7 +120,7 @@ export async function buildScopedWorkspacePayload(req: Request) {
   );
   const allowedTeacherSet = new Set<string>(["tch_wang"]);
 
-  if (session && !isDemoUserId(session.uid)) {
+  if (session && !session.demo && !isDemoUserId(session.uid)) {
     allowedUserSet.add(session.uid);
     if (session.role === "student") {
       allowedStudentSet.add(session.uid);

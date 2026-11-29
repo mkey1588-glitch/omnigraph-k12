@@ -1,6 +1,7 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { and, eq, inArray } from "drizzle-orm";
-import { db } from "@/db";
+import { db, runDbTransaction } from "@/db";
 import { ensureSeeded } from "@/db/seed";
 import {
   classMemberships,
@@ -45,6 +46,7 @@ import {
   authorizeStudentAccess,
   extractCreatorUserId,
   isDemoUserId,
+  parseSessionFromRequest,
   toPublicQuestionInstance,
 } from "@/lib/auth/session";
 import {
@@ -52,11 +54,68 @@ import {
   syncStudentProgressSideEffects,
 } from "@/lib/progress-sync";
 
+type PendingPromptWithVariant = NonNullable<
+  DiagnosticSessionState["pendingPrompt"]
+> & {
+  variantIndex?: number;
+};
+
+function getSessionStepCount(session: DiagnosticSessionState): number {
+  const rec = session as unknown as {
+    history?: unknown[];
+    steps?: unknown[];
+    questionsAsked?: number;
+  };
+  if (Array.isArray(rec.history)) return rec.history.length;
+  if (Array.isArray(rec.steps)) return rec.steps.length;
+  if (typeof rec.questionsAsked === "number") return rec.questionsAsked;
+  return 0;
+}
+
+function sanitizeSessionForClient(
+  session: DiagnosticSessionState
+): DiagnosticSessionState {
+  const rec = session as unknown as Record<string, unknown>;
+  const sanitizeEntryList = (items: unknown[]) =>
+    items.map((entry) => {
+      if (
+        entry &&
+        typeof entry === "object" &&
+        "instance" in entry &&
+        (entry as { instance?: unknown }).instance
+      ) {
+        const inst = (entry as { instance: GeneratedQuestionInstance }).instance;
+        return {
+          ...entry,
+          instance: {
+            ...inst,
+            seed: "",
+          },
+        };
+      }
+      return entry;
+    });
+
+  const copy: Record<string, unknown> = {
+    ...rec,
+    seed: "",
+    pendingPrompt: undefined,
+  };
+  if (Array.isArray(rec.history)) {
+    copy.history = sanitizeEntryList(rec.history);
+  }
+  if (Array.isArray(rec.steps)) {
+    copy.steps = sanitizeEntryList(rec.steps);
+  }
+  return copy as unknown as DiagnosticSessionState;
+}
+
 async function loadScopedCustomEdgesForStudent(
   studentId: string
 ): Promise<CustomEdgeRef[]> {
-  const allowedTeachers = new Set<string>(["tch_wang"]);
-  if (!isDemoUserId(studentId)) {
+  const isDemoStudent = isDemoUserId(studentId);
+  const allowedTeachers = new Set<string>(isDemoStudent ? ["tch_wang"] : []);
+  if (!isDemoStudent) {
     const memberships = await db
       .select()
       .from(classMemberships)
@@ -80,7 +139,7 @@ async function loadScopedCustomEdgesForStudent(
   return schoolEdgeRows
     .filter(
       (e) =>
-        e.id === "cse_chem_molar_rational" ||
+        (isDemoStudent && e.id === "cse_chem_molar_rational") ||
         allowedTeachers.has(extractCreatorUserId(e.createdBy))
     )
     .map((e) => ({
@@ -100,17 +159,50 @@ export async function POST(req: Request) {
 
     // 1. Generate a standalone parameterized question preview (used by /parent/print worksheet generator)
     if (action === "preview_question") {
+      const actor = parseSessionFromRequest(req);
+      const actorRole = actor?.role as string | undefined;
+      if (
+        !actor ||
+        (actorRole !== "parent" && actorRole !== "teacher" && actorRole !== "admin")
+      ) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "Parent or teacher session required for worksheet preview.",
+          },
+          { status: 403 }
+        );
+      }
+
+      const rawSeed = typeof body.seed === "string" ? body.seed.trim() : "";
+      if (
+        !rawSeed ||
+        rawSeed.startsWith("diag_") ||
+        rawSeed.startsWith("twin_")
+      ) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "Forbidden: invalid or reserved live assessment seed.",
+          },
+          { status: 403 }
+        );
+      }
+
+      const namespacedSeed = `worksheet_preview_${rawSeed.replace(/#\d+$/, "")}`;
+      const rawVarIdx = Number(body.variantIndex ?? 0);
       const instance = generateQuestion({
         topicId: String(body.topicId ?? ""),
         difficulty: (body.difficulty as DifficultyTier) ?? "standard",
         regionCode: (body.regionCode as RegionCode) ?? "CN",
-        seed: String(body.seed ?? `prev_${Date.now()}`),
-        variantIndex: Number(body.variantIndex ?? 0),
+        seed: namespacedSeed,
+        variantIndex: Number.isFinite(rawVarIdx) ? Math.floor(rawVarIdx) : 0,
       });
       return NextResponse.json({
         ok: true,
         instance: {
           ...instance,
+          seed: "",
           svgDiagram: instance.svgDiagram
             ? sanitizeSvgDiagram(instance.svgDiagram)
             : undefined,
@@ -125,7 +217,7 @@ export async function POST(req: Request) {
       if (!access.allowed) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+          { status: access.status ?? 403 }
         );
       }
 
@@ -134,9 +226,17 @@ export async function POST(req: Request) {
       const locale: LocaleCode = (body.locale as LocaleCode) || "zh-CN";
       const mode =
         (body.mode as "target" | "chapter" | "grade_screen") || "target";
-      const targetTopicIds = Array.isArray(body.targetTopicIds)
-        ? (body.targetTopicIds as string[])
-        : ["mt_math_quad_complete_sq"];
+      const hasExplicitTargets =
+        (Array.isArray(body.targetTopicIds) && body.targetTopicIds.length > 0) ||
+        (typeof body.targetTopicId === "string" &&
+          body.targetTopicId.trim().length > 0);
+      const targetTopicIds =
+        Array.isArray(body.targetTopicIds) && body.targetTopicIds.length > 0
+          ? (body.targetTopicIds as string[])
+          : typeof body.targetTopicId === "string" &&
+              body.targetTopicId.trim().length > 0
+            ? [body.targetTopicId.trim()]
+            : ["mt_math_quad_complete_sq"];
       const confirmRequired = Math.max(
         1,
         Math.min(5, Math.floor(Number(body.confirmRequired ?? 2) || 2))
@@ -230,6 +330,16 @@ export async function POST(req: Request) {
       }
 
       const studentGrade = userRows[0]?.currentGrade ?? undefined;
+      const explicitTargetGrades =
+        hasExplicitTargets && mode !== "grade_screen"
+          ? targetTopicIds
+              .map((tid) => getTopicById(tid)?.baselineGrade ?? 0)
+              .filter((g) => g > 0)
+          : [];
+      const maxAllowedGrade =
+        studentGrade !== undefined
+          ? Math.min(12, Math.max(studentGrade, ...explicitTargetGrades))
+          : undefined;
 
       const session = createDiagnosticSession({
         studentId,
@@ -243,18 +353,36 @@ export async function POST(req: Request) {
         initialKnownMastery,
         studentTheta,
         warmStartSkippedCount,
-        maxAllowedGrade: studentGrade ? Math.min(12, studentGrade + 2) : undefined,
+        maxAllowedGrade,
       });
 
       const rawNextPrompt = getNextDiagnosticQuestion(session, { irtStatsByTopic });
       if (rawNextPrompt) {
-        session.pendingPrompt = {
-          topicId: rawNextPrompt.topicId,
+        const baseSeed = `diag_${crypto.randomUUID()}`;
+        const variantIndex = getSessionStepCount(session);
+        const serverInstance = generateQuestion({
           templateId: rawNextPrompt.instance.templateId,
-          seed: rawNextPrompt.instance.seed,
+          topicId: rawNextPrompt.topicId,
           difficulty: rawNextPrompt.instance.difficulty,
           regionCode: session.regionCode,
+          seed: baseSeed,
+          variantIndex,
+        });
+        rawNextPrompt.instance = {
+          ...serverInstance,
+          svgDiagram: serverInstance.svgDiagram
+            ? sanitizeSvgDiagram(serverInstance.svgDiagram)
+            : undefined,
         };
+        const pendingSpec: PendingPromptWithVariant = {
+          topicId: rawNextPrompt.topicId,
+          templateId: serverInstance.templateId,
+          seed: baseSeed,
+          variantIndex,
+          difficulty: serverInstance.difficulty,
+          regionCode: session.regionCode,
+        };
+        session.pendingPrompt = pendingSpec;
       }
 
       await db.insert(diagnosticSessions).values({
@@ -289,16 +417,13 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         ok: true,
-        session: {
-          ...session,
-          pendingPrompt: undefined,
-        },
+        session: sanitizeSessionForClient(session),
         nextPrompt: publicNextPrompt,
       });
     }
 
-    // 3. Submit an answer in an active Adaptive Diagnostic Session (Server-Authoritative Grading!)
-    if (action === "answer") {
+    // 3. Submit an answer in an active Adaptive Diagnostic Session (Server-Authoritative & Atomic Transaction!)
+    if (action === "answer" || action === "submit") {
       const sessionId = String(body.sessionId ?? "").trim();
       const locale: LocaleCode = (body.locale as LocaleCode) || "zh-CN";
       const userAnswer = String(body.userAnswer ?? "");
@@ -312,337 +437,400 @@ export async function POST(req: Request) {
         );
       }
 
-      // STRICT DB-ONLY SESSION LOOKUP: Never fall back to client-forged `body.session`!
-      const existingRows = await db
-        .select()
-        .from(diagnosticSessions)
-        .where(eq(diagnosticSessions.id, sessionId));
+      const txOutcome = await runDbTransaction(async (tx) => {
+        // STRICT DB-ONLY SESSION LOOKUP INSIDE ATOMIC TX: prevents concurrent replay & client-forged state!
+        const existingRows = await tx
+          .select()
+          .from(diagnosticSessions)
+          .where(eq(diagnosticSessions.id, sessionId));
 
-      if (!existingRows[0]) {
-        return NextResponse.json(
-          { ok: false, error: "Diagnostic session not found." },
-          { status: 404 }
+        if (!existingRows[0]) {
+          return {
+            status: 404,
+            payload: { ok: false, error: "Diagnostic session not found." },
+          };
+        }
+
+        const session: DiagnosticSessionState = existingRows[0].stateJson;
+        session.confirmRequired = Math.max(
+          1,
+          Math.floor(session.confirmRequired || 2)
         );
-      }
 
-      const session: DiagnosticSessionState = existingRows[0].stateJson;
-      session.confirmRequired = Math.max(1, Math.floor(session.confirmRequired || 2));
+        const access = await authorizeStudentAccess(req, session.studentId);
+        if (!access.allowed) {
+          return {
+            status: access.status ?? 403,
+            payload: { ok: false, error: access.reason ?? "Forbidden" },
+          };
+        }
 
-      const access = await authorizeStudentAccess(req, session.studentId);
-      if (!access.allowed) {
-        return NextResponse.json(
-          { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+        const isCompleted = Boolean(
+          session.finished ||
+            (session as { completed?: boolean }).completed
         );
-      }
+        if (isCompleted || !session.pendingPrompt) {
+          return {
+            status: 409,
+            payload: {
+              ok: false,
+              error: "No active pending question on this diagnostic session.",
+            },
+          };
+        }
 
-      if (session.finished || !session.pendingPrompt) {
-        return NextResponse.json(
-          { ok: false, error: "No active pending question on this diagnostic session." },
-          { status: 409 }
-        );
-      }
+        if (
+          body.stepIndex !== undefined &&
+          body.stepIndex !== null &&
+          Number(body.stepIndex) !== getSessionStepCount(session)
+        ) {
+          return {
+            status: 409,
+            payload: {
+              ok: false,
+              error: "Stale diagnostic step submission (stepIndex mismatch).",
+            },
+          };
+        }
 
-      // Re-generate the authoritative question instance on the server from `session.pendingPrompt`
-      // (ignores any client-manipulated `body.instance.answer` or `body.instance.svgDiagram`!)
-      const pending = session.pendingPrompt;
-      const authoritativeInstance: GeneratedQuestionInstance = generateQuestion({
-        topicId: pending.topicId,
-        templateId: pending.templateId,
-        difficulty: pending.difficulty,
-        regionCode: pending.regionCode,
-        seed: pending.seed,
-      });
-
-      const outcome = applyDiagnosticAnswer(
-        session,
-        authoritativeInstance,
-        userAnswer,
-        whyAskedZh,
-        whyAskedEn
-      );
-
-      const now = new Date();
-      const nowIso = now.toISOString();
-
-      // Snapshot pre-attempt mastery across all topics for deduplicated pact sync & unbiased IRT calibration
-      const allPrevStates = await db
-        .select()
-        .from(studentTopicStates)
-        .where(eq(studentTopicStates.studentId, session.studentId));
-      const alreadyMasteredBefore = new Set(
-        allPrevStates
-          .filter((s) => s.status === "mastered" || s.status === "inferred_mastered")
-          .map((s) => s.topicId)
-      );
-
-      const prevState = allPrevStates.find(
-        (s) => s.topicId === authoritativeInstance.topicId
-      );
-      const pMasteryBefore = prevState?.pMastery ?? 0.35;
-      const nextPMastery = updateBktMastery(
-        pMasteryBefore,
-        outcome.isCorrect,
-        authoritativeInstance.difficulty
-      );
-      const resolvedStatus =
-        outcome.updatedTopicStatus !== "untested"
-          ? outcome.updatedTopicStatus
-          : prevState?.status ?? "untested";
-
-      if (prevState) {
-        await db
-          .update(studentTopicStates)
-          .set({
-            status: resolvedStatus,
-            pMastery:
-              resolvedStatus === "mastered"
-                ? Math.max(0.88, nextPMastery)
-                : resolvedStatus === "weak"
-                  ? Math.min(0.32, nextPMastery)
-                  : nextPMastery,
-            isRootCause:
-              resolvedStatus === "mastered" || resolvedStatus === "inferred_mastered"
-                ? false
-                : prevState.isRootCause,
-            attemptsCount: prevState.attemptsCount + 1,
-            correctCount: prevState.correctCount + (outcome.isCorrect ? 1 : 0),
-            lastMisconception: outcome.isCorrect
-              ? prevState.lastMisconception
-              : outcome.detectedMisconception ?? prevState.lastMisconception,
-            lastPracticedAt: nowIso,
-          })
-          .where(
-            and(
-              eq(studentTopicStates.studentId, session.studentId),
-              eq(studentTopicStates.topicId, authoritativeInstance.topicId)
-            )
-          );
-      } else {
-        await db.insert(studentTopicStates).values({
-          studentId: session.studentId,
-          topicId: authoritativeInstance.topicId,
-          status: resolvedStatus,
-          pMastery: nextPMastery,
-          attemptsCount: 1,
-          correctCount: outcome.isCorrect ? 1 : 0,
-          isRootCause: false,
-          lastMisconception: outcome.detectedMisconception ?? null,
-          fsrsDifficulty: outcome.isCorrect ? 4.5 : 6.8,
-          fsrsStability: outcome.isCorrect ? 6.0 : 0.5,
-          lastPracticedAt: nowIso,
-          nextReviewAt: nowIso,
+        // Re-generate the authoritative question instance on the server from `session.pendingPrompt`
+        // CRITICAL DOUBLE-SEED FIX: strip any legacy `#\d+` suffix and pass `variantIndex` explicitly!
+        const pending = session.pendingPrompt as PendingPromptWithVariant;
+        const cleanSeed = pending.seed.replace(/#\d+$/, "");
+        const rawAuthoritative = generateQuestion({
+          templateId: pending.templateId,
+          topicId: pending.topicId,
+          difficulty: pending.difficulty,
+          regionCode: pending.regionCode ?? session.regionCode,
+          seed: cleanSeed,
+          variantIndex: pending.variantIndex ?? 0,
         });
-      }
+        const authoritativeInstance: GeneratedQuestionInstance = {
+          ...rawAuthoritative,
+          svgDiagram: rawAuthoritative.svgDiagram
+            ? sanitizeSvgDiagram(rawAuthoritative.svgDiagram)
+            : undefined,
+        };
 
-      // Spin Online Elo-IRT 2PL Data Flywheel using PRE-ATTEMPT `pMasteryBefore`
-      await recordStudentAttemptAndCalibrateIrt({
-        studentId: session.studentId,
-        regionCode: session.regionCode,
-        topicId: authoritativeInstance.topicId,
-        templateId: authoritativeInstance.templateId,
-        difficulty: authoritativeInstance.difficulty,
-        isCorrect: outcome.isCorrect,
-        pMasteryBefore,
-        pMasteryAfter: nextPMastery,
-      });
+        const outcome = applyDiagnosticAnswer(
+          session,
+          authoritativeInstance,
+          userAnswer,
+          whyAskedZh,
+          whyAskedEn
+        );
 
-      const newlyMasteredTopicIds: string[] = [];
-      if (
-        resolvedStatus === "mastered" &&
-        !alreadyMasteredBefore.has(authoritativeInstance.topicId)
-      ) {
-        newlyMasteredTopicIds.push(authoritativeInstance.topicId);
-      }
+        const now = new Date();
+        const nowIso = now.toISOString();
 
-      // Persist Ancestor Mastery Closure Pruning (`inferred_mastered`)
-      for (const ancId of outcome.prunedAncestors) {
-        const ancPrev = allPrevStates.find((s) => s.topicId === ancId);
-        if (!ancPrev) {
-          await db.insert(studentTopicStates).values({
-            studentId: session.studentId,
-            topicId: ancId,
-            status: "inferred_mastered",
-            pMastery: 0.85,
-            attemptsCount: 0,
-            correctCount: 0,
-            isRootCause: false,
-            fsrsStability: 6.0,
-            lastPracticedAt: nowIso,
-            nextReviewAt: nowIso,
-          });
-          newlyMasteredTopicIds.push(ancId);
-        } else if (ancPrev.status === "untested") {
-          await db
+        // Snapshot pre-attempt mastery across all topics for deduplicated pact sync & unbiased IRT calibration
+        const allPrevStates = await tx
+          .select()
+          .from(studentTopicStates)
+          .where(eq(studentTopicStates.studentId, session.studentId));
+        const alreadyMasteredBefore = new Set(
+          allPrevStates
+            .filter(
+              (s) => s.status === "mastered" || s.status === "inferred_mastered"
+            )
+            .map((s) => s.topicId)
+        );
+
+        const prevState = allPrevStates.find(
+          (s) => s.topicId === authoritativeInstance.topicId
+        );
+        const pMasteryBefore = prevState?.pMastery ?? 0.35;
+        const nextPMastery = updateBktMastery(
+          pMasteryBefore,
+          outcome.isCorrect,
+          authoritativeInstance.difficulty
+        );
+        const resolvedStatus =
+          outcome.updatedTopicStatus !== "untested"
+            ? outcome.updatedTopicStatus
+            : prevState?.status ?? "untested";
+
+        if (prevState) {
+          await tx
             .update(studentTopicStates)
             .set({
-              status: "inferred_mastered",
-              pMastery: 0.85,
-              isRootCause: false,
-              fsrsStability: Math.max(ancPrev.fsrsStability, 6.0),
+              status: resolvedStatus,
+              pMastery:
+                resolvedStatus === "mastered"
+                  ? Math.max(0.88, nextPMastery)
+                  : resolvedStatus === "weak"
+                    ? Math.min(0.32, nextPMastery)
+                    : nextPMastery,
+              isRootCause:
+                resolvedStatus === "mastered" ||
+                resolvedStatus === "inferred_mastered"
+                  ? false
+                  : prevState.isRootCause,
+              attemptsCount: prevState.attemptsCount + 1,
+              correctCount:
+                prevState.correctCount + (outcome.isCorrect ? 1 : 0),
+              lastMisconception: outcome.isCorrect
+                ? prevState.lastMisconception
+                : outcome.detectedMisconception ?? prevState.lastMisconception,
               lastPracticedAt: nowIso,
             })
             .where(
               and(
                 eq(studentTopicStates.studentId, session.studentId),
-                eq(studentTopicStates.topicId, ancId)
+                eq(studentTopicStates.topicId, authoritativeInstance.topicId)
               )
             );
-          newlyMasteredTopicIds.push(ancId);
+        } else {
+          await tx.insert(studentTopicStates).values({
+            studentId: session.studentId,
+            topicId: authoritativeInstance.topicId,
+            status: resolvedStatus,
+            pMastery: nextPMastery,
+            attemptsCount: 1,
+            correctCount: outcome.isCorrect ? 1 : 0,
+            isRootCause: false,
+            lastMisconception: outcome.detectedMisconception ?? null,
+            fsrsDifficulty: outcome.isCorrect ? 4.5 : 6.8,
+            fsrsStability: outcome.isCorrect ? 6.0 : 0.5,
+            lastPracticedAt: nowIso,
+            nextReviewAt: nowIso,
+          });
         }
-      }
 
-      // Smoothly update global latent ability theta (EMA rather than overwriting with single-topic mastery)
-      const prevTheta = Number.isFinite(session.studentTheta)
-        ? (session.studentTheta as number)
-        : 0;
-      session.studentTheta =
-        Math.round((0.7 * prevTheta + 0.3 * masteryToTheta(nextPMastery)) * 1000) /
-        1000;
+        // Spin Online Elo-IRT 2PL Data Flywheel using PRE-ATTEMPT `pMasteryBefore`
+        await recordStudentAttemptAndCalibrateIrt({
+          studentId: session.studentId,
+          regionCode: session.regionCode,
+          topicId: authoritativeInstance.topicId,
+          templateId: authoritativeInstance.templateId,
+          difficulty: authoritativeInstance.difficulty,
+          isCorrect: outcome.isCorrect,
+          pMasteryBefore,
+          pMasteryAfter: nextPMastery,
+        });
 
-      // Auto-capture wrong answers into the FSRS Wrong-Question Book using clean server snapshot
-      if (!outcome.isCorrect) {
-        const topic = getTopicById(authoritativeInstance.topicId);
-        const matchedMisc = topic?.microLesson.misconceptions.find(
-          (m) => m.tag === outcome.detectedMisconception
-        );
-        const fallbackMisc = matchedMisc ?? topic?.microLesson.misconceptions[0];
-        const card = createInitialWrongCard(now);
-        const wqId = `wq_${session.studentId}_${authoritativeInstance.topicId}`;
+        const newlyMasteredTopicIds: string[] = [];
+        if (
+          resolvedStatus === "mastered" &&
+          !alreadyMasteredBefore.has(authoritativeInstance.topicId)
+        ) {
+          newlyMasteredTopicIds.push(authoritativeInstance.topicId);
+        }
 
-        const existingWq = await db
-          .select()
-          .from(wrongQuestions)
-          .where(eq(wrongQuestions.id, wqId));
+        // Persist Ancestor Mastery Closure Pruning (`inferred_mastered`)
+        for (const ancId of outcome.prunedAncestors) {
+          const ancPrev = allPrevStates.find((s) => s.topicId === ancId);
+          if (!ancPrev) {
+            await tx.insert(studentTopicStates).values({
+              studentId: session.studentId,
+              topicId: ancId,
+              status: "inferred_mastered",
+              pMastery: 0.85,
+              attemptsCount: 0,
+              correctCount: 0,
+              isRootCause: false,
+              fsrsStability: 6.0,
+              lastPracticedAt: nowIso,
+              nextReviewAt: nowIso,
+            });
+            newlyMasteredTopicIds.push(ancId);
+          } else if (ancPrev.status === "untested") {
+            await tx
+              .update(studentTopicStates)
+              .set({
+                status: "inferred_mastered",
+                pMastery: 0.85,
+                isRootCause: false,
+                fsrsStability: Math.max(ancPrev.fsrsStability, 6.0),
+                lastPracticedAt: nowIso,
+              })
+              .where(
+                and(
+                  eq(studentTopicStates.studentId, session.studentId),
+                  eq(studentTopicStates.topicId, ancId)
+                )
+              );
+            newlyMasteredTopicIds.push(ancId);
+          }
+        }
 
-        if (existingWq[0]) {
-          await db
-            .update(wrongQuestions)
-            .set({
+        // Smoothly update global latent ability theta (EMA rather than overwriting with single-topic mastery)
+        const prevTheta = Number.isFinite(session.studentTheta)
+          ? (session.studentTheta as number)
+          : 0;
+        session.studentTheta =
+          Math.round(
+            (0.7 * prevTheta + 0.3 * masteryToTheta(nextPMastery)) * 1000
+          ) / 1000;
+
+        // Auto-capture wrong answers into the FSRS Wrong-Question Book using clean server snapshot
+        if (!outcome.isCorrect) {
+          const topic = getTopicById(authoritativeInstance.topicId);
+          const matchedMisc = topic?.microLesson.misconceptions.find(
+            (m) => m.tag === outcome.detectedMisconception
+          );
+          const fallbackMisc =
+            matchedMisc ?? topic?.microLesson.misconceptions[0];
+          const card = createInitialWrongCard(now);
+          const wqId = `wq_${session.studentId}_${authoritativeInstance.topicId}`;
+
+          const existingWq = await tx
+            .select()
+            .from(wrongQuestions)
+            .where(eq(wrongQuestions.id, wqId));
+
+          if (existingWq[0]) {
+            await tx
+              .update(wrongQuestions)
+              .set({
+                questionSnapshotJson: authoritativeInstance,
+                wrongUserAnswer: userAnswer.slice(0, 200),
+                misconceptionTag:
+                  outcome.detectedMisconception ??
+                  existingWq[0].misconceptionTag ??
+                  fallbackMisc?.tag ??
+                  null,
+                misconceptionLabel: matchedMisc
+                  ? localizeText(matchedMisc.label, locale, false)
+                  : existingWq[0].misconceptionLabel,
+                status: "active",
+                lapses: existingWq[0].lapses + 1,
+                twinClearStreak: 0,
+                lastReviewedAt: nowIso,
+                nextReviewAt: card.nextReviewAt,
+              })
+              .where(eq(wrongQuestions.id, wqId));
+          } else {
+            await tx.insert(wrongQuestions).values({
+              id: wqId,
+              studentId: session.studentId,
+              topicId: authoritativeInstance.topicId,
+              templateId: authoritativeInstance.templateId,
               questionSnapshotJson: authoritativeInstance,
               wrongUserAnswer: userAnswer.slice(0, 200),
               misconceptionTag:
-                outcome.detectedMisconception ??
-                existingWq[0].misconceptionTag ??
-                fallbackMisc?.tag ??
-                null,
-              misconceptionLabel: matchedMisc
-                ? localizeText(matchedMisc.label, locale, false)
-                : existingWq[0].misconceptionLabel,
+                outcome.detectedMisconception ?? fallbackMisc?.tag ?? null,
+              misconceptionLabel: fallbackMisc
+                ? localizeText(fallbackMisc.label, locale, false)
+                : uiPick(
+                    locale,
+                    c(
+                      "概念细节待强化",
+                      "Conceptual detail needs reinforcement",
+                      "概念の細部を強化",
+                      "개념 세부 사항 보강 필요",
+                      "Perincian konsep perlu diperkukuh"
+                    )
+                  ),
               status: "active",
-              lapses: existingWq[0].lapses + 1,
+              fsrsDifficulty: card.difficulty,
+              fsrsStability: card.stability,
+              reps: 0,
+              lapses: 1,
               twinClearStreak: 0,
+              createdAt: nowIso,
               lastReviewedAt: nowIso,
               nextReviewAt: card.nextReviewAt,
-            })
-            .where(eq(wrongQuestions.id, wqId));
-        } else {
-          await db.insert(wrongQuestions).values({
-            id: wqId,
-            studentId: session.studentId,
-            topicId: authoritativeInstance.topicId,
-            templateId: authoritativeInstance.templateId,
-            questionSnapshotJson: authoritativeInstance,
-            wrongUserAnswer: userAnswer.slice(0, 200),
-            misconceptionTag:
-              outcome.detectedMisconception ?? fallbackMisc?.tag ?? null,
-            misconceptionLabel: fallbackMisc
-              ? localizeText(fallbackMisc.label, locale, false)
-              : uiPick(
-                  locale,
-                  c(
-                    "概念细节待强化",
-                    "Conceptual detail needs reinforcement",
-                    "概念の細部を強化",
-                    "개념 세부 사항 보강 필요",
-                    "Perincian konsep perlu diperkukuh"
-                  )
-                ),
-            status: "active",
-            fsrsDifficulty: card.difficulty,
-            fsrsStability: card.stability,
-            reps: 0,
-            lapses: 1,
-            twinClearStreak: 0,
-            createdAt: nowIso,
-            lastReviewedAt: nowIso,
-            nextReviewAt: card.nextReviewAt,
-          });
+            });
+          }
         }
-      }
 
-      const [irtStatsByTopic, syncResult] = await Promise.all([
-        session.finished ? Promise.resolve(undefined) : loadIrtStatsByTopic(),
-        syncStudentProgressSideEffects({
+        const irtStatsByTopic = session.finished
+          ? undefined
+          : await loadIrtStatsByTopic();
+        const syncResult = await syncStudentProgressSideEffects({
           studentId: session.studentId,
           newlyMasteredTopicIds,
           alreadyMasteredBeforeAttempt: alreadyMasteredBefore,
           minutesDelta: 2,
-        }),
-      ]);
+        });
 
-      const rawNextPrompt = session.finished
-        ? null
-        : getNextDiagnosticQuestion(session, { irtStatsByTopic });
-      session.pendingPrompt = rawNextPrompt
-        ? {
-            topicId: rawNextPrompt.topicId,
+        const rawNextPrompt = session.finished
+          ? null
+          : getNextDiagnosticQuestion(session, { irtStatsByTopic });
+        if (rawNextPrompt) {
+          const nextBaseSeed = `diag_${crypto.randomUUID()}`;
+          const nextVariantIndex = getSessionStepCount(session);
+          const nextServerInstance = generateQuestion({
             templateId: rawNextPrompt.instance.templateId,
-            seed: rawNextPrompt.instance.seed,
+            topicId: rawNextPrompt.topicId,
             difficulty: rawNextPrompt.instance.difficulty,
             regionCode: session.regionCode,
-          }
-        : undefined;
-
-      const summary = session.finished ? summarizeDiagnosis(session) : null;
-
-      if (summary) {
-        for (const rootId of summary.weakRootIds) {
-          await db
-            .update(studentTopicStates)
-            .set({ isRootCause: true })
-            .where(
-              and(
-                eq(studentTopicStates.studentId, session.studentId),
-                eq(studentTopicStates.topicId, rootId)
-              )
-            );
+            seed: nextBaseSeed,
+            variantIndex: nextVariantIndex,
+          });
+          rawNextPrompt.instance = {
+            ...nextServerInstance,
+            svgDiagram: nextServerInstance.svgDiagram
+              ? sanitizeSvgDiagram(nextServerInstance.svgDiagram)
+              : undefined,
+          };
+          const nextPendingSpec: PendingPromptWithVariant = {
+            topicId: rawNextPrompt.topicId,
+            templateId: nextServerInstance.templateId,
+            seed: nextBaseSeed,
+            variantIndex: nextVariantIndex,
+            difficulty: nextServerInstance.difficulty,
+            regionCode: session.regionCode,
+          };
+          session.pendingPrompt = nextPendingSpec;
+        } else {
+          session.pendingPrompt = undefined;
         }
-      }
 
-      await db
-        .update(diagnosticSessions)
-        .set({
-          stateJson: session,
-          weakRootsJson: summary?.weakRootIds ?? [],
-          updatedAt: nowIso,
-        })
-        .where(eq(diagnosticSessions.id, sessionId));
+        const summary = session.finished ? summarizeDiagnosis(session) : null;
 
-      // Sanitize history instances in client-visible session copy while revealing the just-graded item
-      const publicNextPrompt = rawNextPrompt
-        ? {
-            ...rawNextPrompt,
-            instance: toPublicQuestionInstance(rawNextPrompt.instance),
+        if (summary) {
+          for (const rootId of summary.weakRootIds) {
+            await tx
+              .update(studentTopicStates)
+              .set({ isRootCause: true })
+              .where(
+                and(
+                  eq(studentTopicStates.studentId, session.studentId),
+                  eq(studentTopicStates.topicId, rootId)
+                )
+              );
           }
-        : null;
+        }
 
-      return NextResponse.json({
-        ok: true,
-        session: {
-          ...session,
-          pendingPrompt: undefined,
-        },
-        gradedInstance: {
-          ...authoritativeInstance,
-          answerRevealed: true,
-        },
-        expectedAnswer: authoritativeInstance.answer,
-        outcome,
-        nextPrompt: publicNextPrompt,
-        summary,
-        syncResult,
+        await tx
+          .update(diagnosticSessions)
+          .set({
+            stateJson: session,
+            weakRootsJson: summary?.weakRootIds ?? [],
+            updatedAt: nowIso,
+          })
+          .where(eq(diagnosticSessions.id, sessionId));
+
+        const publicNextPrompt = rawNextPrompt
+          ? {
+              ...rawNextPrompt,
+              instance: toPublicQuestionInstance(rawNextPrompt.instance),
+            }
+          : null;
+
+        return {
+          status: 200,
+          payload: {
+            ok: true,
+            session: sanitizeSessionForClient(session),
+            gradedInstance: {
+              ...authoritativeInstance,
+              seed: "",
+              answerRevealed: true,
+            },
+            expectedAnswer: authoritativeInstance.answer,
+            outcome,
+            grading: outcome,
+            nextPrompt: publicNextPrompt,
+            summary,
+            syncResult,
+          },
+        };
       });
+
+      return NextResponse.json(txOutcome.payload, { status: txOutcome.status });
     }
 
     return NextResponse.json(

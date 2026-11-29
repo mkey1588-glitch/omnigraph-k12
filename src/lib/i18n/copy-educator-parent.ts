@@ -980,17 +980,19 @@ export const STUDIO_COPY = {
   colCalibratedBeta: c("实测 β̂", "Empirical β̂", "実測 β̂", "실측 β̂", "β̂ Sebenar"),
   colAlpha: c("区分度 α", "Discrim. α", "識別力 α", "변별도 α", "Diskrim. α"),
   colAccuracy: c("样本正确率", "Pass Rate", "正答率", "표본 정답률", "Kadar Lulus"),
-  trajectoryTitle: (emoji: string, name: string, locale: LocaleCode) =>
-    uiPick(
+  trajectoryTitle: (emoji: string, name: string, locale: LocaleCode) => {
+    const cleanName = stripTrailingParen(name);
+    return uiPick(
       locale,
       c(
         `📈 ${emoji} ${name} 纵向能力值 θ(t) 与掌握度轨迹`,
         `📈 ${emoji} ${name} — Longitudinal Latent Ability θ(t) & Mastery Trajectory`,
-        `📈 ${emoji} ${name} の縦断的能力値 θ(t) ＆習熟度推移`,
-        `📈 ${emoji} ${name} 종단 잠재능력 θ(t) 및 숙련도 성장 궤적`,
+        `📈 ${emoji} ${cleanName}さんの縦断的能力値 θ(t) ＆習熟度推移`,
+        `📈 ${emoji} ${cleanName} 학생의 종단 잠재능력 θ(t) 및 숙련도 성장 궤적`,
         `📈 ${emoji} ${name} — Trajektori Keupayaan θ(t) & Penguasaan`
       )
-    ),
+    );
+  },
   trajectoryDesc: c(
     "每次在「靶向诊断」或「错题孪生变式」作答后，系统以零 PII 匿名令牌实时记录并更新潜在能力估计 θ。",
     "After every Adaptive Diagnostic or Twin-Variant attempt, latent ability θ is updated in real time under a zero-PII anonymous token.",
@@ -1044,7 +1046,7 @@ export const PARENT_COPY = {
       c(
         `👨‍👧‍👦 ${parentName}，您好！正在查看 `,
         `👨‍👧‍👦 Welcome, ${parentName}! Viewing weekly growth map for `,
-        `👨‍👧‍👦 ${cleanParentName} 様、こんにちは！ `,
+        `👨‍👧‍👦 ${cleanParentName}様、こんにちは！ `,
         `👨‍👧‍👦 ${cleanParentName}님, 안녕하세요! `,
         `👨‍👧‍👦 Selamat datang, ${parentName}! Memaparkan laporan mingguan untuk `
       )
@@ -1408,17 +1410,19 @@ export const PRINT_COPY = {
     "취약 오답 맞춤형 쌍둥이 변형 복습지",
     "Lembaran Kerja Ulang Kaji Variasi Kembar Sasaran"
   ),
-  studentLine: (name: string, regName: string, regCode: string, locale: LocaleCode) =>
-    uiPick(
+  studentLine: (name: string, regName: string, regCode: string, locale: LocaleCode) => {
+    const cleanName = stripTrailingParen(name);
+    return uiPick(
       locale,
       c(
         `学生姓名：${name}（${regName} · ${regCode} 课标）`,
         `Student: ${name} (${regName} · ${regCode} Standard)`,
-        `生徒氏名：${name}（${regName}・${regCode} 基準）`,
-        `학생 이름: ${name} (${regName} · ${regCode} 교육과정)`,
+        `生徒氏名：${cleanName}さん（${regName}・${regCode} 基準）`,
+        `학생 이름: ${cleanName} 학생 (${regName} · ${regCode} 교육과정)`,
         `Pelajar: ${name} (Standard ${regName} · ${regCode})`
       )
-    ),
+    );
+  },
   suggestedTimeLine: c(
     "建议用时：15 分钟 · 请写出关键推导步骤",
     "Suggested Time: 15 min · Show key step-by-step reasoning",

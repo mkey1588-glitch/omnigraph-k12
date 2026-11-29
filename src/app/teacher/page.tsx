@@ -9,9 +9,14 @@ import {
   CheckCircle2,
   Layers,
   ArrowUpRight,
+  ShieldAlert,
 } from "lucide-react";
 import { usePlatform } from "@/components/PlatformProvider";
-import { localizeAssignmentTitle, localizeClassroomName } from "@/lib/i18n";
+import {
+  COMMON_COPY,
+  localizeAssignmentTitle,
+  localizeClassroomName,
+} from "@/lib/i18n";
 import {
   getMasteryStatusLabel,
   getSubjectShortBadge,
@@ -59,6 +64,8 @@ export default function TeacherWorkbenchPage() {
     regionName,
     getAlignment,
     getStudentTopicState,
+    activeRole,
+    setActiveRole,
     setActiveStudentId,
     loggedInUserId,
     sessionActor,
@@ -67,8 +74,16 @@ export default function TeacherWorkbenchPage() {
 
   const [publishing, setPublishing] = useState(false);
   const [publishedCount, setPublishedCount] = useState<number | null>(null);
+  const [assignError, setAssignError] = useState<{
+    msg: string;
+    isAuthError?: boolean;
+  } | null>(null);
   const [packTitlePrefix, setPackTitlePrefix] = useState<string>("");
   const [selectedClassId, setSelectedClassId] = useState<string>("");
+
+  const isRealTeacher = Boolean(
+    sessionActor && !sessionActor.isDemo && sessionActor.role === "teacher"
+  );
 
   const effectiveTeacherId =
     sessionActor?.role === "teacher"
@@ -77,24 +92,30 @@ export default function TeacherWorkbenchPage() {
         ? loggedInUserId
         : "tch_wang";
 
-  const teacherClassrooms = useMemo(() => {
+  const visibleClassrooms = useMemo(() => {
     if (!data) return [];
+    if (isRealTeacher) {
+      const nonDemo = data.classrooms.filter((c) => c.id !== "cls_global_g9");
+      const owned = nonDemo.filter((c) => c.teacherId === sessionActor!.userId);
+      return owned.length > 0 ? owned : nonDemo;
+    }
     const owned = data.classrooms.filter((c) => c.teacherId === effectiveTeacherId);
     return owned.length > 0 ? owned : data.classrooms;
-  }, [data, effectiveTeacherId]);
+  }, [data, isRealTeacher, sessionActor, effectiveTeacherId]);
 
-  const classroom =
-    teacherClassrooms.find((c) => c.id === selectedClassId) ?? teacherClassrooms[0];
+  const activeClassroom =
+    visibleClassrooms.find((c) => c.id === selectedClassId) ??
+    visibleClassrooms[0];
 
   const classStudents = useMemo(() => {
-    if (!data || !classroom) return [];
+    if (!data || !activeClassroom) return [];
     const memberIds = new Set(
       data.classMemberships
-        .filter((m) => m.classId === classroom.id)
+        .filter((m) => m.classId === activeClassroom.id)
         .map((m) => m.studentId)
     );
     return data.users.filter((u) => memberIds.has(u.id));
-  }, [data, classroom]);
+  }, [data, activeClassroom]);
 
   const heatmapTopics = useMemo(() => {
     if (!data) return [];
@@ -176,14 +197,16 @@ export default function TeacherWorkbenchPage() {
   }, [classStudents, getStudentTopicState]);
 
   const handlePublishThreeTiers = async () => {
+    if (!activeClassroom || classStudents.length === 0) return;
     setPublishing(true);
     setPublishedCount(null);
+    setAssignError(null);
     try {
       const effectivePrefix =
         packTitlePrefix.trim() || pick(TEACHER_COPY.defaultPackPrefix);
       const packs = [
         {
-          classId: classroom?.id ?? "cls_global_g9",
+          classId: activeClassroom.id,
           teacherId: effectiveTeacherId,
           title: TEACHER_COPY.buildPackTitle(
             "foundational",
@@ -199,7 +222,7 @@ export default function TeacherWorkbenchPage() {
           assignedStudentIds: tierGroups.foundational.map((s) => s.id),
         },
         {
-          classId: classroom?.id ?? "cls_global_g9",
+          classId: activeClassroom.id,
           teacherId: effectiveTeacherId,
           title: TEACHER_COPY.buildPackTitle(
             "standard",
@@ -214,7 +237,7 @@ export default function TeacherWorkbenchPage() {
           assignedStudentIds: tierGroups.standard.map((s) => s.id),
         },
         {
-          classId: classroom?.id ?? "cls_global_g9",
+          classId: activeClassroom.id,
           teacherId: effectiveTeacherId,
           title: TEACHER_COPY.buildPackTitle(
             "challenge",
@@ -235,11 +258,27 @@ export default function TeacherWorkbenchPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "create_packs", packs }),
       });
-      const json = await res.json();
-      if (json.ok) {
-        await refreshData();
-        setPublishedCount(packs.length);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        const isAuthError = res.status === 401 || res.status === 403;
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setAssignError({
+          msg: isAuthError
+            ? pick(COMMON_COPY.educatorOrParentRequired)
+            : `${prefix}${sep}${String(json.error || res.status)}`,
+          isAuthError,
+        });
+        return;
       }
+      await refreshData();
+      setPublishedCount(packs.length);
+    } catch (err) {
+      const prefix = pick(COMMON_COPY.requestFailedPrefix);
+      const sep = prefix.endsWith(" ") ? "" : " ";
+      setAssignError({
+        msg: `${prefix}${sep}${(err as Error)?.message ?? ""}`.trim(),
+      });
     } finally {
       setPublishing(false);
     }
@@ -253,9 +292,13 @@ export default function TeacherWorkbenchPage() {
     );
   }
 
-  const localizedClassName = classroom
-    ? localizeClassroomName(classroom, locale)
+  const localizedClassName = activeClassroom
+    ? localizeClassroomName(activeClassroom, locale)
     : "";
+
+  const visibleAssignments = isRealTeacher
+    ? data.assignments.filter((a) => a.classId !== "cls_global_g9")
+    : data.assignments;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
@@ -265,9 +308,17 @@ export default function TeacherWorkbenchPage() {
           <h1 className="text-xl font-bold text-white sm:text-2xl flex items-center gap-2">
             <GraduationCap className="h-6 w-6 text-indigo-400" />
             <span>
-              {TEACHER_COPY.headerTitle(localizedClassName, locale)} (
-              {pick(TEACHER_COPY.inviteCodeLabel)}{" "}
-              <code className="text-indigo-300">{classroom?.inviteCode}</code>)
+              {TEACHER_COPY.headerTitle(localizedClassName, locale)}
+              {activeClassroom?.inviteCode ? (
+                <>
+                  {" ("}
+                  {pick(TEACHER_COPY.inviteCodeLabel)}{" "}
+                  <code className="text-indigo-300">
+                    {activeClassroom.inviteCode}
+                  </code>
+                  {")"}
+                </>
+              ) : null}
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -278,6 +329,21 @@ export default function TeacherWorkbenchPage() {
             )}
           </p>
         </div>
+
+        {visibleClassrooms.length > 1 && (
+          <select
+            value={activeClassroom?.id ?? ""}
+            onChange={(e) => setSelectedClassId(e.target.value)}
+            aria-label={pick(TEACHER_COPY.inviteCodeLabel)}
+            className="rounded-xl border border-indigo-500/40 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white focus:border-indigo-400 focus:outline-none"
+          >
+            {visibleClassrooms.map((cls) => (
+              <option key={cls.id} value={cls.id}>
+                {localizeClassroomName(cls, locale)} ({cls.inviteCode})
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Cross-Subject Root-Cause Radar Alert */}
@@ -462,7 +528,7 @@ export default function TeacherWorkbenchPage() {
             />
             <button
               onClick={() => void handlePublishThreeTiers()}
-              disabled={publishing}
+              disabled={publishing || !activeClassroom || classStudents.length === 0}
               className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
@@ -474,6 +540,26 @@ export default function TeacherWorkbenchPage() {
             </button>
           </div>
         </div>
+
+        {assignError && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-2.5 text-xs font-semibold text-rose-200">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
+              <span>{assignError.msg}</span>
+            </div>
+            {assignError.isAuthError &&
+              (!sessionActor || sessionActor.isDemo) &&
+              activeRole !== "teacher" && (
+                <button
+                  type="button"
+                  onClick={() => void setActiveRole("teacher")}
+                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-500"
+                >
+                  {pick(COMMON_COPY.switchToTeacherDemoBtn)}
+                </button>
+              )}
+          </div>
+        )}
 
         {publishedCount !== null && (
           <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-4 py-2.5 text-xs font-semibold text-emerald-300">
@@ -554,7 +640,7 @@ export default function TeacherWorkbenchPage() {
           <div className="text-xs font-semibold text-slate-400">
             {pick(TEACHER_COPY.publishedListHeader)}
           </div>
-          {data.assignments
+          {visibleAssignments
             .slice()
             .reverse()
             .map((asg) => (

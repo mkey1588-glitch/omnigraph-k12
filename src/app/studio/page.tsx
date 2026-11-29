@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FlaskConical,
   GitFork,
@@ -14,6 +14,7 @@ import {
 import { usePlatform } from "@/components/PlatformProvider";
 import { MathText } from "@/components/MathText";
 import {
+  COMMON_COPY,
   biPick,
   localizeCustomEdgeReason,
   localizeCustomQuestionExplanation,
@@ -37,6 +38,8 @@ export default function SchoolStudioPage() {
     pick,
     localizePlain,
     userName,
+    activeRole,
+    setActiveRole,
     activeStudentId,
     activeStudent,
     loggedInUserId,
@@ -59,6 +62,7 @@ export default function SchoolStudioPage() {
     ok: boolean;
     msg?: string;
     cyclePath?: string[];
+    isAuthError?: boolean;
   } | null>(null);
   const [edgeBusy, setEdgeBusy] = useState(false);
 
@@ -76,7 +80,18 @@ export default function SchoolStudioPage() {
   const [qAnswer, setQAnswer] = useState<"A" | "B" | "C" | "D">("A");
   const [qExplain, setQExplain] = useState<string | null>(null);
   const [qSavedId, setQSavedId] = useState<string | null>(null);
+  const [qError, setQError] = useState<{
+    msg: string;
+    isAuthError?: boolean;
+  } | null>(null);
   const [qBusy, setQBusy] = useState(false);
+
+  useEffect(() => {
+    if ((sessionActor?.role ?? activeRole) === "teacher") {
+      setEdgeFeedback((prev) => (prev?.isAuthError ? null : prev));
+      setQError((prev) => (prev?.isAuthError ? null : prev));
+    }
+  }, [activeRole, sessionActor?.role]);
 
   if (loading || !data) {
     return (
@@ -89,6 +104,16 @@ export default function SchoolStudioPage() {
   const displayPrompt = qPrompt ?? pick(STUDIO_COPY.sampleQPrompt);
   const displayOptC = optC ?? pick(STUDIO_COPY.sampleOptC);
   const displayExplain = qExplain ?? pick(STUDIO_COPY.sampleQExplain);
+  const isStudentVisitor = (sessionActor?.role ?? activeRole) === "student";
+
+  const formatErrMsg = (status: number, rawErr?: unknown, fallback?: string) => {
+    if (status === 401 || status === 403) {
+      return pick(COMMON_COPY.educatorOrParentRequired);
+    }
+    const prefix = pick(COMMON_COPY.requestFailedPrefix);
+    const sep = prefix.endsWith(" ") ? "" : " ";
+    return `${prefix}${sep}${String(rawErr || fallback || status)}`;
+  };
 
   const submitCustomEdge = async (
     overrideTopic?: string,
@@ -125,34 +150,65 @@ export default function SchoolStudioPage() {
           createdBy: createdByTag,
         }),
       });
-      const json = await res.json();
-      if (json.ok) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
         setEdgeFeedback({ ok: true });
         await refreshData();
       } else {
+        const isAuthError = res.status === 401 || res.status === 403;
         setEdgeFeedback({
           ok: false,
-          msg: json.error || pick(STUDIO_COPY.edgeAddFailedFallback),
+          msg: json.cyclePath
+            ? String(json.error || pick(STUDIO_COPY.edgeAddFailedFallback))
+            : formatErrMsg(
+                res.status,
+                json.error,
+                pick(STUDIO_COPY.edgeAddFailedFallback)
+              ),
           cyclePath: json.cyclePath,
+          isAuthError,
         });
       }
+    } catch (err) {
+      setEdgeFeedback({
+        ok: false,
+        msg: formatErrMsg(0, (err as Error)?.message),
+      });
     } finally {
       setEdgeBusy(false);
     }
   };
 
   const deleteCustomEdge = async (id: string) => {
-    await fetch("/api/studio", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "delete_edge", locale, id }),
-    });
-    await refreshData();
+    setEdgeFeedback(null);
+    try {
+      const res = await fetch("/api/studio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_edge", locale, id }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        setEdgeFeedback({
+          ok: false,
+          msg: formatErrMsg(res.status, json.error),
+          isAuthError: res.status === 401 || res.status === 403,
+        });
+        return;
+      }
+      await refreshData();
+    } catch (err) {
+      setEdgeFeedback({
+        ok: false,
+        msg: formatErrMsg(0, (err as Error)?.message),
+      });
+    }
   };
 
   const submitCustomQuestion = async () => {
     setQBusy(true);
     setQSavedId(null);
+    setQError(null);
     try {
       const effectiveTeacherId =
         sessionActor?.role === "teacher"
@@ -188,23 +244,47 @@ export default function SchoolStudioPage() {
           createdBy: createdByTag,
         }),
       });
-      const json = await res.json();
-      if (json.ok) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
         setQSavedId(String(json.id));
         await refreshData();
+      } else {
+        setQError({
+          msg: formatErrMsg(res.status, json.error),
+          isAuthError: res.status === 401 || res.status === 403,
+        });
       }
+    } catch (err) {
+      setQError({
+        msg: formatErrMsg(0, (err as Error)?.message),
+      });
     } finally {
       setQBusy(false);
     }
   };
 
   const deleteCustomQuestion = async (id: string) => {
-    await fetch("/api/studio", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "delete_custom_question", locale, id }),
-    });
-    await refreshData();
+    setQError(null);
+    try {
+      const res = await fetch("/api/studio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_custom_question", locale, id }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        setQError({
+          msg: formatErrMsg(res.status, json.error),
+          isAuthError: res.status === 401 || res.status === 403,
+        });
+        return;
+      }
+      await refreshData();
+    } catch (err) {
+      setQError({
+        msg: formatErrMsg(0, (err as Error)?.message),
+      });
+    }
   };
 
   // IRT stats sorted by largest positive empirical difficulty drift (calibratedBeta - priorBeta)
@@ -253,6 +333,24 @@ export default function SchoolStudioPage() {
           ))}
         </div>
       </div>
+
+      {isStudentVisitor && (tab === "edges" || tab === "questions") && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 text-xs text-amber-200">
+          <div className="flex items-center gap-2 font-semibold">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>{pick(COMMON_COPY.educatorOrParentRequired)}</span>
+          </div>
+          {(!sessionActor || sessionActor.isDemo) && (
+            <button
+              type="button"
+              onClick={() => void setActiveRole("teacher")}
+              className="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition"
+            >
+              {pick(COMMON_COPY.switchToTeacherDemoBtn)}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* TAB 1: Custom School Edges + DAG Cycle Guard */}
       {tab === "edges" && (
@@ -371,18 +469,31 @@ export default function SchoolStudioPage() {
                     : "border-rose-500/40 bg-rose-950/30 text-rose-200"
                 }`}
               >
-                <div className="font-bold flex items-center gap-1.5">
-                  {edgeFeedback.ok ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                  ) : (
-                    <ShieldAlert className="h-4 w-4 text-rose-400 shrink-0" />
-                  )}
-                  <span>
-                    {edgeFeedback.ok
-                      ? pick(STUDIO_COPY.edgeSavedBanner)
-                      : edgeFeedback.msg ||
-                        pick(STUDIO_COPY.edgeAddFailedFallback)}
-                  </span>
+                <div className="font-bold flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {edgeFeedback.ok ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <ShieldAlert className="h-4 w-4 text-rose-400 shrink-0" />
+                    )}
+                    <span>
+                      {edgeFeedback.ok
+                        ? pick(STUDIO_COPY.edgeSavedBanner)
+                        : edgeFeedback.msg ||
+                          pick(STUDIO_COPY.edgeAddFailedFallback)}
+                    </span>
+                  </div>
+                  {!edgeFeedback.ok &&
+                    edgeFeedback.isAuthError &&
+                    (!sessionActor || sessionActor.isDemo) && (
+                      <button
+                        type="button"
+                        onClick={() => void setActiveRole("teacher")}
+                        className="rounded-lg bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-500"
+                      >
+                        {pick(COMMON_COPY.switchToTeacherDemoBtn)}
+                      </button>
+                    )}
                 </div>
                 {edgeFeedback.cyclePath && (
                   <div className="font-mono text-[11px] bg-slate-950/80 rounded-lg p-2 text-rose-300">
@@ -592,6 +703,25 @@ export default function SchoolStudioPage() {
             {qSavedId && (
               <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-3 text-emerald-300 font-semibold">
                 {STUDIO_COPY.questionSavedBanner(qSavedId, locale)}
+              </div>
+            )}
+
+            {qError && (
+              <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-3 text-rose-200 font-semibold flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <ShieldAlert className="h-4 w-4 text-rose-400 shrink-0" />
+                  <span>{qError.msg}</span>
+                </div>
+                {qError.isAuthError &&
+                  (!sessionActor || sessionActor.isDemo) && (
+                    <button
+                      type="button"
+                      onClick={() => void setActiveRole("teacher")}
+                      className="rounded-lg bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-500"
+                    >
+                      {pick(COMMON_COPY.switchToTeacherDemoBtn)}
+                    </button>
+                  )}
               </div>
             )}
           </div>

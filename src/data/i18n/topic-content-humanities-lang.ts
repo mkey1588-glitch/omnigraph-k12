@@ -319,6 +319,23 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
           ms: "Anggap U sebagai + dan S sebagai - pada garis nombor: |+40 - (-23.5)| = 63.5°!",
         },
       },
+      misc_solar_lat_diff_sign: {
+        label: {
+          ja: "南中高度 H から天頂距離 Δφ = 90° - H を使って緯度を逆算するとき、足し算と引き算の向きを逆にしてしまう",
+          ko: "남중 고도 H로부터 천정 거리 Δφ = 90° - H를 이용해 위도를 역산할 때 덧셈·뺄셈 부호를 반대로 적용하기",
+          ms: "Menyongsangkan tanda tambah/tolak bagi sisihan sudut zenit Δφ = 90° - H semasa mencari latitud",
+        },
+        wrongPattern: {
+          ja: "夏至の日に北回帰線（23.5°N）より北にある地点の緯度を、23.5° + Δφ ではなく 23.5° - Δφ と計算する",
+          ko: "하지에 북회귀선(23.5°N)보다 북쪽에 있는 관측소의 위도를 23.5° + Δφ가 아니라 23.5° - Δφ로 계산함",
+          ms: "Mengira 23.5° - Δφ dan bukannya 23.5° + Δφ bagi stesen di utara Garisan Sartan",
+        },
+        remediationTip: {
+          ja: "まず Δφ = 90° - H で太陽の直射点からの緯度差を求め、観測地点が直射点より高緯度側（北回帰線より北）なら 23.5° に Δφ を足しましょう！",
+          ko: "먼저 Δφ = 90° - H로 태양 직하점과의 위도 차를 구한 뒤, 관측 지점이 북회귀선보다 북쪽이면 23.5°에 Δφ를 더하세요!",
+          ms: "Cari jarak latitud Δφ = 90° - H dahulu, kemudian tambahkan Δφ kepada 23.5°U bagi lokasi di sebelah utara Garisan Sartan.",
+        },
+      },
     },
   },
 
@@ -356,12 +373,12 @@ export const TOPIC_CONTENT_I18N_HUMANITIES_LANG: TopicContentOverlay = {
         body: {
           ja: "ある港の生糸・茶の輸出額が 420 万両、毛織物の輸入額が 290 万両なら → 出超（貿易黒字）= 420 - 290 = 130 万両です。",
           ko: "어느 항구의 비단·차 수출액이 420만 냥, 모직물 수입액이 290만 냥이면 → 무역 흑자 = 420 - 290 = 130만 냥이에요.",
-          ms: "Sebuah pelabuhan mengeksport sutera dan teh bernilai 420 unit perak dan mengimport kain bulu bernilai 290 unit → lebihan dagangan = 420 - 290 = 130 unit.",
+          ms: "Sebuah pelabuhan mengeksport sutera dan teh bernilai 420 puluh ribu tahil perak dan mengimport kain bulu bernilai 290 puluh ribu tahil perak → lebihan dagangan = 420 - 290 = 130 puluh ribu tahil perak.",
         },
         checkQuestion: {
           ja: "ある史料によると、ある年の甲国の乙国への輸出額は 380 万銀元、輸入額は 230 万銀元でした。この年の甲国の貿易黒字（出超）は何万銀元ですか？",
           ko: "사료에 따르면 어느 해 갑국의 을국에 대한 수출액은 380만 은화, 수입액은 230만 은화였어요. 이해 갑국의 무역 흑자는 몇만 은화일까요?",
-          ms: "Eksport = 3.8 juta dolar perak, import = 2.3 juta dolar perak. Cari lebihan dagangan (dalam unit 10,000 dolar perak, iaitu 150; atau jawab dalam juta dolar perak):",
+          ms: "Eksport = 380 puluh ribu dolar perak (3.8 juta dolar perak), import = 230 puluh ribu dolar perak (2.3 juta dolar perak). Cari lebihan dagangan (dalam unit 10,000 dolar perak, atau jawab dalam juta dolar perak):",
         },
       },
     ],

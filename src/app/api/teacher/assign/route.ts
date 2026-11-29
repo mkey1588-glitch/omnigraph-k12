@@ -1,17 +1,20 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { eq, inArray } from "drizzle-orm";
-import { db } from "@/db";
+import { db, runDbTransaction } from "@/db";
 import { ensureSeeded } from "@/db/seed";
 import {
   classMemberships,
   classrooms,
   differentiatedAssignments,
 } from "@/db/schema";
+import { ALL_CANONICAL_TOPICS } from "@/data/canonical-graph";
 import {
   authorizeEducatorMutation,
   authorizeStudentAccess,
 } from "@/lib/auth/session";
+
+const CANONICAL_TOPIC_ID_SET = new Set(ALL_CANONICAL_TOPICS.map((t) => t.id));
 
 export async function POST(req: Request) {
   try {
@@ -70,7 +73,27 @@ export async function POST(req: Request) {
         rosterByClass.get(m.classId)!.add(m.studentId);
       }
 
+      const nowIso = new Date().toISOString();
+      const defaultDue = new Date(Date.now() + 5 * 24 * 3600 * 1000)
+        .toISOString()
+        .slice(0, 10);
+
+      const validatedPacks: Array<{
+        classId: string;
+        title: string;
+        tier: "foundational" | "standard" | "challenge";
+        targetTopicIds: string[];
+        assignedStudentIds: string[];
+        dueDate: string;
+      }> = [];
+
       for (const p of packs) {
+        if (!p || typeof p !== "object") {
+          return NextResponse.json(
+            { ok: false, error: "Invalid assignment pack object." },
+            { status: 400 }
+          );
+        }
         if (p.teacherId && p.teacherId !== access.actorId) {
           return NextResponse.json(
             {
@@ -80,7 +103,7 @@ export async function POST(req: Request) {
             { status: 403 }
           );
         }
-        const cid = p.classId ?? "cls_global_g9";
+        const cid = String(p.classId || "cls_global_g9").trim();
         const cls = classById.get(cid);
         if (!cls || cls.teacherId !== access.actorId) {
           return NextResponse.json(
@@ -92,10 +115,13 @@ export async function POST(req: Request) {
           );
         }
         const roster = rosterByClass.get(cid) ?? new Set<string>();
-        const assigned = Array.isArray(p.assignedStudentIds)
+        const rawAssigned = Array.isArray(p.assignedStudentIds)
           ? p.assignedStudentIds
           : [];
-        for (const sid of assigned) {
+        const sanitizedAssigned = Array.from(
+          new Set(rawAssigned.map((sid) => String(sid).trim()).filter(Boolean))
+        );
+        for (const sid of sanitizedAssigned) {
           if (!roster.has(sid)) {
             return NextResponse.json(
               {
@@ -106,34 +132,63 @@ export async function POST(req: Request) {
             );
           }
         }
-      }
 
-      const nowIso = new Date().toISOString();
-      const defaultDue = new Date(Date.now() + 5 * 24 * 3600 * 1000)
-        .toISOString()
-        .slice(0, 10);
+        const rawTopics = Array.isArray(p.targetTopicIds)
+          ? p.targetTopicIds
+          : Array.isArray(p.topicIds)
+            ? p.topicIds
+            : [];
+        const sanitizedTopics = Array.from(
+          new Set(
+            rawTopics
+              .map((tid) => String(tid).trim())
+              .filter((tid) => CANONICAL_TOPIC_ID_SET.has(tid))
+          )
+        );
+        if (sanitizedTopics.length === 0) {
+          return NextResponse.json(
+            { ok: false, error: "Each assignment pack requires at least one valid canonical topicId." },
+            { status: 400 }
+          );
+        }
 
-      const createdIds: string[] = [];
-      await db.transaction(async (tx) => {
-        for (const p of packs) {
-          const tier = ["foundational", "standard", "challenge"].includes(p.tier)
+        const tier: "foundational" | "standard" | "challenge" =
+          p.tier === "foundational" || p.tier === "standard" || p.tier === "challenge"
             ? p.tier
             : "standard";
-          const id = `asg_${tier}_${Date.now().toString(36)}_${crypto
+        const title = String(p.title ?? "").trim().slice(0, 200) || "Assignment Pack";
+        const dueDate =
+          typeof p.dueDate === "string" && /^\d{4}-\d{2}-\d{2}/.test(p.dueDate.trim())
+            ? p.dueDate.trim().slice(0, 10)
+            : defaultDue;
+
+        validatedPacks.push({
+          classId: cid,
+          title,
+          tier,
+          targetTopicIds: sanitizedTopics,
+          assignedStudentIds: sanitizedAssigned,
+          dueDate,
+        });
+      }
+
+      const createdIds: string[] = [];
+      await runDbTransaction(async (tx) => {
+        for (const vp of validatedPacks) {
+          const id = `asg_${vp.tier}_${Date.now().toString(36)}_${crypto
             .randomBytes(2)
             .toString("hex")}`;
-          const topics = p.targetTopicIds ?? p.topicIds ?? [];
           createdIds.push(id);
           await tx.insert(differentiatedAssignments).values({
             id,
-            classId: p.classId ?? "cls_global_g9",
+            classId: vp.classId,
             teacherId: access.actorId,
-            title: String(p.title ?? "").trim().slice(0, 200) || "Assignment Pack",
-            tier,
-            targetTopicIdsJson: topics,
-            assignedStudentIdsJson: p.assignedStudentIds,
+            title: vp.title,
+            tier: vp.tier,
+            targetTopicIdsJson: vp.targetTopicIds,
+            assignedStudentIdsJson: vp.assignedStudentIds,
             completedStudentIdsJson: [],
-            dueDate: p.dueDate ?? defaultDue,
+            dueDate: vp.dueDate,
             createdAt: nowIso,
           });
         }
@@ -143,56 +198,63 @@ export async function POST(req: Request) {
     }
 
     if (action === "toggle_complete") {
-      const assignmentId = String(body.assignmentId ?? "");
-      const studentId = String(body.studentId ?? "");
+      const assignmentId = String(body.assignmentId ?? "").trim();
+      const studentId = String(body.studentId ?? "").trim();
 
       const access = await authorizeStudentAccess(req, studentId);
       if (!access.allowed) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+          { status: access.status ?? 403 }
         );
       }
 
-      const rows = await db
-        .select()
-        .from(differentiatedAssignments)
-        .where(eq(differentiatedAssignments.id, assignmentId));
+      const txOutcome = await runDbTransaction(async (tx) => {
+        const rows = await tx
+          .select()
+          .from(differentiatedAssignments)
+          .where(eq(differentiatedAssignments.id, assignmentId));
 
-      if (!rows[0]) {
-        return NextResponse.json(
-          { ok: false, error: "Assignment not found." },
-          { status: 404 }
-        );
-      }
+        if (!rows[0]) {
+          return {
+            status: 404,
+            payload: { ok: false, error: "Assignment not found." },
+          };
+        }
 
-      const asg = rows[0];
-      if (!asg.assignedStudentIdsJson.includes(studentId)) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: "Forbidden: student is not assigned to this assignment pack.",
+        const asg = rows[0];
+        if (!asg.assignedStudentIdsJson.includes(studentId)) {
+          return {
+            status: 403,
+            payload: {
+              ok: false,
+              error: "Forbidden: student is not assigned to this assignment pack.",
+            },
+          };
+        }
+
+        const current = new Set(asg.completedStudentIdsJson);
+        if (current.has(studentId)) {
+          current.delete(studentId);
+        } else {
+          current.add(studentId);
+        }
+
+        await tx
+          .update(differentiatedAssignments)
+          .set({ completedStudentIdsJson: [...current] })
+          .where(eq(differentiatedAssignments.id, assignmentId));
+
+        return {
+          status: 200,
+          payload: {
+            ok: true,
+            completedStudentIds: [...current],
           },
-          { status: 403 }
-        );
-      }
-
-      const current = new Set(asg.completedStudentIdsJson);
-      if (current.has(studentId)) {
-        current.delete(studentId);
-      } else {
-        current.add(studentId);
-      }
-
-      await db
-        .update(differentiatedAssignments)
-        .set({ completedStudentIdsJson: [...current] })
-        .where(eq(differentiatedAssignments.id, assignmentId));
-
-      return NextResponse.json({
-        ok: true,
-        completedStudentIds: [...current],
+        };
       });
+
+      return NextResponse.json(txOutcome.payload, { status: txOutcome.status });
     }
 
     return NextResponse.json(

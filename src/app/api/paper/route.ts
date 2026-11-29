@@ -13,7 +13,13 @@ export async function POST(req: Request) {
   try {
     await ensureSeeded(false);
     const session = parseSessionFromRequest(req);
-    if (!session || (session.role !== "teacher" && session.role !== "parent")) {
+    const sessionRole = session?.role as string | undefined;
+    if (
+      !session ||
+      (sessionRole !== "teacher" &&
+        sessionRole !== "parent" &&
+        sessionRole !== "admin")
+    ) {
       return NextResponse.json(
         {
           ok: false,
@@ -29,15 +35,27 @@ export async function POST(req: Request) {
     const locale = (body.locale as LocaleCode | undefined) ?? undefined;
     const subjectId = ((body.subjectId as SubjectId) || "math") as SubjectId;
     const topicIds = Array.isArray(body.topicIds) ? (body.topicIds as string[]) : [];
-    const totalItems = Math.max(3, Math.min(25, Number(body.totalItems ?? 8)));
+    const rawCount = Number(body.totalItems ?? body.count);
+    const totalItems = Number.isFinite(rawCount)
+      ? Math.max(3, Math.min(25, Math.floor(rawCount)))
+      : 10;
     const includeCustom = Boolean(body.includeCustom ?? true);
     const paperTitle = String(body.paperTitle ?? "");
     const paperSeed = String(body.paperSeed ?? `paper_${Date.now()}`);
 
+    const rawBasic = Number(body.ratio?.basicPct);
+    const rawStandard = Number(body.ratio?.standardPct);
+    const rawChallenge = Number(body.ratio?.challengePct);
     const ratio = {
-      basicPct: Number(body.ratio?.basicPct ?? 30),
-      standardPct: Number(body.ratio?.standardPct ?? 50),
-      challengePct: Number(body.ratio?.challengePct ?? 20),
+      basicPct: Number.isFinite(rawBasic)
+        ? Math.max(0, Math.min(100, rawBasic))
+        : 30,
+      standardPct: Number.isFinite(rawStandard)
+        ? Math.max(0, Math.min(100, rawStandard))
+        : 50,
+      challengePct: Number.isFinite(rawChallenge)
+        ? Math.max(0, Math.min(100, rawChallenge))
+        : 20,
     };
 
     const [allIrt, allCustom] = await Promise.all([

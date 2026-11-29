@@ -262,6 +262,7 @@ export interface SanitizeInput {
   userId: string;
   displayName?: string;
   regionCode: RegionCode;
+  locale?: LocaleCode;
 }
 
 export interface SanitizeResult {
@@ -295,6 +296,8 @@ const NON_NAME_INTRO_WORDS = new Set<string>([
   "done", "finished", "trying", "solving", "working", "learning", "studying", "doing",
   "getting", "having", "looking", "asking", "wondering", "using", "checking", "testing",
   "finding", "calculating", "simplifying", "factoring", "expanding", "reading", "writing",
+  "solve", "find", "calculate", "compute", "evaluate", "simplify", "prove", "determine",
+  "factor", "expand", "graph", "please", "help", "can", "could", "how", "what", "why",
   "student", "teacher", "parent", "learner", "grade", "year", "form", "class", "primary",
   "secondary", "junior", "senior", "pelajar", "murid", "guru", "darjah", "tingkatan",
   "kelas", "keliru", "faham", "cuba", "sedang", "dari", "di", "dan",
@@ -302,6 +305,82 @@ const NON_NAME_INTRO_WORDS = new Set<string>([
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 1:1 UTF-16 code-unit-preserving halfwidth normalization view.
+ * Maps fullwidth digits `０-９` (\uFF10-\uFF19), fullwidth Latin `Ａ-Ｚａ-ｚ` (\uFF21-\uFF3A, \uFF41-\uFF5A),
+ * and fullwidth symbols `＠` (\uFF20), `．` (\uFF0E), `－` (\uFF0D), `＋` (\uFF0B), `（` (\uFF08), `）` (\uFF09),
+ * `：` (\uFF1A), `　` (\u3000) 1-to-1 to ASCII so regex spans align identically with original text indices.
+ */
+function toHalfwidthAsciiView(input: string): string {
+  let out = "";
+  for (let i = 0; i < input.length; i++) {
+    const code = input.charCodeAt(i);
+    if (
+      (code >= 0xff10 && code <= 0xff19) ||
+      (code >= 0xff21 && code <= 0xff3a) ||
+      (code >= 0xff41 && code <= 0xff5a)
+    ) {
+      out += String.fromCharCode(code - 0xfee0);
+    } else if (code === 0xff20) {
+      out += "@";
+    } else if (code === 0xff0e) {
+      out += ".";
+    } else if (code === 0xff0d) {
+      out += "-";
+    } else if (code === 0xff0b) {
+      out += "+";
+    } else if (code === 0xff08) {
+      out += "(";
+    } else if (code === 0xff09) {
+      out += ")";
+    } else if (code === 0xff1a) {
+      out += ":";
+    } else if (code === 0x3000) {
+      out += " ";
+    } else {
+      out += input[i];
+    }
+  }
+  return out;
+}
+
+function replaceWithHalfwidthView(
+  source: string,
+  pattern: RegExp,
+  replacer: (
+    viewMatch: string,
+    origMatch: string,
+    groups: Array<string | undefined>
+  ) => string | null
+): { text: string; changed: boolean } {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  const view = toHalfwidthAsciiView(source);
+  let out = "";
+  let lastIdx = 0;
+  let changed = false;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(view)) !== null) {
+    const start = m.index;
+    const end = start + m[0].length;
+    const origSlice = source.slice(start, end);
+    const replacement = replacer(m[0], origSlice, m.slice(1));
+    if (replacement !== null && replacement !== origSlice) {
+      out += source.slice(lastIdx, start) + replacement;
+      lastIdx = end;
+      changed = true;
+    }
+    if (m[0].length === 0) {
+      re.lastIndex += 1;
+    }
+  }
+  if (!changed) return { text: source, changed: false };
+  out += source.slice(lastIdx);
+  return { text: out, changed: true };
 }
 
 function redactCjkNameBothScripts(
@@ -341,12 +420,11 @@ function redactCjkNameBothScripts(
 export function sanitizeForExternalAi(input: SanitizeInput): SanitizeResult {
   let text = input.rawText;
   const redactedSet = new Set<string>();
-  const regime = PRIVACY_REGIMES[input.regionCode] ?? PRIVACY_REGIMES.CN;
   const anonToken = computeAnonToken(input.userId, input.regionCode);
 
   // 1. Strip known user displayName & safe name parts (protecting STEM formulas like 2Al, LiOH, Tan(45°))
   if (input.displayName) {
-    const rawFull = input.displayName.trim();
+    const rawFull = toHalfwidthAsciiView(input.displayName).trim();
     const cleanFull = rawFull
       .replace(/\s*[(\uff08][^)\uff09]*[)\uff09]\s*/g, " ")
       .replace(/\s+/g, " ")
@@ -372,8 +450,13 @@ export function sanitizeForExternalAi(input: SanitizeInput): SanitizeResult {
             `(?<![A-Za-z0-9_])${escapedWords}(?![A-Za-z0-9_(])`,
             "gi"
           );
-          if (fullLatinRe.test(text)) {
-            text = text.replace(fullLatinRe, "[REDACTED_NAME]");
+          const replaced = replaceWithHalfwidthView(
+            text,
+            fullLatinRe,
+            () => "[REDACTED_NAME]"
+          );
+          if (replaced.changed) {
+            text = replaced.text;
             redactedSet.add("STUDENT_NAME");
           }
         }
@@ -405,8 +488,13 @@ export function sanitizeForExternalAi(input: SanitizeInput): SanitizeResult {
           `(?<![A-Za-z0-9_])${escapeRegExp(token)}(?![A-Za-z0-9_(])`,
           "gi"
         );
-        if (tokenRe.test(text)) {
-          text = text.replace(tokenRe, "[REDACTED_NAME]");
+        const replaced = replaceWithHalfwidthView(
+          text,
+          tokenRe,
+          () => "[REDACTED_NAME]"
+        );
+        if (replaced.changed) {
+          text = replaced.text;
           redactedSet.add("STUDENT_NAME");
         }
       }
@@ -454,65 +542,90 @@ export function sanitizeForExternalAi(input: SanitizeInput): SanitizeResult {
     redactedSet.add("SELF_INTRO_NAME");
   }
 
-  // Explicit name cue ("my name is ...", "student name: ...", "nama saya ...") — case-insensitive
+  // Explicit name cue ("my name is ...", "student name: ...", "nama saya ...") — case-insensitive & multiline-safe
   const selfIntroExplicitLatin =
-    /\b(my\s+name\s+is\s+|student\s+name\s*[:：]\s*|nama\s+saya(?:\s+ialah)?\s+|nama(?:\s+murid|\s+pelajar)?\s*[:：]\s*)([A-Za-z][a-zA-Z'-]{1,20}(?:\s+(?:bin|binti|bt|a\/l|a\/p|[A-Za-z][a-zA-Z'-]{1,20})){0,3})(?![A-Za-z0-9_(])/gi;
-  text = text.replace(
-    selfIntroExplicitLatin,
-    (fullMatch, prefix: string, rawName: string) => {
-      const rawTokens = rawName.trim().split(/\s+/);
-      const validNameTokens: string[] = [];
-      for (const tok of rawTokens) {
-        const low = tok.toLowerCase();
-        if (/^(?:bin|binti|bt|a\/l|a\/p)$/i.test(tok)) {
-          if (validNameTokens.length > 0) validNameTokens.push(tok);
-          continue;
+    /\b(my[ \t]+name[ \t]+is[ \t]*(?:\r?\n[ \t]*)?|[ \t]*student[ \t]+name[ \t]*[:][ \t]*(?:\r?\n[ \t]*)?|nama[ \t]+saya(?:[ \t]+ialah)?[ \t]*(?:\r?\n[ \t]*)?|nama(?:[ \t]+murid|[ \t]+pelajar)?[ \t]*[:][ \t]*(?:\r?\n[ \t]*)?)([A-Za-z][a-zA-Z'-]{1,20}(?:[ \t]+(?:bin|binti|bt|a\/l|a\/p|[A-Za-z][a-zA-Z'-]{1,20})){0,3})(?![A-Za-z0-9_(])/gi;
+  {
+    const explicitIntroRes = replaceWithHalfwidthView(
+      text,
+      selfIntroExplicitLatin,
+      (_viewMatch, origMatch, groups) => {
+        const prefix = groups[0] ?? "";
+        const rawName = groups[1] ?? "";
+        const origPrefix = origMatch.slice(0, prefix.length);
+        const origName = origMatch.slice(prefix.length);
+        const tokenMatches = Array.from(origName.matchAll(/\S+/g));
+        let validCount = 0;
+        let consumedEnd = 0;
+        for (const tm of tokenMatches) {
+          const tok = toHalfwidthAsciiView(tm[0]);
+          const low = tok.toLowerCase();
+          if (/^(?:bin|binti|bt|a\/l|a\/p)$/i.test(tok)) {
+            if (validCount > 0) {
+              validCount += 1;
+              consumedEnd = (tm.index ?? 0) + tm[0].length;
+            }
+            continue;
+          }
+          if (NON_NAME_INTRO_WORDS.has(low)) {
+            break;
+          }
+          validCount += 1;
+          consumedEnd = (tm.index ?? 0) + tm[0].length;
         }
-        if (NON_NAME_INTRO_WORDS.has(low)) {
-          break;
-        }
-        validNameTokens.push(tok);
+        if (validCount === 0) return null;
+        redactedSet.add("SELF_INTRO_NAME");
+        const remainder = origName.slice(consumedEnd);
+        return `${origPrefix}[REDACTED_NAME]${remainder}`;
       }
-      if (validNameTokens.length === 0) return fullMatch;
-      redactedSet.add("SELF_INTRO_NAME");
-      const consumed = validNameTokens.join(" ");
-      const remainder = rawName.slice(consumed.length);
-      return `${prefix}[REDACTED_NAME]${remainder}`;
-    }
-  );
+    );
+    text = explicitIntroRes.text;
+  }
 
   // Conversational "I am <Name>" / "I'm <Name>" / "Saya ialah <Name>" — case-insensitive, filtered against non-name words
   const selfIntroIAmRegex =
-    /\b(i\s+am\s+|i'm\s+|saya\s+ialah\s+)([A-Za-z][a-zA-Z'-]{1,20}(?:\s+(?:bin|binti|bt|a\/l|a\/p|[A-Za-z][a-zA-Z'-]{1,20})){0,2})(?![A-Za-z0-9_(])/gi;
-  text = text.replace(
-    selfIntroIAmRegex,
-    (fullMatch, prefix: string, rawCandidate: string) => {
-      const rawTokens = rawCandidate.trim().split(/\s+/);
-      const validTokens: string[] = [];
-      for (const tok of rawTokens) {
-        const low = tok.toLowerCase();
-        if (/^(?:bin|binti|bt|a\/l|a\/p)$/i.test(tok)) {
-          if (validTokens.length > 0) validTokens.push(tok);
-          continue;
+    /\b(i[ \t]+am[ \t]+|i'm[ \t]+|saya[ \t]+ialah[ \t]+)([A-Za-z][a-zA-Z'-]{1,20}(?:[ \t]+(?:bin|binti|bt|a\/l|a\/p|[A-Za-z][a-zA-Z'-]{1,20})){0,2})(?![A-Za-z0-9_(])/gi;
+  {
+    const iAmRes = replaceWithHalfwidthView(
+      text,
+      selfIntroIAmRegex,
+      (_viewMatch, origMatch, groups) => {
+        const prefix = groups[0] ?? "";
+        const origPrefix = origMatch.slice(0, prefix.length);
+        const origCandidate = origMatch.slice(prefix.length);
+        const tokenMatches = Array.from(origCandidate.matchAll(/\S+/g));
+        let validCount = 0;
+        let consumedEnd = 0;
+        for (const tm of tokenMatches) {
+          const tok = toHalfwidthAsciiView(tm[0]);
+          const low = tok.toLowerCase();
+          if (/^(?:bin|binti|bt|a\/l|a\/p)$/i.test(tok)) {
+            if (validCount > 0) {
+              validCount += 1;
+              consumedEnd = (tm.index ?? 0) + tm[0].length;
+            }
+            continue;
+          }
+          if (
+            NON_NAME_INTRO_WORDS.has(low) ||
+            (validCount === 0 && STEM_RESERVED_LOWER.has(low)) ||
+            /^(?:solving|finding|computing|evaluating|simplifying|graphing|\w+ing|\w+ed)$/i.test(
+              tok
+            )
+          ) {
+            break;
+          }
+          validCount += 1;
+          consumedEnd = (tm.index ?? 0) + tm[0].length;
         }
-        if (
-          NON_NAME_INTRO_WORDS.has(low) ||
-          (validTokens.length === 0 && STEM_RESERVED_LOWER.has(low)) ||
-          /^(?:solving|finding|computing|evaluating|simplifying|graphing|\w+ing|\w+ed)$/i.test(
-            tok
-          )
-        ) {
-          break;
-        }
-        validTokens.push(tok);
+        if (validCount === 0) return null;
+        redactedSet.add("SELF_INTRO_NAME");
+        const remainder = origCandidate.slice(consumedEnd);
+        return `${origPrefix}[REDACTED_NAME]${remainder}`;
       }
-      if (validTokens.length === 0) return fullMatch;
-      redactedSet.add("SELF_INTRO_NAME");
-      const consumed = validTokens.join(" ");
-      const remainder = rawCandidate.slice(consumed.length);
-      return `${prefix}[REDACTED_NAME]${remainder}`;
-    }
-  );
+    );
+    text = iAmRes.text;
+  }
 
   // Japanese self-intro: both "私は佐藤健太です" AND school/grade-qualified "〇〇中学校の佐藤健太です" / "〜と申します"
   const selfIntroJaSchool =
@@ -542,72 +655,106 @@ export function sanitizeForExternalAi(input: SanitizeInput): SanitizeResult {
     redactedSet.add("SELF_INTRO_NAME");
   }
 
-  // 4. Strip Email addresses
+  // 4. Strip Email addresses (including fullwidth `＠` / `．` / fullwidth Latin)
   const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
-  if (emailRegex.test(text)) {
-    text = text.replace(emailRegex, "[REDACTED_EMAIL]");
-    redactedSet.add("EMAIL");
+  {
+    const res = replaceWithHalfwidthView(text, emailRegex, () => "[REDACTED_EMAIL]");
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("EMAIL");
+    }
   }
 
-  // 5. Strip National IDs BEFORE phone checks:
+  // 5. Strip National IDs BEFORE phone checks (halfwidth-normalized view catches fullwidth IDs too):
   //    - HKID (parenthesized & unparenthesized, 1-2 letters + 6 digits + check [0-9Aa], case-insensitive, without trailing \b bug!)
   const hkidRegex =
-    /(?<![A-Za-z0-9])[A-Za-z]{1,2}\d{6}(?:\([0-9Aa]\)|（[0-9Aa]）|[0-9Aa])(?![A-Za-z0-9(])/g;
-  if (hkidRegex.test(text)) {
-    text = text.replace(hkidRegex, "[REDACTED_ID]");
-    redactedSet.add("GOVT_ID");
+    /(?<![A-Za-z0-9])[A-Za-z]{1,2}\d{6}(?:\([0-9Aa]\)|[0-9Aa])(?![A-Za-z0-9(])/g;
+  {
+    const res = replaceWithHalfwidthView(text, hkidRegex, () => "[REDACTED_ID]");
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("GOVT_ID");
+    }
   }
 
   //    - UK National Insurance Number (NINO, including HMRC QQ prefix)
   const ukNinoRegex =
     /\b[A-CEGHJ-TW-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b/gi;
-  if (ukNinoRegex.test(text)) {
-    text = text.replace(ukNinoRegex, "[REDACTED_ID]");
-    redactedSet.add("GOVT_ID");
+  {
+    const res = replaceWithHalfwidthView(text, ukNinoRegex, () => "[REDACTED_ID]");
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("GOVT_ID");
+    }
   }
 
   //    - CN 18-digit ID, TW ID, SG NRIC/FIN, MY MyKad, KR RRN, US SSN
   const nationalIdRegex =
     /(?<!\d|\d\.)\b(?:\d{17}[\dXx]|\d{6}[\s-](?:19|20)\d{6}[\s-]\d{3}[\dXx]|[A-Z][1289]\d{8}|[STFGM]\d{7}[A-Z]|\d{6}-\d{2}-\d{4}|\d{6}-[1-8]\d{6}|\d{3}-\d{2}-\d{4})\b(?!\d|\.\d)/gi;
-  if (nationalIdRegex.test(text)) {
-    text = text.replace(nationalIdRegex, "[REDACTED_ID]");
-    redactedSet.add("GOVT_ID");
+  {
+    const res = replaceWithHalfwidthView(text, nationalIdRegex, () => "[REDACTED_ID]");
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("GOVT_ID");
+    }
   }
 
-  // 6. Strip Mobile / Phone numbers across CN, HK, TW, SG, MY, JP, KR, UK, US
+  // 6. Strip Mobile / Phone numbers across CN, HK, TW, SG, MY, JP, KR, UK, US (including fullwidth digits `０-９` & `＋`/`－`)
   //    Carefully guarded against decimal constants like 3.14159265358 while allowing sentence-final periods!
   const usParenPhoneRegex = /\(\d{3}\)\s*\d{3}[\s-]?\d{4}\b(?!\d|\.\d)/g;
-  if (usParenPhoneRegex.test(text)) {
-    text = text.replace(usParenPhoneRegex, "[REDACTED_PHONE]");
-    redactedSet.add("PHONE");
+  {
+    const res = replaceWithHalfwidthView(text, usParenPhoneRegex, () => "[REDACTED_PHONE]");
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("PHONE");
+    }
   }
 
   const intlPhoneRegex =
     /(?<![A-Za-z0-9]|\d\.)\+\d{1,3}[\s.-]?\(?\d{1,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,4}\b(?!\d|\.\d)/g;
-  if (intlPhoneRegex.test(text)) {
-    text = text.replace(intlPhoneRegex, "[REDACTED_PHONE]");
-    redactedSet.add("PHONE");
+  {
+    const res = replaceWithHalfwidthView(text, intlPhoneRegex, () => "[REDACTED_PHONE]");
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("PHONE");
+    }
   }
 
   const regionalPhoneRegex =
     /(?<!\d|\d\.)(?:\b1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}\b|\b07\d{3}[\s-]?(?:\d{6}|\d{3}[\s-]?\d{3})\b|\b09\d{2}[\s-]?\d{3}[\s-]?\d{3}\b|\b01\d[\s-]?\d{3,4}[\s-]?\d{4}\b|\b0[789]0[\s-]?\d{4}[\s-]?\d{4}\b|\b0\d{1,4}-\d{1,4}-\d{4}\b|\b\d{3}[-.]\d{3,4}[-.]\d{4}\b|\b[5689]\d{3}(?:[ ]|-)\d{4}\b)(?!\d|\.\d)/g;
-  if (regionalPhoneRegex.test(text)) {
-    text = text.replace(regionalPhoneRegex, "[REDACTED_PHONE]");
-    redactedSet.add("PHONE");
+  {
+    const res = replaceWithHalfwidthView(text, regionalPhoneRegex, () => "[REDACTED_PHONE]");
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("PHONE");
+    }
   }
 
-  // HK / SG unspaced 8-digit phone numbers with phone/contact context
+  // HK / SG 8-digit phone numbers with label OR conversational contact cues ("Reach me at 91234567", "contact me at 81234567")
   const hkSgContextPhoneRegex =
-    /((?:tel|phone|mobile|hp|whatsapp|call|contact|电话|電話|手机|手機|号码|號碼|联络|聯絡)\s*[:：]?\s*)(?<!\d|\d\.)([235689]\d{7})\b(?!\d|\.\d)/gi;
-  if (hkSgContextPhoneRegex.test(text)) {
-    text = text.replace(hkSgContextPhoneRegex, "$1[REDACTED_PHONE]");
-    redactedSet.add("PHONE");
+    /((?:(?:reach|contact|call|text|whatsapp|sms|msg|message|hubungi)\s+(?:me\s+)?(?:at|on|via)?\s*[:]*\s*)|(?:(?:tel|phone|mobile|hp|whatsapp|sms|msg|call|contact|reach|电话|電話|手机|手機|号码|號碼|联络|聯絡)\s*[:]*\s*))(?<!\d|\d\.)([235689]\d{3}[\s-]?\d{4})\b(?!\d|\.\d)/gi;
+  {
+    const res = replaceWithHalfwidthView(
+      text,
+      hkSgContextPhoneRegex,
+      (_viewMatch, origMatch, groups) => {
+        const prefixLen = (groups[0] ?? "").length;
+        return `${origMatch.slice(0, prefixLen)}[REDACTED_PHONE]`;
+      }
+    );
+    if (res.changed) {
+      text = res.text;
+      redactedSet.add("PHONE");
+    }
   }
 
   return {
     sanitizedText: text,
     redactedTypes: Array.from(redactedSet),
-    regulation: getLocalizedPrivacyRegime(input.regionCode, "zh-CN").regulationName,
+    regulation: getLocalizedPrivacyRegime(
+      input.regionCode,
+      input.locale ?? "zh-CN"
+    ).regulationName,
     anonToken,
   };
 }

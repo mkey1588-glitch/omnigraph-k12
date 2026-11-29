@@ -31,6 +31,7 @@ import {
   authorizeStudentAccess,
   extractCreatorUserId,
   isDemoUserId,
+  toPublicQuestionInstance,
 } from "@/lib/auth/session";
 import { ALL_CANONICAL_TOPICS } from "@/data/canonical-graph";
 
@@ -360,8 +361,9 @@ export async function POST(req: Request) {
         );
       }
 
-      const allowedTeachers = new Set<string>(["tch_wang"]);
-      if (!isDemoUserId(studentId)) {
+      const isDemoStudent = isDemoUserId(studentId);
+      const allowedTeachers = new Set<string>(isDemoStudent ? ["tch_wang"] : []);
+      if (!isDemoStudent) {
         const memberships = await db
           .select()
           .from(classMemberships)
@@ -393,6 +395,7 @@ export async function POST(req: Request) {
         userId: studentId,
         displayName,
         regionCode,
+        locale: locale ?? "zh-CN",
       });
       const sanitizedWrongAns = studentWrongAnswer
         ? sanitizeForExternalAi({
@@ -400,6 +403,7 @@ export async function POST(req: Request) {
             userId: studentId,
             displayName,
             regionCode,
+            locale: locale ?? "zh-CN",
           }).sanitizedText
         : undefined;
 
@@ -424,7 +428,7 @@ export async function POST(req: Request) {
 
       const scopedEdges = schoolEdgeRows.filter(
         (e) =>
-          e.id === "cse_chem_molar_rational" ||
+          (isDemoStudent && e.id === "cse_chem_molar_rational") ||
           allowedTeachers.has(extractCreatorUserId(e.createdBy))
       );
 
@@ -481,58 +485,45 @@ export async function POST(req: Request) {
         .where(eq(users.id, studentId));
       const displayName = userRows[0]?.displayName;
 
-      // CRITICAL XSS DEFENSE (P0-01): NEVER persist untrusted client `svgDiagram` or arbitrary HTML!
-      // Generate a clean server-side canonical snapshot and overlay only PII-scrubbed plain text.
+      // CRITICAL XSS & CONSISTENCY DEFENSE (P0-01 / R2-P0-10):
+      // Generate a 100% self-consistent server-side canonical question snapshot.
+      // NEVER accept client `svgDiagram`, and NEVER overwrite `serverBase.promptZh` / `promptEn` / `promptI18n`
+      // with client text (which caused stem A + answer B mismatch and wrote Simplified Chinese into non-zh locales!).
       const clientSnap = (body.canonicalSnapshot ?? {}) as Partial<GeneratedQuestionInstance>;
+      const rawDiff = String(body.difficulty ?? clientSnap.difficulty ?? "standard");
+      const difficulty: "basic" | "standard" | "challenge" =
+        rawDiff === "basic" || rawDiff === "standard" || rawDiff === "challenge"
+          ? rawDiff
+          : "standard";
+
       const serverBase = generateQuestion({
         topicId,
-        difficulty: "standard",
+        difficulty,
         regionCode,
-        seed: `captured_${studentId}_${Date.now()}`,
+        seed: `cap_${crypto.randomUUID()}`,
       });
 
-      const rawStemCandidate = String(
-        clientSnap.promptZh || clientSnap.promptEn || ""
-      )
-        .trim()
-        .slice(0, 1200);
-      const scrubbedStem = rawStemCandidate
-        ? sanitizeForExternalAi({
-            rawText: rawStemCandidate,
-            userId: studentId,
-            displayName,
-            regionCode,
-          }).sanitizedText
-        : "";
+      const safeSnapshot: GeneratedQuestionInstance = {
+        ...serverBase,
+        svgDiagram: serverBase.svgDiagram
+          ? sanitizeSvgDiagram(serverBase.svgDiagram)
+          : undefined,
+      };
 
-      const safeSnapshot: GeneratedQuestionInstance = scrubbedStem
-        ? {
-            ...serverBase,
-            promptZh: scrubbedStem,
-            promptEn: scrubbedStem,
-            promptI18n: {
-              ...(serverBase.promptI18n ?? {}),
-              ...(locale === "ja" || locale === "ko" || locale === "ms"
-                ? { [locale]: scrubbedStem }
-                : {}),
-            },
-            // Never accept client-supplied svgDiagram; sanitize even server SVG for defense-in-depth
-            svgDiagram: undefined,
-          }
-        : {
-            ...serverBase,
-            svgDiagram: serverBase.svgDiagram
-              ? sanitizeSvgDiagram(serverBase.svgDiagram)
-              : undefined,
-          };
-
-      const wrongUserAnswer = String(
+      const rawWrongUserAnswer = String(
         body.wrongUserAnswer ||
           body.studentWrongAnswer ||
           uiPick(locale, c("待订正", "Pending review", "要復習", "복습 대기", "Belum disemak"))
       )
         .trim()
         .slice(0, 200);
+      const wrongUserAnswer = sanitizeForExternalAi({
+        rawText: rawWrongUserAnswer,
+        userId: studentId,
+        displayName,
+        regionCode,
+        locale,
+      }).sanitizedText;
       const misconceptionTag = String(body.misconceptionTag || "misc_captured").slice(
         0,
         80
@@ -605,13 +596,19 @@ export async function POST(req: Request) {
         });
       }
 
-      const nextTwin = generateQuestion({
+      const rawNextTwin = generateQuestion({
         topicId,
         templateId: serverBase.templateId,
-        difficulty: "standard",
+        difficulty,
         regionCode,
-        seed: `cap_twin_${newId}`,
-        variantIndex: 2,
+        seed: `cap_twin_${crypto.randomUUID()}`,
+        variantIndex: 0,
+      });
+      const nextTwin = toPublicQuestionInstance({
+        ...rawNextTwin,
+        svgDiagram: rawNextTwin.svgDiagram
+          ? sanitizeSvgDiagram(rawNextTwin.svgDiagram)
+          : undefined,
       });
 
       return NextResponse.json({

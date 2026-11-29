@@ -64,6 +64,7 @@ export default function AuthAndPrivacyPage() {
   const [regName, setRegName] = useState<string>("");
   const [regRole, setRegRole] = useState<UserRole>("student");
   const [regGrade, setRegGrade] = useState<number>(8);
+  const [teacherInviteCode, setTeacherInviteCode] = useState<string>("");
   const [authBanner, setAuthBanner] = useState<AuthBannerState>(null);
 
   // --- 2. Parent Child Sub-Account Creator ---
@@ -134,10 +135,10 @@ export default function AuthAndPrivacyPage() {
     });
     const json = await res.json();
     if (json.ok && json.user) {
-      await refreshData();
       setLoggedInUserId(json.user.id);
-      setActiveRole(json.user.role);
       setRegionCode(json.user.regionCode);
+      await refreshData();
+      await setActiveRole(json.user.role);
       if (json.user.role === "student") {
         setActiveStudentId(json.user.id);
       }
@@ -168,9 +169,9 @@ export default function AuthAndPrivacyPage() {
     });
     const json = await res.json();
     if (json.ok && json.user) {
-      await refreshData();
       setLoggedInUserId(json.user.id);
-      setActiveRole("student");
+      await refreshData();
+      await setActiveRole("student");
       setActiveStudentId(json.user.id);
       setRegionCode(json.user.regionCode);
       setAuthBanner({
@@ -198,15 +199,17 @@ export default function AuthAndPrivacyPage() {
         secretCode,
         regionCode,
         currentGrade: regGrade,
+        teacherInviteCode:
+          regRole === "teacher" ? teacherInviteCode.trim() : undefined,
         parentConsentVerified: true,
         locale,
       }),
     });
     const json = await res.json();
     if (json.ok && json.user) {
-      await refreshData();
       setLoggedInUserId(json.user.id);
-      setActiveRole(json.user.role);
+      await refreshData();
+      await setActiveRole(json.user.role);
       if (json.user.role === "student") {
         setActiveStudentId(json.user.id);
       }
@@ -246,13 +249,18 @@ export default function AuthAndPrivacyPage() {
     });
     const json = await res.json();
     if (json.ok) {
+      const createdId = String(json.child?.id ?? json.childId ?? "");
       setCreatedChildResult({
-        childId: String(json.childId),
+        childId: createdId,
         kidPin: String(json.kidPin),
         regionCode: childRegion,
       });
       setChildName("");
       await refreshData();
+      if (createdId) {
+        setActiveStudentId(createdId);
+        setRegionCode(childRegion);
+      }
     } else {
       setAuthBanner({
         kind: "error",
@@ -583,6 +591,15 @@ export default function AuthAndPrivacyPage() {
                 placeholder={pick(AUTH_COPY.regPasscodePlaceholder)}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
               />
+              {regRole === "teacher" && (
+                <input
+                  type="text"
+                  value={teacherInviteCode}
+                  onChange={(e) => setTeacherInviteCode(e.target.value)}
+                  placeholder={pick(AUTH_COPY.regTeacherInvitePlaceholder)}
+                  className="w-full rounded-xl border border-indigo-500/40 bg-slate-950 px-3 py-2 font-mono text-white"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => void handleRegister()}

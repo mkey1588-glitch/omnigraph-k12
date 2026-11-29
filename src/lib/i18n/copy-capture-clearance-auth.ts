@@ -43,7 +43,7 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
       en: "Student Name: Alex Chen, Nanshan High School (phone +1-415-555-0192, email alex.chen@school.edu): Resistors R1 = 6 Ω and R2 = 12 Ω are connected in a parallel circuit across a 12V source. Using Ohm's law (1/R), find the equivalent resistance R in Ω.",
       ja: "南山中学校3年、私は佐藤健太です（電話 090-1234-5678、メール kenta.sato@school.jp）。抵抗 R1 = 6 Ω と R2 = 12 Ω を 12V 電源に並列接続したとき、オームの法則を用いて合成抵抗 R は何 Ω になりますか？",
       ko: "남산중학교 3학년 저는 김민준입니다(연락처 010-1234-5678, 이메일 minjun.kim@school.kr): 저항 R1 = 6 Ω과 R2 = 12 Ω이 12V 전원에 병렬 연결되어 있을 때, 옴의 법칙으로 구한 합성 등가저항 R의 값은 몇 Ω인가요?",
-      ms: "Nama pelajar: Amir Razak, SMK Nanshan (telefon 012-345-6789, e-mel amir.razak@school.edu.my): Perintang R1 = 6 Ω dan R2 = 12 Ω disambung dalam litar selari pada bekalan 12V. Gunakan Hukum Ohm untuk mencari rintangan setara R dalam Ω.",
+      ms: "Nama pelajar: Amir Razak, SMK Nanshan (telefon 012-345-6789, e-mel amir.razak@school.edu.my): Perintang R1 = 6 Ω dan R2 = 12 Ω disambung dalam litar selari pada bekalan 12V. Gunakan Hukum Ohm untuk mencari rintangan berkesan R dalam Ω.",
     },
     wrongAns: {
       "zh-CN": "18",
@@ -90,7 +90,7 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
       "💻 Binary Search & Worst-Case Steps",
       "💻 情報・二分探索と最悪比較回数",
       "💻 정보 이진 탐색 및 최악 비교 횟수",
-      "💻 Carian Binari & Kerumitan Masa",
+      "💻 Carian Perduaan & Kerumitan Masa",
       "💻 資訊科技二元搜尋與複雜度"
     ),
     stem: {
@@ -101,7 +101,7 @@ const CAPTURE_SAMPLE_PRESETS_RAW: Array<{
       en: "When running binary search (mid index) on a sorted array of length n = 1024, what is the worst-case maximum number of comparisons?",
       ja: "要素数 n = 1024 の昇順ソート済み配列に対して二分探索を行うとき、最悪の場合の最大比較回数は何回ですか？",
       ko: "길이가 n = 1024인 오름차순 정렬 배열에서 이진 탐색을 수행할 때, 최악의 경우 최대 비교 횟수는 몇 번인가요?",
-      ms: "Apabila menjalankan carian binari pada tatasusunan terisih sepanjang n = 1024, berapakah bilangan perbandingan maksimum dalam kes terburuk?",
+      ms: "Apabila menjalankan carian perduaan pada tatasusunan terisih sepanjang n = 1024, berapakah bilangan perbandingan maksimum dalam kes terburuk?",
     },
     wrongAns: {
       "zh-CN": "512",
@@ -193,7 +193,7 @@ const PII_SANDBOX_SAMPLE_BY_LOCALE: Record<LocaleCode, string> = {
   "zh-TW":
     "老師您好，南山國際學校九年級，我是林小宇（手機 0912-345-678，信箱 leo.lin@school.edu.tw），請問 1/R = 1/6 + 1/12 為什麼不能直接把分母相加？",
   en: "Hello teacher, Student Name: Leo Lin, Nanshan High School (mobile +1-415-555-0192, email leo.lin@school.edu). Why can't we add the denominators directly in 1/R = 1/6 + 1/12?",
-  ja: "先生こんにちは、南山中学校の私は佐藤健太です（電話 090-1234-5678、メール kenta.sato@school.jp）。1/R = 1/6 + 1/12 で分母をそのまま足してはいけない理由を教えてください。",
+  ja: "先生こんにちは、私は南山中学校の佐藤健太です（電話 090-1234-5678、メール kenta.sato@school.jp）。1/R = 1/6 + 1/12 で分母をそのまま足してはいけない理由を教えてください。",
   ko: "선생님 안녕하세요, 남산중학교에 다니는 저는 김민준입니다(휴대폰 010-1234-5678, 이메일 minjun.kim@school.kr). 1/R = 1/6 + 1/12에서 왜 분모를 바로 더하면 안 되나요?",
   ms: "Helo cikgu, Nama pelajar: Amir Razak, SMK Nanshan (telefon 012-345-6789, e-mel amir.razak@school.edu.my). Mengapakah kita tidak boleh menambah penyebut secara terus dalam 1/R = 1/6 + 1/12?",
 };
@@ -285,18 +285,20 @@ export const WRONG_BOOK_COPY = {
     "Memuatkan Buku Kesilapan Ulangan Berjarak FSRS…",
     "正在載入 FSRS 間隔重複錯題帳本…"
   ),
-  headerTitle: (studentLabel: string, locale: LocaleCode) =>
-    uiPick(
+  headerTitle: (studentLabel: string, locale: LocaleCode) => {
+    const cleanLabel = stripTrailingLatinParen(studentLabel);
+    return uiPick(
       locale,
       c(
         `FSRS 智能错题本 & 防刷穿孪生变式清零台（${studentLabel}）`,
         `FSRS Smart Wrong-Book & Twin-Variant Clearance (${studentLabel})`,
-        `FSRS スマート誤答ノート＆ペア類題クリア台（${studentLabel}）`,
-        `FSRS 스마트 오답 노트 & 쌍둥이 변형문제 클리어 (${studentLabel})`,
+        `FSRS スマート誤答ノート＆ペア類題クリア台（${cleanLabel}）`,
+        `FSRS 스마트 오답 노트 & 쌍둥이 변형문제 클리어 (${cleanLabel})`,
         `Buku Kesilapan Pintar FSRS & Arena Variasi Kembar (${studentLabel})`,
         `FSRS 智慧錯題本 & 防刷穿孿生變式清零台（${studentLabel}）`
       )
-    ),
+    );
+  },
   subtitle: c(
     "基于 FSRS 动态遗忘曲线（难度 D · 稳定性 S · 记忆保留率 R）调度复习；每次重练实时生成全新参数孪生题，连续 3 次掌握自动归档清零。",
     "Scheduled via the FSRS forgetting curve (Difficulty D · Stability S · Retrievability R); spawns fresh parameterized Twin Variants each review and archives after 3 consecutive Good/Easy clears.",
@@ -649,18 +651,20 @@ export const CAPTURE_COPY = {
         `貼上紙本試卷錯題或上傳題目照片 → 自動剝離學生姓名/學校/電話 PII → 精準對應 ${regionCode} 官方課標節點、跨科先修根因與防背題孿生變式。`
       )
     ),
-  viewWrongBookLink: (studentName: string, locale: LocaleCode) =>
-    uiPick(
+  viewWrongBookLink: (studentName: string, locale: LocaleCode) => {
+    const cleanName = stripTrailingLatinParen(studentName);
+    return uiPick(
       locale,
       c(
         `查看 ${studentName} 的 FSRS 错题本`,
         `Open ${studentName}'s FSRS Wrong-Book`,
-        `${studentName} の FSRS 誤答ノートを開く`,
-        `${studentName}의 FSRS 오답 노트 보기`,
+        `${cleanName}さんの FSRS 誤答ノートを開く`,
+        `${cleanName} 학생의 FSRS 오답 노트 보기`,
         `Buka Buku Kesilapan FSRS ${studentName}`,
         `查看 ${studentName} 的 FSRS 錯題本`
       )
-    ),
+    );
+  },
   presetStripTitle: c(
     "⚡ 一键载入跨学科真实错题样例（含未成年人隐私信息自动脱敏演示）：",
     "⚡ One-Click Cross-Subject Sample Captures (with Minor PII Auto-Redaction Demo):",
@@ -682,18 +686,20 @@ export const CAPTURE_COPY = {
     studentName: string,
     regionCode: RegionCode,
     locale: LocaleCode
-  ) =>
-    uiPick(
+  ) => {
+    const cleanName = stripTrailingLatinParen(studentName);
+    return uiPick(
       locale,
       c(
         `当前档案：${emoji} ${studentName} (${regionCode})`,
         `Active Profile: ${emoji} ${studentName} (${regionCode})`,
-        `対象プロフィール：${emoji} ${studentName} (${regionCode})`,
-        `현재 프로필: ${emoji} ${studentName} (${regionCode})`,
+        `対象プロフィール：${emoji} ${cleanName} (${regionCode})`,
+        `현재 프로필: ${emoji} ${cleanName} (${regionCode})`,
         `Profil Aktif: ${emoji} ${studentName} (${regionCode})`,
         `目前檔案：${emoji} ${studentName} (${regionCode})`
       )
-    ),
+    );
+  },
   uploadedImageStatus: (fileName: string, locale: LocaleCode) =>
     uiPick(
       locale,
@@ -738,6 +744,13 @@ export const CAPTURE_COPY = {
     "🛡️ Berus Privasi Klien: Seret pada imej untuk menutup nama, ID atau kelas secara tempatan sebelum OCR Visi",
     "🛡️ 端側隱私塗抹畫板：在圖片上按住拖曳即可塗黑姓名、學號或班級欄，隨後執行多模態 Vision OCR"
   ),
+  undoMaskBtn: c(
+    "↶ 撤销上一笔",
+    "↶ Undo",
+    "↶ 元に戻す",
+    "↶ 실행 취소",
+    "↶ Buat Asal"
+  ),
   clearMaskBtn: c(
     "清除涂抹",
     "Clear Mask",
@@ -745,6 +758,13 @@ export const CAPTURE_COPY = {
     "마스킹 초기화",
     "Padam Topeng",
     "清除塗抹"
+  ),
+  unmaskedConfirmPrompt: c(
+    "检测到尚未涂抹隐私遮罩。请确认图片中不含真实姓名、学校或学号后再识别。",
+    "No privacy mask strokes detected. Confirm this image contains no real name, school, or student ID before OCR?",
+    "プライバシーマスクが未適用です。氏名・学校名・学籍番号が含まれていないことを確認して続行しますか？",
+    "개인정보 마스킹이 적용되지 않았습니다. 실명·학교명·학번이 없는지 확인 후 진행하시겠습니까?",
+    "Tiada topeng privasi dikesan. Sahkan imej ini tiada nama sebenar, sekolah atau ID pelajar sebelum OCR?"
   ),
   runVisionOcrBtn: c(
     "执行多模态 Vision OCR 识题",
@@ -1258,6 +1278,13 @@ export const AUTH_COPY = {
     "4자 이상의 비밀번호 설정",
     "Tetapkan kod laluan (min 4 aksara)",
     "設定至少 4 位登入口令"
+  ),
+  regTeacherInvitePlaceholder: c(
+    "教研邀请码（演示环境默认：OMNI-EDU-2026）",
+    "Educator Invite Code (demo default: OMNI-EDU-2026)",
+    "教員招待コード（デモ既定：OMNI-EDU-2026）",
+    "교원 초대 코드 (데모 기본값: OMNI-EDU-2026)",
+    "Kod Jemputan Guru (lalai demo: OMNI-EDU-2026)"
   ),
   regSubmitBtn: c(
     "立即注册真实账号（写入 SQLite）",

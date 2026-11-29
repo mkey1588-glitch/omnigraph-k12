@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient, type Client } from "@libsql/client";
@@ -29,12 +30,17 @@ if (dbUrl.startsWith("file:") && !process.env.VERCEL) {
   }
 }
 
+type DbTransactionClientInternal = Parameters<
+  Parameters<LibSQLDatabase<typeof schema>["transaction"]>[0]
+>[0];
+
 const globalForDb = globalThis as unknown as {
   libsqlClient?: Client;
   drizzleDb?: LibSQLDatabase<typeof schema>;
   schemaInitialized?: boolean;
   schemaInitPromise?: Promise<void> | null;
   sqliteTxTail?: Promise<unknown>;
+  txStorage?: AsyncLocalStorage<DbTransactionClientInternal>;
 };
 
 export const libsqlClient =
@@ -44,12 +50,40 @@ export const libsqlClient =
     authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
   });
 
-export const db = globalForDb.drizzleDb ?? drizzle(libsqlClient, { schema });
+const rawDb = globalForDb.drizzleDb ?? drizzle(libsqlClient, { schema });
+const txStorage =
+  globalForDb.txStorage ?? new AsyncLocalStorage<DbTransactionClientInternal>();
+globalForDb.txStorage = txStorage;
 
 if (process.env.NODE_ENV !== "production") {
   globalForDb.libsqlClient = libsqlClient;
-  globalForDb.drizzleDb = db;
+  globalForDb.drizzleDb = rawDb;
 }
+
+const TX_SCOPED_METHODS = new Set<PropertyKey>([
+  "select",
+  "selectDistinct",
+  "insert",
+  "update",
+  "delete",
+  "run",
+  "all",
+  "get",
+  "values",
+  "query",
+]);
+
+export const db: LibSQLDatabase<typeof schema> = new Proxy(rawDb, {
+  get(target, prop, receiver) {
+    const activeTx = txStorage.getStore();
+    if (activeTx && TX_SCOPED_METHODS.has(prop)) {
+      const txVal = Reflect.get(activeTx as object, prop, activeTx);
+      return typeof txVal === "function" ? txVal.bind(activeTx) : txVal;
+    }
+    const orig = Reflect.get(target, prop, receiver);
+    return typeof orig === "function" ? orig.bind(target) : orig;
+  },
+});
 
 function makeDdlStatementIdempotent(rawStmt: string): string {
   const withoutLeadingComments = rawStmt
@@ -119,20 +153,33 @@ export async function ensureSchema(): Promise<void> {
   await globalForDb.schemaInitPromise;
 }
 
-export type DbTransactionClient = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type DbTransactionClient = DbTransactionClientInternal;
 
 /**
- * Runs a Drizzle transaction safely across both cloud LibSQL (`libsql://`) and local/Vercel `/tmp` SQLite (`file:`).
- * On `file:` SQLite, serializes concurrent transactions in-process so `BEGIN DEFERRED` lock upgrades never collide with `SQLITE_BUSY`.
+ * Runs a reentrant Drizzle transaction safely across both cloud LibSQL (`libsql://`) and local/Vercel `/tmp` SQLite (`file:`).
+ * - Nested calls inside an active `runDbTransaction` reuse the active transaction via `AsyncLocalStorage` (preventing self-deadlock).
+ * - Top-level calls on `file:` SQLite serialize via `sqliteTxTail` and acquire an immediate write lock (`behavior: "immediate"`).
  */
 export async function runDbTransaction<T>(
   fn: (tx: DbTransactionClient) => Promise<T>
 ): Promise<T> {
-  if (!dbUrl.startsWith("file:")) {
-    return db.transaction(fn);
+  const existingTx = txStorage.getStore();
+  if (existingTx) {
+    return fn(existingTx);
   }
+
+  if (!dbUrl.startsWith("file:")) {
+    return rawDb.transaction((tx) => txStorage.run(tx, () => fn(tx)));
+  }
+
   const prev = globalForDb.sqliteTxTail ?? Promise.resolve();
-  const next = prev.catch(() => undefined).then(() => db.transaction(fn));
-  globalForDb.sqliteTxTail = next;
-  return next;
+  const current = prev
+    .catch(() => undefined)
+    .then(() =>
+      rawDb.transaction((tx) => txStorage.run(tx, () => fn(tx)), {
+        behavior: "immediate",
+      })
+    );
+  globalForDb.sqliteTxTail = current.catch(() => undefined);
+  return current;
 }

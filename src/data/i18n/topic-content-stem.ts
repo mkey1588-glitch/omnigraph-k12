@@ -25,13 +25,13 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       },
       {
         ja: "均質な固体を半分に切ると m も V も半分になるが、密度 ρ は変わらないことを理解している",
-        ko: "균일한 고체를 반으로 자르면 m과 V는 모두 절반이 되지만 밀도 ρ는 변하지 않는다는 것을 알아요",
+        ko: "균일한 고체를 반으로 자르면 질량과 부피는 모두 절반이 되지만 밀도 ρ는 변하지 않는다는 것을 알아요",
         ms: "Menyedari bahawa memotong pepejal seragam kepada dua menyebabkan m dan V menjadi separuh, tetapi ketumpatan ρ kekal sama",
       },
     ],
     intuition: {
       ja: "密度は「単位体積あたりにどれだけ質量がぎっしり詰まっているか」を表します。物体を半分にすると m も V も半分になるので、m/V はまったく変わりません！",
-      ko: "밀도는 ‘단위 부피당 질량이 얼마나 빽빽하게 채워져 있는지’를 나타내요. 물체를 반으로 자르면 m과 V가 모두 절반이 되므로 m/V는 전혀 변하지 않아요!",
+      ko: "밀도는 ‘단위 부피당 질량이 얼마나 빽빽하게 채워져 있는지’를 나타내요. 물체를 반으로 자르면 질량과 부피가 모두 절반이 되므로 m/V는 전혀 변하지 않아요!",
       ms: "Ketumpatan mengukur betapa padatnya jisim tersusun dalam setiap unit isi padu; jika objek dibahagi dua, m dan V sama-sama menjadi separuh, jadi nilai m/V tidak berubah!",
     },
     steps: [
@@ -57,18 +57,52 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_density_halved: {
         label: {
           ja: "質量が半分になると密度も半分になると考えたり、1 g/cm³ を 0.001 kg/m³ と換算したりする",
-          ko: "질량이 절반이 되면 밀도도 절반이 된다고 생각하거나, 1 g/cm³를 0.001 kg/m³로 환산하기",
+          ko: "질량이 절반이 되면 밀도도 절반이 된다고 생각하거나, 1 g/cm³ 값을 0.001 kg/m³로 환산하기",
           ms: "Menyangka ketumpatan menjadi separuh apabila jisim menjadi separuh, atau menukar 1 g/cm³ kepada 0.001 kg/m³",
         },
         wrongPattern: {
           ja: "2.7 g/cm³ を 2700 kg/m³ ではなく 0.0027 kg/m³ と換算してしまう",
-          ko: "2.7 g/cm³를 2700 kg/m³가 아니라 0.0027 kg/m³로 환산함",
+          ko: "2.7 g/cm³ 값을 2700 kg/m³가 아니라 0.0027 kg/m³로 환산함",
           ms: "Menukar 2.7 g/cm³ kepada 0.0027 kg/m³ dan bukannya 2700 kg/m³",
         },
         remediationTip: {
           ja: "1 m³ の中には 1 cm³ がちょうど100万（10⁶）個入ります！1 cm³ の水は 1 g、1 m³ の水は 1 t（1000 kg）なので、1000倍しましょう！",
           ko: "1 m³ 안에는 1 cm³가 무려 100만(10⁶) 개 들어 있어요! 물 1 cm³는 1 g이고 물 1 m³는 1톤(1000 kg)이므로 1000을 곱해야 해요!",
           ms: "1 m³ mengandungi sejuta (10⁶) cm³! 1 cm³ air berjisim 1 g, manakala 1 m³ air berjisim 1 tan metrik (1000 kg)—jadi darabkan dengan 1000!",
+        },
+      },
+      misc_density_arith_mean: {
+        label: {
+          ja: "混合物や合金の平均密度を求めるとき、「総質量 ÷ 総体積」ではなく2つの密度の単純平均 (ρ₁ + ρ₂)/2 をとってしまう",
+          ko: "혼합물·합금의 평균 밀도를 구할 때 ‘전체 질량 ÷ 전체 부피’ 대신 두 밀도의 산술평균 (ρ₁ + ρ₂)/2를 구하기",
+          ms: "Mengambil purata aritmetik mudah (ρ₁ + ρ₂)/2 bagi dua ketumpatan dan bukannya jumlah jisim ÷ jumlah isi padu",
+        },
+        wrongPattern: {
+          ja: "体積が異なる2種類の金属の合金密度を (m₁ + m₂)/(V₁ + V₂) ではなく (ρ₁ + ρ₂) ÷ 2 で計算する",
+          ko: "부피가 다른 두 금속의 합금 밀도를 (m₁ + m₂)/(V₁ + V₂)가 아니라 (ρ₁ + ρ₂) ÷ 2로 계산함",
+          ms: "Mengira ketumpatan aloi sebagai (ρ₁ + ρ₂)/2 apabila isi padu komponen berbeza",
+        },
+        remediationTip: {
+          ja: "混合物の平均密度は必ず「全体の質量 ÷ 全体の体積 = (m₁ + m₂)/(V₁ + V₂)」で求めます。密度どうしを足して 2 で割ってはいけません！",
+          ko: "혼합물의 평균 밀도는 반드시 ‘전체 질량 ÷ 전체 부피 = (m₁ + m₂)/(V₁ + V₂)’로 구해야 해요. 두 밀도를 그냥 더해 2로 나누면 안 돼요!",
+          ms: "Ketumpatan komposit sentiasa Jumlah Jisim ÷ Jumlah Isi Padu = (m₁ + m₂)/(V₁ + V₂), bukan (ρ₁ + ρ₂)/2!",
+        },
+      },
+      misc_density_unit_unconverted: {
+        label: {
+          ja: "g/cm³ で求めた数値を 1000 倍し忘れ、kg/m³ への単位換算を行わないまま答えてしまう",
+          ko: "g/cm³로 구한 값에 1000을 곱해 kg/m³ 단위로 환산하는 과정을 빠뜨리기",
+          ms: "Membiarkan jawapan dalam unit g/cm³ tanpa mendarab 1000 untuk menukar kepada kg/m³",
+        },
+        wrongPattern: {
+          ja: "2.7 g/cm³ と求めたあと、kg/m³ で問われているのに 2700 ではなく 2.7 と答える",
+          ko: "2.7 g/cm³를 구한 뒤 kg/m³ 단위를 묻는 문제에 2700이 아닌 2.7로 답함",
+          ms: "Menjawab 2.7 apabila soalan meminta ketumpatan dalam kg/m³ (sepatutnya 2700)",
+        },
+        remediationTip: {
+          ja: "答える前に求める単位を確認しましょう！1 g/cm³ = 1000 kg/m³ なので、g/cm³ から kg/m³ に直すときは必ず 1000 をかけます。",
+          ko: "답을 쓰기 전에 문제에서 요구한 단위를 꼭 확인하세요! 1 g/cm³ = 1000 kg/m³이므로 g/cm³를 kg/m³로 바꿀 때는 1000을 곱해야 해요.",
+          ms: "Semak unit sasaran sebelum menjawab: darab nilai g/cm³ dengan 1000 untuk memperoleh kg/m³.",
         },
       },
     },
@@ -81,43 +115,43 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       ms: "Membezakan dengan jelas laju purata skalar (jumlah jarak ÷ jumlah masa) daripada halaju purata vektor (sesaran ÷ jumlah masa, iaitu 0 bagi perjalanan pergi-balik), serta mentafsir kecerunan graf s-t dan luas graf v-t (luas bertanda ialah sesaran, jumlah luas mutlak ialah jarak).",
     },
     homeCheckPrompt: {
-      ja: "お子さんに聞いてみましょう：坂道を秒速 2 m で上り、同じ道を秒速 6 m で走って下りました。往復の平均の速さが (2+6)÷2 = 4 m/s ではなく 3 m/s になるのはなぜでしょうか？",
-      ko: "아이에게 물어보세요: 언덕길을 2 m/s로 걸어 올라가고 같은 길을 6 m/s로 뛰어 내려왔어요. 왕복 평균 속력이 (2+6)÷2 = 4 m/s가 아니라 3 m/s인 이유는 무엇일까요?",
-      ms: "Tanya anak: Berjalan mendaki bukit pada 2 m/s dan berlari turun melalui laluan yang sama pada 6 m/s—mengapakah laju purata pergi-balik ialah 3 m/s dan bukan (2+6)÷2 = 4 m/s?",
+      ja: "お子さんに聞いてみましょう：坂道を秒速 2 m で上り、同じ道を秒速 6 m で走って元の場所に戻りました。往復の平均の速さが 4 m/s ではなく 3 m/s になるのはなぜでしょうか？また、往復の平均の速度（変位基準）はいくらになるでしょうか？",
+      ko: "아이에게 물어보세요: 언덕길을 2 m/s로 걸어 올라가고 같은 길을 6 m/s로 뛰어 출발점으로 돌아왔어요. 왕복 평균 속력이 4 m/s가 아니라 3 m/s인 이유는 무엇이고, 왕복 평균 속도(변위 기준)는 얼마일까요?",
+      ms: "Tanya anak: Berjalan mendaki bukit pada 2 m/s dan berlari turun melalui laluan yang sama pada 6 m/s kembali ke kaki bukit—mengapakah laju purata pergi-balik ialah 3 m/s dan bukan 4 m/s, manakala halaju purata pergi-balik ialah 0?",
     },
     masteryCriteria: [
       {
-        ja: "平均の速さは必ず「総移動距離 ÷ 総時間」で求め（平均の速度は「変位 ÷ 総時間」）、同じ距離を進む場合でも (v₁ + v₂)/2 としない",
-        ko: "평균 속력은 반드시 ‘총 이동 거리 ÷ 총 걸린 시간’으로 구하고(평균 속도는 ‘변위 ÷ 총 걸린 시간’), 같은 거리를 이동할 때에도 (v₁ + v₂)/2로 계산하지 않아요",
-        ms: "Mengira laju purata melalui Jumlah Jarak ÷ Jumlah Masa (manakala halaju purata ialah Sesaran ÷ Jumlah Masa), dan tidak sekali-kali menggunakan (v₁ + v₂)/2 bagi jarak yang sama",
+        ja: "平均の速さは必ず「総移動距離 ÷ 総時間」で求め（(v₁ + v₂)/2 としない）、平均の速度（変位 ÷ 総時間）と厳密に区別できる",
+        ko: "평균 속력은 반드시 ‘총 이동 거리 ÷ 총 걸린 시간’으로 구하고((v₁ + v₂)/2로 계산하지 않음), 평균 속도(‘변위 ÷ 총 걸린 시간’)와 엄격히 구분해요",
+        ms: "Mengira laju purata melalui Jumlah Jarak ÷ Jumlah Masa (bukan (v₁ + v₂)/2) serta membezakannya dengan tegas daripada halaju purata (Sesaran ÷ Jumlah Masa)",
       },
       {
-        ja: "s-t グラフの水平な線（静止）と v-t グラフの水平な線（等速直線運動）を区別できる",
-        ko: "s-t 그래프의 수평선(정지)과 v-t 그래프의 수평선(등속 직선 운동)을 구별해요",
-        ms: "Membezakan garis mengufuk pada graf s-t (pegun) dengan garis mengufuk pada graf v-t (halaju malar)",
+        ja: "s-t グラフの水平な線（静止）と v-t グラフの水平な線（等速直線運動）を区別し、v-t グラフの符号付き面積で変位・絶対値の面積の和で移動距離を求められる",
+        ko: "s-t 그래프의 수평선(정지)과 v-t 그래프의 수평선(등속 직선 운동)을 구별하고, v-t 그래프의 부호 있는 넓이로 변위를, 절댓값 넓이의 합으로 이동 거리를 구해요",
+        ms: "Membezakan garis mengufuk pada graf s-t (pegun) dengan graf v-t (halaju malar), serta menggunakan luas bertanda v-t untuk sesaran dan jumlah luas mutlak untuk jarak",
       },
     ],
     intuition: {
-      ja: "秒速 2 m の上りには、秒速 6 m の下りの 3 倍の時間がかかります（往復時間の 3/4）！平均の速さは時間で重みがつくので必ず「総移動距離 ÷ 総時間」を使い、出発点に戻ったときの平均の速度（変位 ÷ 時間）は 0 m/s になります。また v-t グラフでは、時間軸より上と下の符号付き面積の和が変位、面積の大きさの和が移動距離を表します。",
-      ko: "2 m/s로 올라갈 때는 6 m/s로 내려올 때보다 시간이 3배나 걸려요(전체 시간의 3/4)! 평균 속력은 시간에 따라 가중되므로 항상 ‘총 이동 거리 ÷ 총 걸린 시간’을 쓰고, 출발점으로 돌아오면 평균 속도(변위 ÷ 시간)는 0 m/s가 돼요. 또한 v-t 그래프에서 부호 있는 넓이는 변위, 넓이의 절댓값 합은 이동 거리를 나타내요.",
-      ms: "Anda menghabiskan masa 3× lebih lama mendaki pada 2 m/s berbanding menuruni pada 6 m/s (3/4 daripada jumlah masa)! Laju purata ialah Jumlah Jarak ÷ Jumlah Masa, manakala halaju purata bagi perjalanan pergi-balik ke titik asal ialah 0 m/s. Pada graf v-t, luas bertanda memberikan sesaran dan jumlah luas mutlak memberikan jarak.",
+      ja: "秒速 2 m の上りには、秒速 6 m の下りの 3 倍の時間がかかります（往復時間の 3/4）！スカラーの平均の速さは時間で重みがつくので必ず「総移動距離 ÷ 総時間」を使い、出発点に戻ったときのベクトルの平均の速度（変位 ÷ 時間）は 0 m/s になります。また v-t グラフでは、時間軸より上と下の符号付き面積の和が変位、面積の大きさの和が移動距離を表します。",
+      ko: "2 m/s로 올라갈 때는 6 m/s로 내려올 때보다 시간이 3배나 걸려요(전체 시간의 3/4)! 스칼라 평균 속력은 시간에 따라 가중되므로 항상 ‘총 이동 거리 ÷ 총 걸린 시간’을 쓰고, 출발점으로 돌아오면 벡터 평균 속도(변위 ÷ 시간)는 0 m/s가 돼요. 또한 v-t 그래프에서 부호 있는 넓이는 변위, 넓이의 절댓값 합은 이동 거리를 나타내요.",
+      ms: "Anda menghabiskan masa 3× lebih lama mendaki pada 2 m/s berbanding menuruni pada 6 m/s (3/4 daripada jumlah masa)! Laju purata skalar ialah Jumlah Jarak ÷ Jumlah Masa, manakala halaju purata vektor bagi perjalanan pergi-balik ke titik asal ialah 0 m/s. Pada graf v-t, luas bertanda memberikan sesaran dan jumlah luas mutlak memberikan jarak.",
     },
     steps: [
       {
         title: {
-          ja: "まず縦軸を確認：s-t は傾き、v-t は面積",
-          ko: "먼저 세로축 확인: s-t는 기울기, v-t는 넓이",
-          ms: "Semak Label Paksi Dahulu: Kecerunan s-t vs. Luas v-t",
+          ja: "縦軸ラベルを確認：s-t は傾き、v-t は符号付き／絶対値の面積",
+          ko: "세로축 라벨 확인: s-t는 기울기, v-t는 부호 있는/절댓값 넓이",
+          ms: "Semak Label Paksi: Kecerunan s-t vs. Luas Bertanda/Mutlak v-t",
         },
         body: {
-          ja: "片道を 12 m とすると、上りは 12/2 = 6 s、下りは 12/6 = 2 s となり、全体の v = 24 / (6 + 2) = 3 m/s です。",
-          ko: "편도 거리를 12 m로 두면 올라갈 때 12/2 = 6 s, 내려올 때 12/6 = 2 s ⇒ 전체 평균 속력 = 24 / (6 + 2) = 3 m/s예요.",
-          ms: "Andaikan jarak sehala = 12 m: mendaki mengambil 12/2 = 6 s, menurun 12/6 = 2 s ⇒ laju purata keseluruhan = 24 / (6 + 2) = 3 m/s.",
+          ja: "片道を 12 m とすると、上りは 12/2 = 6 s、下りは 12/6 = 2 s となり、往復の平均の速さ = 24 / (6 + 2) = 3 m/s です（往復の変位は 0 なので平均の速度は 0 m/s）。",
+          ko: "편도 거리를 12 m로 두면 올라갈 때 12/2 = 6 s, 내려올 때 12/6 = 2 s ⇒ 왕복 평균 속력 = 24 / (6 + 2) = 3 m/s예요(왕복 변위는 0이므로 평균 속도는 0 m/s).",
+          ms: "Andaikan jarak sehala = 12 m: mendaki mengambil 12/2 = 6 s, menurun 12/6 = 2 s ⇒ laju purata pergi-balik = 24 / (6 + 2) = 3 m/s (sesaran bersih = 0, maka halaju purata = 0 m/s).",
         },
         checkQuestion: {
-          ja: "ある車が最初の 2 秒間に 6 m、次の 3 秒間に 14 m 進みました。5 秒間全体の平均の速さは何 m/s ですか？",
-          ko: "어떤 자동차가 처음 2초 동안 6 m, 다음 3초 동안 14 m를 이동했어요. 전체 5초 동안의 평균 속력은 몇 m/s일까요?",
-          ms: "Sebuah kereta bergerak 6 m dalam 2 s, kemudian 14 m dalam 3 s. Berapakah laju puratanya (m/s) bagi 5 saat itu?",
+          ja: "ある車が直線道路を同じ向きに進み、最初の 2 秒間に 6 m、次の 3 秒間に 14 m 走りました。5 秒間全体の平均の速さは何 m/s ですか？",
+          ko: "어떤 자동차가 직선 도로를 같은 방향으로 주행하며 처음 2초 동안 6 m, 다음 3초 동안 14 m를 이동했어요. 전체 5초 동안의 평균 속력은 몇 m/s일까요?",
+          ms: "Sebuah kereta bergerak dalam arah yang sama sejauh 6 m dalam 2 s, kemudian 14 m dalam 3 s. Berapakah laju puratanya (m/s) bagi tempoh 5 saat itu?",
         },
       },
     ],
@@ -193,7 +227,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
       misc_newton_ignore_friction: {
         label: {
           ja: "逆向きの摩擦力を引き忘れ、引く力 F をそのまま質量 m で割って加速度を求める",
-          ko: "반대 방향의 마찰력을 빼지 않고 당기는 힘 F를 그대로 질량 m으로 나누어 가속도 구하기",
+          ko: "반대 방향의 마찰력을 빼지 않고 당기는 힘 F를 질량으로 바로 나누어 가속도 구하기",
           ms: "Membahagikan daya yang dikenakan F terus dengan m sambil mengabaikan geseran yang menentang",
         },
         wrongPattern: {
@@ -371,7 +405,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
     ],
     intuition: {
       ja: "運動エネルギーの式 ½mv² には速さの2乗 v² がかくれています！速さが2倍になるとエネルギーは4倍になり、一定の摩擦力でそれを使い切るには4倍の距離が必要です。",
-      ko: "운동 에너지 식 ½mv²에는 속력의 제곱 v²가 숨어 있어요! 속력이 2배가 되면 에너지는 4배가 되고, 일정한 마찰력으로 그 에너지를 모두 없애려면 4배의 거리가 필요해요.",
+      ko: "운동 에너지 식 ½mv²에는 속력의 제곱 v²이 숨어 있어요! 속력이 2배가 되면 에너지는 4배가 되고, 일정한 마찰력으로 그 에너지를 모두 없애려면 4배의 거리가 필요해요.",
       ms: "Tenaga kinetik berkadar dengan v²: laju 2× membawa tenaga 4×, jadi jarak 4× diperlukan untuk berhenti melawan daya geseran yang malar.",
     },
     steps: [
@@ -473,6 +507,23 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
           ja: "添え字を変えるとまったく別の物質になります（水が過酸化水素に変わる）！変えてよいのは、分子の個数を表す前の係数だけです。",
           ko: "아래 첨자를 바꾸면 완전히 다른 물질이 돼요(물이 과산화 수소로 변함)! 바꿀 수 있는 것은 분자의 개수를 나타내는 앞의 계수뿐이에요.",
           ms: "Subskrip menentukan identiti molekul (air boleh bertukar menjadi hidrogen peroksida)! Hanya pekali di hadapan yang mengira bilangan molekul.",
+        },
+      },
+      misc_chem_ignore_limiting_reactant: {
+        label: {
+          ja: "反応する質量比（限界反応物）を無視し、余る分も含めた反応物の初期質量をそのまま足し合わせてしまう",
+          ko: "화학 반응 질량비와 한계 반응물을 무시하고, 남는 과량 반응물까지 초기 질량을 그대로 합산하기",
+          ms: "Menjumlahkan jisim awal bahan tindak balas secara terus tanpa mengambil kira bahan tindak balas penghad dan nisbah stoikiometri",
+        },
+        wrongPattern: {
+          ja: "水素 5 g と酸素 16 g の反応（質量比 1:8 より反応する水素は 2 g）で、生成する水を 5 + 16 = 21 g と計算する",
+          ko: "수소 5 g과 산소 16 g의 반응(질량비 1:8에 따라 실제 반응하는 수소는 2 g)에서 생성된 물을 5 + 16 = 21 g으로 계산함",
+          ms: "Menambah 5 g H₂ + 16 g O₂ = 21 g H₂O sedangkan O₂ mengehadkan H₂ yang bertindak balas kepada 2 g (menghasilkan 18 g H₂O)",
+        },
+        remediationTip: {
+          ja: "質量保存の法則が成り立つのは「実際に反応した質量」に対してです！まず反応式の質量比から先に使い切られる物質（限界反応物）を見つけましょう。",
+          ko: "질량 보존 법칙은 ‘실제로 반응에 참여한 질량’에 대해 성립해요! 먼저 반응식의 질량비로 먼저 다 쓰이는 한계 반응물을 찾으세요.",
+          ms: "Keabadian jisim terpakai pada jisim yang BERTINDAK BALAS sahaja: kenal pasti bahan tindak balas penghad mengikut nisbah jisim stoikiometri dahulu!",
         },
       },
     },
@@ -729,6 +780,23 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
           ja: "1 km = 1000 m、1 m = 100 cm なので、1000 × 100 = 100,000 cm（ちょうど0が5つ）です！",
           ko: "1 km = 1000 m, 1 m = 100 cm이므로 1000 × 100 = 100,000 cm(정확히 0이 5개)예요!",
           ms: "1 km = 1,000 m dan 1 m = 100 cm, jadi 1,000 × 100 = 100,000 cm (lima sifar)!",
+        },
+      },
+      misc_tz_east_west_reversed: {
+        label: {
+          ja: "時差計算で「東は進み（＋）、西は遅れる（－）」の向きを逆にしてしまう",
+          ko: "시차 계산에서 ‘동쪽은 더하고(+), 서쪽은 뺀다(-)’의 부호 방향을 반대로 적용하기",
+          ms: "Menyongsangkan tanda timur-tambah (+) dan barat-tolak (-) semasa menukar zon masa",
+        },
+        wrongPattern: {
+          ja: "東にある都市の時刻を求めるのに時差を引いたり、西にある都市の時刻を求めるのに時差を足したりする",
+          ko: "동쪽에 있는 도시의 시각을 구할 때 시차를 빼거나, 서쪽에 있는 도시의 시각을 구할 때 시차를 더함",
+          ms: "Menolak perbezaan jam bagi bandar di sebelah timur (atau menambah bagi bandar di sebelah barat)",
+        },
+        remediationTip: {
+          ja: "地球は西から東へ自転するため、東にある都市ほど早く朝が来て時刻が進んでいます。東へ行くときは時差を足し、西へ行くときは引きましょう！",
+          ko: "지구는 서쪽에서 동쪽으로 자전하므로 동쪽 도시일수록 해가 먼저 뜨고 시각이 빨라요. 동쪽은 더하고(+), 서쪽은 빼세요(-)!",
+          ms: "Bumi berputar dari barat ke timur, maka tempat di sebelah timur mendahului waktu tempatan: Timur tambah (+), Barat tolak (-).",
         },
       },
     },

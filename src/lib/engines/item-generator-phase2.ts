@@ -99,7 +99,7 @@ export function generatePhase2Core(
               promptZh: `第二步：根据整体电荷 ${item.charge > 0 ? `+${item.charge}` : item.charge} 调整得失电子后，总电子数为？`,
               promptEn: `Step 2: Apply N_e = ${item.zSum} - (${item.charge}):`,
               promptI18n: {
-                ja: `ステップ 2：全体の電荷を考慮して ${item.zSum} - (${item.charge}) を計算しなさい：`,
+                ja: `ステップ 2：全体の電荷を考慮して ${item.zSum} - (${item.charge}) を計算しなさい。`,
                 ko: `2단계: 전체 전하를 반영하여 ${item.zSum} - ${koP(`(${item.charge})`, "을", "를")} 계산하시오:`,
                 ms: `Langkah 2: Kira ${item.zSum} - (${item.charge}) mengikut cas keseluruhan ion:`,
               },
@@ -210,7 +210,7 @@ export function generatePhase2Core(
           promptZh: `根据原子团化合价代数和等于离子所带电荷法则（已知氧为 $-2$ 价），求多原子离子 $${c.formula}$ 中元素 $\\mathrm{${c.target}}$ 的化合价数值（如 $+1$ 填 $1$）：`,
           promptEn: `Using the polyatomic ion oxidation-state sum rule (with $\\mathrm{O} = -2$), find the oxidation state of $\\mathrm{${c.target}}$ in $${c.formula}$:`,
           promptI18n: {
-            ja: `多原子イオンの酸化数の総和はイオンの価数に等しいという規則（$\\mathrm{O} = -2$）を用いて、$${c.formula}$ 中の $\\mathrm{${c.target}}$ の酸化数を求めなさい（$+1$ なら $1$ と答える）：`,
+            ja: `多原子イオンの酸化数の総和はイオンの価数に等しいという規則（$\\mathrm{O} = -2$）を用いて、$${c.formula}$ 中の $\\mathrm{${c.target}}$ の酸化数を求めなさい（$+1$ なら $1$ と答える）。`,
             ko: `다원자 이온에서 산화수의 합은 이온의 전하와 같다는 규칙($\\mathrm{O} = -2$)을 이용하여 $${c.formula}$에서 $\\mathrm{${c.target}}$의 산화수를 구하시오($+1$이면 $1$로 답함):`,
             ms: `Menggunakan peraturan hasil tambah nombor pengoksidaan ion poliatom ($\\mathrm{O} = -2$), cari nombor pengoksidaan $\\mathrm{${c.target}}$ dalam $${c.formula}$ (jika $+1$, tulis $1$):`,
           },
@@ -241,7 +241,7 @@ export function generatePhase2Core(
               promptZh: `第二步：令 ${c.tCount > 1 ? `${c.tCount}x` : "x"} + (${-2 * c.oCount}) = ${c.netCharge}，解出 x = ?`,
               promptEn: `Step 2: Solve ${c.tCount > 1 ? `${c.tCount}x` : "x"} + (${-2 * c.oCount}) = ${c.netCharge} for x:`,
               promptI18n: {
-                ja: `ステップ 2：${c.tCount > 1 ? `${c.tCount}x` : "x"} + (${-2 * c.oCount}) = ${c.netCharge} から x を求めなさい：`,
+                ja: `ステップ 2：${c.tCount > 1 ? `${c.tCount}x` : "x"} + (${-2 * c.oCount}) = ${c.netCharge} から x を求めなさい。`,
                 ko: `2단계: ${c.tCount > 1 ? `${c.tCount}x` : "x"} + (${-2 * c.oCount}) = ${c.netCharge}에서 x를 구하시오:`,
                 ms: `Langkah 2: Selesaikan ${c.tCount > 1 ? `${c.tCount}x` : "x"} + (${-2 * c.oCount}) = ${c.netCharge} untuk x:`,
               },
@@ -276,7 +276,7 @@ export function generatePhase2Core(
         promptZh: `根据化合物正负化合价代数和为 $0$ 法则（已知 $\\mathrm{O} = -2$、${c.hOrMetal}），求 $${c.formula}$ 中中心元素 $\\mathrm{${c.target}}$ 的化合价数值（如 $+1$ 填 $1$）：`,
         promptEn: `Using the zero-sum oxidation rule (with $\\mathrm{O} = -2$ and ${c.hOrMetal}), find the oxidation state of $\\mathrm{${c.target}}$ in $${c.formula}$:`,
         promptI18n: {
-          ja: `化合物中の酸化数の総和は $0$ になるという規則（$\\mathrm{O} = -2$、${c.hOrMetal}）を用いて、$${c.formula}$ 中の $\\mathrm{${c.target}}$ の酸化数を求めなさい（$+1$ なら $1$ と答える）：`,
+          ja: `化合物中の酸化数の総和は $0$ になるという規則（$\\mathrm{O} = -2$、${c.hOrMetal}）を用いて、$${c.formula}$ 中の $\\mathrm{${c.target}}$ の酸化数を求めなさい（$+1$ なら $1$ と答える）。`,
           ko: `화합물에서 산화수의 합은 $0$이라는 규칙($\\mathrm{O} = -2$ 및 ${c.hOrMetal} 적용)을 이용하여 $${c.formula}$에서 $\\mathrm{${c.target}}$의 산화수를 구하시오($+1$이면 $1$로 답함):`,
           ms: `Menggunakan peraturan jumlah sifar nombor pengoksidaan ($\\mathrm{O} = -2$ dan ${c.hOrMetal}), cari nombor pengoksidaan $\\mathrm{${c.target}}$ dalam $${c.formula}$ (jika $+1$, tulis $1$):`,
         },
@@ -307,7 +307,7 @@ export function generatePhase2Core(
             promptZh: `解出中心元素 ${c.target} 的正化合价 x = ?`,
             promptEn: `Solve for x:`,
             promptI18n: {
-              ja: `中心元素 ${c.target} の酸化数 x を求めなさい：`,
+              ja: `中心元素 ${c.target} の酸化数 x を求めなさい。`,
               ko: `중심 원소 ${c.target}의 산화수 x를 구하시오:`,
               ms: `Selesaikan untuk x (nombor pengoksidaan ${c.target}):`,
             },
@@ -369,7 +369,7 @@ export function generatePhase2Core(
               promptZh: `第二步：用总体积 ${v2Ml} mL 减去原有浓溶液体积 ${v1Ml} mL，得需加水量：`,
               promptEn: `Step 2: Subtract initial volume ${v1Ml} mL from ${v2Ml} mL:`,
               promptI18n: {
-                ja: `ステップ 2：全体の体積 ${v2Ml} mL から元の原液 ${v1Ml} mL を引きなさい：`,
+                ja: `ステップ 2：全体の体積 ${v2Ml} mL から元の原液 ${v1Ml} mL を引きなさい。`,
                 ko: `2단계: 전체 부피 ${v2Ml} mL에서 처음 원액 ${v1Ml} mL를 빼시오:`,
                 ms: `Langkah 2: Tolak isi padu awal ${v1Ml} mL daripada ${v2Ml} mL:`,
               },
@@ -396,7 +396,7 @@ export function generatePhase2Core(
         promptZh: `将 $n = ${moles}\\text{ mol}$ 的溶质完全溶解并定容成 $V = ${volMl}\\text{ mL}$ 溶液，求该溶液的物质的量浓度 $c$（单位 $\\text{mol/L}$）：`,
         promptEn: `If $n = ${moles}\\text{ mol}$ of solute is dissolved to make $V = ${volMl}\\text{ mL}$ of solution, find its molarity $c$ (in $\\text{mol/L}$):`,
         promptI18n: {
-          ja: `溶質 $n = ${moles}\\text{ mol}$ を溶かして $V = ${volMl}\\text{ mL}$ の溶液をつくりました。この溶液のモル濃度 $c$（単位 $\\text{mol/L}$）を求めなさい：`,
+          ja: `溶質 $n = ${moles}\\text{ mol}$ を溶かして $V = ${volMl}\\text{ mL}$ の溶液をつくりました。この溶液のモル濃度 $c$（単位 $\\text{mol/L}$）を求めなさい。`,
           ko: `용질 $n = ${moles}\\text{ mol}$을 녹여 $V = ${volMl}\\text{ mL}$의 용액을 만들었습니다. 이 용액의 몰농도 $c$(단위 $\\text{mol/L}$)를 구하시오:`,
           ms: `Jika $n = ${moles}\\text{ mol}$ zat terlarut dilarutkan untuk menghasilkan $V = ${volMl}\\text{ mL}$ larutan, cari kemolarannya $c$ (dalam $\\text{mol/L}$):`,
         },
@@ -427,7 +427,7 @@ export function generatePhase2Core(
             promptZh: `计算 c = ${moles} ÷ ${volL} = ?`,
             promptEn: `Compute ${moles} / ${volL}:`,
             promptI18n: {
-              ja: `${moles} / ${volL} を計算しなさい：`,
+              ja: `${moles} / ${volL} を計算しなさい。`,
               ko: `${moles} / ${koP(volL, "을", "를")} 계산하시오:`,
               ms: `Kira ${moles} / ${volL}:`,
             },
@@ -459,7 +459,7 @@ export function generatePhase2Core(
           promptZh: `将相同规格的马铃薯条分别浸入不同浓度蔗糖溶液中：在 $${lowConc}\\%$ 溶液中吸水增重 $+${deltaMass}\\text{ g}$，在 $${highConc}\\%$ 溶液中失水减重 $-${deltaMass}\\text{ g}$。若质量变化与外液浓度在近等渗区呈线性关系，该马铃薯细胞液的等渗蔗糖浓度是多少 $\\%$（填数字，如 $2.5$）？`,
           promptEn: `Identical potato strips gain $+${deltaMass}\\text{ g}$ in a $${lowConc}\\%$ sucrose solution and lose $-${deltaMass}\\text{ g}$ in a $${highConc}\\%$ sucrose solution. Assuming linear mass change near the isotonic point, estimate the isotonic sucrose concentration (in $\\%$):`,
           promptI18n: {
-            ja: `同じ大きさのジャガイモ片を異なる濃度のスクロース溶液に浸したところ、$${lowConc}\\%$ 溶液では $+${deltaMass}\\text{ g}$ 増加し、$${highConc}\\%$ 溶液では $-${deltaMass}\\text{ g}$ 減少しました。等張付近で質量変化が濃度に比例するとき、細胞液と等張なスクロース濃度（$\\%$）を求めなさい：`,
+            ja: `同じ大きさのジャガイモ片を異なる濃度のスクロース溶液に浸したところ、$${lowConc}\\%$ 溶液では $+${deltaMass}\\text{ g}$ 増加し、$${highConc}\\%$ 溶液では $-${deltaMass}\\text{ g}$ 減少しました。等張付近で質量変化が濃度に比例するとき、細胞液と等張なスクロース濃度（$\\%$）を求めなさい。`,
             ko: `같은 크기의 감자 조각을 서로 다른 농도의 설탕 용액에 담갔더니 $${lowConc}\\%$ 용액에서는 $+${deltaMass}\\text{ g}$ 증가하고, $${highConc}\\%$ 용액에서는 $-${deltaMass}\\text{ g}$ 감소했습니다. 등장점 부근에서 질량 변화가 농도에 선형 비례할 때, 세포액의 등장 설탕 농도($\\%$)는 얼마입니까?`,
             ms: `Jalur kentang yang serupa bertambah jisim $+${deltaMass}\\text{ g}$ dalam larutan sukrosa $${lowConc}\\%$ dan berkurang $-${deltaMass}\\text{ g}$ dalam larutan $${highConc}\\%$. Dengan menganggap perubahan jisim adalah linear, anggarkan kepekatan sukrosa isotonik (dalam $\\%$):`,
           },
@@ -470,7 +470,7 @@ export function generatePhase2Core(
           explanationEn: `At the isotonic point Δm = 0. Since +${deltaMass} g and -${deltaMass} g have equal magnitude, the x-intercept lies halfway between ${lowConc}% and ${highConc}%: (${lowConc} + ${highConc}) / 2 = ${isoConc}%.`,
           explanationI18n: {
             ja: `等張点では水の移動がつり合い質量変化が 0 になります。$+${deltaMass}\\text{ g}$ と $-${deltaMass}\\text{ g}$ は大きさが等しいため、等張濃度は $${lowConc}\\%$ と $${highConc}\\%$ の中点 $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$ です。`,
-            ko: `등장점에서는 질량 변화가 0이 됩니다. ${koP(`$${deltaMass}\\text{ g}$`, "과", "와")} $-${deltaMass}\\text{ g}$의 크기가 같으므로 등장 농도는 $${lowConc}\\%$와 $${highConc}\\%$의 중점인 $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$입니다.`,
+            ko: `등장점에서는 질량 변화가 0이 됩니다. ${koP(`$+${deltaMass}\\text{ g}$`, "과", "와")} $-${deltaMass}\\text{ g}$의 크기가 같으므로 등장 농도는 $${lowConc}\\%$와 $${highConc}\\%$의 중점인 $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$입니다.`,
             ms: `Pada titik isotonik, perubahan jisim ialah 0. Oleh sebab $+${deltaMass}\\text{ g}$ dan $-${deltaMass}\\text{ g}$ mempunyai magnitud yang sama, kepekatan isotonik ialah titik tengah $(${lowConc} + ${highConc}) / 2 = ${isoConc}\\%$.`,
           },
           scaffolds: [
@@ -495,7 +495,7 @@ export function generatePhase2Core(
               promptZh: `第二步：求 ${lowConc} 与 ${highConc} 的中点平均值：`,
               promptEn: `Step 2: Find the midpoint of ${lowConc} and ${highConc}:`,
               promptI18n: {
-                ja: `ステップ 2：${lowConc} と ${highConc} の中点を求めなさい：`,
+                ja: `ステップ 2：${lowConc} と ${highConc} の中点を求めなさい。`,
                 ko: `2단계: ${koP(lowConc, "과", "와")} ${highConc}의 평균(중점)을 구하시오:`,
                 ms: `Langkah 2: Cari titik tengah bagi ${lowConc} dan ${highConc}:`,
               },
@@ -527,7 +527,7 @@ export function generatePhase2Core(
         promptZh: `某马铃薯细胞液浓度相当于 $${cellConc}\\%$ 蔗糖溶液。将初始质量为 $${initMass}\\text{ g}$ 的马铃薯条浸入 $${extConc}\\%$ 的高浓度蔗糖溶液中一段时间，测得跨膜净移动水质量为 $${delta}\\text{ g}$。此时马铃薯条的质量变为多少 $\\text{g}$？`,
         promptEn: `Potato tissue (internal sap $\\approx ${cellConc}\\%$ sucrose, initial mass $${initMass}\\text{ g}$) is immersed in a hypertonic $${extConc}\\%$ sucrose solution, causing $${delta}\\text{ g}$ of osmotic water movement. Find its new mass (in $\\text{g}$):`,
         promptI18n: {
-          ja: `ジャガイモの組織（細胞液 $\\approx ${cellConc}\\%$ スクロース相当、初めの質量 $${initMass}\\text{ g}$）を高張の $${extConc}\\%$ スクロース溶液に浸したところ、浸透により $${delta}\\text{ g}$ の水が移動しました。このときの組織の質量（単位 $\\text{g}$）を求めなさい：`,
+          ja: `ジャガイモの組織（細胞液 $\\approx ${cellConc}\\%$ スクロース相当、初めの質量 $${initMass}\\text{ g}$）を高張の $${extConc}\\%$ スクロース溶液に浸したところ、浸透により $${delta}\\text{ g}$ の水が移動しました。このときの組織の質量（単位 $\\text{g}$）を求めなさい。`,
           ko: `감자 조직(세포액 $\\approx ${cellConc}\\%$ 설탕 용액에 해당, 처음 질량 $${initMass}\\text{ g}$)을 고장액인 $${extConc}\\%$ 설탕 용액에 담갔더니 삼투에 의해 $${delta}\\text{ g}$의 물이 이동했습니다. 이때 감자 조직의 질량(단위 $\\text{g}$)을 구하시오:`,
           ms: `Tisu kentang (sap sel $\\approx ${cellConc}\\%$ sukrosa, jisim awal $${initMass}\\text{ g}$) direndam dalam larutan sukrosa hipertonik $${extConc}\\%$, menyebabkan $${delta}\\text{ g}$ air bergerak secara osmosis. Cari jisim baharunya (dalam $\\text{g}$):`,
         },
@@ -562,7 +562,7 @@ export function generatePhase2Core(
             promptZh: `第二步：用初始质量 ${initMass} g 减去流失的水分 ${delta} g：`,
             promptEn: `Step 2: Compute ${initMass} - ${delta}:`,
             promptI18n: {
-              ja: `ステップ 2：${initMass} - ${delta} を計算しなさい：`,
+              ja: `ステップ 2：${initMass} - ${delta} を計算しなさい。`,
               ko: `2단계: ${initMass} - ${koP(delta, "을", "를")} 계산하시오:`,
               ms: `Langkah 2: Kira ${initMass} - ${delta}:`,
             },
@@ -592,12 +592,12 @@ export function generatePhase2Core(
         const doubleCountRespTrap = lightHours * pNet - 24 * rDark;
         const ignoreNightTrap = lightHours * pNet;
         return {
-          promptZh: `某密闭生态箱中的植物在适宜光照下净光合释放 $\\text{O}_2$ 速率为 $${pNet}\\text{ mg/h}$，黑暗下呼吸消耗 $\\text{O}_2$ 速率为 $${rDark}\\text{ mg/h}$。若一昼夜（$24\\text{ h}$）给予 $${lightHours}\\text{ h}$ 光照、$${darkHours}\\text{ h}$ 黑暗，求一昼夜生态箱内 $\\text{O}_2$ 的净积累量（单位 $\\text{mg}$）：`,
-          promptEn: `A plant has a net photosynthetic $\\text{O}_2$ release rate of $${pNet}\\text{ mg/h}$ in light and a dark respiration consumption rate of $${rDark}\\text{ mg/h}$. Over a $24\\text{ h}$ cycle with $${lightHours}\\text{ h}$ of light and $${darkHours}\\text{ h}$ of darkness, what is the total net $\\text{O}_2$ accumulation (in $\\text{mg}$)?`,
+          promptZh: `某密闭生态箱中的植物在适宜光照下净光合释放 $\\mathrm{O}_2$ 速率为 $${pNet}\\text{ mg/h}$，黑暗下呼吸消耗 $\\mathrm{O}_2$ 速率为 $${rDark}\\text{ mg/h}$。若一昼夜（$24\\text{ h}$）给予 $${lightHours}\\text{ h}$ 光照、$${darkHours}\\text{ h}$ 黑暗，求一昼夜生态箱内 $\\mathrm{O}_2$ 的净积累量（单位 $\\text{mg}$）：`,
+          promptEn: `A plant has a net photosynthetic $\\mathrm{O}_2$ release rate of $${pNet}\\text{ mg/h}$ in light and a dark respiration consumption rate of $${rDark}\\text{ mg/h}$. Over a $24\\text{ h}$ cycle with $${lightHours}\\text{ h}$ of light and $${darkHours}\\text{ h}$ of darkness, what is the total net $\\mathrm{O}_2$ accumulation (in $\\text{mg}$)?`,
           promptI18n: {
-            ja: `ある植物は明期に見かけの光合成速度として $\\text{O}_2$ を $${pNet}\\text{ mg/h}$ 放出し、暗期に呼吸として $\\text{O}_2$ を $${rDark}\\text{ mg/h}$ 吸収します。1 日（$24\\text{ h}$）のうち明期が $${lightHours}\\text{ h}$、暗期が $${darkHours}\\text{ h}$ のとき、1 日あたりの正味の $\\text{O}_2$ 増加量（単位 $\\text{mg}$）を求めなさい：`,
-            ko: `어떤 식물은 명기에 순광합성으로 $\\text{O}_2$를 $${pNet}\\text{ mg/h}$씩 방출하고, 암기에 호흡으로 $\\text{O}_2$를 $${rDark}\\text{ mg/h}$씩 소비합니다. 하루($24\\text{ h}$) 중 명기가 $${lightHours}\\text{ h}$, 암기가 $${darkHours}\\text{ h}$일 때 하루 동안의 순 $\\text{O}_2$ 축적량(단위 $\\text{mg}$)을 구하시오:`,
-            ms: `Sejenis tumbuhan mempunyai kadar pembebasan $\\text{O}_2$ fotosintesis bersih $${pNet}\\text{ mg/h}$ dalam cahaya dan kadar penggunaan $\\text{O}_2$ respirasi $${rDark}\\text{ mg/h}$ dalam gelap. Bagi kitaran $24\\text{ h}$ dengan $${lightHours}\\text{ h}$ cahaya dan $${darkHours}\\text{ h}$ gelap, berapakah jumlah pengumpulan bersih $\\text{O}_2$ (dalam $\\text{mg}$)?`,
+            ja: `ある植物は明期に見かけの光合成速度として $\\mathrm{O}_2$ を $${pNet}\\text{ mg/h}$ 放出し、暗期に呼吸として $\\mathrm{O}_2$ を $${rDark}\\text{ mg/h}$ 吸収します。1 日（$24\\text{ h}$）のうち明期が $${lightHours}\\text{ h}$、暗期が $${darkHours}\\text{ h}$ のとき、1 日あたりの正味の $\\mathrm{O}_2$ 増加量（単位 $\\text{mg}$）を求めなさい。`,
+            ko: `어떤 식물은 명기에 순광합성으로 $\\mathrm{O}_2$를 $${pNet}\\text{ mg/h}$씩 방출하고, 암기에 호흡으로 $\\mathrm{O}_2$를 $${rDark}\\text{ mg/h}$씩 소비합니다. 하루($24\\text{ h}$) 중 명기가 $${lightHours}\\text{ h}$, 암기가 $${darkHours}\\text{ h}$일 때 하루 동안의 순 $\\mathrm{O}_2$ 축적량(단위 $\\text{mg}$)을 구하시오:`,
+            ms: `Sejenis tumbuhan mempunyai kadar pembebasan $\\mathrm{O}_2$ fotosintesis bersih $${pNet}\\text{ mg/h}$ dalam cahaya dan kadar penggunaan $\\mathrm{O}_2$ respirasi $${rDark}\\text{ mg/h}$ dalam gelap. Bagi kitaran $24\\text{ h}$ dengan $${lightHours}\\text{ h}$ cahaya dan $${darkHours}\\text{ h}$ gelap, berapakah jumlah pengumpulan bersih $\\mathrm{O}_2$ (dalam $\\text{mg}$)?`,
           },
           answer: `${netDayGain}`,
           unit: "mg",
@@ -614,7 +614,7 @@ export function generatePhase2Core(
               promptEn: `Step 1: Net O₂ accumulated during ${lightHours} h of light (${lightHours} × ${pNet}):`,
               promptI18n: {
                 ja: `ステップ 1：明期 ${lightHours} h の正味の O₂ 放出量（${lightHours} × ${pNet}）はいくつですか。`,
-                ko: `1단계: 명기 ${lightHours} h 동안의 순 O₂ 방출량${koP(`(${lightHours} × ${pNet})`, "은", "는")} 얼마입니까?`,
+                ko: `1단계: 명기 ${lightHours} h 동안의 순 O₂ ${koP(`방출량(${lightHours} × ${pNet})`, "은", "는")} 얼마입니까?`,
                 ms: `Langkah 1: Jumlah O₂ bersih sepanjang ${lightHours} h cahaya (${lightHours} × ${pNet}):`,
               },
               hintZh: `${lightHours} × ${pNet}`,
@@ -622,15 +622,20 @@ export function generatePhase2Core(
               expectedAnswer: `${lightHours * pNet}`,
             },
             {
-              promptZh: `第二步：减去 ${darkHours} h 黑暗期呼吸消耗的 ${darkHours * rDark} mg，一昼夜净积累为：`,
-              promptEn: `Step 2: Subtract dark loss ${darkHours} × ${rDark} = ${darkHours * rDark} from ${lightHours * pNet}:`,
+              promptZh: `第二步：用第一步的白天净积累量减去 ${darkHours} h 黑暗期呼吸消耗量（${darkHours} × ${rDark}），求一昼夜净积累：`,
+              promptEn: `Step 2: Subtract the ${darkHours} h dark respiration loss (${darkHours} × ${rDark}) from your Step 1 daytime net gain:`,
               promptI18n: {
-                ja: `ステップ 2：${lightHours * pNet} から暗期の消費量 ${darkHours * rDark} を引きなさい：`,
-                ko: `2단계: ${lightHours * pNet}에서 암호흡 소비량 ${koP(darkHours * rDark, "을", "를")} 빼시오:`,
-                ms: `Langkah 2: Tolak penggunaan gelap ${darkHours * rDark} daripada ${lightHours * pNet}:`,
+                ja: `ステップ 2：ステップ 1 の明期の増加量から、暗期 ${darkHours} h の消費量（${darkHours} × ${rDark}）を引きなさい。`,
+                ko: `2단계: 1단계의 낮 순방출량에서 암기 ${darkHours} h 호흡 소비량(${darkHours} × ${rDark})을 빼시오:`,
+                ms: `Langkah 2: Tolak penggunaan respirasi gelap (${darkHours} × ${rDark}) daripada jumlah bersih siang Langkah 1:`,
               },
-              hintZh: `${lightHours * pNet} - ${darkHours * rDark}`,
-              hintEn: `${lightHours * pNet} - ${darkHours * rDark}`,
+              hintZh: `白天净积累 - (${darkHours} × ${rDark})`,
+              hintEn: `Daytime gain - (${darkHours} × ${rDark})`,
+              hintI18n: {
+                ja: `明期の増加量 - (${darkHours} × ${rDark})`,
+                ko: `낮 순방출량 - (${darkHours} × ${rDark})`,
+                ms: `Jumlah bersih siang - (${darkHours} × ${rDark})`,
+              },
               expectedAnswer: `${netDayGain}`,
             },
           ],
@@ -648,12 +653,12 @@ export function generatePhase2Core(
       const pGross = pNet + rDark;
       const subTrap = pNet - rDark;
       return {
-        promptZh: `密闭透光叶室实验测得：某植物在完全黑暗下 $\\text{O}_2$ 吸收速率（呼吸速率）为 $${rDark}\\text{ mg/h}$；在适宜光照下叶室 $\\text{O}_2$ 净增加速率（净光合速率）为 $${pNet}\\text{ mg/h}$。求该光照下叶绿体的真（总）光合产氧速率（$\\text{mg/h}$）：`,
-        promptEn: `A plant consumes $${rDark}\\text{ mg/h}$ of $\\text{O}_2$ in darkness (respiration) and shows a net $\\text{O}_2$ release of $${pNet}\\text{ mg/h}$ in light. Find its gross photosynthetic $\\text{O}_2$ production rate ($\\text{mg/h}$):`,
+        promptZh: `密闭透光叶室实验测得：某植物在完全黑暗下 $\\mathrm{O}_2$ 吸收速率（呼吸速率）为 $${rDark}\\text{ mg/h}$；在适宜光照下叶室 $\\mathrm{O}_2$ 净增加速率（净光合速率）为 $${pNet}\\text{ mg/h}$。求该光照下叶绿体的真（总）光合产氧速率（$\\text{mg/h}$）：`,
+        promptEn: `A plant consumes $${rDark}\\text{ mg/h}$ of $\\mathrm{O}_2$ in darkness (respiration) and shows a net $\\mathrm{O}_2$ release of $${pNet}\\text{ mg/h}$ in light. Find its gross photosynthetic $\\mathrm{O}_2$ production rate ($\\text{mg/h}$):`,
         promptI18n: {
-          ja: `ある植物は暗所で $\\text{O}_2$ を $${rDark}\\text{ mg/h}$ 吸収し（呼吸速度）、光を当てると $\\text{O}_2$ を見かけ上 $${pNet}\\text{ mg/h}$ 放出します（見かけの光合成速度）。この光条件での真の光合成速度（$\\text{O}_2$ 発生速度、$\\text{mg/h}$）を求めなさい：`,
-          ko: `어떤 식물은 암실에서 $\\text{O}_2$를 $${rDark}\\text{ mg/h}$ 흡수하고(호흡), 빛을 비추면 $\\text{O}_2$를 $${pNet}\\text{ mg/h}$씩 순방출합니다(순광합성). 이 빛 조건에서 총광합성에 의한 $\\text{O}_2$ 생성 속도${koP("($\\text{mg/h}$)", "을", "를")} 구하시오:`,
-          ms: `Sejenis tumbuhan menggunakan $${rDark}\\text{ mg/h}$ $\\text{O}_2$ dalam gelap (respirasi) dan membebaskan $\\text{O}_2$ bersih sebanyak $${pNet}\\text{ mg/h}$ dalam cahaya. Cari kadar penghasilan $\\text{O}_2$ fotosintesis kasar ($\\text{mg/h}$):`,
+          ja: `ある植物は暗所で $\\mathrm{O}_2$ を $${rDark}\\text{ mg/h}$ 吸収し（呼吸速度）、光を当てると $\\mathrm{O}_2$ を見かけ上 $${pNet}\\text{ mg/h}$ 放出します（見かけの光合成速度）。この光条件での真の光合成速度（$\\mathrm{O}_2$ 発生速度、$\\text{mg/h}$）を求めなさい。`,
+          ko: `어떤 식물은 암실에서 $\\mathrm{O}_2$를 $${rDark}\\text{ mg/h}$ 흡수하고(호흡), 빛을 비추면 $\\mathrm{O}_2$를 $${pNet}\\text{ mg/h}$씩 순방출합니다(순광합성). 이 빛 조건에서 총광합성에 의한 $\\mathrm{O}_2$ ${koP("생성 속도($\\text{mg/h}$)", "을", "를")} 구하시오:`,
+          ms: `Sejenis tumbuhan menggunakan $${rDark}\\text{ mg/h}$ $\\mathrm{O}_2$ dalam gelap (respirasi) dan membebaskan $\\mathrm{O}_2$ bersih sebanyak $${pNet}\\text{ mg/h}$ dalam cahaya. Cari kadar penghasilan $\\mathrm{O}_2$ fotosintesis kasar ($\\text{mg/h}$):`,
         },
         answer: `${pGross}`,
         unit: "mg/h",
@@ -683,15 +688,20 @@ export function generatePhase2Core(
             expectedAnswer: `${rDark}`,
           },
           {
-            promptZh: `第二步：将净释放 ${pNet} 与呼吸消耗 ${rDark} 相加，求真光合速率：`,
-            promptEn: `Step 2: Add P_net + R (${pNet} + ${rDark}):`,
+            promptZh: `第二步：将净释放速率 ${pNet} 与第一步求出的光照下呼吸消耗速率相加，求真光合速率：`,
+            promptEn: `Step 2: Add net release ${pNet} and your Step 1 respiration rate (P_net + R):`,
             promptI18n: {
-              ja: `ステップ 2：P_net + R（${pNet} + ${rDark}）を計算しなさい：`,
-              ko: `2단계: P_net + R ${koP(`(${pNet} + ${rDark})`, "을", "를")} 계산하시오:`,
-              ms: `Langkah 2: Tambah P_net + R (${pNet} + ${rDark}):`,
+              ja: `ステップ 2：見かけの放出速度 ${pNet} にステップ 1 の呼吸速度を足しなさい（P_net + R）。`,
+              ko: `2단계: 순방출 속도 ${pNet}에 1단계의 호흡 속도를 더하여 총광합성 속도를 구하시오:`,
+              ms: `Langkah 2: Tambah pembebasan bersih ${pNet} dengan kadar respirasi Langkah 1 (P_net + R):`,
             },
-            hintZh: `${pNet} + ${rDark}`,
-            hintEn: `${pNet} + ${rDark}`,
+            hintZh: `净光合速率 + 呼吸速率`,
+            hintEn: `P_net + R`,
+            hintI18n: {
+              ja: `見かけの光合成速度 + 呼吸速度`,
+              ko: `순광합성 속도 + 호흡 속도`,
+              ms: `Kadar bersih + kadar respirasi`,
+            },
             expectedAnswer: `${pGross}`,
           },
         ],
@@ -746,7 +756,7 @@ export function generatePhase2Core(
               promptZh: `第二步：再按 10% 反推浮游植物（${oneStepTenTrap} × 10）：`,
               promptEn: `Step 2: Multiply ${oneStepTenTrap} by 10 again for Phytoplankton:`,
               promptI18n: {
-                ja: `ステップ 2：さらに 10 を掛けて植物プランクトンのエネルギー（kJ）を求めなさい：`,
+                ja: `ステップ 2：さらに 10 を掛けて植物プランクトンのエネルギー（kJ）を求めなさい。`,
                 ko: `2단계: 다시 10을 곱하여 식물성 플랑크톤 ${koP("에너지(kJ)", "을", "를")} 구하시오:`,
                 ms: `Langkah 2: Darabkan ${oneStepTenTrap} dengan 10 sekali lagi:`,
               },
@@ -793,7 +803,7 @@ export function generatePhase2Core(
             promptZh: `求“至少”应选最高传递效率 20%，先求至少需要野兔同化能量多少 kJ（${topGain} ÷ 0.2）？`,
             promptEn: `At 20% efficiency, kJ of Rabbit assimilated energy needed (${topGain} × 5):`,
             promptI18n: {
-              ja: `効率 20% のとき、必要なウサギの同化エネルギーは何 kJ ですか（${topGain} × 5）：`,
+              ja: `効率 20% のとき、必要なウサギの同化エネルギーは何 kJ ですか（${topGain} × 5）。`,
               ko: `효율이 20%일 때 필요한 토끼의 동화 에너지는 몇 kJ입니까 (${topGain} × 5):`,
               ms: `Pada kecekapan 20%, tenaga terasimilasi arnab yang diperlukan dalam kJ (${topGain} × 5):`,
             },
@@ -805,7 +815,7 @@ export function generatePhase2Core(
             promptZh: `再反推上一级牧草（${oneStepTrap} ÷ 0.2），至少需要多少 kJ 牧草同化能量？`,
             promptEn: `Now multiply by 5 again for Grass (in kJ):`,
             promptI18n: {
-              ja: `さらに 5 を掛けて、必要な草の同化エネルギー（kJ）を求めなさい：`,
+              ja: `さらに 5 を掛けて、必要な草の同化エネルギー（kJ）を求めなさい。`,
               ko: `다시 5를 곱하여 필요한 풀의 동화 ${koP("에너지(kJ)", "을", "를")} 구하시오:`,
               ms: `Darab dengan 5 sekali lagi untuk mendapatkan tenaga terasimilasi rumput (kJ):`,
             },
@@ -873,7 +883,7 @@ export function generatePhase2Core(
               promptZh: `第二步：将奇数序列 1 + 3 + ... + ${stopVal - 1} 相加，求 s：`,
               promptEn: `Step 2: Sum 1 + 3 + ... + ${stopVal - 1}:`,
               promptI18n: {
-                ja: `ステップ 2：1 + 3 + ... + ${stopVal - 1} の和を求めなさい：`,
+                ja: `ステップ 2：1 + 3 + ... + ${stopVal - 1} の和を求めなさい。`,
                 ko: `2단계: 1 + 3 + ... + ${stopVal - 1}의 합을 구하시오:`,
                 ms: `Langkah 2: Jumlahkan 1 + 3 + ... + ${stopVal - 1}:`,
               },
@@ -940,7 +950,7 @@ export function generatePhase2Core(
             promptZh: `将 1 到 ${n - 1} 的所有整数相加，结果 s = ?`,
             promptEn: `Sum 1 + 2 + ... + ${n - 1}:`,
             promptI18n: {
-              ja: `1 + 2 + ... + ${n - 1} の和を求めなさい：`,
+              ja: `1 + 2 + ... + ${n - 1} の和を求めなさい。`,
               ko: `1 + 2 + ... + ${n - 1}의 합을 구하시오:`,
               ms: `Jumlahkan 1 + 2 + ... + ${n - 1}:`,
             },
@@ -1003,7 +1013,7 @@ export function generatePhase2Core(
             promptEn: `Step 1: Find the largest integer m such that 2^m ≤ ${n}:`,
             promptI18n: {
               ja: `ステップ 1：$2^m \\le ${n}$ を満たす最大の整数 $m$ はいくつですか。`,
-              ko: `1단계: $2^m \\le ${n}$을 만족하는 가장 큰 정수 $m$은 얼마입니까?`,
+              ko: `1단계: ${koP(`$2^m \\le ${n}$`, "을", "를")} 만족하는 가장 큰 정수 지수 $m$의 값은 얼마입니까?`,
               ms: `Langkah 1: Cari integer terbesar $m$ supaya $2^m \\le ${n}$:`,
             },
             hintZh: `依次列出 2 的整数次幂（2, 4, 8, 16, ...），找不超过 ${n} 的最大项对应的指数`,
@@ -1019,7 +1029,7 @@ export function generatePhase2Core(
             promptZh: `第二步：加上最后 1 个剩余元素的校验比较（m + 1），最坏总比较次数为：`,
             promptEn: `Step 2: Add 1 for the final single-element check (${floorLog} + 1):`,
             promptI18n: {
-              ja: `ステップ 2：最後の 1 要素の比較分 1 を足して（${floorLog} + 1）を求めなさい：`,
+              ja: `ステップ 2：最後の 1 要素の比較分 1 を足して（${floorLog} + 1）を求めなさい。`,
               ko: `2단계: 마지막 원소 비교 1회를 더하여(${floorLog} + 1) 최악 비교 횟수를 구하시오:`,
               ms: `Langkah 2: Tambah 1 untuk semakan unsur terakhir (${floorLog} + 1):`,
             },
@@ -1068,7 +1078,7 @@ export function generatePhase2Core(
               promptZh: `第一步：时间从 ${t0} s 放宽到 ${tBudget} s，扩大了多少倍？`,
               promptEn: `Step 1: By what factor did the time budget increase (${tBudget} / ${t0})?`,
               promptI18n: {
-                ja: `ステップ 1：時間は何倍になりましたか（${tBudget} / ${t0}）：`,
+                ja: `ステップ 1：時間は何倍になりましたか（${tBudget} / ${t0}）。`,
                 ko: `1단계: 허용 시간은 몇 배로 늘어났습니까(${tBudget} / ${t0})?`,
                 ms: `Langkah 1: Berapa kali gandakah had masa meningkat (${tBudget} / ${t0})?`,
               },
@@ -1077,15 +1087,20 @@ export function generatePhase2Core(
               expectedAnswer: `${scaleK * scaleK}`,
             },
             {
-              promptZh: `第二步：对时间倍数 ${scaleK * scaleK} 开算术平方根，再乘以 ${n0} 得最大规模 n：`,
-              promptEn: `Step 2: Multiply ${n0} by √${scaleK * scaleK} = ${scaleK}:`,
+              promptZh: `第二步：对第一步求出的时间扩大倍数开算术平方根，再乘以 ${n0} 得最大规模 n：`,
+              promptEn: `Step 2: Take the square root of your Step 1 time factor and multiply by ${n0}:`,
               promptI18n: {
-                ja: `ステップ 2：平方根 ${scaleK} を元のサイズ ${n0} に掛けなさい：`,
-                ko: `2단계: 제곱근 ${scaleK}에 원래 크기 ${n0}을 곱하시오:`,
-                ms: `Langkah 2: Darabkan ${n0} dengan √${scaleK * scaleK} = ${scaleK}:`,
+                ja: `ステップ 2：ステップ 1 の倍率の正の平方根をとり、元のサイズ ${n0} に掛けなさい。`,
+                ko: `2단계: 1단계에서 구한 시간 배율의 양의 제곱근에 원래 크기 ${n0}을 곱하시오:`,
+                ms: `Langkah 2: Ambil punca kuasa dua faktor masa Langkah 1 dan darabkan dengan ${n0}:`,
               },
-              hintZh: `${n0} × ${scaleK}`,
-              hintEn: `${n0} × ${scaleK}`,
+              hintZh: `${n0} × √(时间倍数)`,
+              hintEn: `${n0} × √(time factor)`,
+              hintI18n: {
+                ja: `${n0} × √(時間の倍率)`,
+                ko: `${n0} × √(시간 배율)`,
+                ms: `${n0} × √(faktor masa)`,
+              },
               expectedAnswer: `${maxN}`,
             },
           ],
@@ -1109,18 +1124,18 @@ export function generatePhase2Core(
         promptZh: `某双重嵌套循环算法的时间复杂度为 $\\Theta(n^2)$。已知处理规模 $n = 1000$ 的数据集耗时 $${t0}\\text{ s}$，当数据规模扩大为原来的 $${scaleK}$ 倍（即 $n = ${scaleK * 1000}$）时，预计耗时约为多少 $\\text{s}$？`,
         promptEn: `An $\\Theta(n^2)$ nested-loop algorithm takes $${t0}\\text{ s}$ for $n = 1000$. Estimate its runtime (in $\\text{s}$) when input size increases $${scaleK}\\times$ to $n = ${scaleK * 1000}$:`,
         promptI18n: {
-          ja: `計算量が $\\Theta(n^2)$ の二重ループのアルゴリズムは、$n = 1000$ のとき $${t0}\\text{ s}$ かかります。入力サイズが $${scaleK}$ 倍の $n = ${scaleK * 1000}$ になったときの実行時間（単位 $\\text{s}$）を見積もりなさい：`,
+          ja: `計算量が $\\Theta(n^2)$ の二重ループのアルゴリズムは、$n = 1000$ のとき $${t0}\\text{ s}$ かかります。入力サイズが $${scaleK}$ 倍の $n = ${scaleK * 1000}$ になったときの実行時間（単位 $\\text{s}$）を見積もりなさい。`,
           ko: `시간 복잡도가 $\\Theta(n^2)$인 이중 반복문 알고리즘이 $n = 1000$일 때 $${t0}\\text{ s}$가 걸립니다. 입력 크기가 $${scaleK}$배인 $n = ${scaleK * 1000}$이 되면 실행 시간(단위: $\\text{s}$)은 약 얼마입니까?`,
           ms: `Satu algoritma gelung bersarang $\\Theta(n^2)$ mengambil masa $${t0}\\text{ s}$ untuk $n = 1000$. Anggarkan masa larian (dalam $\\text{s}$) apabila saiz input meningkat $${scaleK}\\times$ kepada $n = ${scaleK * 1000}$:`,
         },
         answer: `${ans}`,
         unit: "s",
         explanationZh: `二次复杂度 $\\Theta(n^2)$ 耗时与规模平方成正比：规模乘 $${scaleK}$，耗时乘 $${scaleK}^2 = ${scaleK * scaleK}$，故约需 $${t0} \\times ${scaleK * scaleK} = ${ans}\\text{ s}$。`,
-        explanationEn: `For O(n²), scaling input by ${scaleK}× scales time by ${scaleK}² = ${scaleK * scaleK}×: ${t0} × ${scaleK * scaleK} = ${ans} s.`,
+        explanationEn: `For Θ(n²), scaling input by ${scaleK}× scales time by ${scaleK}² = ${scaleK * scaleK}×: ${t0} × ${scaleK * scaleK} = ${ans} s.`,
         explanationI18n: {
-          ja: `O(n²) では実行時間は入力サイズの 2 乗に比例します。入力が ${scaleK} 倍になると時間は ${scaleK}² = ${scaleK * scaleK} 倍となり、${t0} × ${scaleK * scaleK} = ${ans} s です。`,
-          ko: `O(n²)에서는 실행 시간이 입력 크기의 제곱에 비례합니다. 입력이 ${scaleK}배가 되면 시간은 ${scaleK}² = ${scaleK * scaleK}배가 되어 ${t0} × ${scaleK * scaleK} = ${ans} s입니다.`,
-          ms: `Bagi O(n²), masa berkadar dengan kuasa dua saiz input. Input didarab ${scaleK}× menyebabkan masa didarab ${scaleK}² = ${scaleK * scaleK}×: ${t0} × ${scaleK * scaleK} = ${ans} s.`,
+          ja: `Θ(n²) では実行時間は入力サイズの 2 乗に比例します。入力が ${scaleK} 倍になると時間は ${scaleK}² = ${scaleK * scaleK} 倍となり、${t0} × ${scaleK * scaleK} = ${ans} s です。`,
+          ko: `Θ(n²)에서는 실행 시간이 입력 크기의 제곱에 비례합니다. 입력이 ${scaleK}배가 되면 시간은 ${scaleK}² = ${scaleK * scaleK}배가 되어 ${t0} × ${scaleK * scaleK} = ${ans} s입니다.`,
+          ms: `Bagi Θ(n²), masa berkadar dengan kuasa dua saiz input. Input didarab ${scaleK}× menyebabkan masa didarab ${scaleK}² = ${scaleK * scaleK}×: ${t0} × ${scaleK * scaleK} = ${ans} s.`,
         },
         scaffolds: [
           {
@@ -1139,7 +1154,7 @@ export function generatePhase2Core(
             promptZh: `乘以原耗时 ${t0} s，预计耗时是多少 s？`,
             promptEn: `Multiply ${t0} s by ${scaleK * scaleK}:`,
             promptI18n: {
-              ja: `${t0} s に ${scaleK * scaleK} を掛けなさい：`,
+              ja: `${t0} s に ${scaleK * scaleK} を掛けなさい。`,
               ko: `${t0} s에 ${koP(scaleK * scaleK, "을", "를")} 곱하시오:`,
               ms: `Darab ${t0} s dengan ${scaleK * scaleK}:`,
             },
@@ -1258,7 +1273,7 @@ export function generatePhase2Core(
             promptZh: `第一步：剥离干扰性的介词修饰成分（或按并列就近规则），写出真正决定横线处单复数的那一个核心主语英文单词：`,
             promptEn: `Step 1: Type the single English head noun that governs the verb's number in this sentence:`,
             promptI18n: {
-              ja: `ステップ 1：動詞の単複を決める中心の名詞（英単語 1 語）を書きなさい：`,
+              ja: `ステップ 1：動詞の単複を決める中心の名詞（英単語 1 語）を書きなさい。`,
               ko: `1단계: 이 문장에서 동사의 단수·복수를 결정하는 핵심 명사(영단어 1개)를 쓰시오:`,
               ms: `Langkah 1: Taipkan satu kata nama bahasa Inggeris utama yang menentukan bilangan kata kerja:`,
             },
@@ -1272,12 +1287,12 @@ export function generatePhase2Core(
             expectedAnswer: it.headWord,
           },
           {
-            promptZh: `第二步：根据核心词 ${it.headDescZh} 及句末时间状语，选出匹配的谓语动词：`,
-            promptEn: `Step 2: Match both number (singular/plural) of "${it.headWord}" and the sentence's time marker:`,
+            promptZh: `第二步：根据第一步找出的核心主语词的单复数及句中时间状语，选出匹配的谓语动词：`,
+            promptEn: `Step 2: Match both the number (singular/plural) of your Step 1 head noun and the sentence's time marker:`,
             promptI18n: {
-              ja: `ステップ 2：主語 "${it.headWord}" の単複と時制を表す語句の両方に合う動詞を選びなさい：`,
-              ko: `2단계: 주어 "${it.headWord}"의 수와 문장의 시제 단서에 모두 맞는 동사를 고르시오:`,
-              ms: `Langkah 2: Pilih kata kerja yang sepadan dengan bilangan "${it.headWord}" serta penanda masa ayat:`,
+              ja: `ステップ 2：ステップ 1 で特定した中心主語の単複と、時制の手がかりの両方に合う動詞を選びなさい。`,
+              ko: `2단계: 1단계에서 찾은 핵심 주어의 단수·복수와 문장의 시제 단서에 모두 맞는 동사를 고르시오:`,
+              ms: `Langkah 2: Pilih kata kerja yang sepadan dengan bilangan kata nama utama Langkah 1 serta penanda masa ayat:`,
             },
             hintZh: `同时核对单复数与时态`,
             hintEn: `Check both number agreement and tense`,
@@ -1413,19 +1428,19 @@ export function generatePhase2Core(
             expectedAnswer: it.voiceCue,
           },
           {
-            promptZh: `第二步：根据该主被动关系（${it.subjZh}）选出唯一语法正确的分词选项：`,
-            promptEn: `Step 2: Select the participle form matching that ${it.voiceCue} voice relationship:`,
+            promptZh: `第二步：结合第一步判定的主被动关系（以及分句动作是否明显先于主句完成），选出语法严密的非谓语分词选项：`,
+            promptEn: `Step 2: Select the non-finite participle form matching the voice relationship from Step 1 (and relative timing to the main verb):`,
             promptI18n: {
-              ja: `ステップ 2：その態（${it.voiceCue}）に一致する正しい分詞を選びなさい：`,
-              ko: `2단계: 확인한 태(${it.voiceCue})에 부합하는 분사 형태를 고르시오:`,
-              ms: `Langkah 2: Pilih bentuk partisipel yang menepati ragam (${it.voiceCue}) tersebut:`,
+              ja: `ステップ 2：ステップ 1 で確認した能動・受動の関係（および主節との時制の前後関係）に一致する分詞を選びなさい。`,
+              ko: `2단계: 1단계에서 판단한 능동·수동 관계(및 주절 동사와의 선후 관계)에 부합하는 분사 형태를 고르시오:`,
+              ms: `Langkah 2: Pilih bentuk partisipel yang menepati hubungan ragam daripada Langkah 1 (serta urutan masa dengan kata kerja utama):`,
             },
-            hintZh: `主动用 -ing / Having done，被动用 -ed / Having been done`,
-            hintEn: `Active: -ing / Having + p.p.; Passive: -ed / Having been + p.p.`,
+            hintZh: `施事主动选现在分词体系，受事被动选过去分词体系`,
+            hintEn: `Use an active participle for an agent; use a passive/past participle for a recipient`,
             hintI18n: {
-              ja: `能動は -ing / Having + 過去分詞、受動は -ed / Having been + 過去分詞`,
-              ko: `능동은 -ing / Having + p.p., 수동은 -ed / Having been + p.p.`,
-              ms: `Aktif: -ing / Having + p.p.; Pasif: -ed / Having been + p.p.`,
+              ja: `動作を行う側なら能動の分詞形、受ける側なら受動の分詞形を選びます`,
+              ko: `동작의 주체이면 능동 분사형, 대상이면 수동 분사형을 고릅니다`,
+              ms: `Gunakan partisipel aktif bagi pelaku, dan partisipel pasif bagi penerima tindakan`,
             },
             expectedAnswer: it.ans,
           },
@@ -1543,19 +1558,19 @@ export function generatePhase2Core(
             expectedAnswer: `no`,
           },
           {
-            promptZh: `第二步：条件从句必须采用 \`had + 过去分词\`（省略 If 时倒装为 \`Had + 主语 + 过去分词\`），请选出正确项：`,
-            promptEn: `Step 2: Select the option built on past perfect "had + past participle":`,
+            promptZh: `第二步：过去反事实条件从句须比一般过去时再往过去回退一格采用过去完成体（若句首省略 If 则将助动词移至主语前倒装），选出正确项：`,
+            promptEn: `Step 2: Backshift the condition clause into the past perfective tense (using auxiliary–subject inversion if "If" is omitted):`,
             promptI18n: {
-              ja: `ステップ 2：過去完了形 \`had + 過去分詞\`（If 省略時は \`Had + 主語 + 過去分詞\`）を用いた選択肢を選びなさい：`,
-              ko: `2단계: 과거완료 \`had + 과거분사\`(If 생략 시 \`Had + 주어 + 과거분사\`) 구조를 사용한 보기를 고르시오:`,
-              ms: `Langkah 2: Pilih jawapan yang menggunakan struktur "had + partisipel lampau":`,
+              ja: `ステップ 2：過去の事実に反する条件節は過去完了形（文頭で If を省略する場合は助動詞を主語の前に出す倒置形）で表します。正しい選択肢を選びなさい。`,
+              ko: `2단계: 과거 사실의 반대를 나타내는 조건절은 과거완료 시제(문두에서 If 생략 시 조동사-주어 도치)를 씁니다. 올바른 보기를 고르시오:`,
+              ms: `Langkah 2: Gunakan kala sempurna lampau dalam klausa syarat (atau songsangan kata bantu–subjek jika "If" digugurkan):`,
             },
-            hintZh: `核对助动词 had 与过去分词形式`,
-            hintEn: `Check auxiliary "had" + past participle`,
+            hintZh: `核对过去完成体结构，若无 If 则检查助动词是否置于主语之前`,
+            hintEn: `Verify past-perfective verb form (and auxiliary inversion when "If" is omitted)`,
             hintI18n: {
-              ja: `助動詞 had と過去分詞の形を確認します`,
-              ko: `조동사 had와 과거분사 형태를 확인합니다`,
-              ms: `Semak kata bantu "had" dan bentuk partisipel lampau`,
+              ja: `過去完了形の構造（If がない場合は倒置の語順）を確認します`,
+              ko: `과거완료 시제 구조(If가 없을 때는 도치 어순)를 확인합니다`,
+              ms: `Semak bentuk kala sempurna lampau (serta susunan songsang jika tiada "If")`,
             },
             expectedAnswer: it.ans,
           },
@@ -1581,7 +1596,7 @@ export function generatePhase2Core(
           promptZh: `某高山科考大本营位于海拔 $${hBase}\\text{ m}$ 处，实测气温为 $${tBase}^\\circ\\text{C}$。按对流层气温垂直递减率（海拔每升高 $100\\text{ m}$ 降温 $0.6^\\circ\\text{C}$），推算此时该山坡气温恰好降至冰点 $0^\\circ\\text{C}$ 处的**海拔高度**（单位 $\\text{m}$）：`,
           promptEn: `Base Camp sits at $${hBase}\\text{ m}$ elevation with an air temperature of $${tBase}^\\circ\\text{C}$. Using the environmental lapse rate ($-0.6^\\circ\\text{C}$ per $100\\text{ m}$), find the **elevation** (in $\\text{m}$) of the $0^\\circ\\text{C}$ freezing level:`,
           promptI18n: {
-            ja: `標高 $${hBase}\\text{ m}$ のベースキャンプの気温は $${tBase}^\\circ\\text{C}$ です。気温減率（$100\\text{ m}$ につき $-0.6^\\circ\\text{C}$）を用いて、気温がちょうど $0^\\circ\\text{C}$ になる地点の**標高**（単位 $\\text{m}$）を求めなさい：`,
+            ja: `標高 $${hBase}\\text{ m}$ のベースキャンプの気温は $${tBase}^\\circ\\text{C}$ です。気温減率（$100\\text{ m}$ につき $-0.6^\\circ\\text{C}$）を用いて、気温がちょうど $0^\\circ\\text{C}$ になる地点の**標高**（単位 $\\text{m}$）を求めなさい。`,
             ko: `해발 고도 $${hBase}\\text{ m}$인 베이스캠프의 기온이 $${tBase}^\\circ\\text{C}$입니다. ${koP("기온 감률($100\\text{ m}$당 $-0.6^\\circ\\text{C}$)", "을", "를")} 적용할 때 기온이 정확히 $0^\\circ\\text{C}$가 되는 지점의 **해발 고도**(단위: $\\text{m}$)를 구하시오:`,
             ms: `Kem Pangkalan terletak pada ketinggian $${hBase}\\text{ m}$ dengan suhu udara $${tBase}^\\circ\\text{C}$. Menggunakan kadar susut suhu ($-0.6^\\circ\\text{C}$ bagi setiap $100\\text{ m}$), cari **ketinggian** (dalam $\\text{m}$) bagi aras beku $0^\\circ\\text{C}$:`,
           },
@@ -1611,7 +1626,7 @@ export function generatePhase2Core(
               promptZh: `第二步：加上大本营海拔 ${hBase} m，求 0°C 等温线的海拔高度：`,
               promptEn: `Step 2: Add Base Camp elevation ${hBase} m to ${deltaH} m:`,
               promptI18n: {
-                ja: `ステップ 2：ベースキャンプの標高 ${hBase} m に ${deltaH} m を足しなさい：`,
+                ja: `ステップ 2：ベースキャンプの標高 ${hBase} m に ${deltaH} m を足しなさい。`,
                 ko: `2단계: 베이스캠프 해발 고도 ${hBase} m에 ${deltaH} m를 더하시오:`,
                 ms: `Langkah 2: Tambahkan ketinggian Kem Pangkalan ${hBase} m kepada ${deltaH} m:`,
               },
@@ -1644,7 +1659,7 @@ export function generatePhase2Core(
         promptZh: `某山地等高线测得山麓甲站海拔 $${hBase}\\text{ m}$，实测气温为 $${tBase}^\\circ\\text{C}$。按照对流层气温垂直递减率（海拔每升高 $100\\text{ m}$ 气温下降 $0.6^\\circ\\text{C}$），推算同一时刻海拔 $${hTop}\\text{ m}$ 山顶乙站的气温（单位 $^\\circ\\text{C}$）：`,
         promptEn: `Station A at $${hBase}\\text{ m}$ elevation records $${tBase}^\\circ\\text{C}$. Using the environmental lapse rate ($-0.6^\\circ\\text{C}$ per $100\\text{ m}$), estimate air temperature ($^\\circ\\text{C}$) at summit Station B ($${hTop}\\text{ m}$):`,
         promptI18n: {
-          ja: `標高 $${hBase}\\text{ m}$ の山麓の地点 A で気温 $${tBase}^\\circ\\text{C}$ を観測しました。気温減率（$100\\text{ m}$ につき $-0.6^\\circ\\text{C}$）を用いて、同じ時刻の標高 $${hTop}\\text{ m}$ の山頂の地点 B の気温（$^\\circ\\text{C}$）を推定しなさい：`,
+          ja: `標高 $${hBase}\\text{ m}$ の山麓の地点 A で気温 $${tBase}^\\circ\\text{C}$ を観測しました。気温減率（$100\\text{ m}$ につき $-0.6^\\circ\\text{C}$）を用いて、同じ時刻の標高 $${hTop}\\text{ m}$ の山頂の地点 B の気温（$^\\circ\\text{C}$）を推定しなさい。`,
           ko: `해발 고도 $${hBase}\\text{ m}$인 산기슭 A 지점의 기온은 $${tBase}^\\circ\\text{C}$입니다. ${koP("기온 감률($100\\text{ m}$당 $-0.6^\\circ\\text{C}$)", "을", "를")} 이용하여 같은 시각 해발 고도 $${hTop}\\text{ m}$인 산꼭대기 B 지점의 ${koP("기온($^\\circ\\text{C}$)", "을", "를")} 추정하시오:`,
           ms: `Stesen A pada ketinggian $${hBase}\\text{ m}$ mencatatkan suhu $${tBase}^\\circ\\text{C}$. Menggunakan kadar susut suhu ($-0.6^\\circ\\text{C}$ bagi setiap $100\\text{ m}$), anggarkan suhu udara ($^\\circ\\text{C}$) di Stesen B di puncak ($${hTop}\\text{ m}$):`,
         },
@@ -1662,7 +1677,7 @@ export function generatePhase2Core(
             promptZh: `山顶与山麓的相对高度差 ${hTop} - ${hBase} 是多少米？`,
             promptEn: `Compute elevation difference ${hTop} - ${hBase} (m):`,
             promptI18n: {
-              ja: `高度差 ${hTop} - ${hBase}（m）を計算しなさい：`,
+              ja: `高度差 ${hTop} - ${hBase}（m）を計算しなさい。`,
               ko: `고도 차 ${hTop} - ${hBase}(m)를 계산하시오:`,
               ms: `Kira beza ketinggian ${hTop} - ${hBase} (m):`,
             },
@@ -1675,7 +1690,7 @@ export function generatePhase2Core(
             promptZh: `降温 ${drop}°C 后，用 ${tBase} - ${drop} 得山顶气温：`,
             promptEn: `Subtract ${drop}°C from ${tBase}°C:`,
             promptI18n: {
-              ja: `${tBase}°C から ${drop}°C を引きなさい：`,
+              ja: `${tBase}°C から ${drop}°C を引きなさい。`,
               ko: `${tBase}°C에서 ${drop}°C를 빼시오:`,
               ms: `Tolak ${drop}°C daripada ${tBase}°C:`,
             },
@@ -1709,7 +1724,7 @@ export function generatePhase2Core(
           promptZh: `北半球夏至日（太阳直射北回归线 $\\delta = +23.5^\\circ\\text{N}$），位于北回归线以北的某气象站测得正午太阳高度角为 $H = ${noonH}^\\circ$。求该气象站的地理纬度（单位：$^\\circ\\text{N}$，填数字如 $21.5$）：`,
           promptEn: `On the June solstice ($\\delta = 23.5^\\circ\\text{N}$), a weather station located north of the Tropic of Cancer records a noon solar altitude of $H = ${noonH}^\\circ$. Find the station's latitude (in $^\\circ\\text{N}$):`,
           promptI18n: {
-            ja: `夏至の日（太陽の直射点は北回帰線 $\\delta = 23.5^\\circ\\text{N}$）、北回帰線より北にある気象観測所で南中高度 $H = ${noonH}^\\circ$ を観測しました。この観測所の北緯（単位：$^\\circ\\text{N}$）を求めなさい：`,
+            ja: `夏至の日（太陽の直射点は北回帰線 $\\delta = 23.5^\\circ\\text{N}$）、北回帰線より北にある気象観測所で南中高度 $H = ${noonH}^\\circ$ を観測しました。この観測所の北緯（単位：$^\\circ\\text{N}$）を求めなさい。`,
             ko: `하지(태양 직하점이 북회귀선 $\\delta = 23.5^\\circ\\text{N}$)에 북회귀선보다 북쪽에 위치한 기상 관측소에서 남중 고도 $H = ${noonH}^\\circ$를 관측했습니다. 이 관측소의 북위(단위: $^\\circ\\text{N}$)를 구하시오:`,
             ms: `Pada solstis Jun ($\\delta = 23.5^\\circ\\text{N}$), sebuah stesen kaji cuaca di utara Garisan Sartan mencatatkan sudut altitud suria tengah hari $H = ${noonH}^\\circ$. Cari latitud stesen tersebut (dalam $^\\circ\\text{N}$):`,
           },
@@ -1727,8 +1742,8 @@ export function generatePhase2Core(
               promptZh: `第一步：由 H = 90° - Δφ，观测站与北回归线相差多少度纬度（90 - ${noonH}）？`,
               promptEn: `Step 1: Find the latitudinal distance Δφ = 90 - ${noonH}:`,
               promptI18n: {
-                ja: `ステップ 1：北回帰線との緯度差 $\\Delta\\varphi = 90 - ${noonH}$ を求めなさい：`,
-                ko: `1단계: 북회귀선과의 위도 차 $\\Delta\\varphi = 90 - ${noonH}$을 구하시오:`,
+                ja: `ステップ 1：北回帰線との緯度差 $\\Delta\\varphi = 90 - ${noonH}$ を求めなさい。`,
+                ko: `1단계: 북회귀선과의 위도 차 ${koP(`$\\Delta\\varphi = 90 - ${noonH}$`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari jarak latitud $\\Delta\\varphi = 90 - ${noonH}$:`,
               },
               hintZh: `90 - ${noonH}`,
@@ -1736,24 +1751,29 @@ export function generatePhase2Core(
               expectedAnswer: `${zenithDist}`,
             },
             {
-              promptZh: `第二步：站点在 23.5°N 以北，将 23.5 + ${zenithDist} 得该站纬度：`,
-              promptEn: `Step 2: Add 23.5 + ${zenithDist} for north of the Tropic of Cancer:`,
+              promptZh: `第二步：站点位于北回归线（23.5°N）以北，将 23.5° 加上第一步求出的纬度差 Δφ 得该站纬度：`,
+              promptEn: `Step 2: Since the station lies north of 23.5°N, add your Step 1 latitudinal distance Δφ to 23.5:`,
               promptI18n: {
-                ja: `ステップ 2：北回帰線より北なので $23.5 + ${zenithDist}$ を計算しなさい：`,
-                ko: `2단계: 북회귀선 북쪽이므로 $23.5 + ${zenithDist}$을 계산하시오:`,
-                ms: `Langkah 2: Tambahkan $23.5 + ${zenithDist}$:`,
+                ja: `ステップ 2：北回帰線（23.5°N）より北にあるため、23.5 にステップ 1 の緯度差 $\\Delta\\varphi$ を足しなさい。`,
+                ko: `2단계: 북회귀선(23.5°N) 북쪽이므로 23.5에 1단계의 위도 차 $\\Delta\\varphi$를 더하시오:`,
+                ms: `Langkah 2: Oleh sebab stesen terletak di utara 23.5°U, tambahkan jarak latitud $\\Delta\\varphi$ Langkah 1 kepada 23.5:`,
               },
-              hintZh: `23.5 + ${zenithDist}`,
-              hintEn: `23.5 + ${zenithDist}`,
+              hintZh: `23.5 + 第一步的 Δφ`,
+              hintEn: `23.5 + Step 1 Δφ`,
+              hintI18n: {
+                ja: `23.5 + ステップ 1 の Δφ`,
+                ko: `23.5 + 1단계의 Δφ`,
+                ms: `23.5 + Δφ Langkah 1`,
+              },
               expectedAnswer: `${latAns}`,
             },
           ],
           distractors: [
-            { text: `${subTrap}`, misconceptionTag: "misc_dist_neg_sign" },
+            { text: `${subTrap}`, misconceptionTag: "misc_solar_lat_diff_sign" },
             { text: `${zenithDist}` },
             { text: `${noonH - 23.5}` },
           ],
-          misconceptionsByValue: { [`${subTrap}`]: "misc_dist_neg_sign" },
+          misconceptionsByValue: { [`${subTrap}`]: "misc_solar_lat_diff_sign" },
         };
       }
 
@@ -1766,7 +1786,7 @@ export function generatePhase2Core(
         promptZh: `北半球冬至日（太阳直射南纬 $23.5^\\circ$，即 $\\delta = -23.5^\\circ$），求位于北纬 $${latN}^\\circ$ 某城市的正午太阳高度角 $H$（单位：度）：`,
         promptEn: `On the December solstice (subsolar declination $\\delta = 23.5^\\circ\\text{S}$), calculate the noon solar altitude angle $H$ (in degrees) at latitude $${latN}^\\circ\\text{N}$:`,
         promptI18n: {
-          ja: `冬至の日（太陽の直射点は南緯 $23.5^\\circ$、$\\delta = 23.5^\\circ\\text{S}$）に、北緯 $${latN}^\\circ$（$${latN}^\\circ\\text{N}$）の都市での南中高度 $H$（度）を求めなさい：`,
+          ja: `冬至の日（太陽の直射点は南緯 $23.5^\\circ$、$\\delta = 23.5^\\circ\\text{S}$）に、北緯 $${latN}^\\circ$（$${latN}^\\circ\\text{N}$）の都市での南中高度 $H$（度）を求めなさい。`,
           ko: `12월 동지(태양 직하점이 남위 $23.5^\\circ$, $\\delta = 23.5^\\circ\\text{S}$)에 북위 $${latN}^\\circ$($${latN}^\\circ\\text{N}$)에 있는 도시의 남중 고도 $H$(단위: 도)를 구하시오:`,
           ms: `Pada solstis Disember (deklinasi titik subsuria $\\delta = 23.5^\\circ\\text{S}$), hitung sudut altitud suria tengah hari $H$ (dalam darjah) di latitud $${latN}^\\circ\\text{N}$:`,
         },
@@ -1797,7 +1817,7 @@ export function generatePhase2Core(
             promptZh: `用 90° 减去 ${latDiff}°，正午太阳高度角 H = ?`,
             promptEn: `Compute 90 - ${latDiff}:`,
             promptI18n: {
-              ja: `90 - ${latDiff} を計算しなさい：`,
+              ja: `90 - ${latDiff} を計算しなさい。`,
               ko: `90 - ${koP(latDiff, "을", "를")} 계산하시오:`,
               ms: `Kira 90 - ${latDiff}:`,
             },
@@ -1848,8 +1868,8 @@ export function generatePhase2Core(
               promptZh: `第一步：分别算出乙年生丝实际出口额（${totalY2} × ${shareY2}%）：`,
               promptEn: `Step 1: Compute Year B's actual silk export value (${totalY2} × ${shareY2}%):`,
               promptI18n: {
-                ja: `ステップ 1：B 年の生糸の実際の輸出額（${totalY2} × ${shareY2}%）を求めなさい：`,
-                ko: `1단계: B년 생사의 실제 수출액${koP(`(${totalY2} × ${shareY2}%)`, "을", "를")} 구하시오:`,
+                ja: `ステップ 1：B 年の生糸の実際の輸出額（${totalY2} × ${shareY2}%）を求めなさい。`,
+                ko: `1단계: B년 생사의 실제 ${koP(`수출액(${totalY2} × ${shareY2}%)`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Kira nilai sebenar eksport sutera Tahun B (${totalY2} × ${shareY2}%):`,
               },
               hintZh: `${totalY2} × 0.3`,
@@ -1857,15 +1877,20 @@ export function generatePhase2Core(
               expectedAnswer: `${valY2}`,
             },
             {
-              promptZh: `第二步：减去甲年生丝实际出口额 ${valY1}（${totalY1} × ${shareY1}%），求净增加额：`,
-              promptEn: `Step 2: Subtract Year A's silk export value (${valY1}) from ${valY2}:`,
+              promptZh: `第二步：先算甲年生丝实际出口额（${totalY1} × ${shareY1}%），再用第一步求出的乙年实际出口额减去甲年实际出口额，求净增加额：`,
+              promptEn: `Step 2: Subtract Year A's actual silk export value (${totalY1} × ${shareY1}%) from your Step 1 Year B value:`,
               promptI18n: {
-                ja: `ステップ 2：${valY2} から A 年の実額 ${valY1} を引きなさい：`,
-                ko: `2단계: ${valY2}에서 A년 실제 수출액 ${koP(valY1, "을", "를")} 빼시오:`,
-                ms: `Langkah 2: Tolak nilai Tahun A (${valY1}) daripada ${valY2}:`,
+                ja: `ステップ 2：ステップ 1 の B 年の実額から、A 年の実額（${totalY1} × ${shareY1}%）を引きなさい。`,
+                ko: `2단계: 1단계의 B년 실제 수출액에서 A년 실제 수출액(${totalY1} × ${shareY1}%)을 빼시오:`,
+                ms: `Langkah 2: Tolak nilai sebenar eksport Tahun A (${totalY1} × ${shareY1}%) daripada nilai Tahun B Langkah 1:`,
               },
-              hintZh: `${valY2} - ${valY1}`,
-              hintEn: `${valY2} - ${valY1}`,
+              hintZh: `乙年实际出口额 - (${totalY1} × 0.4)`,
+              hintEn: `Year B value - (${totalY1} × 0.4)`,
+              hintI18n: {
+                ja: `B 年の実額 - (${totalY1} × 0.4)`,
+                ko: `B년 실제 수출액 - (${totalY1} × 0.4)`,
+                ms: `Nilai Tahun B - (${totalY1} × 0.4)`,
+              },
               expectedAnswer: `${netIncrease}`,
             },
           ],
@@ -1924,7 +1949,7 @@ export function generatePhase2Core(
             promptZh: `第二步：计算 ${exportsVal} - ${importsVal} 得顺差净额：`,
             promptEn: `Step 2: Subtract imports ${importsVal} from exports ${exportsVal}:`,
             promptI18n: {
-              ja: `ステップ 2：輸出額 ${exportsVal} から輸入額 ${importsVal} を引きなさい：`,
+              ja: `ステップ 2：輸出額 ${exportsVal} から輸入額 ${importsVal} を引きなさい。`,
               ko: `2단계: 수출액 ${exportsVal}에서 수입액 ${koP(importsVal, "을", "를")} 빼시오:`,
               ms: `Langkah 2: Tolak import ${importsVal} daripada eksport ${exportsVal}:`,
             },
@@ -1945,11 +1970,11 @@ export function generatePhase2Core(
       };
     }
 
-    // 46. History: Industrial Revolutions & per-variant explanations/scaffolds across 3 tiers
+    // 46. History: Industrial Revolutions & per-variant explanations/scaffolds (3 variants per tier = 9 scenarios)
     case "his_industrial_era": {
-      const variants = [
+      const basicVariants = [
         {
-          // Basic: 1825 First IR anachronism check
+          // Basic 1: 1825 First IR urban exhibit anachronism check
           qZh: "某历史展馆复原“1825年英国第一次工业革命时期城市生活”场景，以下哪项陈列品属于违背史实的**时代错置（穿帮）**？",
           qEn: "In a museum exhibit reconstructing daily life in Britain in 1825 (First Industrial Revolution), which artifact is a historical anachronism?",
           qI18n: {
@@ -1982,7 +2007,7 @@ export function generatePhase2Core(
           step2PromptZh: "第二步：找出选项中不属于蒸汽时代、而属于1870年代后第二次工业革命的陈列品：",
           step2PromptEn: "Step 2: Select the exhibit item invented only during the post-1870 Second Industrial Revolution:",
           step2PromptI18n: {
-            ja: "ステップ 2：1870 年代以降の第二次産業革命ではじめて登場した展示品を選びなさい：",
+            ja: "ステップ 2：1870 年代以降の第二次産業革命ではじめて登場した展示品を選びなさい。",
             ko: "2단계: 1870년대 이후 제2차 산업 혁명 시기에야 발명된 전시품을 고르시오:",
             ms: "Langkah 2: Pilih artifak yang hanya dicipta semasa Revolusi Perindustrian Kedua selepas 1870:",
           },
@@ -2009,7 +2034,130 @@ export function generatePhase2Core(
           },
         },
         {
-          // Standard: R&D science-technology coupling contrast between 1st and 2nd IR
+          // Basic 2: 1851 London Crystal Palace Great Exhibition anachronism check
+          qZh: "某历史剧拍摄“1851年伦敦水晶宫第一届万国工业博览会”镜头，下列哪件展品若出现在剧中将构成**史实穿帮**？",
+          qEn: "A historical drama films a scene at London's 1851 Great Exhibition in the Crystal Palace. Which exhibit item would be a historical anachronism?",
+          qI18n: {
+            ja: "1851年のロンドン万国博覧会（水晶宮）を描く歴史ドラマの場面で、登場すると史実に反する**時代錯誤**となる展示品はどれですか。",
+            ko: "1851년 런던 수정궁 제1회 만국 박람회를 배경으로 한 역사 드라마 장면에서 등장하면 **시대착오 오류**가 되는 전시품은 무엇입니까?",
+            ms: "Sebuah drama sejarah merakam babak Pameran Agung 1851 di Istana Kristal, London. Bahan pameran manakah yang merupakan **anakronisme sejarah**?",
+          },
+          ansZh: "莱特兄弟制造的内燃机双翼飞机与贝尔有线电话机",
+          ansEn: "The Wright brothers' gasoline biplane and Bell's telephone",
+          ansI18n: {
+            ja: "ライト兄弟のガソリン複葉飛行機とベルの電話機",
+            ko: "라이트 형제의 가솔린 복엽 비행기와 벨의 유선 전화기",
+            ms: "Kapal terbang dwisayap berenjin petrol adik-beradik Wright dan telefon Bell",
+          },
+          explZh: "1851年伦敦水晶宫博览会集中展示了英国第一次工业革命的蒸汽机械与铁路成果；贝尔发明电话（1876）与莱特兄弟试飞内燃机飞机（1903）均属第二次工业革命时期的产物。",
+          explEn: "The 1851 Crystal Palace Exhibition showcased Britain's First IR steam machinery and locomotives; Bell's telephone (1876) and the Wright Flyer (1903) belong to the Second Industrial Revolution.",
+          explI18n: {
+            ja: "1851年のロンドン万博は第一次産業革命の蒸気機械や鉄道の成果を示した場であり、ベルの電話（1876年）やライト兄弟の飛行機（1903年）は第二次産業革命期の発明です。",
+            ko: "1851년 런던 만국 박람회는 제1차 산업 혁명의 증기 기계와 철도 성과를 선보인 자리였으며, 벨의 전화기(1876년)와 라이트 형제의 비행기(1903년)는 제2차 산업 혁명기의 발명품입니다.",
+            ms: "Pameran Agung 1851 mempamerkan jentera stim dan kereta api Revolusi Pertama; telefon Bell (1876) dan kapal terbang Wright (1903) muncul pada era Revolusi Perindustrian Kedua.",
+          },
+          step1PromptZh: "第一步：1851年伦敦水晶宫博览会主要展示第几次工业革命的机械成就？（填 1 或 2）",
+          step1PromptEn: "Step 1: Which Industrial Revolution's achievements were showcased at the 1851 Crystal Palace Exhibition? (1 or 2)",
+          step1PromptI18n: {
+            ja: "ステップ 1：1851 年の水晶宮万国博覧会は、主に第何次産業革命の成果を展示しましたか？（1 / 2）",
+            ko: "1단계: 1851년 런던 수정궁 박람회는 주로 제몇 차 산업 혁명의 성과를 전시했습니까? (1 또는 2)",
+            ms: "Langkah 1: Pencapaian Revolusi Perindustrian ke berapakah yang dipamerkan di Istana Kristal pada tahun 1851? (1 atau 2)",
+          },
+          step1Expected: "1",
+          step2PromptZh: "第二步：选出诞生于1870年代以后、不可能在1851年参展的工业产品：",
+          step2PromptEn: "Step 2: Identify the item invented only after the 1870s during the Second Industrial Revolution:",
+          step2PromptI18n: {
+            ja: "ステップ 2：1870 年代以降に発明され、1851 年には出品され得ないものを選びなさい。",
+            ko: "2단계: 1870년대 이후에 발명되어 1851년에 출품될 수 없는 것을 고르시오:",
+            ms: "Langkah 2: Pilih ciptaan yang hanya wujud selepas 1870-an dan mustahil dipamerkan pada tahun 1851:",
+          },
+          d1: "大功率蒸汽动力织布机与棉纺纱锭设备",
+          d1En: "High-powered steam looms and cotton-spinning mules",
+          d1I18n: {
+            ja: "高出力の蒸気力織機と綿紡績機械",
+            ko: "고출력 증기 동력 직기와 면방적 설비",
+            ms: "Alat tenun berkuasa stim dan mesin pintal kapas",
+          },
+          d2: "英国铁路公司展出的高速蒸汽机车头",
+          d2En: "Express steam railway locomotives built by British workshops",
+          d2I18n: {
+            ja: "イギリスの鉄道会社が出品した高速蒸気機関車",
+            ko: "영국 철도 회사가 출품한 고속 증기 기관차",
+            ms: "Lokomotif kereta api stim laju buatan syarikat Britain",
+          },
+          d3: "熟铁锻造的大型桥梁构件与蒸汽锤",
+          d3En: "Wrought-iron bridge trusses and Nasmyth steam hammers",
+          d3I18n: {
+            ja: "錬鉄製の大型橋梁部材と蒸気ハンマー",
+            ko: "연철로 단조한 대형 교량 부재와 증기 해머",
+            ms: "Komponen jambatan besi tempa dan tukul stim",
+          },
+        },
+        {
+          // Basic 3: Dominant energy & prime-mover shift from 1st IR to 2nd IR
+          qZh: "从第一次工业革命迈向第二次工业革命，人类工业生产的核心动力机器与关键新能源组合发生了怎样的标志性跨越？",
+          qEn: "Moving from the First to the Second Industrial Revolution, which shift best represents the landmark transition in prime movers and energy sources?",
+          qI18n: {
+            ja: "第一次産業革命から第二次産業革命への移行において、主要な動力機関とエネルギー源はどのように変化しましたか。",
+            ko: "제1차 산업 혁명에서 제2차 산업 혁명으로 이행하면서 핵심 동력 기관과 주요 에너지원은 어떻게 변화했습니까?",
+            ms: "Dalam peralihan daripada Revolusi Perindustrian Pertama kepada Kedua, perubahan manakah yang paling tepat menggambarkan lonjakan penggerak utama dan sumber tenaga?",
+          },
+          ansZh: "由“煤炭与改良蒸汽机”迈向“电力（发电机/电动机）与石油（内燃机）”",
+          ansEn: "From coal and steam engines to electric generators/motors and petroleum internal-combustion engines",
+          ansI18n: {
+            ja: "「石炭と蒸気機関」から「電力（発電機・電動機）と石油（内燃機関）」へ移行した",
+            ko: "'석탄과 증기 기관'에서 '전력(발전기·전동기)과 석유(내연 기관)'로 이행하였다",
+            ms: "Daripada arang batu dan enjin stim kepada tenaga elektrik (penjana/motor) serta petroleum (enjin pembakaran dalam)",
+          },
+          explZh: "第一次工业革命使人类进入“蒸汽时代”（煤炭+蒸汽机），19世纪晚期起的第二次工业革命以电力广泛应用和内燃机创制为核心标志，将人类带入“电气时代”并开启现代石油汽车与航空工业。",
+          explEn: "The First IR inaugurated the Steam Age (coal + Watt steam engine), whereas the Second IR ushered in the Electrical and Oil Age via dynamos, electric motors, and petroleum internal-combustion engines.",
+          explI18n: {
+            ja: "第一次産業革命は石炭と蒸気機関による「蒸気の時代」を開き、第二次産業革命は発電機・電動機と石油内燃機関によって「電気と石油の時代」を切り開きました。",
+            ko: "제1차 산업 혁명이 석탄과 증기 기관을 통한 '증기의 시대'를 열었다면, 제2차 산업 혁명은 발전기·전동기와 석유 내연 기관을 바탕으로 '전기와 석유의 시대'를 열었습니다.",
+            ms: "Revolusi Pertama membuka Zaman Stim (arang batu + enjin stim), manakala Revolusi Kedua membawa Zaman Elektrik dan Petroleum melalui penjana elektrik serta enjin pembakaran dalam.",
+          },
+          step1PromptZh: "第一步：发电机、电动机与汽油/柴油内燃机属于第几次工业革命的核心动力突破？（填 1 或 2）",
+          step1PromptEn: "Step 1: Electric motors and petroleum internal-combustion engines were core breakthroughs of Industrial Revolution 1 or 2?",
+          step1PromptI18n: {
+            ja: "ステップ 1：電動機と石油内燃機関は、第何次産業革命の中心的な動力革新ですか？（1 / 2）",
+            ko: "1단계: 전동기와 석유 내연 기관은 제몇 차 산업 혁명의 핵심 동력 혁신입니까? (1 또는 2)",
+            ms: "Langkah 1: Motor elektrik dan enjin pembakaran dalam petroleum ialah inovasi utama Revolusi Perindustrian 1 atau 2?",
+          },
+          step1Expected: "2",
+          step2PromptZh: "第二步：按时间先后顺序选出正确描述两次工业革命动力演进的一项：",
+          step2PromptEn: "Step 2: Select the option stating the correct chronological shift from the 1st to the 2nd Industrial Revolution:",
+          step2PromptI18n: {
+            ja: "ステップ 2：第一次から第二次への動力とエネルギーの推移を正しい順序で述べた選択肢を選びなさい。",
+            ko: "2단계: 제1차에서 제2차로의 동력·에너지 변화를 올바른 순서로 서술한 보기를 고르시오:",
+            ms: "Langkah 2: Pilih pernyataan yang menyusun urutan perubahan tenaga daripada Revolusi Pertama kepada Kedua dengan tepat:",
+          },
+          d1: "由“电力与内燃机”倒退回“人力脚踏纺车与木炭锻炉”",
+          d1En: "From electricity and internal combustion back to hand-operated spinning wheels and charcoal forges",
+          d1I18n: {
+            ja: "「電力と内燃機関」から「手回し紡ぎ車と木炭炉」へ戻った",
+            ko: "'전력과 내연 기관'에서 '수동 물레와 목탄 화덕'으로 되돌아갔다",
+            ms: "Daripada elektrik dan enjin pembakaran dalam kembali kepada roda pintal tangan dan relau arang kayu",
+          },
+          d2: "由“商业核聚变反应堆”转向“蒸汽机车与水力磨坊”",
+          d2En: "From commercial nuclear fusion reactors to steam locomotives and watermills",
+          d2I18n: {
+            ja: "「商業用核融合炉」から「蒸気機関車と水車小屋」へ移行した",
+            ko: "'상업용 핵융합 원자로'에서 '증기 기관차와 물레방아'로 전환하였다",
+            ms: "Daripada reaktor pelakuran nuklear komersial kepada lokomotif stim dan kincir air",
+          },
+          d3: "两次工业革命始终仅以风车和畜力作为唯一工业动力来源",
+          d3En: "Both revolutions relied exclusively on windmills and draft animals as their sole industrial power",
+          d3I18n: {
+            ja: "二度の産業革命とも、風車と家畜の力だけを唯一の工業動力として使い続けた",
+            ko: "두 차례의 산업 혁명 내내 풍차와 가축의 힘만을 유일한 공업 동력원으로 사용하였다",
+            ms: "Kedua-dua revolusi bergantung sepenuhnya pada kincir angin dan haiwan penarik sahaja",
+          },
+        },
+      ] as const;
+
+      const standardVariants = [
+        {
+          // Standard 1: R&D science-technology coupling contrast between 1st and 2nd IR
           qZh: "关于两次工业革命技术演进特征的比较，下列史学论断最严密的是：",
           qEn: "Which historical statement most accurately contrasts the First and Second Industrial Revolutions?",
           qI18n: {
@@ -2042,7 +2190,7 @@ export function generatePhase2Core(
           step2PromptZh: "第二步：据此选出准确概括第二次工业革命“科学理论与工业研发紧密结合”特征的论断：",
           step2PromptEn: "Step 2: Select the statement that accurately captures this science–industry R&D coupling:",
           step2PromptI18n: {
-            ja: "ステップ 2：「科学理論と工業研究開発の密接な結合」を正しく述べた選択肢を選びなさい：",
+            ja: "ステップ 2：「科学理論と工業研究開発の密接な結合」を正しく述べた選択肢を選びなさい。",
             ko: "2단계: '과학 이론과 산업 연구 개발의 긴밀한 결합'을 정확히 서술한 보기를 고르시오:",
             ms: "Langkah 2: Pilih pernyataan yang tepat menggambarkan gabungan teori sains dan R&D industri ini:",
           },
@@ -2069,7 +2217,130 @@ export function generatePhase2Core(
           },
         },
         {
-          // Challenge: Structural economic & geographic shift (multi-polar US/Germany heavy industry & steel/oil/electricity in 1870-1914)
+          // Standard 2: Root structural cause vs single inventor / trigger of Britain's First IR
+          qZh: "【历史因果层次辨析】在探究“18世纪中叶工业革命为何率先发生于英国”时，下列哪一项属于深层制度与经济结构层面的**根本条件**，而非单一偶发事件？",
+          qEn: "[Root Cause vs. Trigger] When analyzing why the First Industrial Revolution began in mid-18th-century Britain, which factor represents a structural root cause rather than an isolated invention?",
+          qI18n: {
+            ja: "【歴史の因果構造】18世紀半ばにイギリスでいち早く産業革命が始まった背景を分析するとき、単発の出来事ではなく社会・経済構造上の**根本的要因**にあたるものはどれですか。",
+            ko: "[역사적 인과 분석] 18세기 중엽 영국에서 산업 혁명이 가장 먼저 시작된 배경을 분석할 때, 단일 우발 사건이 아닌 구조적 **근본 조건**에 해당하는 것은 무엇입니까?",
+            ms: "[Punca Akar lwn Pencetus] Apabila menganalisis mengapa Revolusi Perindustrian Pertama bermula di Britain pada pertengahan abad ke-18, faktor manakah yang merupakan **punca struktur asas** dan bukannya peristiwa terpencil?",
+          },
+          ansZh: "君主立宪制确立产权保障，圈地运动、海外贸易与丰富煤铁资源共同积累了资本、自由劳动力与市场",
+          ansEn: "Constitutional property protections combined with capital, wage labor, overseas markets, and accessible coal/iron deposits",
+          ansI18n: {
+            ja: "立憲政治による財産権の保護に加え、資本蓄積・賃金労働力・海外市場・豊富な石炭と鉄鉱石がそろっていたこと",
+            ko: "입헌 체제 아래 재산권이 보장되고 자본 축적·자유 임금 노동력·해외 시장·풍부한 석탄과 철광석 조건이 결합된 것",
+            ms: "Perlindungan hak milik berperlembagaan digabungkan dengan modal, buruh upahan, pasaran seberang laut, serta simpanan arang batu dan besi",
+          },
+          explZh: "历史唯物与多维因果分析区分“深层结构条件”与“具体技术触发点”：1688年后稳定的产权与专利制度、圈地运动提供的自由劳动力、殖民贸易市场与煤铁资源构成了英国工业化启动的系统性根基；哈格里夫斯发明珍妮机只是纺织技术突破的直接起点。",
+          explEn: "Historical causation distinguishes structural preconditions (institutional stability, patent protection, capital, labor supply, expanding markets, coal/iron geography) from proximate technical triggers like Hargreaves's 1764 spinning jenny.",
+          explI18n: {
+            ja: "歴史の因果分析では構造的な前提条件と直接のきっかけを区別します。制度的安定・特許保護・資本と労働力の供給・市場拡大・石炭資源が根本条件であり、ジェニー紡績機の発明は技術上の直接の出発点です。",
+            ko: "역사적 인과 분석에서는 구조적 전제 조건과 직접적 계기를 구분합니다. 제도적 안정, 특허 보호, 자본·노동력·시장 확대, 석탄·철 자원이 근본 조건이며 제니 방적기 발명은 기술적 출발점입니다.",
+            ms: "Analisis sejarah membezakan prasyarat struktur (kestabilan institusi, modal, buruh, pasaran, dan sumber arang batu/besi) daripada pencetus teknikal seperti mesin pintal Jenny.",
+          },
+          step1PromptZh: "第一步：区分因果层级——“珍妮纺纱机的发明”（填 1）与“制度保障+资本劳动力市场煤铁综合积累”（填 2），哪一项属于深层结构性根本条件？",
+          step1PromptEn: "Step 1: Between (1) inventing the spinning jenny and (2) institutional, capital, labor, market, and coal/iron foundations, which is the structural root condition? (1 or 2)",
+          step1PromptI18n: {
+            ja: "ステップ 1：(1) ジェニー紡績機の発明 と (2) 制度・資本・労働力・市場・石炭資源の蓄積 のうち、構造的な根本条件はどちらですか？（1 / 2）",
+            ko: "1단계: (1) 제니 방적기의 발명과 (2) 제도·자본·노동력·시장·석탄 자원의 축적 중 구조적 근본 조건은 어느 쪽입니까? (1 또는 2)",
+            ms: "Langkah 1: Antara (1) penciptaan mesin pintal Jenny dan (2) asas institusi, modal, buruh, pasaran serta arang batu/besi, yang manakah syarat struktur asas? (1 atau 2)",
+          },
+          step1Expected: "2",
+          step2PromptZh: "第二步：选出完整概括英国工业革命深层社会经济与资源前提的一项：",
+          step2PromptEn: "Step 2: Select the option summarizing those structural institutional, economic, and resource preconditions:",
+          step2PromptI18n: {
+            ja: "ステップ 2：イギリスの制度・経済・資源面の構造的な前提条件をまとめた選択肢を選びなさい。",
+            ko: "2단계: 영국의 제도·경제·자원 측면의 구조적 전제 조건을 종합한 보기를 고르시오:",
+            ms: "Langkah 2: Pilih pilihan yang merumuskan prasyarat struktur institusi, ekonomi, dan sumber tersebut:",
+          },
+          d1: "18世纪中叶英国各地已建成完整的交流输电网与石油精炼厂",
+          d1En: "Mid-18th-century Britain had already built nationwide AC power grids and oil refineries",
+          d1I18n: {
+            ja: "18世紀半ばのイギリスには、すでに全国的な交流送電網と石油精製工場が整っていた",
+            ko: "18세기 중엽 영국에는 이미 전국적인 교류 송전망과 석유 정제 공장이 구축되어 있었다",
+            ms: "Britain pada pertengahan abad ke-18 sudah membina grid kuasa elektrik AU dan loji penapisan minyak",
+          },
+          d2: "某位工匠偶然做梦画出一张零件草图便独自改变了整个国家经济结构",
+          d2En: "A single artisan's chance dream sketch single-handedly transformed the national economy overnight",
+          d2I18n: {
+            ja: "一人の職人が偶然見た夢のスケッチだけで、一夜にして国の経済構造すべてが変わった",
+            ko: "한 장인이 우연히 꾼 꿈의 스케치 하나로 하루아침에 국가 경제 구조 전체가 바뀌었다",
+            ms: "Lakaran mimpi seorang tukang secara kebetulan mengubah keseluruhan ekonomi negara dalam sekelip mata",
+          },
+          d3: "18世纪英国完全放弃海上贸易，实行自给自足的闭关锁国政策",
+          d3En: "18th-century Britain abandoned all maritime trade to pursue strict autarkic isolation",
+          d3I18n: {
+            ja: "18世紀のイギリスは海上貿易をすべて放棄し、完全な鎖国・自給自足政策をとった",
+            ko: "18세기 영국은 해상 무역을 전면 포기하고 자급자족적 쇄국 정책을 실시하였다",
+            ms: "Britain pada abad ke-18 meninggalkan semua perdagangan maritim untuk mengamalkan dasar pemencilan",
+          },
+        },
+        {
+          // Standard 3: Factory system vs domestic putting-out system & urbanization social transformation
+          qZh: "第一次工业革命在生产组织形式与社会空间结构上带来的核心变革是：",
+          qEn: "Which transformation in production organization and social geography was directly driven by the First Industrial Revolution?",
+          qI18n: {
+            ja: "第一次産業革命が生産組織と社会空間にもたらした中心的な変化はどれですか。",
+            ko: "제1차 산업 혁명이 생산 조직 형태와 사회 공간 구조에 가져온 핵심 변화는 무엇입니까?",
+            ms: "Perubahan manakah dalam organisasi pengeluaran dan geografi sosial yang didorong secara langsung oleh Revolusi Perindustrian Pertama?",
+          },
+          ansZh: "蒸汽动力驱动的现代“机器大工厂制”取代手工工场，农业人口向曼彻斯特等工业城市大规模集聚",
+          ansEn: "Steam-powered mechanized factory systems replaced dispersed workshops, spurring rapid urbanization around industrial centers like Manchester",
+          ansI18n: {
+            ja: "蒸気動力による近代的な「機械制大工場（工場制機械工業）」が手工業に取って代わり、マンチェスターなどの工業都市へ人口が集中した",
+            ko: "증기 동력 기반의 근대적 '공장제 기계 공업'이 수공업 작업장을 대체하고 맨체스터 등 공업 도시로 인구가 집중(도시화)되었다",
+            ms: "Sistem kilang berjentera kuasa stim menggantikan bengkel kraf tangan serta mempercepat pembandaran di pusat industri seperti Manchester",
+          },
+          explZh: "瓦特改良蒸汽机突破了水力受季节与河谷地理的限制，使机器集中到煤矿与交通枢纽旁的大工厂中按严格工时运转，确立了现代工厂制度并加速了英国城市化进程。",
+          explEn: "Freed from riverside waterwheel constraints by Watt's rotary steam engine, production consolidated into disciplined urban factories near coal and rail/canal hubs, driving rapid urbanization.",
+          explI18n: {
+            ja: "改良蒸気機関により河川の水力立地から解放された結果、機械を都市の大工場に集めて定時労働を行う工場制機械工業が確立し、急速な都市化が進みました。",
+            ko: "개량 증기 기관으로 하천 수력 입지의 제약을 벗어나면서 기계를 대공장에 집중시켜 운영하는 공장제 기계 공업이 확립되었고 급격한 도시화가 진행되었습니다.",
+            ms: "Enjin stim Watt membebaskan pengeluaran daripada kekangan lokasi sungai, lalu mewujudkan sistem kilang moden berjadual tetap dan mempercepat pembandaran.",
+          },
+          step1PromptZh: "第一步：第一次工业革命确立的标志性现代生产组织形式是“分散手工工场”（填 1）还是“集中机器大工厂制”（填 2）？",
+          step1PromptEn: "Step 1: Did the First IR establish dispersed cottage workshops (1) or the centralized mechanized factory system (2)?",
+          step1PromptI18n: {
+            ja: "ステップ 1：第一次産業革命で確立した近代的な生産組織は「分散した手工業作業場（1）」ですか、「機械制大工場（2）」ですか？",
+            ko: "1단계: 제1차 산업 혁명으로 확립된 근대적 생산 조직은 '분산된 수공업 작업장(1)'입니까, '공장제 기계 공업(2)'입니까?",
+            ms: "Langkah 1: Adakah Revolusi Pertama mewujudkan bengkel desa berselerak (1) atau sistem kilang berjentera berpusat (2)?",
+          },
+          step1Expected: "2",
+          step2PromptZh: "第二步：选出准确描述机器工厂制确立及工业城市化影响的一项：",
+          step2PromptEn: "Step 2: Choose the statement accurately describing the rise of the factory system and industrial urbanization:",
+          step2PromptI18n: {
+            ja: "ステップ 2：工場制機械工業の確立と工業都市化の進行を正しく述べた選択肢を選びなさい。",
+            ko: "2단계: 공장제 기계 공업의 확립과 공업 도시화를 정확히 서술한 보기를 고르시오:",
+            ms: "Langkah 2: Pilih pernyataan yang tepat menghuraikan kemunculan sistem kilang dan pembandaran industri:",
+          },
+          d1: "互联网远程居家办公普及，曼彻斯特等工业城市人口在1800—1850年间锐减九成",
+          d1En: "Internet remote work spread, causing industrial cities like Manchester to lose 90% of their population between 1800 and 1850",
+          d1I18n: {
+            ja: "インターネット在宅勤務が普及し、1800〜1850年にマンチェスターなどの都市人口が9割減少した",
+            ko: "인터넷 재택근무가 보급되어 1800~1850년 사이 맨체스터 등 공업 도시 인구가 90% 급감하였다",
+            ms: "Kerja jarak jauh melalui Internet menyebabkan penduduk bandar industri seperti Manchester merosot 90% antara 1800–1850",
+          },
+          d2: "福特汽车流水线与跨国石油垄断托拉斯在1780年的英国农村全面建成",
+          d2En: "Ford moving automotive assembly lines and multinational oil trusts operated across rural Britain in 1780",
+          d2I18n: {
+            ja: "1780年のイギリス農村に、フォード式の自動車ベルトコンベア工場と国際石油トラストが完成していた",
+            ko: "1780년 영국 농촌 전역에 포드식 자동차 컨베이어 벨트 공장과 다국적 석유 트러스트가 완비되었다",
+            ms: "Barisan pemasangan kereta bergerak Ford dan monopoli minyak beroperasi di luar bandar Britain pada tahun 1780",
+          },
+          d3: "行会手工作坊法取缔了一切蒸汽纺织机，强制所有工人迁回庄园耕地",
+          d3En: "Medieval guild statutes outlawed all steam textile machines and relocated workers back to feudal manors",
+          d3I18n: {
+            ja: "中世ギルド法によってすべての蒸気紡績機が禁止され、労働者は全員領主の荘園へ戻された",
+            ko: "중세 길드 법령으로 모든 증기 방적기가 금지되고 노동자 전원이 장원 농지로 강제 이주되었다",
+            ms: "Undang-undang persatuan tukang zaman pertengahan mengharamkan semua mesin tekstil stim",
+          },
+        },
+      ] as const;
+
+      const challengeVariants = [
+        {
+          // Challenge 1: Structural economic & geographic shift (multi-polar US/Germany heavy industry & steel/oil/electricity in 1870-1914)
           qZh: "【经济史统计印证】据史料统计，1870—1913年间全球钢产量增长逾 100 倍，且美国、德国在电机、有机化工与钢铁产值上相继超越英国。推动这一产业格局巨变的核心历史动因是：",
           qEn: "[Historical Industrial Structure] Between 1870 and 1913, world steel output surged over 100-fold while the United States and Germany overtook Britain in electrical equipment, chemicals, and steel. What primarily drove this structural shift?",
           qI18n: {
@@ -2102,7 +2373,7 @@ export function generatePhase2Core(
           step2PromptZh: "第二步：结合第二次工业革命多中心发展与重化工业特征，选出史实严密的解释：",
           step2PromptEn: "Step 2: Choose the explanation matching multi-center Second IR heavy industrialization:",
           step2PromptI18n: {
-            ja: "ステップ 2：複数国での同時進展と重化学工業化を正しく説明した選択肢を選びなさい：",
+            ja: "ステップ 2：複数国での同時進展と重化学工業化を正しく説明した選択肢を選びなさい。",
             ko: "2단계: 다중 중심지 발전과 중화학 공업화 특징을 정확히 설명한 보기를 고르시오:",
             ms: "Langkah 2: Pilih penjelasan yang menepati perindustrian berat berbilang pusat Revolusi Kedua:",
           },
@@ -2128,9 +2399,133 @@ export function generatePhase2Core(
             ms: "Britain menutup semua lombong arang batu dan kereta api untuk kembali kepada pertanian manor zaman pertengahan",
           },
         },
+        {
+          // Challenge 2: Capital concentration, corporate R&D & monopoly organizations (cartels/trusts) in Second IR
+          qZh: "【产业组织变迁分析】19世纪末20世纪初，欧美钢铁、石油、电气与化工领域涌现出卡特尔、辛迪加、托拉斯等大型企业联合组织。促成这一经济组织演变的深层生产力根源是：",
+          qEn: "[Industrial Organization Causation] In the late 19th and early 20th centuries, giant corporate combinations (trusts, cartels) emerged across steel, oil, electrical, and chemical sectors. What was the underlying technological/economic root cause?",
+          qI18n: {
+            ja: "【産業組織の変容】19世紀末〜20世紀初頭、欧米の鉄鋼・石油・電機・化学部門でカルテルやトラストなどの独占的大企業組織が形成されました。この変化を促した生産力・技術面の根本要因はどれですか。",
+            ko: "[산업 조직 변천 분석] 19세기 말~20세기 초 구미의 철강·석유·전기·화학 분야에서 카르텔, 트러스트 등 거대 독점 기업 연합이 등장했습니다. 이러한 경제 조직 변화를 초래한 근본적인 생산력 요인은 무엇입니까?",
+            ms: "[Organisasi Industri] Pada akhir abad ke-19 dan awal abad ke-20, gabungan syarikat gergasi (trus, kartel) muncul dalam sektor keluli, minyak, elektrik, dan kimia. Apakah punca teknologi dan ekonomi yang mendasarinya?",
+          },
+          ansZh: "第二次工业革命重化工业投资规模巨大、研发周期长，推动生产与资本高度集中",
+          ansEn: "Second IR heavy industries required massive fixed capital, economies of scale, and sustained R&D, driving concentration of production and capital",
+          ansI18n: {
+            ja: "第二次産業革命の重化学工業は巨額の設備投資と継続的な研究開発を要したため、生産と資本の集積・集中が進んだこと",
+            ko: "제2차 산업 혁명의 중화학 공업은 막대한 설비 투자와 장기 연구 개발을 필요로 하여 생산과 자본의 고도 집중을 촉진한 것",
+            ms: "Industri berat Revolusi Kedua memerlukan modal tetap yang besar, ekonomi bidangan, dan R&D berterusan sehingga mendorong penumpuan pengeluaran serta modal",
+          },
+          explZh: "不同于第一次工业革命时期资金门槛较低的小型纺织厂，第二次工业革命的炼钢高炉、跨区域电网、石油精炼与化工合成具有极高的资本密集度与规模效应，客观上促使自由竞争向生产与资本高度集中的大型公司与垄断组织演进。",
+          explEn: "Unlike small First IR cotton mills with modest startup costs, Second IR blast furnaces, power grids, refineries, and chemical plants demanded immense capital outlays and R&D laboratories, driving corporate consolidation.",
+          explI18n: {
+            ja: "比較的小資本で創業できた第一次産業革命の紡績工場と異なり、製鉄高炉・電力網・石油精製・化学工場には莫大な資本と研究施設が必要だったため、企業の合併や資本集中が進みました。",
+            ko: "비교적 적은 자본으로 설립 가능했던 제1차 산업 혁명의 방적 공장과 달리, 제강 고로·전력망·석유 정제·화학 설비는 거대 자본과 연구소를 요구하여 생산과 자본의 집중을 낳았습니다.",
+            ms: "Berbeza dengan kilang kapas kecil Revolusi Pertama, relau keluli, grid elektrik, dan loji penapisan minyak memerlukan pelaburan modal yang amat besar serta makmal R&D, lalu memacu penggabungan korporat.",
+          },
+          step1PromptZh: "第一步：钢铁、石油、电气与现代化工大规模崛起于第几次工业革命？（填 1 或 2）",
+          step1PromptEn: "Step 1: Large-scale steel, oil, electrical, and chemical industries rose to dominance in Industrial Revolution 1 or 2?",
+          step1PromptI18n: {
+            ja: "ステップ 1：鉄鋼・石油・電機・近代化学工業が主導部門となったのは第何次産業革命ですか？（1 / 2）",
+            ko: "1단계: 철강·석유·전기·근대 화학 공업이 주도 산업으로 부상한 것은 제몇 차 산업 혁명입니까? (1 또는 2)",
+            ms: "Langkah 1: Industri keluli, minyak, elektrik, dan kimia berskala besar mendominasi semasa Revolusi Perindustrian 1 atau 2?",
+          },
+          step1Expected: "2",
+          step2PromptZh: "第二步：从重化工业资本密度与规模效应角度，选出解释大型垄断企业形成根源的一项：",
+          step2PromptEn: "Step 2: Select the explanation linking capital-intensive Second IR production to corporate concentration:",
+          step2PromptI18n: {
+            ja: "ステップ 2：重化学工業の資本規模と研究開発の観点から、大企業組織の形成理由を正しく述べたものを選びなさい。",
+            ko: "2단계: 중화학 공업의 자본 집약도와 규모의 경제 관점에서 대기업 조직 형성 원인을 바르게 설명한 보기를 고르시오:",
+            ms: "Langkah 2: Pilih penjelasan yang menghubungkan keperluan modal besar industri berat dengan penumpuan korporat:",
+          },
+          d1: "18世纪珍妮纺纱机体积过大，必须跨国合并银行才能购买一台木制纺车",
+          d1En: "18th-century wooden spinning jennies were so gigantic that international bank mergers were needed to buy a single wheel",
+          d1I18n: {
+            ja: "18世紀の木製ジェニー紡績機があまりに巨大で、1台買うのにも国際的な銀行合併が必要だったこと",
+            ko: "18세기 목제 제니 방적기 한 대를 구입하는 데에도 국제 은행 합병이 필요할 만큼 비용이 거대했던 것",
+            ms: "Mesin pintal kayu Jenny abad ke-18 terlalu mahal sehingga memerlukan penggabungan bank antarabangsa untuk membeli sebuah roda",
+          },
+          d2: "欧美各国政府在1890年明令禁止一切机器生产，恢复中世纪手工业行会配额",
+          d2En: "Western governments banned all machinery in 1890 to restore medieval craft-guild output quotas",
+          d2I18n: {
+            ja: "1890年に欧米諸国がすべての機械生産を禁じ、中世の同業組合（ギルド）の割当制を復活させたこと",
+            ko: "1890년 구미 각국 정부가 모든 기계 생산을 금지하고 중세 수공업 길드 할당제를 부활시킨 것",
+            ms: "Kerajaan Barat mengharamkan semua jentera pada tahun 1890 untuk mengembalikan kuota persatuan tukang zaman pertengahan",
+          },
+          d3: "蒸汽机尚未发明，工场主只能依靠合并马车驿站来维持木炭运输",
+          d3En: "Because steam engines had not yet been invented, workshop owners merged stagecoach inns to haul charcoal",
+          d3I18n: {
+            ja: "蒸気機関がまだ発明されておらず、木炭を運ぶ駅馬車宿を統合するしかなかったこと",
+            ko: "증기 기관이 아직 발명되지 않아 목탄 수송용 역마차 숙소를 통합해야만 했던 것",
+            ms: "Oleh sebab enjin stim belum dicipta, pemilik bengkel menggabungkan rumah persinggahan kereta kuda",
+          },
+        },
+        {
+          // Challenge 3: Global division of labor & transport/communication integration (Suez/transoceanic steamships + submarine telegraph + refrigerated ships)
+          qZh: "【全球经济一体化史料】19世纪晚期，阿根廷冷冻牛肉与澳大利亚羊毛得以低成本直供欧洲餐桌与工厂，伦敦交易所能即时获知纽约与孟买的棉花行情。促成这一全球市场深度整合的技术组合是：",
+          qEn: "[Global Market Integration] By the late 19th century, chilled Argentine beef and Australian wool reached Europe cheaply while London traders received near-instant cotton quotes from New York and Mumbai. Which technological combination enabled this?",
+          qI18n: {
+            ja: "【世界市場の一体化】19世紀後半にはアルゼンチンの冷凍牛肉やオーストラリアの羊毛が安価にヨーロッパへ運ばれ、ロンドンの市場はニューヨークやムンバイの綿花相場を即座に把握できました。これを可能にした技術の組み合わせはどれですか。",
+            ko: "[세계 시장 통합 사료] 19세기 후반 아르헨티나산 냉동 쇠고기와 오스트레일리아산 양모가 유럽에 값싸게 공급되고, 런던 거래소는 뉴욕·뭄바이의 면화 시세를 즉시 파악할 수 있었습니다. 이를 가능하게 한 기술 조합은 무엇입니까?",
+            ms: "[Integrasi Pasaran Global] Menjelang akhir abad ke-19, daging sejuk beku Argentina dan bulu biri-biri Australia sampai ke Eropah dengan kos rendah manakala pedagang London menerima harga kapas hampir serta-merta dari New York dan Mumbai. Gabungan teknologi manakah yang membolehkannya?",
+          },
+          ansZh: "远洋钢铁汽船、机械制冷技术与跨洋海底电报电缆网的协同应用",
+          ansEn: "Steel ocean steamships, mechanical refrigeration, and transoceanic submarine telegraph cables",
+          ansI18n: {
+            ja: "鋼鉄製の遠洋汽船・機械式冷凍技術・海底電信ケーブル網の結合",
+            ko: "강철 원양 기선, 기계식 냉동 기술, 대양 횡단 해저 전신 케이블망의 결합",
+            ms: "Kapal stim lautan keluli, penyejukan mekanikal, dan rangkaian kabel telegraf dasar laut",
+          },
+          explZh: "19世纪中后期的远洋钢铁螺旋桨汽船与苏伊士运河大幅降低大宗运费，人工机械制冷使跨赤道生鲜肉类贸易成为现实，而跨大西洋/印度洋海底电报电缆实现了全球商品价格信息的实时同步。",
+          explEn: "Compound-engine steel steamships slashed bulk freight rates, mechanical refrigeration preserved perishable meat across the tropics, and submarine telegraph cables transmitted market prices across oceans in minutes.",
+          explI18n: {
+            ja: "鋼鉄製汽船が大量輸送コストを下げ、冷凍船が赤道を越える食肉輸送を実現し、海底電信ケーブルが大陸間の価格情報を即座に結びつけました。",
+            ko: "강철 기선이 대량 운송비를 낮추고 기계식 냉동선이 적도를 넘는 육류 수송을 실현했으며, 해저 전신 케이블이 대륙 간 시세 정보를 실시간으로 연결했습니다.",
+            ms: "Kapal stim keluli menurunkan kos pengangkutan pukal, penyejukan mekanikal memelihara daging merentasi kawasan tropika, dan kabel telegraf dasar laut menghantar maklumat pasaran dengan pantas.",
+          },
+          step1PromptZh: "第一步：跨大洋即时传递大宗商品行情且远早于商业互联网的19世纪晚期通信技术，属于电报电缆时代（填 2）还是木帆船信使时代（填 1）？",
+          step1PromptEn: "Step 1: Near-instant late-19th-century transoceanic price quotes relied on wood-sail couriers (1) or electrical telegraph cables (2)?",
+          step1PromptI18n: {
+            ja: "ステップ 1：19 世紀後半の大陸間の即時相場伝達を支えたのは、帆船の飛脚（1）ですか、海底電信ケーブル（2）ですか？",
+            ko: "1단계: 19세기 후반 대륙 간 즉각적인 시세 전달을 가능하게 한 수단은 범선 파발(1)입니까, 해저 전신 케이블(2)입니까?",
+            ms: "Langkah 1: Penghantaran maklumat harga merentas lautan hampir serta-merta pada akhir abad ke-19 bergantung pada utusan kapal layar (1) atau kabel telegraf elektrik (2)?",
+          },
+          step1Expected: "2",
+          step2PromptZh: "第二步：选出同时解释“跨洋生鲜低成本运输”与“跨洲行情即时通信”的19世纪晚期技术组合：",
+          step2PromptEn: "Step 2: Choose the late-19th-century technology set explaining both chilled bulk shipping and instant transoceanic communication:",
+          step2PromptI18n: {
+            ja: "ステップ 2：「冷凍食肉の遠洋輸送」と「大陸間の即時通信」の両方を説明できる技術の組み合わせを選びなさい。",
+            ko: "2단계: '냉동 육류의 원양 수송'과 '대륙 간 즉각 통신'을 모두 설명하는 19세기 후반 기술 조합을 고르시오:",
+            ms: "Langkah 2: Pilih gabungan teknologi akhir abad ke-19 yang menjelaskan penghantaran daging sejuk beku serta komunikasi rentas lautan:",
+          },
+          d1: "商用喷气式大型货机机队与同步通信卫星互联网",
+          d1En: "Wide-body commercial jet freighters and geostationary satellite internet",
+          d1I18n: {
+            ja: "大型ジェット貨物機と静止通信衛星インターネット",
+            ko: "대형 제트 화물기 편대와 정지 궤도 통신위성 인터넷",
+            ms: "Pesawat kargo jet komersial dan Internet satelit pegun",
+          },
+          d2: "18世纪内河木制运河驳船与驿马信使接力",
+          d2En: "18th-century wooden canal barges and horse-mounted courier relays",
+          d2I18n: {
+            ja: "18世紀の木造運河はしけと駅馬による伝令リレー",
+            ko: "18세기 목조 운하 바지선과 파발마 중계 연락망",
+            ms: "Tongkang terusan kayu abad ke-18 dan utusan berkuda berganti-ganti",
+          },
+          d3: "中世纪汉萨同盟帆船盐腌贸易与烽火台信号",
+          d3En: "Medieval Hanseatic League sailing cogs and coastal beacon fires",
+          d3I18n: {
+            ja: "中世ハンザ同盟の帆船による塩漬け交易と狼煙（のろし）信号",
+            ko: "중세 한자 동맹의 범선 염장 무역과 봉수대 신호",
+            ms: "Kapal layar Liga Hanseatic zaman pertengahan dan isyarat unggun api pantai",
+          },
+        },
       ] as const;
 
-      const p = dTier === "challenge" ? variants[2] : dTier === "standard" ? variants[1] : variants[0];
+      const p = dTier === "challenge"
+        ? rng.pick(challengeVariants)
+        : dTier === "standard"
+          ? rng.pick(standardVariants)
+          : rng.pick(basicVariants);
       return {
         promptZh: p.qZh,
         promptEn: p.qEn,
@@ -2179,15 +2574,15 @@ export function generatePhase2Core(
       };
     }
 
-    // 47. Literacy: Main idea vs supporting example (3 distinct passages across basic / standard / challenge)
+    // 47. Literacy: Main idea vs supporting example (3 passages per tier = 9 passages)
     case "lit_main_claim": {
-      const passages = [
+      const basicPassages = [
         {
-          // Basic: Pivot marker ("However") + single illustrative classroom study
+          // Basic 1: Pivot marker ("However") + single illustrative classroom study
           promptZh: `【论述文本主旨提取】阅读以下短段：\n“许多初学者认为刷题数量直接决定数学成绩。**然而**，认知科学追踪表明，缺乏先修概念溯源的机械重复只会固化错误习惯。例如，某校实验班将每日刷题量减半，改为针对错题上游薄弱点做变式清零，期末达标率反而提升了 24%。”\n该段文字的核心论点是：`,
           promptEn: `[Main Claim vs. Example] Identify the author's primary claim in the passage:\n"Many learners assume drill volume determines math achievement. HOWEVER, cognitive research shows rote repetition without prerequisite root-cause remediation merely reinforces misconceptions. For instance, Class A halved daily drills in favor of targeted root-cause variants and raised mastery by 24%."`,
           promptI18n: {
-            ja: `【論説文の主張の読み取り】次の文章を読みなさい：\n「多くの学習者は、問題演習の量が数学の成績を決めると考えています。**しかし**、認知科学の研究によれば、前提となる概念の弱点にさかのぼって修正しない機械的な反復は、誤った理解を固定させるだけです。例えば、A クラスでは毎日の演習量を半分にし、つまずきの根本原因に絞った類題演習に切り替えたところ、習熟率が 24% 向上しました。」\nこの文章の筆者の中心となる主張はどれですか。`,
+            ja: `【論説文の主張の読み取り】次の文章を読みなさい。\n「多くの学習者は、問題演習の量が数学の成績を決めると考えています。**しかし**、認知科学の研究によれば、前提となる概念の弱点にさかのぼって修正しない機械的な反復は、誤った理解を固定させるだけです。例えば、A クラスでは毎日の演習量を半分にし、つまずきの根本原因に絞った類題演習に切り替えたところ、習熟率が 24% 向上しました。」\nこの文章の筆者の中心となる主張はどれですか。`,
             ko: `[논설문의 중심 주장 찾기] 다음 글을 읽으시오:\n"많은 학습자는 문제 풀이의 양이 수학 성적을 결정한다고 생각합니다. **그러나** 인지 과학 연구에 따르면, 선수 개념의 근본 원인을 바로잡지 않은 기계적 반복은 오개념을 굳힐 뿐입니다. 예를 들어, A반은 매일의 문제 풀이 양을 절반으로 줄이고 근본 원인을 겨냥한 변형 문제로 바꾸어 성취율을 24% 높였습니다."\n이 글에서 글쓴이의 핵심 주장은 무엇입니까?`,
             ms: `[Dakwaan Utama lwn Contoh] Kenal pasti dakwaan utama pengarang dalam petikan:\n"Ramai pelajar beranggapan bahawa jumlah latih tubi menentukan pencapaian matematik. WALAU BAGAIMANAPUN, kajian kognitif menunjukkan bahawa pengulangan hafalan tanpa pemulihan punca akar bagi konsep prasyarat hanya mengukuhkan salah faham. Sebagai contoh, Kelas A mengurangkan separuh latih tubi harian dan menggantikannya dengan variasi soalan yang menyasarkan punca akar, lalu meningkatkan tahap penguasaan sebanyak 24%."`,
           },
@@ -2236,11 +2631,120 @@ export function generatePhase2Core(
           },
         },
         {
-          // Standard: Biodiversity & ecosystem resilience (synthesis conclusion at end after empirical case)
+          // Basic 2: Spaced retrieval vs cramming ("However" pivot + vocabulary flashcard study example)
+          promptZh: `【论述文本主旨提取】阅读以下短段：\n“不少学生习惯在考前一晚通宵集中背诵整册知识。**但是**，记忆心理学实验证明，分散在数周内的间隔检索练习才能建立稳固的长期记忆。例如，某外语小组将 4 小时的集中背词拆分为每周两次的 30 分钟自测，一个月后的遗忘率降低了近一半。”\n该段文字的核心论点是：`,
+          promptEn: `[Main Claim vs. Example] Identify the author's primary claim:\n"Many students cram an entire textbook the night before an exam. HOWEVER, memory psychology shows that spaced retrieval practice spread across weeks builds durable long-term retention. For example, a language study group split 4 hours of massed review into twice-weekly 30-minute self-quizzes and cut one-month forgetting nearly in half."`,
+          promptI18n: {
+            ja: `【論説文の主張の読み取り】次の文章を読みなさい。\n「試験前夜にまとめて暗記しようとする生徒は少なくありません。**しかし**、記憶心理学の研究によれば、数週間に分けて思い出す練習（分散学習）を行うことこそが、安定した長期記憶をつくります。例えば、ある語学グループが 4 時間の一括復習を週 2 回・各 30 分の小テストに分けたところ、1 か月後の忘却率がほぼ半分に減りました。」\nこの文章の中心となる主張はどれですか。`,
+            ko: `[논설문의 중심 주장 찾기] 다음 글을 읽으시오:\n"시험 전날 밤에 교과서 전체를 몰아서 암기하려는 학생이 많습니다. **그러나** 기억 심리학 연구에 따르면, 여러 주에 나누어 인출 연습(분산 학습)을 해야 탄탄한 장기 기억이 형성됩니다. 예를 들어, 한 외국어 모임이 4시간의 벼락치기 복습을 주 2회 30분 자체 시험으로 나누었더니 한 달 뒤 망각률이 절반 가까이 줄었습니다."\n이 글의 핵심 주장은 무엇입니까?`,
+            ms: `[Dakwaan Utama lwn Contoh] Kenal pasti dakwaan utama pengarang:\n"Ramai pelajar menghafal keseluruhan buku teks pada malam sebelum peperiksaan. WALAU BAGAIMANAPUN, kajian psikologi ingatan membuktikan bahawa latihan mengingat semula secara berjarak sepanjang beberapa minggu membina ingatan jangka panjang yang kukuh. Sebagai contoh, satu kumpulan bahasa membahagikan 4 jam ulang kaji padat kepada kuiz kendiri 30 minit dua kali seminggu dan mengurangkan kadar lupa selepas sebulan hampir separuh."`,
+          },
+          ansZh: "分散进行的间隔检索练习比考前集中突击更能形成稳固的长期记忆",
+          ansEn: "Spaced retrieval practice over time builds much stronger long-term memory than last-minute cramming",
+          ansI18n: {
+            ja: "間隔を空けて思い出す練習（分散学習）は、試験直前の詰め込みよりもはるかに強固な長期記憶をつくる",
+            ko: "시간 간격을 두고 반복 인출하는 분산 학습이 시험 직전 벼락치기보다 훨씬 견고한 장기 기억을 형성한다",
+            ms: "Latihan mengingat semula secara berjarak membina ingatan jangka panjang yang jauh lebih kukuh berbanding ulang kaji saat akhir",
+          },
+          explZh: "第 1 句指出考前突击的普遍做法，第 2 句在转折词“但是（However）”后提出核心论点（间隔检索优于集中背诵），第 3 句外语小组案例仅用于例证该规律。",
+          explEn: "Sentence 1 states a common habit, Sentence 2 after 'However' states the general memory principle, and Sentence 3's language group is an illustrative example.",
+          explI18n: {
+            ja: "第 1 文は一般的な習慣、逆接の「しかし」に続く第 2 文が中心の主張であり、第 3 文の語学グループはそれを裏づける具体例です。",
+            ko: "1문장은 흔한 습관이고 역접 '그러나' 뒤의 2문장이 핵심 주장이며, 3문장의 외국어 모임은 이를 뒷받침하는 예시입니다.",
+            ms: "Ayat 1 menyatakan tabiat biasa, Ayat 2 selepas 'Walau bagaimanapun' menyatakan tesis utama, manakala kumpulan bahasa dalam Ayat 3 ialah contoh sokongan.",
+          },
+          step1Cue: "2",
+          step1PromptZh: "第一步：全段 3 句中，哪一句位于转折词“但是”之后、直接表达普遍认知规律？（填 1、2 或 3）",
+          step1PromptEn: "Step 1: Among the 3 sentences, which sentence number immediately follows 'However' to state the general claim? (1, 2, or 3)",
+          step1PromptI18n: {
+            ja: "ステップ 1：3 つの文のうち、「しかし」の直後に置かれて一般的な主張を述べているのは第何文ですか？（1 / 2 / 3）",
+            ko: "1단계: 총 3문장 가운데 역접 '그러나' 바로 뒤에서 보편적 주장을 밝히는 문장은 몇 번째입니까? (1, 2, 3)",
+            ms: "Langkah 1: Antara 3 ayat tersebut, ayat ke berapakah selepas 'Walau bagaimanapun' yang menyatakan dakwaan umum? (1, 2, atau 3)",
+          },
+          d1Zh: "某外语小组每周进行两次 30 分钟自测，使遗忘率下降近半",
+          d1En: "A language study group took twice-weekly 30-minute quizzes and halved forgetting",
+          d1I18n: {
+            ja: "ある語学グループは週 2 回・30 分の小テストを行い、忘却率を半分にした",
+            ko: "한 외국어 모임은 주 2회 30분 자체 시험을 실시해 망각률을 절반으로 줄였다",
+            ms: "Satu kumpulan bahasa mengadakan kuiz 30 minit dua kali seminggu dan mengurangkan kadar lupa",
+          },
+          d2Zh: "只有外语学科才需要记忆，理科完全不需要长期记忆",
+          d2En: "Only foreign languages involve memory, whereas science requires zero retention",
+          d2I18n: {
+            ja: "記憶が必要なのは外国語だけであり、理系教科には長期記憶が一切不要である",
+            ko: "외국어만 기억이 필요할 뿐 이과 과목은 장기 기억이 전혀 필요 없다",
+            ms: "Hanya bahasa asing memerlukan ingatan manakala sains langsung tidak memerlukan ingatan",
+          },
+          d3Zh: "每次学习时间只要超过 30 分钟就会导致大脑完全遗忘",
+          d3En: "Studying for more than 30 minutes at once causes total memory loss",
+          d3I18n: {
+            ja: "1 回の学習が 30 分を超えると、学んだ内容をすべて忘れてしまう",
+            ko: "한 번에 30분을 넘겨 공부하면 배운 내용을 전부 잊어버리게 된다",
+            ms: "Belajar melebihi 30 minit pada satu masa menyebabkan ingatan hilang sepenuhnya",
+          },
+        },
+        {
+          // Basic 3: Urban permeable sponge pavements vs wider storm pipes ("Yet" pivot + district flood example)
+          promptZh: `【说明议论主旨提取】阅读以下短段：\n“面对夏季短时强降雨，人们常以为只需不断加粗地下排水管就能根治内涝。**然而**，市政水文学研究表明，在硬化地面增设透水铺装与雨水花园以源头削峰蓄水，才是缓解城市内涝的关键治本之策。例如，某滨河新区改造了 12 公顷下沉式绿地后，暴雨期路面积水时长缩短了 65%。”\n本段的核心观点是：`,
+          promptEn: `[Main Claim vs. Example] Identify the author's primary claim:\n"Faced with intense summer downpours, people often assume widening underground storm pipes alone can cure urban flooding. YET urban hydrology studies show that retaining and absorbing runoff at the source via permeable pavements and rain gardens is essential for lasting flood mitigation. For instance, after a riverside district retrofitted 12 hectares of sunken green space, street ponding duration fell by 65%."`,
+          promptI18n: {
+            ja: `【説明・論説の要旨把握】次の文章を読みなさい。\n「夏の集中豪雨に対し、地下の排水管を太くしさえすれば都市の浸水は防げると考えられがちです。**しかし**、都市水文学の研究によれば、透水性舗装やレインガーデンによって雨水を発生源で浸透・貯留しピーク流量を抑えることこそが浸水対策の要です。例えば、ある川沿いの地区で 12 ヘクタールの緑地を整備したところ、豪雨時の道路冠水時間が 65% 短縮されました。」\nこの文章の中心となる主張はどれですか。`,
+            ko: `[설명·논설의 중심 생각] 다음 글을 읽으시오:\n"여름철 집중호우에 대해 흔히 지하 배수관만 넓히면 도시 침수를 해결할 수 있다고 생각합니다. **그러나** 도시 수문학 연구에 따르면 투수성 포장과 빗물 정원을 통해 빗물을 발생원에서 흡수·저류하여 첨두 유량을 줄이는 것이 침수 완화의 핵심 해법입니다. 예를 들어, 한 수변 지구가 12헥타르의 침투형 녹지를 조성한 결과 폭우 시 도로 고임 시간이 65% 단축되었습니다."\n이 글의 중심 주장은 무엇입니까?`,
+            ms: `[Dakwaan Utama lwn Contoh] Kenal pasti dakwaan utama pengarang:\n"Apabila berhadapan hujan lebat musim panas, ramai menyangka sekadar membesarkan paip saliran bawah tanah sudah memadai untuk mengatasi banjir kilat. NAMUN kajian hidrologi bandar menunjukkan bahawa menyerap dan menakung air larian di punca melalui turapan telap air serta taman hujan ialah kunci utama pengurangan banjir. Sebagai contoh, selepas sebuah daerah tepi sungai membina 12 hektar kawasan hijau resapan, tempoh air bertakung menurun sebanyak 65%."`,
+          },
+          ansZh: "通过透水铺装与绿地在源头滞蓄雨水，是缓解城市暴雨内涝的关键治本手段",
+          ansEn: "Source-level stormwater retention via permeable surfaces and green infrastructure is vital for mitigating urban flooding",
+          ansI18n: {
+            ja: "透水性舗装や緑地によって雨水を発生源で浸透・貯留することが、都市の浸水被害を抑える重要な鍵である",
+            ko: "투수성 포장과 녹지를 활용해 빗물을 발생원에서 흡수·저류하는 것이 도시 침수를 완화하는 핵심 방안이다",
+            ms: "Penakungan dan resapan air hujan di punca melalui permukaan telap air serta kawasan hijau amat penting untuk mengurangkan banjir kilat bandar",
+          },
+          explZh: "首句提出“只靠加粗排水管”的片面认识，“然而”后给出全文核心论断（源头透水蓄水治本），末句滨河新区 12 公顷绿地与 65% 数据是支撑论点的具体实例。",
+          explEn: "Following 'YET', Sentence 2 delivers the primary hydrological claim, while Sentence 3's 12-hectare district retrofit (65% reduction) serves as an illustrative case.",
+          explI18n: {
+            ja: "「しかし」に続く第 2 文が中心主張を述べており、第 3 文の 12 ヘクタールの事例（65% 短縮）はそれを支える具体例です。",
+            ko: "'그러나'에 이어지는 2문장이 핵심 주장이며, 3문장의 12헥타르 녹지 사례(65% 단축)는 이를 뒷받침하는 구체적 근거입니다.",
+            ms: "Selepas 'NAMUN', Ayat 2 menyatakan dakwaan utama, manakala projek 12 hektar (pengurangan 65%) dalam Ayat 3 hanyalah contoh sokongan.",
+          },
+          step1Cue: "2",
+          step1PromptZh: "第一步：第 1 句是常见误解，第 3 句“例如……”是工程案例，第几句是转折后的核心论点？（填 1、2 或 3）",
+          step1PromptEn: "Step 1: Sentence 1 states an assumption and Sentence 3 gives a district case study. Which sentence number states the main claim? (1, 2, or 3)",
+          step1PromptI18n: {
+            ja: "ステップ 1：第 1 文は通念、第 3 文は地区の事例です。中心の主張は第何文ですか？（1 / 2 / 3）",
+            ko: "1단계: 1문장은 통념, 3문장은 지구 사례입니다. 핵심 주장은 몇 번째 문장입니까? (1, 2, 3)",
+            ms: "Langkah 1: Ayat 1 ialah anggapan biasa dan Ayat 3 ialah kajian kes. Ayat ke berapakah yang menyatakan dakwaan utama? (1, 2, atau 3)",
+          },
+          d1Zh: "某滨河新区改造 12 公顷下沉式绿地使积水时间缩短了 65%",
+          d1En: "A riverside district retrofitted 12 hectares of green space and cut street ponding time by 65%",
+          d1I18n: {
+            ja: "ある川沿いの地区は 12 ヘクタールの緑地を整備して冠水時間を 65% 短縮した",
+            ko: "한 수변 지구는 12헥타르 녹지를 정비하여 도로 물고임 시간을 65% 줄였다",
+            ms: "Sebuah daerah tepi sungai membina 12 hektar kawasan hijau dan mengurangkan tempoh takungan air sebanyak 65%",
+          },
+          d2Zh: "城市应当拆除全部地下排水管道，完全不设任何管网",
+          d2En: "Cities should demolish all underground storm pipes and abolish sewer networks altogether",
+          d2I18n: {
+            ja: "都市は地下の排水管をすべて撤去し、下水管網を完全に廃止すべきである",
+            ko: "도시는 지하 배수관을 모두 철거하고 배수 관망을 완전히 없애야 한다",
+            ms: "Bandar harus merobohkan semua paip saliran bawah tanah sepenuhnya",
+          },
+          d3Zh: "只要面积恰好达到 12 公顷，任何地区就永远不会再下暴雨",
+          d3En: "Building exactly 12 hectares of parkland prevents rainstorms from ever occurring again",
+          d3I18n: {
+            ja: "12 ヘクタールの緑地さえ造れば、その地域には二度と豪雨が降らなくなる",
+            ko: "12헥타르의 녹지만 만들면 그 지역에는 다시는 폭우가 내리지 않는다",
+            ms: "Membina tepat 12 hektar kawasan hijau menghalang hujan lebat daripada turun buat selama-lamanya",
+          },
+        },
+      ] as const;
+
+      const standardPassages = [
+        {
+          // Standard 1: Biodiversity & ecosystem resilience (synthesis conclusion at end after empirical case)
           promptZh: `【议论结构辨析】阅读以下生态学论述：\n“单一树种人工林虽然初期造林成本低，但一旦遭遇专食性害虫极易大面积枯死。以松材线虫疫情为例，纯松林受害率往往超过 70%，而针阔混交林因天敌昆虫丰富，受害率不足 15%。**由此可见**，物种多样性是维系森林生态系统抗风险韧性的关键屏障。”\n作者的核心主张是：`,
           promptEn: `[Argument Structure] Identify the author's central claim:\n"Monoculture plantations cost less initially, yet a single specialist pest can devastate them. During pine-wilt outbreaks, pure pine stands often suffer over 70% loss, whereas mixed broadleaf-conifer forests lose under 15% thanks to diverse natural predators. THEREFORE, species diversity is a vital buffer sustaining forest ecosystem resilience."`,
           promptI18n: {
-            ja: `【論証構造の読み取り】次の文章の中心となる主張を選びなさい：\n「単一樹種の人工林は初期費用こそ低いものの、特定の害虫が発生すると広範囲で枯死しやすくなります。マツ材線虫病の例では、マツの純林の被害率が 70% を超える一方、天敵昆虫が豊富な針広混交林では 15% 未満にとどまります。**したがって**、種の多様性こそが森林生態系の回復力・耐性を支える重要な砦なのです。」`,
+            ja: `【論証構造の読み取り】次の文章の中心となる主張を選びなさい。\n「単一樹種の人工林は初期費用こそ低いものの、特定の害虫が発生すると広範囲で枯死しやすくなります。マツ材線虫病の例では、マツの純林の被害率が 70% を超える一方、天敵昆虫が豊富な針広混交林では 15% 未満にとどまります。**したがって**、種の多様性こそが森林生態系の回復力・耐性を支える重要な砦なのです。」`,
             ko: `[논증 구조 파악] 다음 글의 중심 주장을 고르시오:\n"단일 수종 인공림은 초기 조성 비용이 낮지만 특정 해충이 창궐하면 대규모로 고사하기 쉽습니다. 소나무재선충병 사례에서 소나무 단순림의 피해율은 70%를 넘지만, 천적 곤충이 풍부한 침활 혼효림은 15% 미만에 그칩니다. **따라서** 종 다양성은 산림 생태계의 회복 탄력성을 지탱하는 핵심 장벽입니다."`,
             ms: `[Struktur Hujah] Kenal pasti dakwaan utama pengarang:\n"Ladang monokultur mempunyai kos awal yang rendah, namun satu perosak khusus mudah memusnahkannya. Dalam wabak layu pain, hutan pain tulen mengalami lebih 70% kerosakan manakala hutan campuran kurang daripada 15% kerana kehadiran pemangsa semula jadi. OLEH ITU, kepelbagaian spesies ialah penampan penting yang mengekalkan daya tahan ekosistem hutan."`,
           },
@@ -2289,11 +2793,120 @@ export function generatePhase2Core(
           },
         },
         {
-          // Challenge: Concession ("Although...") + Synthesis claim vs background concession & narrow museum example
+          // Standard 2: Scientific replication & negative results publication bias ("Consequently / Therefore" at Sentence 3)
+          promptZh: `【议论结构辨析】阅读以下科学方法论述：\n“在学术发表中，研究者往往热衷报道显著的阳性结果，而将未达预期的阴性实验束之高阁。以某药物靶点筛选为例，由于早期 6 项失败验证均未公开，后续十余个团队重复投入上千万元走入了同一死胡同。**因此**，建立透明的阴性结果与可重复性发表机制，是减少科研资源空耗的重要制度保障。”\n作者的核心主张是：`,
+          promptEn: `[Argument Structure] Identify the author's central claim:\n"Researchers often rush to publish dramatic positive findings while filing away null results. In one drug-target line, because 6 early failed replications went unpublished, over a dozen later teams wasted millions repeating the same dead end. CONSEQUENTLY, establishing transparent venues for null and replication studies is vital to prevent wasted research effort."`,
+          promptI18n: {
+            ja: `【論証構造の読み取り】次の文章の中心となる主張を選びなさい。\n「研究の世界では、劇的な陽性結果ばかりが注目され、予想通りの効果が出なかった陰性結果は公表されない傾向があります。ある創薬研究では、初期の 6 件の不成功データが公表されなかったため、後に十数チームが多額の資金を投じて同じ行き詰まりを繰り返しました。**したがって**、陰性結果や追試データも透明に共有する仕組みを整えることは、研究資源の浪費を防ぐうえで不可欠です。」`,
+            ko: `[논증 구조 파악] 다음 글의 중심 주장을 고르시오:\n"학계에서는 뚜렷한 양성 결과만 발표하고 기대에 못 미친 음성 결과는 묻어 두는 경향이 있습니다. 한 신약 표적 연구에서는 초기의 실패 검증 6건이 공개되지 않은 탓에 후속 연구팀 열 곳 이상이 막대한 연구비를 들여 똑같은 시행착오를 되풀이했습니다. **따라서** 음성 결과와 재현 검증을 투명하게 공유하는 제도를 마련하는 것은 연구 자원 낭비를 막는 데 필수적입니다."`,
+            ms: `[Struktur Hujah] Kenal pasti dakwaan utama pengarang:\n"Penyelidik sering mengutamakan penerbitan keputusan positif yang ketara sambil menyimpan keputusan negatif. Dalam satu kajian sasaran ubat, oleh sebab 6 ujian awal yang gagal tidak diterbitkan, lebih sedozen pasukan kemudiannya membazirkan dana mengulangi jalan buntu yang sama. OLEH SEBAB ITU, mewujudkan saluran telus bagi keputusan negatif dan kajian replikasi amat penting untuk mengelakkan pembaziran sumber penyelidikan."`,
+          },
+          ansZh: "公开透明地发表阴性结果与重复验证研究，对于避免科研资源重复浪费至关重要",
+          ansEn: "Transparently publishing null results and replication studies is crucial for preventing wasted scientific resources",
+          ansI18n: {
+            ja: "陰性結果や追試研究を透明に公表する仕組みは、研究資源の無駄な重複を防ぐために極めて重要である",
+            ko: "음성 결과와 재현 연구를 투명하게 공개하는 체계는 과학 연구 자원의 중복 낭비를 막는 데 매우 중요하다",
+            ms: "Menerbitkan keputusan negatif dan kajian replikasi secara telus amat penting untuk mengelakkan pembaziran sumber penyelidikan",
+          },
+          explZh: "第 1 句揭示“只报喜不报忧”的发表偏差现象，第 2 句药物靶点筛选的 6 项未公开案例是具体论据，第 3 句由“因此”引出作者的制度性核心论点。",
+          explEn: "Sentence 1 describes publication bias, Sentence 2 illustrates its cost via the drug-target case, and Sentence 3 ('Consequently...') states the author's thesis.",
+          explI18n: {
+            ja: "第 1 文は公表バイアスの問題提起、第 2 文の創薬事例は根拠となる具体例であり、「したがって」で始まる第 3 文が中心主張です。",
+            ko: "1문장은 출판 편향 현상 제시, 2문장의 신약 표적 사례는 구체적 근거이며, '따라서'로 시작하는 3문장이 중심 주장입니다.",
+            ms: "Ayat 1 menyatakan masalah bias penerbitan, Ayat 2 memberikan contoh kajian ubat, dan Ayat 3 ('Oleh sebab itu...') menyampaikan tesis utama.",
+          },
+          step1Cue: "3",
+          step1PromptZh: "第一步：全段共 3 句，第 2 句是新药筛选反面案例，哪一句由总结词“因此”概括核心论点？（填 1、2 或 3）",
+          step1PromptEn: "Step 1: Sentence 2 gives the drug-screening case study. Which sentence number states the main conclusion via 'Consequently'? (1, 2, or 3)",
+          step1PromptI18n: {
+            ja: "ステップ 1：第 2 文は創薬の具体例です。「したがって」によって中心の結論を述べているのは第何文ですか？（1 / 2 / 3）",
+            ko: "1단계: 2문장은 신약 연구 사례입니다. '따라서'를 통해 핵심 결론을 밝히는 문장은 몇 번째입니까? (1, 2, 3)",
+            ms: "Langkah 1: Ayat 2 ialah contoh saringan ubat. Ayat ke berapakah yang menyatakan kesimpulan utama selepas 'Oleh sebab itu'? (1, 2, atau 3)",
+          },
+          d1Zh: "某药物靶点早期有 6 项失败实验未公开，导致十余个团队亏损",
+          d1En: "Six early failed drug-target trials went unpublished, causing over a dozen teams to lose funding",
+          d1I18n: {
+            ja: "ある創薬研究で初期の 6 件の失敗試験が公表されず、十数チームが資金を失った",
+            ko: "한 신약 연구에서 초기 실패 실험 6건이 비공개되어 열 곳 이상의 연구팀이 손실을 입었다",
+            ms: "Enam ujian awal sasaran ubat tidak diterbitkan sehingga menyebabkan lebih sedozen pasukan kerugian dana",
+          },
+          d2Zh: "学术期刊今后应当禁止发表一切成功的阳性实验结果",
+          d2En: "Scientific journals should henceforth ban the publication of all positive experimental findings",
+          d2I18n: {
+            ja: "学術誌は今後、成功した陽性結果の掲載をすべて禁止すべきである",
+            ko: "학술지는 앞으로 성공한 양성 실험 결과의 게재를 전면 금지해야 한다",
+            ms: "Jurnal akademik harus mengharamkan penerbitan semua keputusan eksperimen yang berjaya",
+          },
+          d3Zh: "只要实验失败就证明研究团队缺乏基本科学素养",
+          d3En: "Any null experimental result proves that the research team lacks basic competence",
+          d3I18n: {
+            ja: "実験で陰性結果が出ることは、研究チームに基礎的な能力が欠けている証拠である",
+            ko: "실험에서 음성 결과가 나오는 것은 연구팀에 기본 역량이 부족하다는 증거이다",
+            ms: "Sebarang keputusan negatif membuktikan pasukan penyelidik tidak mempunyai kemahiran asas",
+          },
+        },
+        {
+          // Standard 3: Opening general thesis ("Deductive structure: Sentence 1 thesis + Sentences 2-3 historical/engineering evidence")
+          promptZh: `【总分议论结构辨析】阅读以下工程评论：\n“真正卓越的公共建筑设计，必须将美学造型与全生命周期的气候适应性融为一体。在炎热多雨的岭南与东南亚传统街区，骑楼挑出的人行廊道既塑造了连续立面韵律，又为行人遮阳挡雨、降低一层商铺空调能耗逾 20%；相反，某些盲目照搬寒带全玻璃幕墙的地标楼宇，在热带阳光暴晒下沦为耗电惊人的‘温室’。”\n本段文字的中心论点是：`,
+          promptEn: `[Deductive Argument Structure] Identify the author's central claim:\n"Truly outstanding public architecture must integrate aesthetic form with lifecycle climate adaptability. In hot, rainy Lingnan and Southeast Asian districts, arcaded shophouse walkways create rhythmic facades while shading pedestrians and cutting ground-floor cooling loads by over 20%; conversely, glass-curtain towers blindly copied from cold climates turn into energy-guzzling greenhouses in the tropics."`,
+          promptI18n: {
+            ja: `【演繹的構成の要旨把握】次の文章の中心となる主張を選びなさい。\n「真に優れた公共建築の設計は、造形美とライフサイクル全体の気候適応性を一体化させなければなりません。高温多雨な地域に見られるアーケード付き店舗建築（騎楼）は、美しい連続ファサードをつくりつつ日差しや雨を防ぎ、1 階店舗の冷房負荷を 20% 以上抑えます。反対に、寒冷地の全面ガラス張りビルを熱帯にそのまま持ち込めば、莫大な電力を消費する『温室』になってしまいます。」`,
+            ko: `[두괄식 논증 구조 파악] 다음 글의 중심 주장을 고르시오:\n"진정으로 뛰어난 공공 건축 설계는 조형미와 전 생애 주기의 기후 적응성을 하나로 통합해야 합니다. 고온다우한 지역의 아케이드형 상가 건축(기루)은 연속적인 입면 리듬을 살리면서도 보행자에게 그늘과 비 가림막을 제공하고 1층 냉방 부하를 20% 이상 줄여 줍니다. 반대로 한랭 지역의 전면 유리 커튼월 빌딩을 열대 지방에 무작정 모방하면 막대한 전력을 소모하는 '온실'로 전락합니다."`,
+            ms: `[Struktur Hujah Deduktif] Kenal pasti dakwaan utama pengarang:\n"Reka bentuk seni bina awam yang benar-benar cemerlang mesti menyepadukan estetika bentuk dengan kebolehsuaian iklim sepanjang kitaran hayatnya. Di kawasan panas dan lembap Asia Tenggara, kaki lima berbumbung rumah kedai mewujudkan fasad berirama sambil melindungi pejalan kaki serta mengurangkan beban penyaman udara tingkat bawah melebihi 20%; sebaliknya, menara dinding kaca penuh yang ditiru bulat-bulat daripada iklim sejuk bertukar menjadi 'rumah hijau' yang membazir tenaga di kawasan tropika."`,
+          },
+          ansZh: "优秀的公共建筑设计应当兼顾审美表达与对当地气候环境的适应性",
+          ansEn: "Excellence in public architecture requires uniting aesthetic design with local climate adaptability",
+          ansI18n: {
+            ja: "優れた公共建築の設計には、造形的な美しさと地域の気候への適応性を両立させることが求められる",
+            ko: "우수한 공공 건축 설계는 심미적 조형성과 지역 기후 환경에 대한 적응성을 함께 갖추어야 한다",
+            ms: "Seni bina awam yang cemerlang menuntut penyepaduan reka bentuk estetik dengan kebolehsuaian terhadap iklim tempatan",
+          },
+          explZh: "本段采用典型“总—分”结构：第 1 句开门见山提出统领全段的核心论点；后文骑楼节能 20% 与全玻璃幕墙耗电的正反对比均是服务于首句论点的具体论据。",
+          explEn: "This passage uses a deductive top-down structure: Sentence 1 states the overarching thesis, while the arcaded shophouse vs. glass-tower comparison provides positive and negative supporting examples.",
+          explI18n: {
+            ja: "この段落は冒頭の第 1 文で中心主張を述べる頭括型（総→分）の構成であり、騎楼と全面ガラス張りビルの対比はその具体例です。",
+            ko: "이 단락은 첫 문장에서 핵심 주장을 제시하는 두괄식 구성이며, 아케이드 상가와 유리 커튼월 빌딩의 정반대 대비는 이를 뒷받침하는 논거입니다.",
+            ms: "Petikan ini menggunakan struktur deduktif: Ayat 1 menyatakan tesis utama, manakala perbandingan kaki lima rumah kedai dan menara kaca berfungsi sebagai bukti sokongan.",
+          },
+          step1Cue: "1",
+          step1PromptZh: "第一步：本段共两句话，第 2 句正反对比骑楼与玻璃幕墙案例，统领全段的总论点在第几句？（填 1 或 2）",
+          step1PromptEn: "Step 1: Sentence 2 contrasts shophouse arcades with glass towers. Which sentence number states the overarching thesis? (1 or 2)",
+          step1PromptI18n: {
+            ja: "ステップ 1：第 2 文以降では騎楼とガラス張りビルの具体例を対比しています。全体を統括する主張は第何文ですか？（1 / 2）",
+            ko: "1단계: 둘째 문장부터는 아케이드 건축과 유리 빌딩 사례를 대비하고 있습니다. 전체를 아우르는 중심 문장은 몇 번째 문장입니까? (1 또는 2)",
+            ms: "Langkah 1: Bahagian kedua membandingkan contoh rumah kedai dengan menara kaca. Ayat ke berapakah yang menyatakan tesis utama? (1 atau 2)",
+          },
+          d1Zh: "东南亚传统骑楼能使一层商铺的空调能耗降低超过 20%",
+          d1En: "Traditional Southeast Asian shophouse walkways cut ground-floor air-conditioning use by over 20%",
+          d1I18n: {
+            ja: "東南アジアの伝統的な騎楼は、1 階店舗の冷房消費電力を 20% 以上削減する",
+            ko: "동남아시아 전통 기루 건축은 1층 상점의 냉방 에너지 소비를 20% 이상 줄여 준다",
+            ms: "Kaki lima rumah kedai tradisional Asia Tenggara mengurangkan penggunaan tenaga penyaman udara melebihi 20%",
+          },
+          d2Zh: "现代建筑无论在任何气候带都严禁使用一块玻璃窗",
+          d2En: "Modern buildings must ban every single glass window across all climate zones worldwide",
+          d2I18n: {
+            ja: "現代の建築物は、どの気候帯であってもガラス窓を一切使用してはならない",
+            ko: "현대 건축물은 어느 기후대에서나 유리창을 단 한 장도 사용해서는 안 된다",
+            ms: "Bangunan moden di semua zon iklim mesti mengharamkan penggunaan sebarang tingkap kaca",
+          },
+          d3Zh: "建筑设计只需考虑省电指标，完全不必理会外观形态",
+          d3En: "Architectural design should care exclusively about electricity bills and ignore aesthetics completely",
+          d3I18n: {
+            ja: "建築設計は電気代の節約だけを考えればよく、外観の美しさは完全に無視してよい",
+            ko: "건축 설계는 오직 전기 요금 절감만 따지면 되며 외관 조형미는 완전히 무시해도 된다",
+            ms: "Reka bentuk seni bina hanya perlu memikirkan penjimatan elektrik dan mengabaikan estetika sepenuhnya",
+          },
+        },
+      ] as const;
+
+      const challengePassages = [
+        {
+          // Challenge 1: Concession ("Although...") + Synthesis claim vs background concession & narrow museum example
           promptZh: `【复杂让步论述主旨】阅读以下学术评论：\n“诚然，高分辨率三维扫描为濒危石窟造像建立了宝贵的数字档案；**但若因此认为**数字化可以取代实体原址保护，则是本末倒置。岩体水盐运移、壁画矿物颜料老化等真实物质语境，唯有在原址微环境调控中才能得以留存——正如敦煌莫高窟在完成全洞窟数字采集后，仍持续投入巨资加固崖体与监测洞内湿度。”\n作者立论的核心旨归是：`,
           promptEn: `[Concession-Counterclaim Thesis] Identify the author's overarching thesis:\n"Admittedly, high-resolution 3D scanning creates invaluable digital archives for endangered cave sculptures; YET assuming digitization can replace physical in-situ conservation puts the cart before the horse. Material realities such as rock-salt migration and mineral pigment aging can only be preserved through on-site microclimate control — just as Dunhuang's Mogao Caves continue investing heavily in cliff stabilization and humidity monitoring even after full digital scanning."`,
           promptI18n: {
-            ja: `【譲歩構文における主張の特定】次の評論の中心となる主張を選びなさい：\n「確かに、高精細な3Dスキャンは危機に瀕する石窟彫像の貴重なデジタル記録を生み出します。**しかし**、だからといってデジタル化が現地での実物保存に取って代われると考えるのは本末転倒です。岩盤の塩類移動や鉱物顔料の劣化といった物質的文脈は現地の微気候管理によってのみ守られるのであり、現に敦煌莫高窟でもデジタル撮影完了後に崖体の補強や湿度監視へ多額の投資が続けられています。」`,
+            ja: `【譲歩構文における主張の特定】次の評論の中心となる主張を選びなさい。\n「確かに、高精細な3Dスキャンは危機に瀕する石窟彫像の貴重なデジタル記録を生み出します。**しかし**、だからといってデジタル化が現地での実物保存に取って代われると考えるのは本末転倒です。岩盤の塩類移動や鉱物顔料の劣化といった物質的文脈は現地の微気候管理によってのみ守られるのであり、現に敦煌莫高窟でもデジタル撮影完了後に崖体の補強や湿度監視へ多額の投資が続けられています。」`,
             ko: `[양보-반박 논증의 핵심 주장] 다음 비평문의 중심 주장을 고르시오:\n"물론 고해상도 3D 스캔은 위기에 처한 석굴 조상의 귀중한 디지털 기록을 남겨 줍니다. **하지만** 그렇다고 해서 디지털화가 현장 실물 보존을 대체할 수 있다고 여기는 것은 본말이 전도된 생각입니다. 암반의 염분 이동이나 광물 안료 노화 같은 물질적 맥락은 오직 현장 미세 환경 제어를 통해서만 보존될 수 있으며, 실제로 둔황 막고굴 역시 디지털 촬영 완료 후에도 절벽 보강과 습도 감시에 막대한 투자를 이어 가고 있습니다."`,
             ms: `[Tesis Konsesi-balas] Kenal pasti tesis utama pengarang:\n"Memang benar imbasan 3D resolusi tinggi mewujudkan arkib digital berharga bagi arca gua terancam; NAMUN anggapan bahawa pendigitalan boleh menggantikan pemuliharaan fizikal di tapak asal adalah tersasar. Konteks bahan sebenar seperti pergerakan garam batuan dan penuaan pigmen mineral hanya dapat dipelihara melalui kawalan mikroiklim tapak — sebagaimana Gua Mogao di Dunhuang terus melabur besar dalam pengukuhan tebing dan pemantauan kelembapan walaupun selepas pendigitalan selesai."`,
           },
@@ -2341,9 +2954,119 @@ export function generatePhase2Core(
             ms: "Sebaik sahaja arkib digital wujud, kerja pengukuhan tebing fizikal boleh dihentikan selama-lamanya",
           },
         },
+        {
+          // Challenge 2: AI weather models vs physics-based conservation equations & sparse radiosonde observations
+          promptZh: `【复杂让步论述主旨】阅读以下科技评论：\n“不可否认，深度学习气象大模型将十日台风路径预报的运算耗时从数小时压缩到了数分钟；**然而**，纯数据驱动模型在面对历史罕见极端气候时易出现物理失真，其可靠性依然高度依赖大气动力学守恒方程约束与高空探空实测网的持续校准——正如欧洲中期天气预报中心在部署人工智能预报的同时，仍在升级物理同化系统与海洋浮标观测网。”\n作者立论的核心主旨是：`,
+          promptEn: `[Concession-Counterclaim Thesis] Identify the author's overarching thesis:\n"Undeniably, deep-learning weather models have shrunk 10-day typhoon track computation from hours to minutes; HOWEVER, purely data-driven models can violate physical laws during unprecedented extremes, so reliable forecasting still depends on atmospheric physics constraints and continuous observational calibration — just as ECMWF continues upgrading physical data assimilation and ocean-buoy networks alongside its AI forecasts."`,
+          promptI18n: {
+            ja: `【譲歩構文における主張の特定】次の科学評論の中心となる主張を選びなさい。\n「確かに、深層学習を用いた気象モデルは10日先の台風進路計算を数時間から数分へと短縮しました。**しかし**、データ駆動型モデルは前例のない極端気象では物理的な整合性を欠く恐れがあり、信頼できる予測には依然として大気力学の保存則による制約と観測網による継続的な較正が不可欠です——現にヨーロッパ中期予報センター（ECMWF）も、AI予測の導入と並行して物理データ同化と海洋ブイ観測網の強化を続けています。」`,
+            ko: `[양보-반박 논증의 핵심 주장] 다음 과학 비평문의 중심 주장을 고르시오:\n"분명 딥러닝 기상 모델은 열흘치 태풍 진로 예측 연산 시간을 몇 시간에서 몇 분으로 단축했습니다. **그러나** 순수 데이터 기반 모델은 전례 없는 극한 기상 앞에서 물리적 정합성을 잃기 쉬우므로, 신뢰할 수 있는 예보는 여전히 대기역학 보존 방정식의 제약과 실측 관측망의 지속적 보정에 의존합니다. 실제로 유럽중기예보센터(ECMWF) 역시 인공지능 예보를 도입하면서도 물리 자료 동화 시스템과 해양 부이 관측망을 계속 고도화하고 있습니다."`,
+            ms: `[Tesis Konsesi-balas] Kenal pasti tesis utama pengarang:\n"Tidak dapat dinafikan bahawa model cuaca pembelajaran mendalam memendekkan kiraan laluan taufan 10 hari daripada beberapa jam kepada beberapa minit; WALAU BAGAIMANAPUN, model pacuan data semata-mata boleh menyimpang daripada hukum fizik semasa cuaca ekstrem luar biasa, maka ramalan yang boleh dipercayai masih bergantung pada kekangan fizik atmosfera serta penentuukuran cerapan berterusan — sebagaimana ECMWF terus menaik taraf asimilasi fizik dan rangkaian boya lautan seiring ramalan AI."`,
+          },
+          ansZh: "人工智能气象模型虽提升了推演速度，但仍须以物理机理约束和实测观测网为根基",
+          ansEn: "While AI accelerates weather forecasting, reliable prediction still requires physical-law constraints and observational networks",
+          ansI18n: {
+            ja: "AI気象モデルは計算を高速化するが、信頼性の高い予測には依然として物理法則の制約と実測観測網が不可欠である",
+            ko: "인공지능 기상 모델이 연산 속도를 높였더라도 신뢰성 있는 예보를 위해서는 물리 법칙의 제약과 실측 관측망이 여전히 필수적이다",
+            ms: "Walaupun AI mempercepat ramalan cuaca, ramalan yang boleh dipercayai masih memerlukan kekangan hukum fizik dan rangkaian cerapan sebenar",
+          },
+          explZh: "首句让步肯定 AI 模型计算速度优势，“然而”后指出纯数据模型的局限并确立核心主张（必须依靠物理守恒约束与实测校准），末句欧洲中期天气预报中心做法为支撑例证。",
+          explEn: "'Undeniably...' concedes AI's speed, 'HOWEVER...' states the core thesis requiring physical constraints and observations, and ECMWF is a supporting example.",
+          explI18n: {
+            ja: "「確かに…」はAIの計算速度への譲歩、「しかし…」以下が物理法則と観測網の不可欠性を説く中心主張であり、ECMWFの記述は具体例です。",
+            ko: "'분명…'은 연산 속도에 대한 양보절이고 '그러나…' 이하가 핵심 주장이며, 유럽중기예보센터 사례는 이를 뒷받침하는 예시입니다.",
+            ms: "'Tidak dapat dinafikan...' ialah konsesi, 'WALAU BAGAIMANAPUN...' menyatakan tesis utama, dan rujukan ECMWF ialah contoh sokongan.",
+          },
+          step1Cue: "2",
+          step1PromptZh: "第一步：在（1）“不可否认……”速度优势、（2）“然而……”物理与观测根基、（3）“正如欧洲中心……”机构实例三部分中，中心论点是哪部分？（填 1、2 或 3）",
+          step1PromptEn: "Step 1: Among (1) the speed concession, (2) the 'HOWEVER' physics-and-observation claim, and (3) the ECMWF example, which part states the core thesis? (1, 2, or 3)",
+          step1PromptI18n: {
+            ja: "ステップ 1：(1) 速度に関する譲歩、(2)「しかし」以下の物理・観測に関する主張、(3) ECMWF の具体例のうち、中心主張はどれですか？（1 / 2 / 3）",
+            ko: "1단계: (1) 속도 이점 양보절, (2) '그러나' 이하 물리·관측 주장절, (3) ECMWF 사례 중 중심 주장은 어디에 있습니까? (1, 2, 3)",
+            ms: "Langkah 1: Antara (1) konsesi kelajuan, (2) klausa 'WALAU BAGAIMANAPUN', dan (3) contoh ECMWF, bahagian manakah menyatakan tesis utama? (1, 2, atau 3)",
+          },
+          d1Zh: "欧洲中期天气预报中心正在升级海洋浮标观测网与数据同化系统",
+          d1En: "ECMWF is upgrading its ocean-buoy network and data assimilation systems",
+          d1I18n: {
+            ja: "ECMWF は海洋ブイ観測網とデータ同化システムの更新を進めている",
+            ko: "유럽중기예보센터는 해양 부이 관측망과 자료 동화 시스템을 고도화하고 있다",
+            ms: "ECMWF sedang menaik taraf rangkaian boya lautan dan sistem asimilasi datanya",
+          },
+          d2Zh: "深度学习技术在气象预报领域毫无用处，必须立即全面停用",
+          d2En: "Deep learning is completely useless in meteorology and must be abandoned immediately",
+          d2I18n: {
+            ja: "深層学習は気象予測においてまったく役に立たないため、直ちに廃止すべきである",
+            ko: "딥러닝 기술은 기상 예보에서 아무 쓸모가 없으므로 즉시 전면 폐기해야 한다",
+            ms: "Pembelajaran mendalam langsung tidak berguna dalam meteorologi dan mesti dihentikan serta-merta",
+          },
+          d3Zh: "有了人工智能大模型后，人类可以拆除所有气象卫星和海洋浮标",
+          d3En: "With AI weather models, nations can dismantle all weather satellites and ocean buoys",
+          d3I18n: {
+            ja: "AIモデルがあれば、すべての気象衛星や海洋ブイを撤去してもよい",
+            ko: "인공지능 모델만 있으면 모든 기상위성과 해양 부이를 철거해도 된다",
+            ms: "Dengan adanya model AI, semua satelit cuaca dan boya lautan boleh ditamatkan",
+          },
+        },
+        {
+          // Challenge 3: Automated translation tools vs cross-cultural pragmatic & literary competence
+          promptZh: `【复杂让步论述主旨】阅读以下语言学评论：\n“固然，神经机器翻译已能流畅处理常规商务信函与技术说明书；**但若据此断言**外语深度研习已失去意义，则忽视了语言背后的文化隐喻与语用分寸。在外交斡旋与文学经典译介中，字面等值往往难以传达言外之意与历史张力——例如多国联合公报中一个情态动词的微妙取舍，仍需深谙双语文化脉络的译者反复推敲。”\n作者立论的核心旨归是：`,
+          promptEn: `[Concession-Counterclaim Thesis] Identify the author's overarching thesis:\n"Granted, neural machine translation now handles routine business emails and technical manuals fluently; YET concluding that deep foreign-language study is obsolete overlooks cultural metaphor and pragmatic nuance. In diplomacy and literary translation, literal equivalence rarely captures subtext or historical tension — as seen when drafting joint communiqués, where choosing a single modal verb demands human translators steeped in both cultures."`,
+          promptI18n: {
+            ja: `【譲歩構文における主張の特定】次の言語評論の中心となる主張を選びなさい。\n「確かに、ニューラル機械翻訳は日常的なビジネス文書や技術マニュアルを流暢に処理できるようになりました。**しかし**、だからといって外国語を深く学ぶ意義が失われたと断じるのは、言葉の背後にある文化的隠喩や語用論的な機微を見落としています。外交交渉や文学翻訳では字義通りの置き換えだけでは行間の意図を伝えきれず、例えば共同声明における助動詞一つの選択にも、双方の文化に通じた人間の翻訳者の吟味が欠かせません。」`,
+            ko: `[양보-반박 논증의 핵심 주장] 다음 언어학 비평문의 중심 주장을 고르시오:\n"물론 신경망 기계 번역은 일상적인 업무 서신과 기술 설명서를 매끄럽게 처리할 수 있게 되었습니다. **하지만** 이를 근거로 깊이 있는 외국어 학습이 무의미해졌다고 단정하는 것은 언어 이면의 문화적 은유와 화용적 미묘함을 간과한 것입니다. 외교 교섭이나 문학 번역에서는 축자적 대응만으로 행간의 함의를 전달하기 어려우며, 예컨대 공동 성명에서 조동사 하나를 고르는 일조차 두 문화의 맥락에 정통한 번역가의 숙고를 필요로 합니다."`,
+            ms: `[Tesis Konsesi-balas] Kenal pasti tesis utama pengarang:\n"Memang diakui terjemahan mesin neural kini mampu mengendalikan surat-menyurat perniagaan biasa dan manual teknikal dengan lancar; NAMUN kesimpulan bahawa pembelajaran mendalam bahasa asing sudah lapuk mengabaikan metafora budaya serta nuansa pragmatik. Dalam diplomasi dan terjemahan sastera, persamaan harfiah jarang dapat menyampaikan maksud tersirat — contohnya pemilihan satu kata bantu dalam kenyataan bersama antarabangsa masih menuntut penterjemah manusia yang memahami konteks kedua-dua budaya."`,
+          },
+          ansZh: "机器翻译虽能胜任常规文本，但涉及文化语境与微妙语用的深度外语素养依然不可替代",
+          ansEn: "Although machine translation handles routine texts, deep human competence in cultural and pragmatic nuance remains irreplaceable",
+          ansI18n: {
+            ja: "機械翻訳は定型文書をこなせるが、文化的文脈や語用論的ニュアンスを読み解く深い外国語運用力は依然として代替できない",
+            ko: "기계 번역이 일상 문서를 처리할 수 있더라도 문화적 맥락과 화용적 뉘앙스를 다루는 심층적인 외국어 역량은 여전히 대체 불가능하다",
+            ms: "Walaupun terjemahan mesin menguasai teks rutin, kecekapan mendalam manusia dalam nuansa budaya dan pragmatik kekal tidak tergantikan",
+          },
+          explZh: "“固然……”承认机器翻译在常规文本上的效用，“但若据此断言……”转折确立核心论点（深层文化与语用素养不可替代），“例如多国联合公报……”为支撑论点的具体例证。",
+          explEn: "'Granted...' concedes routine utility, 'YET...' establishes why deep human linguistic-cultural mastery remains essential, and the diplomatic communiqué example illustrates that point.",
+          explI18n: {
+            ja: "「確かに…」は定型文書での実用性を認める譲歩、「しかし…」以下が中心主張であり、共同声明の助動詞の例はその裏づけです。",
+            ko: "'물론…'은 일상 문서에서의 효용을 인정하는 양보절이고 '하지만…' 이하가 중심 주장이며, 공동 성명의 조동사 선택은 구체적 예시입니다.",
+            ms: "'Memang diakui...' ialah konsesi, 'NAMUN...' mengemukakan tesis utama, manakala contoh kenyataan bersama diplomatik ialah huraian sokongan.",
+          },
+          step1Cue: "2",
+          step1PromptZh: "第一步：在（1）“固然……”常规翻译、（2）“但若据此断言……”文化语用价值、（3）“例如联合公报……”外交案例三部分中，核心论点位于哪部分？（填 1、2 或 3）",
+          step1PromptEn: "Step 1: Among (1) the 'Granted' concession, (2) the 'YET' cultural-pragmatic claim, and (3) the diplomatic communiqué example, where is the main thesis? (1, 2, or 3)",
+          step1PromptI18n: {
+            ja: "ステップ 1：(1)「確かに」の譲歩、(2)「しかし」の逆接主張、(3)「共同声明」の具体例のうち、中心主張はどれですか？（1 / 2 / 3）",
+            ko: "1단계: (1) '물론' 양보절, (2) '하지만' 역접 주장절, (3) '공동 성명' 사례 중 핵심 주장은 어디에 있습니까? (1, 2, 3)",
+            ms: "Langkah 1: Antara (1) konsesi 'Memang diakui', (2) klausa 'NAMUN', dan (3) contoh kenyataan bersama, bahagian manakah menyatakan tesis utama? (1, 2, atau 3)",
+          },
+          d1Zh: "起草多国联合公报时需要反复推敲某一个情态动词的译法",
+          d1En: "Drafting multilateral joint communiqués requires deliberating over a single modal verb",
+          d1I18n: {
+            ja: "多国間の共同声明を起草する際には、助動詞一つの訳し方を何度も吟味する必要がある",
+            ko: "다자간 공동 성명을 작성할 때는 조동사 하나의 번역어를 거듭 숙고해야 한다",
+            ms: "Merangka kenyataan bersama pelbagai negara memerlukan penelitian rapi terhadap satu kata bantu",
+          },
+          d2Zh: "神经机器翻译连最简单的技术说明书也完全无法翻译",
+          d2En: "Neural machine translation is completely incapable of translating even basic technical manuals",
+          d2I18n: {
+            ja: "ニューラル機械翻訳は、最も基本的な技術マニュアルさえまったく翻訳できない",
+            ko: "신경망 기계 번역은 가장 기본적인 기술 설명서조차 전혀 번역하지 못한다",
+            ms: "Terjemahan mesin neural langsung tidak mampu menterjemah walaupun manual teknikal yang paling asas",
+          },
+          d3Zh: "人类今后不再需要学习任何外语，只需依靠字面直译即可处理一切外交谈判",
+          d3En: "Humans no longer need to learn any foreign languages because literal machine output suffices for all diplomacy",
+          d3I18n: {
+            ja: "字義通りの機械翻訳だけであらゆる外交交渉がこなせるため、人間はもう外国語を学ぶ必要がない",
+            ko: "축자적인 기계 번역만으로 모든 외교 협상이 가능하므로 인간은 더 이상 외국어를 배울 필요가 없다",
+            ms: "Manusia tidak perlu lagi mempelajari bahasa asing kerana terjemahan harfiah mesin sudah memadai untuk semua diplomasi",
+          },
+        },
       ] as const;
 
-      const p = dTier === "challenge" ? passages[2] : dTier === "standard" ? passages[1] : passages[0];
+      const p = dTier === "challenge"
+        ? rng.pick(challengePassages)
+        : dTier === "standard"
+          ? rng.pick(standardPassages)
+          : rng.pick(basicPassages);
       return {
         promptZh: p.promptZh,
         promptEn: p.promptEn,
@@ -2372,7 +3095,7 @@ export function generatePhase2Core(
             promptZh: `第二步：排除“以偏概全的局部案例”与“极端绝对化表述”，选出准确概括核心论点的一项：`,
             promptEn: `Step 2: Exclude narrow examples and extreme distortions to select the accurate thesis statement:`,
             promptI18n: {
-              ja: `ステップ 2：具体例だけの選択肢や極端な歪曲を除き、中心の主張を正確にまとめたものを選びなさい：`,
+              ja: `ステップ 2：具体例だけの選択肢や極端な歪曲を除き、中心の主張を正確にまとめたものを選びなさい。`,
               ko: `2단계: 지엽적인 사례나 극단적인 왜곡을 제외하고 중심 주장을 정확히 요약한 보기를 고르시오:`,
               ms: `Langkah 2: Singkirkan contoh sempit serta pernyataan melampau, kemudian pilih tesis utama yang tepat:`,
             },
@@ -2396,11 +3119,11 @@ export function generatePhase2Core(
       };
     }
 
-    // 48. Literacy: Evidence-bound inference vs absolutist leap (3 distinct passages across basic / standard / challenge)
+    // 48. Literacy: Evidence-bound inference vs absolutist leap (3 passages per tier = 9 passages)
     case "lit_inference_modality": {
-      const passages = [
+      const basicPassages = [
         {
-          // Basic: Urban tree canopy microclimate hedged scope
+          // Basic 1: Urban tree canopy microclimate hedged scope
           promptZh: `【信息推断与限定词审查】原文载：“城市绿道树冠覆盖率每提高 10%，夏季午后地表热岛温度平均可降低约 0.8°C，有助于缓解部分老旧街区的微气候闷热感。”\n根据原文，下列推断**最严密合理**的一项是：`,
           promptEn: `[Evidence-Bound Inference] Passage: "Each 10% increase in urban tree-canopy cover lowers summer afternoon surface temperature by ~0.8°C on average, helping ease heat stress in older neighborhoods."\nWhich inference is strictly supported by the text?`,
           promptI18n: {
@@ -2445,7 +3168,100 @@ export function generatePhase2Core(
           },
         },
         {
-          // Standard: Adolescent sleep & blue-light melatonin study (hedged scope & subgroup conditions)
+          // Basic 2: Wildflower strips & pollinator bee visits along farmland borders
+          promptZh: `【信息推断与限定词审查】原文载：“农业生态观测显示，在果园边缘保留宽约 3 米的本土野花草带，可使春季野生传粉蜂访花频次平均提高约 18%，对部分虫媒果树的坐果率具有促进作用。”\n根据原文，下列推断**最严密合理**的一项是：`,
+          promptEn: `[Evidence-Bound Inference] Passage: "Agro-ecological monitoring shows that maintaining ~3 m strips of native wildflowers along orchard borders raises spring wild-bee flower visits by ~18% on average, helping improve fruit set in insect-pollinated trees."\nWhich inference is strictly supported by the text?`,
+          promptI18n: {
+            ja: `【根拠に基づく推論】本文：「農業生態調査によると、果樹園の縁に幅約 3 m の在来野草帯を残すと、春の野生ハチの訪花頻度が平均で約 18% 増え、虫媒果樹の結実率の向上に役立ちます。」\n本文から厳密に導ける推論はどれですか。`,
+            ko: `[근거 기반 추론] 본문: "농업 생태 관측에 따르면 과수원 가장자리에 폭 약 3m의 자생 야생화 초지대를 유지하면 봄철 야생 수분 매개 벌의 꽃 방문 빈도가 평균 약 18% 증가하여 일부 충매 과수의 착과율 향상에 도움이 됩니다."\n본문에 의해 엄밀하게 뒷받침되는 추론은 무엇입니까?`,
+            ms: `[Inferens Berasaskan Bukti] Petikan: "Pemantauan agroekologi menunjukkan bahawa mengekalkan jalur bunga liar tempatan selebar ~3 m di tepi dusun meningkatkan kunjungan lebah pendebunga liar pada musim bunga sebanyak ~18% secara purata, sekali gus membantu meningkatkan penghasilan buah bagi pokok pendebungaan serangga."\nInferens manakah yang benar-benar disokong oleh teks?`,
+          },
+          ansZh: "在果园周边适度保留本土开花植物带，可作为辅助提升虫媒果树传粉效果的生态措施",
+          ansEn: "Preserving native flowering border strips can serve as a helpful ecological practice to aid pollination in insect-pollinated orchards",
+          ansI18n: {
+            ja: "果樹園の周辺に在来の開花植物帯を残すことは、虫媒果樹の受粉を助ける有効な生態的工夫の一つとなり得る",
+            ko: "과수원 주변에 자생 야생화 지대를 보전하는 것은 충매 과수의 수분을 돕는 생태적 방안 중 하나가 될 수 있다",
+            ms: "Mengekalkan jalur tumbuhan berbunga tempatan di tepi dusun boleh menjadi langkah ekologi yang membantu pendebungaan pokok buah",
+          },
+          explZh: "原文限定了“平均提高约 18%”“部分虫媒果树”“促进作用”；正确项忠实保持了“辅助提升”“虫媒果树”的范围，排除了“风媒作物同样增产”“无需浇水施肥”“严寒冬季”等越界臆断。",
+          explEn: "The passage specifies 'on average', 'helping', and 'insect-pollinated trees'; the correct inference respects those bounds while rejecting claims about wind-pollinated wheat or abolishing irrigation.",
+          explI18n: {
+            ja: "本文は「平均で約 18%」「虫媒果樹」「役立つ」と範囲を限定しています。風媒花の小麦や水やり不要といった選択肢は根拠を超えた飛躍です。",
+            ko: "본문은 '평균 약 18%', '충매 과수', '도움이 된다'로 범위를 한정하고 있습니다. 풍매화 작물이나 관수 불필요 주장은 본문을 벗어난 비약입니다.",
+            ms: "Petikan mengehadkan skop kepada 'secara purata', 'membantu', dan 'pokok pendebungaan serangga'; pilihan lain membuat dakwaan melampau yang tidak berasas.",
+          },
+          d1Zh: "只要种下野花草带，果园就彻底不再需要任何灌溉、修剪与土壤管理",
+          d1En: "Once wildflower strips are planted, orchards never need irrigation, pruning, or soil care again",
+          d1I18n: {
+            ja: "野草帯さえ植えれば、果樹園では水やりや剪定、土壌管理が一切不要になる",
+            ko: "야생화 초지대만 조성하면 과수원에서 물주기와 가지치기, 토양 관리가 전혀 필요 없어진다",
+            ms: "Sebaik sahaja jalur bunga liar ditanam, dusun langsung tidak memerlukan pengairan atau penjagaan tanah lagi",
+          },
+          d2Zh: "完全依靠风力传粉的水稻和小麦也会因蜜蜂增多而必然增产 18%",
+          d2En: "Purely wind-pollinated rice and wheat crops are guaranteed to yield 18% more grain from bee visits",
+          d2I18n: {
+            ja: "風媒花であるイネやコムギの収穫量も、ハチの増加によって必ず 18% 増える",
+            ko: "바람으로만 수분하는 벼와 밀의 수확량도 벌이 늘어나면 반드시 18% 증가한다",
+            ms: "Tanaman pendebungaan angin sepenuhnya seperti padi dan gandum juga pasti meningkat hasil tepat 18%",
+          },
+          d3Zh: "保留野花带是提高全球一切农作物产量的唯一途径",
+          d3En: "Maintaining wildflower borders is the sole way to increase yields for every crop on Earth",
+          d3I18n: {
+            ja: "野草帯を残すことが、世界中のあらゆる農作物の収量を増やす唯一の方法である",
+            ko: "야생화 지대를 남기는 것이 전 세계 모든 농작물 수확량을 늘리는 유일한 방법이다",
+            ms: "Mengekalkan jalur bunga liar ialah satu-satunya cara untuk meningkatkan hasil semua tanaman di dunia",
+          },
+        },
+        {
+          // Basic 3: Library acoustic quiet zones & reading comprehension speed
+          promptZh: `【信息推断与限定词审查】原文载：“校园阅读环境调研发现，将阅览室背景交谈噪声从 62 分贝降至 45 分贝以下时，受试中学生完成长篇科普文章细节题的平均准确率提高了约 11%，阅读疲劳主诉也有所减少。”\n根据原文，下列推断**最严密合理**的一项是：`,
+          promptEn: `[Evidence-Bound Inference] Passage: "A school reading-environment survey found that lowering library background speech noise from 62 dB to below 45 dB raised middle-schoolers' average accuracy on long science-passage detail questions by ~11% and reduced reported reading fatigue."\nWhich inference is strictly supported by the text?`,
+          promptI18n: {
+            ja: `【根拠に基づく推論】本文：「学校の読書環境調査によると、閲覧室の話し声の騒音を 62 dB から 45 dB 未満に下げたところ、中学生が長文の科学記事の詳細問題に正答する割合が平均で約 11% 上がり、読書疲労の訴えも減りました。」\n本文から厳密に導ける推論はどれですか。`,
+            ko: `[근거 기반 추론] 본문: "학교 독서 환경 조사에 따르면 열람실의 배경 대화 소음을 62dB에서 45dB 미만으로 낮추었을 때 중학생들이 긴 과학 지문의 세부 정보 문제를 맞히는 평균 정확도가 약 11% 높아졌고 독서 피로 호소도 줄어들었습니다."\n본문에 의해 엄밀하게 뒷받침되는 추론은 무엇입니까?`,
+            ms: `[Inferens Berasaskan Bukti] Petikan: "Tinjauan persekitaran bacaan sekolah mendapati bahawa menurunkan bunyi bising perbualan di perpustakaan daripada 62 dB kepada bawah 45 dB meningkatkan ketepatan purata pelajar sekolah menengah dalam soalan perincian teks sains panjang sebanyak ~11% serta mengurangkan keletihan membaca."\nInferens manakah yang benar-benar disokong oleh teks?`,
+          },
+          ansZh: "降低阅览场所的背景人声干扰，有助于提升中学生处理较长说明性文本时的专注与准确度",
+          ansEn: "Reducing background speech noise in reading spaces can help students read complex informational texts more accurately with less fatigue",
+          ansI18n: {
+            ja: "閲覧室の周囲の話し声を抑えることは、中学生が長めの説明文を正確に読み取る助けになる",
+            ko: "열람 공간의 배경 대화 소음을 줄이는 것은 중학생이 긴 설명문을 더 정확하고 덜 피로하게 읽는 데 도움이 된다",
+            ms: "Mengurangkan gangguan bunyi perbualan di ruang bacaan dapat membantu pelajar membaca teks maklumat panjang dengan lebih tepat",
+          },
+          explZh: "原文给出特定噪声区间变化下“平均准确率提高约 11%”“有所减少”的实证结果；正确项平实概括该助益，避免了“满分保证”“不识字也能答对”“越吵越专注”等无据推论。",
+          explEn: "The text reports an ~11% average accuracy gain and reduced fatigue when speech noise drops below 45 dB; the valid choice reflects this benefit without claiming guaranteed 100% scores.",
+          explI18n: {
+            ja: "本文は「平均で約 11% 向上」「疲労の訴えも減少」と述べており、正解はその範囲内で妥当にまとめています。「全員必ず満点」などは誇張です。",
+            ko: "본문은 '평균 약 11% 향상'과 '피로 감소'를 보고하고 있으며, 정답은 이 범위 안에서 타당하게 추론한 진술입니다.",
+            ms: "Teks melaporkan peningkatan ketepatan purata ~11% dan pengurangan keletihan; pilihan betul mengekalkan batas bukti ini tanpa dakwaan melampau.",
+          },
+          d1Zh: "只要处在低于 45 分贝的房间里，任何学生不看文章也能获得 100% 满分",
+          d1En: "Sitting in a room below 45 dB guarantees every student a 100% score even without reading the text",
+          d1I18n: {
+            ja: "45 dB 未満の部屋に座りさえすれば、本文を読まなくても全員が必ず 100 点を取れる",
+            ko: "45dB 미만인 방에 앉아 있기만 하면 지문을 읽지 않아도 모든 학생이 무조건 만점을 받는다",
+            ms: "Duduk di dalam bilik bawah 45 dB menjamin setiap pelajar mendapat markah 100% walaupun tanpa membaca teks",
+          },
+          d2Zh: "环境安静程度是决定学生阅读理解水平的唯一因素，词汇量毫无影响",
+          d2En: "Room quietness is the sole factor determining reading comprehension, while vocabulary plays zero role",
+          d2I18n: {
+            ja: "部屋の静かさだけが読解力を決める唯一の要因であり、語彙力はまったく関係ない",
+            ko: "실내 정숙도만이 독해력을 결정하는 유일한 요인이며 어휘력은 아무런 영향이 없다",
+            ms: "Kesenyapan bilik ialah satu-satunya faktor penentu kefahaman bacaan manakala kosa kata tiada peranan langsung",
+          },
+          d3Zh: "背景交谈噪声越大，学生阅读长篇科普文章时的疲劳感越低",
+          d3En: "Louder background conversation always reduces students' reading fatigue on long science texts",
+          d3I18n: {
+            ja: "周囲の話し声が大きいほど、長い科学記事を読む際の疲労感は必ず減る",
+            ko: "배경 대화 소음이 클수록 긴 과학 글을 읽을 때의 피로감이 반드시 줄어든다",
+            ms: "Semakin kuat bunyi perbualan latar, semakin kurang keletihan membaca teks sains panjang",
+          },
+        },
+      ] as const;
+
+      const standardPassages = [
+        {
+          // Standard 1: Adolescent sleep & blue-light melatonin study (hedged scope & subgroup conditions)
           promptZh: `【科学报道模态词审查】原文载：“受控睡眠实验显示，青少年睡前连续两小时近距离注视高亮度冷白光屏幕，褪黑素分泌峰值平均推迟约 35 分钟，可能增加次日晨间注意力涣散的风险。”\n根据原文，下列哪项推断完全符合证据边界？`,
           promptEn: `[Modality & Scope Check] Passage: "Controlled sleep trials indicate that when adolescents view bright cool-white screens at close range for two hours before bed, peak melatonin secretion is delayed by ~35 minutes on average, which may heighten morning attention lapses."\nWhich inference stays strictly within the evidence?`,
           promptI18n: {
@@ -2490,7 +3306,100 @@ export function generatePhase2Core(
           },
         },
         {
-          // Challenge: Archaeological isotope analysis with double hedging & necessary-vs-sufficient distinction
+          // Standard 2: Nutritional cohort study (association vs causation & subgroup dosage bounds)
+          promptZh: `【科学报道模态词审查】原文载：“一项针对中老年人群的五年营养随访发现，每周摄入深海鱼类两至三次的受访者，其心血管不良事件发生率比极少吃鱼者平均低约 14%；但研究者指出，该人群往往同时保持较规律的步行习惯，因此饮食因素的独立贡献度仍需随机对照试验进一步厘清。”\n根据原文，下列推断**最严密**的是：`,
+          promptEn: `[Modality & Scope Check] Passage: "A five-year nutrition follow-up of middle-aged and older adults found that those eating deep-sea fish two to three times weekly had ~14% lower cardiovascular event rates on average than rare fish-eaters; however, researchers noted this group also walked more regularly, so diet's independent effect awaits randomized controlled trials."\nWhich inference stays strictly within the evidence?`,
+          promptI18n: {
+            ja: `【限定表現の検証】本文：「中高年層を対象とした5年間の栄養追跡調査では、深海魚を週2〜3回食べる人はほとんど食べない人に比べ、心血管トラブルの発生率が平均で約14%低くなりました。ただし研究者らは、この集団には定期的な散歩習慣をもつ人も多いことから、食事単独の効果はランダム化比較試験でさらに検証する必要があると指摘しています。」\n本文の根拠の範囲に厳密に収まる推論はどれですか。`,
+            ko: `[양상·범위 검증] 본문: "중장년층을 대상으로 한 5년간의 영양 추적 조사에서 등푸른 바닷물고기를 주 2~3회 섭취한 집단은 거의 먹지 않는 집단보다 심혈관 질환 발생률이 평균 약 14% 낮았습니다. 다만 연구진은 이 집단이 규칙적인 걷기 습관도 함께 지닌 경우가 많아 식단만의 독립적 효과는 무작위 대조 시험으로 추가 검증해야 한다고 밝혔습니다."\n본문의 근거 범위 안에 엄밀히 부합하는 추론은 무엇입니까?`,
+            ms: `[Semakan Modaliti & Skop] Petikan: "Kajian susulan pemakanan lima tahun dalam kalangan dewasa pertengahan umur dan warga emas mendapati mereka yang makan ikan laut dalam dua hingga tiga kali seminggu mempunyai kadar masalah kardiovaskular ~14% lebih rendah secara purata; namun penyelidik menyatakan kumpulan ini juga kerap berjalan kaki, maka kesan bebas pemakanan masih memerlukan ujian terkawal rawak."\nInferens manakah yang kekal dalam batas bukti teks?`,
+          },
+          ansZh: "适量食用深海鱼与较低心血管风险存在统计关联，但尚不能排除规律运动等混杂因素的共同作用",
+          ansEn: "Moderate deep-sea fish intake is statistically associated with lower cardiovascular risk in the cohort, though confounding lifestyle factors like walking cannot yet be ruled out",
+          ansI18n: {
+            ja: "適度な深海魚の摂取と心血管リスクの低さには統計的な関連がみられるが、運動習慣などの交絡要因の影響をまだ除外できない",
+            ko: "적절한 바닷물고기 섭취와 낮은 심혈관 위험 사이에 통계적 관련성이 관찰되나, 걷기 습관 같은 교란 요인의 영향을 아직 배제할 수 없다",
+            ms: "Pengambilan sederhana ikan laut dalam berkait secara statistik dengan risiko kardiovaskular yang lebih rendah, namun faktor gaya hidup seperti berjalan kaki belum dapat diketepikan",
+          },
+          explZh: "原文既肯定了“平均低约 14%”的观察性关联，又明确提醒混杂因素（规律步行）尚未剥离、需进一步随机对照试验验证；正确项精准体现了这一科学分寸。",
+          explEn: "The report documents an observational ~14% association while explicitly flagging walking habits as a potential confounder pending RCT verification.",
+          explI18n: {
+            ja: "本文は「平均約14%低い」という観察上の関連を示しつつ、散歩習慣という交絡要因があるため因果の確定には追加試験が必要だと明記しています。",
+            ko: "본문은 평균 약 14% 낮다는 관찰적 연관성을 제시하면서도 걷기 습관이라는 교란 요인 때문에 독립적 인과 확정은 추가 시험이 필요하다고 명시하고 있습니다.",
+            ms: "Teks melaporkan kaitan pemerhatian ~14% sambil menegaskan bahawa tabiat berjalan kaki mungkin turut mempengaruhi keputusan tersebut.",
+          },
+          d1Zh: "只要每天大量吃深海鱼，任何人都绝对不会患上任何心血管疾病",
+          d1En: "Eating large amounts of deep-sea fish daily guarantees 100% immunity from all cardiovascular diseases",
+          d1I18n: {
+            ja: "毎日大量の深海魚を食べさえすれば、誰でも心血管疾患に絶対にかからない",
+            ko: "매일 바닷물고기를 대량으로 먹기만 하면 누구든 심혈관 질환에 절대 걸리지 않는다",
+            ms: "Memakan ikan laut dalam secara berlebihan setiap hari menjamin seseorang bebas 100% daripada semua penyakit jantung",
+          },
+          d2Zh: "该研究已确凿证实步行运动对心血管健康没有任何影响",
+          d2En: "The study conclusively proved that regular walking has zero effect on cardiovascular health",
+          d2I18n: {
+            ja: "この研究により、定期的な散歩は心臓や血管の健康に一切影響しないことが確定した",
+            ko: "이 연구는 규칙적인 걷기 운동이 심혈관 건강에 아무런 영향도 주지 않음을 확정적으로 입증했다",
+            ms: "Kajian ini membuktikan secara muktamad bahawa berjalan kaki langsung tidak memberi kesan kepada kesihatan jantung",
+          },
+          d3Zh: "每周吃鱼两至三次会使中老年人的心血管风险反而上升 14%",
+          d3En: "Eating fish two to three times per week raises cardiovascular event rates by 14%",
+          d3I18n: {
+            ja: "週2〜3回魚を食べると、中高年の心血管トラブルの発生率はかえって14%高くなる",
+            ko: "주 2~3회 생선을 섭취하면 중장년층의 심혈관 질환 발생률이 오히려 14% 높아진다",
+            ms: "Memakan ikan dua hingga tiga kali seminggu meningkatkan kadar masalah kardiovaskular sebanyak 14%",
+          },
+        },
+        {
+          // Standard 3: Sodium-ion battery low-temperature lab performance vs energy density trade-off
+          promptZh: `【科学报道模态词审查】原文载：“工程测试表明，新一代钠离子电池在零下 20°C 低温环境下仍能保持约 88% 的放电容量，且原料钠资源储量丰富；不过其当前质量能量密度仍低于高端三元锂电池，短期内更适合寒区储能电站与中短途两轮车等场景。”\n根据原文，下列推断**最符合证据边界**的是：`,
+          promptEn: `[Modality & Scope Check] Passage: "Engineering tests show next-generation sodium-ion batteries retain ~88% discharge capacity at -20°C and use abundant sodium resources; however, because their gravimetric energy density remains lower than high-end ternary lithium cells, in the near term they are better suited to cold-region grid storage and short-range two-wheelers."\nWhich inference stays strictly within the evidence?`,
+          promptI18n: {
+            ja: `【限定表現の検証】本文：「工学試験によると、次世代ナトリウムイオン電池は氷点下20°Cの低温環境でも約88%の放電容量を維持でき、原料のナトリウムも豊富です。ただし現状では質量エネルギー密度がハイエンドの三元系リチウム電池より低いため、当面は寒冷地の定置用蓄電や短・中距離の二輪車などに向いています。」\n本文の根拠の範囲に厳密に収まる推論はどれですか。`,
+            ko: `[양상·범위 검증] 본문: "공학 시험 결과 차세대 나트륨 이온 배터리는 영하 20°C의 저온 환경에서도 약 88%의 방전 용량을 유지하며 원료인 나트륨 매장량도 풍부합니다. 다만 현재 질량당 에너지 밀도는 고급 삼원계 리튬 배터리보다 낮아, 단기적으로는 한랭지 에너지 저장 장치(ESS)나 중단거리 이륜차 등에 더 적합합니다."\n본문의 근거 범위 안에 엄밀히 부합하는 추론은 무엇입니까?`,
+            ms: `[Semakan Modaliti & Skop] Petikan: "Ujian kejuruteraan menunjukkan bateri ion natrium generasi baharu mengekalkan ~88% kapasiti nyahcas pada suhu -20°C serta menggunakan sumber natrium yang melimpah; namun ketumpatan tenaganya masih lebih rendah daripada bateri litium ternari, maka dalam jangka pendek ia lebih sesuai untuk penyimpanan tenaga kawasan sejuk dan kenderaan dua roda jarak dekat."\nInferens manakah yang kekal dalam batas bukti teks?`,
+          },
+          ansZh: "钠离子电池兼具低温保持率与原料优势，但受限于当前能量密度，近期应用需结合场景特点与锂电池形成互补",
+          ansEn: "Sodium-ion batteries offer cold-weather resilience and abundant raw materials, making them a near-term complement to lithium batteries in suitable scenarios despite lower energy density",
+          ansI18n: {
+            ja: "ナトリウムイオン電池は低温特性と資源面の強みをもつが、現在のエネルギー密度を踏まえると当面は用途に応じてリチウム電池と補完し合うのが適している",
+            ko: "나트륨 이온 배터리는 저온 성능과 자원 이점을 지니지만 현재 에너지 밀도 한계가 있으므로 단기적으로는 용도에 맞춰 리튬 배터리와 상호 보완적으로 활용하기에 알맞다",
+            ms: "Bateri ion natrium mempunyai kelebihan prestasi suhu sejuk dan sumber bahan, menjadikannya pelengkap jangka pendek yang sesuai dalam aplikasi tertentu walaupun ketumpatan tenaganya lebih rendah",
+          },
+          explZh: "原文同时给出优势（-20°C 保持约 88%、原料丰富）与边界约束（能量密度较低、短期内适合特定场景）；正确项全面守住双重限定，排除了“全面淘汰锂电池”“长航程洲际客机首选”等越界论断。",
+          explEn: "The passage balances cold-temperature and resource strengths against lower energy density and 'near-term' application scope; the correct option preserves both constraints.",
+          explI18n: {
+            ja: "本文は低温特性・資源面の長所とエネルギー密度の制約・「当面」という時間範囲を併記しており、正解はその両面を忠実に反映しています。",
+            ko: "본문은 저온 특성·자원 이점과 에너지 밀도 제약 및 '단기적' 적용 범위를 함께 제시하고 있으며, 정답은 이 두 경계를 모두 정확히 지킵니다.",
+            ms: "Petikan mengimbangi kelebihan prestasi suhu rendah dengan kekangan ketumpatan tenaga serta skop 'jangka pendek'; pilihan betul mengekalkan kedua-dua batas tersebut.",
+          },
+          d1Zh: "钠离子电池的质量能量密度目前已全面超越所有高端锂电池",
+          d1En: "Sodium-ion batteries already surpass all high-end lithium cells in gravimetric energy density",
+          d1I18n: {
+            ja: "ナトリウムイオン電池の質量エネルギー密度は、すでにすべての高性能リチウム電池を上回っている",
+            ko: "나트륨 이온 배터리의 질량당 에너지 밀도는 이미 모든 고급 리튬 배터리를 앞질렀다",
+            ms: "Ketumpatan tenaga bateri ion natrium kini sudah mengatasi semua bateri litium berprestasi tinggi",
+          },
+          d2Zh: "所有锂电池将在今年内被彻底淘汰并退出一切电子产品市场",
+          d2En: "All lithium batteries will be completely eliminated from every electronics market within this year",
+          d2I18n: {
+            ja: "すべてのリチウム電池は今年中に完全に淘汰され、あらゆる電子機器から姿を消す",
+            ko: "모든 리튬 배터리는 올해 안에 완전히 도태되어 모든 전자기기 시장에서 사라질 것이다",
+            ms: "Semua bateri litium akan dihapuskan sepenuhnya daripada pasaran elektronik dalam tahun ini",
+          },
+          d3Zh: "在零下 20°C 环境下，钠离子电池会瞬间丧失全部放电能力",
+          d3En: "At -20°C, sodium-ion batteries instantly lose 100% of their discharge capacity",
+          d3I18n: {
+            ja: "氷点下20°Cの環境では、ナトリウムイオン電池は放電能力を100%失ってしまう",
+            ko: "영하 20°C 환경에서 나트륨 이온 배터리는 방전 능력을 100% 상실한다",
+            ms: "Pada suhu -20°C, bateri ion natrium kehilangan 100% keupayaan nyahcasnya serta-merta",
+          },
+        },
+      ] as const;
+
+      const challengePassages = [
+        {
+          // Challenge 1: Archaeological isotope analysis with double hedging & necessary-vs-sufficient distinction
           promptZh: `【高阶实证边界审查】考古报告载：“在河西走廊某青铜时代遗址出土的 18 件青铜器中，有 5 件铅同位素比值与中原殷墟同期矿料高度吻合；这表明两地当时**可能存在**金属原料或成品的远距离交流，但尚不足以证明该聚落直接受殷商王室行政管辖。”\n下列哪项判断最忠实于报告原意？`,
           promptEn: `[Evidentiary Scope & Sufficiency] Archaeological report: "Among 18 bronze artifacts excavated at a Hexi Corridor site, 5 match the lead-isotope ratios of contemporary Central Plains ores; this suggests possible long-distance exchange of metal raw materials or finished goods, though it is insufficient to prove direct administrative rule by the Shang court."\nWhich conclusion strictly respects the report's evidentiary boundary?`,
           promptI18n: {
@@ -2498,14 +3407,14 @@ export function generatePhase2Core(
             ko: `[증거 범위와 충분성 검토] 고고학 보고서: "하서회랑의 한 청동기 유적에서 출토된 청동기 18점 중 5점은 중원 지역 동시기 광석과 납 동위원소 비율이 매우 일치했습니다. 이는 두 지역 사이에 금속 원료나 완제품의 원거리 교류가 있었을 가능성을 시사하지만, 해당 취락이 상 왕실의 직접적인 행정 관할 아래 있었음을 증명하기에는 충분하지 않습니다."\n보고서의 증거 경계를 가장 엄밀하게 지킨 판단은 무엇입니까?`,
             ms: `[Semakan Skop Bukti] Laporan arkeologi: "Daripada 18 artifak gangsa yang ditemui di tapak Koridor Hexi, 5 sepadan rapat dengan nisbah isotop plumbum bijih Dataran Tengah sezaman; ini mencadangkan kemungkinan wujudnya pertukaran jarak jauh bahan mentah atau barangan siap, namun belum cukup untuk membuktikan pentadbiran langsung oleh istana Shang."\nKesimpulan manakah yang paling mematuhi batas bukti laporan tersebut?`,
           },
-          ansZh: "同位素证据支持两地间存在物质文化或原料流通的可能性，但物质交流不等同于政治直接管辖",
+          ansZh: "同位素证据印证了两地间存在物质文化或原料流通的可能性，但物质交流不等同于政治直接管辖",
           ansEn: "Isotope data supports potential material or trade contact between the two regions, without equating material exchange to direct political rule",
           ansI18n: {
             ja: "同位体データは両地域間の物質・交易上の接触の可能性を裏づけるが、物の流通は政治的な直接統治を意味しない",
             ko: "동위원소 자료는 두 지역 간 물질·교역 접촉 가능성을 뒷받침하지만, 물자 교류가 곧 직접적인 정치 관할을 뜻하지는 않는다",
             ms: "Data isotop menyokong kemungkinan hubungan bahan atau perdagangan antara dua wilayah, tanpa menyamakan pertukaran barang dengan pemerintahan politik langsung",
           },
-          explZh: "报告同时划定了“正向支持的或然推论”（5/18 吻合 → 可能存在原料或器物交流）与“不可越界的结论上限”（不足以证明直接行政管辖），正确项完整守住了这两条证据红线。",
+          explZh: "报告同时界定了“正向印证的或然推论”（5/18 吻合 → 可能存在原料或器物交流）与“不可越界的结论上限”（不足以证明直接行政管辖），正确项完整守住了这两条证据红线。",
           explEn: "The report carefully separates what the 5/18 isotope match supports (possible trade/material contact) from what it cannot establish (direct Shang administrative control).",
           explI18n: {
             ja: "報告書は「示唆される可能性（遠距離交流）」と「証明できない飛躍（直接統治）」を明確に区別しており、正解はその両方の境界を正確に保っています。",
@@ -2534,9 +3443,103 @@ export function generatePhase2Core(
             ms: "Koridor Hexi dan Dataran Tengah terpisah sepenuhnya tanpa sebarang pertukaran bahan",
           },
         },
+        {
+          // Challenge 2: Environmental DNA (eDNA) river detection — DNA trace vs confirmed viable breeding population
+          promptZh: `【高阶实证边界审查】生态监测简报载：“科研人员在某山地溪流下游的 12 份水样中有 3 份检出了珍稀两栖类大鲵的环境 DNA（eDNA）片段，提示该流域近期**可能存在**大鲵个体活动；但由于水流可携带脱落细胞远距离漂移，甚至受上游养殖逃逸个体影响，仅凭水样 eDNA 阳性尚不足以确认采样点已形成稳定的野生繁殖种群。”\n下列哪项判断最忠实于简报证据边界？`,
+          promptEn: `[Evidentiary Scope & Sufficiency] Ecological monitoring brief: "Researchers detected giant-salamander environmental DNA (eDNA) fragments in 3 of 12 downstream water samples from a mountain stream, suggesting possible recent presence in the watershed; however, because currents transport shed cells downstream and escaped farmed individuals could contribute DNA, eDNA positivity alone cannot confirm a self-sustaining wild breeding population at the sampling site."\nWhich conclusion strictly respects the brief's evidentiary boundary?`,
+          promptI18n: {
+            ja: `【証拠の射程と十分性の検討】生態調査報告：「研究チームは山地渓流の下流で採取した水試料 12 点のうち 3 点からオオサンショウウオの環境DNA（eDNA）断片を検出しました。これは流域内に最近個体が存在した可能性を示唆しますが、水流による上流からの流下や飼育個体の逸出もあり得るため、水試料のeDNA陽性だけでは採水地点に安定した野生の繁殖個体群が定着しているとは断定できません。」\n報告の証拠の範囲に最も忠実な判断はどれですか。`,
+            ko: `[증거 범위와 충분성 검토] 생태 모니터링 보고: "연구진은 산지 하천 하류에서 채취한 물 시료 12개 중 3개에서 희귀 양서류인 장수도롱뇽의 환경 DNA(eDNA) 단편을 검출했으며, 이는 해당 유역에 최근 개체 활동이 있었을 가능성을 시사합니다. 그러나 물살을 따라 상류에서 세포가 떠내려오거나 사육장에서 이탈한 개체의 영향일 수도 있어, eDNA 양성만으로 채수 지점에 안정적인 야생 번식 개체군이 형성되었다고 단정하기는 어렵습니다."\n보고서의 증거 경계를 가장 엄밀하게 지킨 판단은 무엇입니까?`,
+            ms: `[Semakan Skop Bukti] Laporan ekologi: "Penyelidik mengesan serpihan DNA persekitaran (eDNA) salamander gergasi dalam 3 daripada 12 sampel air hilir sungai gunung, mencadangkan kemungkinan kehadiran spesies itu baru-baru ini di lembangan tersebut; namun kerana arus boleh menghanyutkan sel dari hulu atau berpunca daripada individu ternakan yang terlepas, keputusan positif eDNA sahaja belum cukup untuk mengesahkan populasi pembiakan liar yang stabil di lokasi persampelan."\nKesimpulan manakah yang paling mematuhi batas bukti laporan?`,
+          },
+          ansZh: "eDNA 检出可作为流域内物种线索的初步筛查依据，但确认野生繁殖种群仍需结合实地个体与栖息地调查",
+          ansEn: "Positive eDNA provides a preliminary screening cue for potential species presence in the watershed, while confirming a wild breeding population requires further field verification",
+          ansI18n: {
+            ja: "eDNAの検出は流域における生息の可能性を探る初期の手がかりになるが、野生の繁殖個体群の確認にはさらなる現地調査が必要である",
+            ko: "eDNA 검출은 유역 내 서식 가능성을 파악하는 예비 단서가 될 수 있으나, 야생 번식 개체군 확증을 위해서는 현장 조사가 추가로 필요하다",
+            ms: "Pengesanan eDNA memberikan petunjuk awal kemungkinan kehadiran spesies di lembangan itu, tetapi pengesahan populasi pembiakan liar memerlukan tinjauan lapangan lanjut",
+          },
+          explZh: "简报清晰区分了“3/12 水样阳性所能提示的初步可能性”与“因水流搬运和养殖干扰而不能直接断定的野生繁殖结论”；正确项严守这一证据分寸。",
+          explEn: "The brief distinguishes preliminary watershed presence cues (3/12 positive samples) from what eDNA alone cannot prove (an established local wild breeding population).",
+          explI18n: {
+            ja: "報告書は「生息可能性の示唆（3/12陽性）」と「eDNAだけでは証明できない事柄（現地の野生繁殖個体群の定着）」を厳密に区別しています。",
+            ko: "보고서는 3/12 시료 양성이 시사하는 예비 가능성과 eDNA만으로는 입증할 수 없는 결론(현지 야생 번식 개체군 정착)을 엄밀히 구분하고 있습니다.",
+            ms: "Laporan itu membezakan petunjuk awal kehadiran daripada perkara yang tidak dapat disahkan oleh eDNA semata-mata (populasi pembiakan liar tempatan).",
+          },
+          d1Zh: "采样点河段目前必定栖息着数百尾野生大鲵并已建成大型产卵场",
+          d1En: "Hundreds of wild giant salamanders definitely inhabit and breed right at the downstream sampling spot",
+          d1I18n: {
+            ja: "採水地点には現在間違いなく数百匹の野生個体が定着し、大規模な産卵場を形成している",
+            ko: "채수 지점 구간에는 현재 수백 마리의 야생 개체가 확실히 서식하며 대규모 산란장을 이루고 있다",
+            ms: "Ratusan salamander gergasi liar pasti mendiami dan membiak tepat di lokasi persampelan hilir itu",
+          },
+          d2Zh: "其余 9 份水样未检出说明大鲵在该流域已于采样当天彻底灭绝",
+          d2En: "Because 9 water samples tested negative, the species went completely extinct in the basin that day",
+          d2I18n: {
+            ja: "残りの 9 点が陰性だったことは、その流域で採水当日に完全絶滅したことを証明している",
+            ko: "나머지 9개 시료에서 검출되지 않은 것은 채수 당일 해당 유역에서 완전 멸종했음을 증명한다",
+            ms: "Sembilan sampel negatif membuktikan spesies tersebut telah pupus sepenuhnya di lembangan itu pada hari persampelan",
+          },
+          d3Zh: "环境 DNA 技术毫无科学参考价值，在生态调查中完全不能提供任何线索",
+          d3En: "Environmental DNA testing provides zero scientific clues whatsoever in ecological surveys",
+          d3I18n: {
+            ja: "環境DNA技術には科学的な参考価値が一切なく、生態調査の手がかりには全くならない",
+            ko: "환경 DNA 기술은 과학적 참고 가치가 전혀 없어 생태 조사에서 어떠한 단서도 주지 못한다",
+            ms: "Ujian DNA persekitaran langsung tidak memberikan sebarang petunjuk saintifik dalam tinjauan ekologi",
+          },
+        },
+        {
+          // Challenge 3: Exoplanet transit spectroscopy (atmospheric biosignature candidate vs abiotic photochemical mimicry)
+          promptZh: `【高阶实证边界审查】天体物理通讯载：“空间望远镜对某宜居带系外行星的凌星光谱分析显示，其大气层存在水蒸气特征吸收峰，并伴有微弱的二甲基硫醚候选信号（置信度约 2.4σ）；天文学家强调，在达到 5σ 统计显著性并排除非生物光化学合成路径之前，尚不能将其定性为地外生命存在的确证。”\n下列哪项判断最忠实于通讯原意？`,
+          promptEn: `[Evidentiary Scope & Sufficiency] Astrophysics dispatch: "Transit spectroscopy of a habitable-zone exoplanet revealed water-vapor absorption features alongside a tentative ~2.4σ dimethyl-sulfide candidate signal; astronomers emphasize that until the signal reaches 5σ significance and abiotic photochemical pathways are ruled out, it cannot be claimed as confirmation of extraterrestrial life."\nWhich conclusion strictly respects the dispatch's evidentiary boundary?`,
+          promptI18n: {
+            ja: `【証拠の射程と十分性の検討】天体物理学ニュース：「ハビタブルゾーンにある系外惑星のトランジット分光観測で、大気中の水蒸気の吸収特徴とともに約2.4σの微弱なジメチルスルフィド候補信号が見いだされました。しかし天文学者らは、統計的有意性が5σに達し、かつ非生物的な光化学反応による生成経路が除外されるまでは、地球外生命の確証とはみなせないと強調しています。」\n記事の証拠の境界に最も忠実な判断はどれですか。`,
+            ko: `[증거 범위와 충분성 검토] 천체물리학 통신: "생명체 거주가능영역 외계행성의 통과 분광 관측에서 대기 중 수증기 흡수선과 함께 약 2.4σ 수준의 미약한 다이메틸황 후보 신호가 포착되었습니다. 그러나 천문학자들은 신호가 5σ 통계적 유의성에 도달하고 비생물학적 광화학 합성 경로가 배제되기 전까지는 외계 생명체의 확증으로 단정할 수 없다고 강조합니다."\n보도의 증거 경계를 가장 엄밀하게 지킨 판단은 무엇입니까?`,
+            ms: `[Semakan Skop Bukti] Laporan astrofizik: "Spektroskopi transit sebuah eksoplanet zon boleh huni mendedahkan ciri penyerapan wap air bersama isyarat calon dimetil sulfida yang lemah (~2.4σ); ahli astronomi menegaskan bahawa selagi keertian statistik belum mencapai 5σ dan laluan fotokimia bukan biologi belum diketepikan, ia tidak boleh dianggap sebagai bukti sahih kehidupan luar bumi."\nKesimpulan manakah yang paling mematuhi batas bukti laporan?`,
+          },
+          ansZh: "当前光谱提供了值得继续观测的大气分子线索，但确认生命信号仍需更高统计信噪比与非生物成因排查",
+          ansEn: "Current spectra offer intriguing atmospheric clues warranting follow-up, while claiming a biosignature requires higher statistical certainty and ruling out abiotic origins",
+          ansI18n: {
+            ja: "現在のスペクトルは追加観測に値する大気成分の手がかりを示すが、生命の証拠と断定するには統計的精度の向上と非生物的要因の除外が必要である",
+            ko: "현재 분광 자료는 후속 관측 가치가 있는 대기 분자 단서를 제공하지만, 생명 징후 확증을 위해서는 더 높은 통계적 유의성과 비생물적 원인 배제가 필요하다",
+            ms: "Spektrum semasa memberikan petunjuk molekul atmosfera yang wajar disusuli, namun pengesahan tanda kehidupan menuntut kepastian statistik lebih tinggi serta penolakan punca bukan biologi",
+          },
+          explZh: "原文明确区分了“已测得水蒸气及 2.4σ 弱候选信号”与“成为生命确证所需的两大未满足前提（5σ 显著性 + 排除非生物路径）”；正确项严密对应这一科学审慎态度。",
+          explEn: "The dispatch separates tentative atmospheric observations (water vapor + ~2.4σ candidate) from the two unmet criteria required to confirm life (5σ threshold and excluding abiotic chemistry).",
+          explI18n: {
+            ja: "記事は「水蒸気と2.4σ候補信号の観測」と、生命確認に必要な2つの未達成条件（5σの有意性・非生物反応の除外）を明確に区別しています。",
+            ko: "보도는 '수증기 및 2.4σ 후보 신호 포착'이라는 예비 관측과 생명체 확증에 필요한 두 가지 미충족 요건(5σ 유의성, 비생물학적 경로 배제)을 명확히 구분합니다.",
+            ms: "Laporan itu membezakan cerapan atmosfera awal daripada dua syarat ketat yang masih belum dipenuhi sebelum mengesahkan kehidupan luar bumi.",
+          },
+          d1Zh: "空间望远镜已经以 100% 确定性证实该系外行星海洋中生活着高等海洋生物",
+          d1En: "The space telescope has confirmed with 100% certainty that complex marine organisms inhabit the planet's oceans",
+          d1I18n: {
+            ja: "宇宙望遠鏡は、その系外惑星の海に高度な海洋生物が生息していることを100%確実に証明した",
+            ko: "우주망원경은 해당 외계행성 바다에 고등 해양 생물이 살고 있음을 100% 확실하게 입증했다",
+            ms: "Teleskop angkasa telah mengesahkan 100% bahawa organisma laut kompleks mendiami lautan planet tersebut",
+          },
+          d2Zh: "凡是大气中含有水蒸气的行星，就必然存在由生物产生的二甲基硫醚",
+          d2En: "Every planet whose atmosphere contains water vapor necessarily hosts biologically produced dimethyl sulfide",
+          d2I18n: {
+            ja: "大気中に水蒸気を含む惑星には、例外なく生物由来のジメチルスルフィドが存在する",
+            ko: "대기에 수증기가 포함된 행성이라면 예외 없이 생물이 만든 다이메틸황이 반드시 존재한다",
+            ms: "Setiap planet yang mempunyai wap air di atmosferanya pasti mengandungi dimetil sulfida hasil biologi",
+          },
+          d3Zh: "此次凌星光谱未检测到包括水蒸气在内的任何分子吸收信号",
+          d3En: "The transit spectrum failed to detect any molecular absorption features, including water vapor",
+          d3I18n: {
+            ja: "今回の分光観測では、水蒸気を含めいかなる分子の吸収特徴も一切検出されなかった",
+            ko: "이번 통과 분광 관측에서는 수증기를 포함해 어떠한 분자 흡수 신호도 전혀 검출되지 않았다",
+            ms: "Spektrum transit tersebut gagal mengesan sebarang ciri penyerapan molekul termasuk wap air",
+          },
+        },
       ] as const;
 
-      const p = dTier === "challenge" ? passages[2] : dTier === "standard" ? passages[1] : passages[0];
+      const p = dTier === "challenge"
+        ? rng.pick(challengePassages)
+        : dTier === "standard"
+          ? rng.pick(standardPassages)
+          : rng.pick(basicPassages);
       return {
         promptZh: p.promptZh,
         promptEn: p.promptEn,
@@ -2569,7 +3572,7 @@ export function generatePhase2Core(
             promptZh: `第二步：剔除含有“唯一、彻底、全部、必然”等越界绝对词的选项，选出严守原文证据边界的一项：`,
             promptEn: `Step 2: Eliminate options containing absolutist leaps ('all', 'sole', 'completely', 'conclusively') and choose the evidence-bound inference:`,
             promptI18n: {
-              ja: `ステップ 2：「すべて」「唯一」「完全に」といった飛躍を含む選択肢を除き、根拠の範囲内の推論を選びなさい：`,
+              ja: `ステップ 2：「すべて」「唯一」「完全に」といった飛躍を含む選択肢を除き、根拠の範囲内の推論を選びなさい。`,
               ko: `2단계: '모두', '유일한', '완전히' 같은 과잉 일반화를 제외하고 증거 범위 안의 추론을 고르시오:`,
               ms: `Langkah 2: Singkirkan pilihan melampau ('semua', 'satu-satunya', 'sepenuhnya') dan pilih inferens yang sah:`,
             },
@@ -2953,7 +3956,7 @@ export function generatePhase2Core(
             promptZh: `第二步：选出准确指出这一因果/抽样逻辑漏洞的诊断项：`,
             promptEn: `Step 2: Select the critique that accurately identifies this causal or sampling flaw:`,
             promptI18n: {
-              ja: `ステップ 2：この因果推論または標本抽出の欠陥を正確に指摘している選択肢を選びなさい：`,
+              ja: `ステップ 2：この因果推論または標本抽出の欠陥を正確に指摘している選択肢を選びなさい。`,
               ko: `2단계: 이러한 인과 추론 또는 표집상의 핵심 오류를 정확히 짚어낸 보기를 고르시오:`,
               ms: `Langkah 2: Pilih kritikan yang tepat mengenal pasti kelemahan sebab-akibat atau persampelan ini:`,
             },
@@ -2990,11 +3993,11 @@ export function generatePhase2Core(
         };
         return {
           promptZh: `【PISA 多源规则与脚注交叉核验】\n• 市政图书馆选址准则（须**全部满足**）：\n  ① 步行至最近地铁口距离 $\\le 500\\text{ m}$；\n  ② 日间环境噪音实测值 $\\le ${maxNoise}\\text{ dB}$（注：若临近主干道但加装双层隔音幕墙，可按实测值减 $8\\text{ dB}$ 折算）；\n  ③ 地块绿化透水率 $\\ge ${minGreen}\\%$。\n• 勘测数据：\n  - 地块 X：距地铁 $320\\text{ m}$，噪音 $${maxNoise - 4}\\text{ dB}$（无幕墙），绿化率 $${minGreen - 5}\\%$\n  - 地块 Y：距地铁 $460\\text{ m}$，临干道实测噪音 $${maxNoise + 5}\\text{ dB}$（承诺加装双层隔音幕墙），绿化率 $${minGreen + 4}\\%$\n  - 地块 Z：距地铁 $610\\text{ m}$，噪音 $${maxNoise - 9}\\text{ dB}$（无幕墙），绿化率 $${minGreen + 12}\\%$\n综合正文与脚注折算规则，最终符合选址资格的是：`,
-          promptEn: `[PISA Multi-Source Policy & Footnote Synthesis]\n• Public Library Siting Rules (ALL three required):\n  (1) Metro walk $\\le 500\\text{ m}$;\n  (2) Daytime noise $\\le ${maxNoise}\\text{ dB}$ *(Footnote: sites installing double-glazed acoustic facades deduct $8\\text{ dB}$ from raw readings)*;\n  (3) Permeable green ratio $\\ge ${minGreen}\\%$.\n• Survey Data:\n  - Site X: $320\\text{ m}$ metro, $${maxNoise - 4}\\text{ dB}$ (no facade), $${minGreen - 5}\\%$ green\n  - Site Y: $460\\text{ m}$ metro, $${maxNoise + 5}\\text{ dB}$ raw (installs double-glazed facade), $${minGreen + 4}\\%$ green\n  - Site Z: $610\\text{ m}$ metro, $${maxNoise - 9}\\text{ dB}$ (no facade), $${minGreen + 12}\\%$ green\nWhich site qualifies?`,
+          promptEn: `[PISA Multi-Source Policy & Footnote Synthesis]\n• Public Library Siting Rules (ALL three required):\n  (1) Metro walk $\\le 500\\text{ m}$;\n  (2) Daytime noise $\\le ${maxNoise}\\text{ dB}$ (Footnote: sites installing double-glazed acoustic facades deduct $8\\text{ dB}$ from raw readings);\n  (3) Permeable green ratio $\\ge ${minGreen}\\%$.\n• Survey Data:\n  - Site X: $320\\text{ m}$ metro, $${maxNoise - 4}\\text{ dB}$ (no facade), $${minGreen - 5}\\%$ green\n  - Site Y: $460\\text{ m}$ metro, $${maxNoise + 5}\\text{ dB}$ raw (installs double-glazed facade), $${minGreen + 4}\\%$ green\n  - Site Z: $610\\text{ m}$ metro, $${maxNoise - 9}\\text{ dB}$ (no facade), $${minGreen + 12}\\%$ green\nWhich site qualifies?`,
           promptI18n: {
             ja: `【複数資料と注記の統合読解】\n• 図書館建設地の選定基準（**3 条件すべて**必須）：\n  (1) 最寄り駅からの徒歩距離 $\\le 500\\text{ m}$、\n  (2) 昼間騒音 $\\le ${maxNoise}\\text{ dB}$（※注：二重防音壁を設置する場合は実測値から $8\\text{ dB}$ 差し引いて判定）、\n  (3) 緑化透水率 $\\ge ${minGreen}\\%$。\n• 調査データ：\n  - 候補地 X：駅 $320\\text{ m}$、騒音 $${maxNoise - 4}\\text{ dB}$（防音壁なし）、緑化率 $${minGreen - 5}\\%$\n  - 候補地 Y：駅 $460\\text{ m}$、実測騒音 $${maxNoise + 5}\\text{ dB}$（二重防音壁を設置）、緑化率 $${minGreen + 4}\\%$\n  - 候補地 Z：駅 $610\\text{ m}$、騒音 $${maxNoise - 9}\\text{ dB}$（防音壁なし）、緑化率 $${minGreen + 12}\\%$\nすべての基準を満たす候補地はどれですか。`,
-            ko: `[다중 자료 및 각주 통합 해석]\n• 공공 도서관 부지 선정 기준(**세 조건 모두** 충족 필수):\n  (1) 지하철역 도보 거리 $\\le 500\\text{ m}$;\n  (2) 주간 소음 $\\le ${maxNoise}\\text{ dB}$ (*각주: 이중 방음 외벽 설치 시 실측치에서 $8\\text{ dB}$을 차감하여 판정*);\n  (3) 녹지 투수율 $\\ge ${minGreen}\\%$.\n• 조사 자료:\n  - 후보지 X: 역 $320\\text{ m}$, 소음 $${maxNoise - 4}\\text{ dB}$(방음벽 없음), 녹지율 $${minGreen - 5}\\%$\n  - 후보지 Y: 역 $460\\text{ m}$, 실측 소음 $${maxNoise + 5}\\text{ dB}$(이중 방음 외벽 설치), 녹지율 $${minGreen + 4}\\%$\n  - 후보지 Z: 역 $610\\text{ m}$, 소음 $${maxNoise - 9}\\text{ dB}$(방음벽 없음), 녹지율 $${minGreen + 12}\\%$\n최종 적격 후보지는 어디입니까?`,
-            ms: `[Sintesis Pelbagai Sumber & Nota Kaki PISA]\n• Syarat Tapak Perpustakaan Awam (**KETIGA-TIGA** syarat wajib dipenuhi):\n  (1) Jarak berjalan ke stesen metro $\\le 500\\text{ m}$;\n  (2) Bunyi bising siang $\\le ${maxNoise}\\text{ dB}$ *(Nota kaki: pemasangan fasad akustik dwilapis menolak $8\\text{ dB}$ daripada bacaan asal)*;\n  (3) Nisbah hijau telap air $\\ge ${minGreen}\\%$.\n• Data Tinjauan:\n  - Tapak X: metro $320\\text{ m}$, $${maxNoise - 4}\\text{ dB}$ (tiada fasad), hijau $${minGreen - 5}\\%$\n  - Tapak Y: metro $460\\text{ m}$, $${maxNoise + 5}\\text{ dB}$ asal (pasang fasad dwilapis), hijau $${minGreen + 4}\\%$\n  - Tapak Z: metro $610\\text{ m}$, $${maxNoise - 9}\\text{ dB}$ (tiada fasad), hijau $${minGreen + 12}\\%$\nTapak manakah yang layak?`,
+            ko: `[다중 자료 및 각주 통합 해석]\n• 공공 도서관 부지 선정 기준(**세 조건 모두** 충족 필수):\n  (1) 지하철역 도보 거리 $\\le 500\\text{ m}$;\n  (2) 주간 소음 $\\le ${maxNoise}\\text{ dB}$ (각주: 이중 방음 외벽 설치 시 실측치에서 $8\\text{ dB}$을 차감하여 판정);\n  (3) 녹지 투수율 $\\ge ${minGreen}\\%$.\n• 조사 자료:\n  - 후보지 X: 역 $320\\text{ m}$, 소음 $${maxNoise - 4}\\text{ dB}$(방음벽 없음), 녹지율 $${minGreen - 5}\\%$\n  - 후보지 Y: 역 $460\\text{ m}$, 실측 소음 $${maxNoise + 5}\\text{ dB}$(이중 방음 외벽 설치), 녹지율 $${minGreen + 4}\\%$\n  - 후보지 Z: 역 $610\\text{ m}$, 소음 $${maxNoise - 9}\\text{ dB}$(방음벽 없음), 녹지율 $${minGreen + 12}\\%$\n최종 적격 후보지는 어디입니까?`,
+            ms: `[Sintesis Pelbagai Sumber & Nota Kaki PISA]\n• Syarat Tapak Perpustakaan Awam (**KETIGA-TIGA** syarat wajib dipenuhi):\n  (1) Jarak berjalan ke stesen metro $\\le 500\\text{ m}$;\n  (2) Bunyi bising siang $\\le ${maxNoise}\\text{ dB}$ (Nota kaki: pemasangan fasad akustik dwilapis menolak $8\\text{ dB}$ daripada bacaan asal);\n  (3) Nisbah hijau telap air $\\ge ${minGreen}\\%$.\n• Data Tinjauan:\n  - Tapak X: metro $320\\text{ m}$, $${maxNoise - 4}\\text{ dB}$ (tiada fasad), hijau $${minGreen - 5}\\%$\n  - Tapak Y: metro $460\\text{ m}$, $${maxNoise + 5}\\text{ dB}$ asal (pasang fasad dwilapis), hijau $${minGreen + 4}\\%$\n  - Tapak Z: metro $610\\text{ m}$, $${maxNoise - 9}\\text{ dB}$ (tiada fasad), hijau $${minGreen + 12}\\%$\nTapak manakah yang layak?`,
           },
           answer: "仅地块 Y 符合全部选址准则",
           answerEn: "Only Site Y satisfies all criteria",
@@ -3023,7 +4026,7 @@ export function generatePhase2Core(
               promptZh: `第二步：将折算后的噪音结果与地铁距离、绿化透水率三项硬指标逐一对照，选出最终合格项：`,
               promptEn: `Step 2: Cross-check all 3 conditions across X, Y, and Z to select the qualifying option:`,
               promptI18n: {
-                ja: `ステップ 2：X・Y・Z の 3 条件をすべて照合し、適格な選択肢を選びなさい：`,
+                ja: `ステップ 2：X・Y・Z の 3 条件をすべて照合し、適格な選択肢を選びなさい。`,
                 ko: `2단계: X, Y, Z의 세 가지 기준 충족 여부를 모두 대조하여 알맞은 보기를 고르시오:`,
                 ms: `Langkah 2: Semak silang ketiga-tiga syarat bagi X, Y, dan Z untuk memilih jawapan yang tepat:`,
               },
@@ -3123,7 +4126,7 @@ export function generatePhase2Core(
             promptZh: `第二步：继续核验乙馆与丙馆的两项硬指标，选出两项全部达标的场馆：`,
             promptEn: `Step 2: Check both rules on Lab B and Lab C to identify the qualifying lab:`,
             promptI18n: {
-              ja: `ステップ 2：ラボ B とラボ C を両方の条件で確認し、適格なものを選びなさい：`,
+              ja: `ステップ 2：ラボ B とラボ C を両方の条件で確認し、適格なものを選びなさい。`,
               ko: `2단계: 연구실 B와 연구실 C를 두 조건 모두에 대조하여 자격을 갖춘 곳을 고르시오:`,
               ms: `Langkah 2: Semak kedua-dua syarat bagi Makmal B dan Makmal C untuk memilih makmal yang layak:`,
             },

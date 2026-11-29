@@ -141,6 +141,7 @@ export function evaluateAssignmentAndPactSync(params: {
     const tz = REGION_TIMEZONE[params.regionCode ?? "CN"] ?? "Asia/Shanghai";
     let baseMinutes = params.pact.todayUsedMinutes;
     let baseCompleted = params.pact.completedNodesThisWeek;
+    let sameLocalWeek = true;
 
     if (params.pact.updatedAt) {
       const prevDate = new Date(params.pact.updatedAt);
@@ -150,6 +151,7 @@ export function evaluateAssignmentAndPactSync(params: {
         }
         if (getLocalIsoWeekKey(prevDate, tz) !== getLocalIsoWeekKey(now, tz)) {
           baseCompleted = 0;
+          sameLocalWeek = false;
         }
       }
     }
@@ -159,9 +161,10 @@ export function evaluateAssignmentAndPactSync(params: {
       Math.max(0, baseMinutes + Math.max(0, params.minutesDelta))
     );
     const nextCompleted = baseCompleted + Math.max(0, params.newlyMasteredCount);
+    const prevBadgeThisWeek = sameLocalWeek && params.pact.badgeUnlocked;
     const nextBadgeUnlocked =
-      params.pact.badgeUnlocked || nextCompleted >= params.pact.weeklyTargetNodes;
-    const badgeNewlyUnlocked = !params.pact.badgeUnlocked && nextBadgeUnlocked;
+      prevBadgeThisWeek || nextCompleted >= params.pact.weeklyTargetNodes;
+    const badgeNewlyUnlocked = !prevBadgeThisWeek && nextBadgeUnlocked;
 
     updatedPact = {
       id: params.pact.id,

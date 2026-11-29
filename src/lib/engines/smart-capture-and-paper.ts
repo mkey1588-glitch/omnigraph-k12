@@ -348,17 +348,17 @@ function remapReversedChoiceRefs(text: string): string {
 
   return text
     .replace(
-      /(选项|選項|故选|故選|应选|應選|选|選|答案(?:为|為|是)?|正确答案(?:为|為|是)?|選択肢)(\s*)([ABCDabcd])(?![a-zA-Z])/g,
+      /(选项|選項|故选|故選|应选|應選|选|選|答案(?:为|為|是)?|正确答案(?:为|為|是)?|選択肢|正解(?:は)?|答え(?:は)?|선택지|정답(?:은)?|보기)(\s*:?\s*)([ABCDabcd])(?![a-zA-Z0-9])/g,
       (_m, prefix: string, gap: string, key: string) =>
         `${prefix}${gap}${mapKey(key)}`
     )
     .replace(
-      /(?<![a-zA-Z])([ABCD])(\s*)(选项|選項|项|項)/g,
+      /(?<![a-zA-Z0-9])([ABCD])(\s*)(选项|選項|项|項|번)/g,
       (_m, key: string, gap: string, suffix: string) =>
         `${mapKey(key)}${gap}${suffix}`
     )
     .replace(
-      /\b(Option|Choice|Answer(?:\s+is)?)(\s+)([ABCD])\b/gi,
+      /\b(Option|Choice|Answer(?:\s+is)?|Pilihan|Jawapan(?:\s+ialah)?)(\s*:?\s+)([ABCD])\b/gi,
       (_m, prefix: string, gap: string, key: string) =>
         `${prefix}${gap}${mapKey(key)}`
     );
@@ -701,7 +701,7 @@ export function analyzeCapturedWrongQuestion(params: {
             ja: `【定着確認用の類題（こちらに解答してください）】${
               canonicalSnapshot.promptI18n?.ja ?? canonicalSnapshot.promptEn
             }\n\n（登録した元の問題・参照用：${trimmedUserStem}）`,
-            ko: `【보정 확인용 동형 문항 (이 문항을 풀어주세요)】${
+            ko: `[보정 확인용 동형 문항 (이 문항을 풀어 주십시오)] ${
               canonicalSnapshot.promptI18n?.ko ?? canonicalSnapshot.promptEn
             }\n\n(등록한 원본 오답 참고용: ${trimmedUserStem})`,
             ms: `[Soalan Pemulihan Tertentu — Sila Jawab Soalan Ini] ${
@@ -772,19 +772,19 @@ export function analyzeCapturedWrongQuestion(params: {
             .join("・")} の確認を推奨します。`
         : "この単元は基礎ルートノードです。下の双子類題で3連続正解を達成しましょう。"
     }`,
-    `이 오답을 [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] 「${primaryCandidate.title}」(신뢰도 ${confPct}%)에 매핑했습니다. ${
-      params.studentWrongAnswer ? `입력한 오답 「${params.studentWrongAnswer}」 기준 ` : ""
-    }주요 오개념은 「${miscLabelLoc}」입니다. ${
+    `이 오답을 [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] '${primaryCandidate.title}'(신뢰도 ${confPct}%)에 매핑했습니다. ${
+      params.studentWrongAnswer ? `입력한 오답 '${params.studentWrongAnswer}' 기준 ` : ""
+    }주요 오개념은 '${miscLabelLoc}'입니다. ${
       upstreamRootCauses.length > 0
         ? `지식그래프 역추적 결과 ${upstreamRootCauses
             .map(
               (u) =>
-                `「${u.title}」(${
+                `'${u.title}'(${
                   u.relationType === "cross_subject" ? crossBridgeLabel : directPrereqLabel
                 })`
             )
             .join(", ")} 점검을 권장합니다.`
-        : "기초 루트 노드이므로 아래 쌍둥이 변형문제로 3연속 클리어를 달성하세요."
+        : "기초 루트 노드이므로 아래 쌍둥이 변형문제로 3연속 클리어를 달성하십시오."
     }`,
     `Dipetakan kepada [${params.regionCode} · ${primaryCandidate.localStageLabel} · ${primaryCandidate.standardCode}] "${primaryCandidate.title}" (keyakinan ${confPct}%). ${
       params.studentWrongAnswer ? `Berdasarkan cubaan "${params.studentWrongAnswer}", ` : ""

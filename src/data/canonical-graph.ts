@@ -114,12 +114,12 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
     },
   },
   {
-    topicId: "mt_math_geometry_area_perim",
-    prerequisiteId: "mt_math_frac_mul_div",
+    topicId: "mt_math_frac_mul_div",
+    prerequisiteId: "mt_math_geometry_area_perim",
     relationType: "soft",
     reason: {
-      "zh-CN": "三角形与梯形面积公式含 1/2 系数，逆求底或高需运用分数乘除互逆",
-      en: "Triangle and trapezoid area formulas involve a factor of 1/2 and inverse division when solving for height",
+      "zh-CN": "长方形面积网格切分模型直观支撑分数乘法的几何意义，已知面积逆求边长衔接分数除法",
+      en: "Rectangular area-grid partitioning visually models fraction multiplication (a/b)×(c/d), and finding missing side lengths motivates fraction division",
     },
   },
   {
@@ -650,8 +650,8 @@ const CANONICAL_EDGE_SEEDS: EdgeSeedDefinition[] = [
     prerequisiteId: "mt_math_quad_function_parabola",
     relationType: "cross_subject",
     reason: {
-      "zh-CN": "【跨科数学桥】O(n²) 算法规模翻 k 倍耗时翻 k² 倍直接对应二次函数增长特性",
-      en: "[Math Bridge] Quadratic O(n²) runtime growth mirrors quadratic function scaling",
+      "zh-CN": "【跨科数学桥】紧确二次阶 Θ(n²) 算法规模翻 k 倍耗时翻 k² 倍直接对应二次函数增长特性",
+      en: "[Math Bridge] Tight quadratic Θ(n²) runtime growth mirrors quadratic function scaling",
     },
   },
 

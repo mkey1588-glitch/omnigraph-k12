@@ -219,15 +219,15 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "濃いスクロース水溶液や食塩水の中で植物細胞が水を失う（原形質分離）ことと、蒸留水の中で水を吸ってふくらむことを正しく予想できる",
-        ko: "진한 설탕물이나 소금물에서 식물 세포가 물을 잃는 것(원형질 분리)과 증류수에서 물을 흡수해 팽팽해지는 것을 정확히 예측할 수 있어요",
-        ms: "Meramalkan plasmolisis dalam larutan hipertonik dan kesegahan sel dalam air suling",
+        ja: "高張のスクロース水溶液・食塩水中での植物細胞の原形質分離と蒸留水中での吸水膨張を予測でき、質量パーセント（%）の直接比較は同一溶質に限ることを理解している",
+        ko: "고장액(진한 설탕물·소금물)에서의 원형질 분리와 증류수에서의 팽윤을 정확히 예측하고, 퍼센트 농도의 직접 비교는 같은 용질일 때만 가능함을 이해해요",
+        ms: "Meramalkan plasmolisis dalam larutan hipertonik dan kesegahan sel dalam air suling, serta memahami bahawa peratusan jisim hanya boleh dibandingkan secara terus bagi zat terlarut yang sama",
       },
     ],
     intuition: {
-      ja: "水分子にはいつも「溶質粒子が濃いほうを薄めに行く」性質があります。浸透はモル浸透圧（溶質粒子濃度）で決まるため、質量パーセント（%）をそのまま比べられるのは同じ溶質（例：スクロースどうし）のときだけです！",
-      ko: "물 분자는 늘 ‘용질 입자가 진한 쪽을 묽히러 가는’ 성질이 있어요. 삼투는 몰 삼투압(용질 입자 농도)에 의해 결정되므로, 질량 백분율(%)은 같은 용질(예: 설탕끼리)일 때만 직접 비교해야 해요!",
-      ms: "Air bergerak merentasi membran separa telap ke arah osmolariti (kepekatan zarah zat terlarut) yang lebih tinggi; oleh itu peratusan jisim (%) hanya boleh dibandingkan secara terus bagi zat terlarut yang sama seperti sukrosa!",
+      ja: "水分子にはいつも「溶質粒子が濃いほうを薄めに行く」性質があります。浸透はモル浸透圧（単位体積あたりの溶質粒子濃度）で決まり、食塩のように電離する物質とスクロースは質量パーセントでは直接比べられません。同じ不透過溶質（スクロースどうし）のとき、水は低濃度（高水ポテンシャル）から高濃度（低水ポテンシャル）へ移動します！",
+      ko: "물 분자는 늘 ‘용질 입자가 진한 쪽을 묽히러 가는’ 성질이 있어요. 삼투는 몰 삼투압(용질 입자의 몰 농도)으로 결정되므로 이온화하는 소금과 설탕은 퍼센트 농도로 직접 비교할 수 없고, 같은 용질(설탕끼리)일 때만 저농도(높은 수분 퍼텐셜)에서 고농도(낮은 수분 퍼텐셜)로 물이 이동해요!",
+      ms: "Air bergerak merentasi membran separa telap dari keupayaan air tinggi (osmolariti rendah) ke keupayaan air rendah (osmolariti zarah zat terlarut tinggi). Peratusan jisim (%) hanya boleh dibandingkan secara terus apabila kedua-dua belah mengandungi zat terlarut yang SAMA seperti sukrosa!",
     },
     steps: [
       {
@@ -237,9 +237,9 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
           ms: "Bandingkan Peratusan Zat Terlarut yang Sama (Sukrosa) di Dalam & Luar",
         },
         body: {
-          ja: "細胞液が 2% スクロース相当で、外液が 10% スクロース水溶液なら → 外のほうが濃い（高張液） → 水は細胞の外へ出ていき、細胞の質量は減ります。",
-          ko: "세포액이 2% 설탕(수크로스) 상당 농도이고 바깥 용액이 10% 설탕 용액이면 → 바깥이 더 진함(고장액) → 물이 세포 밖으로 빠져나가 세포의 질량이 줄어들어요.",
-          ms: "Jika sap sel setara dengan 2% sukrosa dan larutan sukrosa di luar ialah 10% (hipertonik), air keluar dari sel dan jisim sel berkurang.",
+          ja: "細胞液が 2% スクロース相当で、外液が 10% スクロース水溶液なら → 外のほうがモル浸透圧が高い（高張液） → 水は細胞の外へ出ていき、細胞の質量は減ります。（※溶質が異なるとモル質量や電離度が違うため、% の直接比較は同一溶質に限ります！）",
+          ko: "세포액이 2% 설탕(수크로스) 상당 농도이고 바깥 용액이 10% 설탕 용액이면 → 바깥의 몰 삼투압이 더 높음(고장액) → 물이 세포 밖으로 빠져나가 세포의 질량이 줄어들어요. (용질이 다르면 몰 질량과 이온화도가 다르므로 퍼센트 농도 직접 비교는 같은 용질일 때만 가능해요!)",
+          ms: "Jika sap sel setara dengan 2% sukrosa dan larutan sukrosa di luar ialah 10% (osmolariti lebih tinggi / hipertonik), air keluar dari sel dan jisim sel berkurang. (Bandingkan peratusan jisim secara terus hanya bagi zat terlarut yang sama!)",
         },
         checkQuestion: {
           ja: "細胞液が 8% スクロース相当のジャガイモの棒を、2% のうすいスクロース水溶液に入れました。ジャガイモの質量は増える（1）、減る（2）のどちらですか？",
@@ -251,19 +251,19 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     misconceptions: {
       misc_bio_osmosis_reverse: {
         label: {
-          ja: "溶質の拡散の向きと水の浸透の向きを混同し、水は濃い溶液から薄い溶液へ移動すると考える",
-          ko: "용질의 확산 방향과 물의 삼투 방향을 혼동하여 물이 진한 용액에서 묽은 용액으로 이동한다고 생각하기",
-          ms: "Mengelirukan kepekatan zat terlarut dengan keupayaan air (meramalkan air bergerak dari kepekatan zat terlarut tinggi ke rendah)",
+          ja: "溶質の拡散の向きと水の浸透の向きを混同する、または異なる溶質（食塩とスクロースなど）を質量パーセントのまま直接比べてしまう",
+          ko: "용질의 확산 방향과 물의 삼투 방향을 혼동하거나, 서로 다른 용질(소금과 설탕 등)을 퍼센트 농도로 직접 비교하기",
+          ms: "Menterbalikkan arah osmosis air (zat terlarut tinggi → rendah) atau membandingkan peratusan jisim merentasi zat terlarut yang berbeza",
         },
         wrongPattern: {
           ja: "10% のスクロース水溶液のほうが濃いので、水は 10% の液から 2% スクロース相当の細胞の中へ流れ込むと答える",
           ko: "10% 설탕 용액이 더 진하므로 물이 10% 용액에서 2% 설탕 상당의 세포 안으로 흘러 들어간다고 답함",
-          ms: "Menyatakan air mengalir dari larutan sukrosa 10% ke dalam sel 2% sukrosa",
+          ms: "Menyatakan air mengalir dari larutan sukrosa 10% ke dalam sel setara 2% sukrosa",
         },
         remediationTip: {
-          ja: "同じ溶質で比べると、10% スクロース水溶液は水が 90%、2% スクロース水溶液は水が 98% です！水は水分子の割合が高い 98% → 90% のほう（濃い溶液のほう）へ移動します。",
-          ko: "같은 용질끼리 비교하면 10% 설탕 용액은 물이 90%이고, 2% 설탕 용액은 물이 98%예요! 물은 물의 비율이 높은 98% → 90% 쪽(진한 용액 쪽)으로 이동해요.",
-          ms: "Bagi zat terlarut yang sama, larutan sukrosa 10% = 90% air manakala 2% = 98% air; air mengalir dari 98% → 90%, iaitu ke arah larutan yang lebih pekat!",
+          ja: "同じ溶質（スクロース）で比べると、2% のほうが 10% よりもモル浸透圧が低く水ポテンシャルが高いため、水分子は必ず 2%（低張側）→ 10%（高張側）へ浸透します！",
+          ko: "같은 용질(설탕)끼리 비교하면 2% 용액이 10% 용액보다 몰 삼투압이 낮고 수분 퍼텐셜이 높으므로, 물은 반드시 2%(저장액) → 10%(고장액) 쪽으로 이동해요!",
+          ms: "Bagi zat terlarut yang sama (sukrosa), larutan 2% mempunyai osmolariti lebih rendah dan keupayaan air lebih tinggi berbanding 10%—jadi air mengalir dari 2% → 10%!",
         },
       },
     },
@@ -335,7 +335,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
   mt_bio_population_ecology: {
     description: {
       ja: "生態系では同化エネルギー（kJ）が一方向に流れ、栄養段階が上がるごとに減っていくことを理解し、隣り合う栄養段階の 10%–20% のエネルギー転換効率を使って最大・最小の同化エネルギー量を計算します（水界の植物プランクトンは回転率が速いため現存量ピラミッドが逆転することがありますが、エネルギーピラミッドは必ず正立します）。",
-      ko: "생태계에서 동화 에너지(kJ)는 한 방향으로 흐르며 영양 단계가 올라갈수록 줄어든다는 것을 이해하고, 인접한 영양 단계 사이의 10%–20% 에너지 전환 효율로 최대·최소 동화 에너지양을 계산해요(수생 생태계의 식물성 플랑크톤은 회전율이 빨라 생체량 피라미드가 역전될 수 있지만 에너지 피라미드는 항상 정립해요).",
+      ko: "생태계에서 kJ 단위의 동화 에너지는 한 방향으로 흐르며 영양 단계가 올라갈수록 줄어든다는 것을 이해하고, 인접한 영양 단계 사이의 10%–20% 에너지 전환 효율로 최대·최소 동화 에너지양을 계산해요(수생 생태계의 식물성 플랑크톤은 회전율이 빨라 생체량 피라미드가 역전될 수 있지만 에너지 피라미드는 항상 정립해요).",
       ms: "Memodelkan aliran tenaga terasimilasi (kJ) sehala merentasi aras trofik menggunakan kecekapan pemindahan tenaga Lindeman 10%–20%, serta memahami bahawa piramid biojisim fitoplankton akuatik boleh terbalik akibat kadar pusing ganti yang pantas manakala piramid tenaga sentiasa tegak.",
     },
     homeCheckPrompt: {
@@ -377,9 +377,9 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     misconceptions: {
       misc_bio_trophic_wrong_bound: {
         label: {
-          ja: "「生産者の同化エネルギーは少なくとも何 kJ 必要か」と問われているのに、20% ではなく 10% を使う（または 1 段階分しか計算しない）",
-          ko: "‘생산자의 동화 에너지가 최소 몇 kJ 필요한가’를 묻는데 20%가 아닌 10%를 사용하기(또는 한 단계만 계산하기)",
-          ms: "Menggunakan 10% dan bukannya 20% apabila diminta tenaga minimum (kJ) pengeluar yang diperlukan",
+          ja: "「生産者の同化エネルギーは少なくとも何 kJ 必要か」で 20% ではなく 10% を使う、または瞬時の現存生物量（kg）と年間の同化エネルギー流量（kJ）を同一視してしまう",
+          ko: "‘생산자의 최소 필요 에너지’를 구할 때 20% 대신 10%를 쓰거나, 특정 시점의 현존 생체량(kg)을 연간 동화 에너지 흐름(kJ)과 혼동하기",
+          ms: "Menggunakan 10% dan bukannya 20% untuk tenaga pengeluar minimum, atau menyamakan biojisim berdiri seketika (kg) dengan aliran tenaga terasimilasi tahunan (kJ)",
         },
         wrongPattern: {
           ja: "生産者の最小必要エネルギーを求めるのに、5×5 = 25 倍ではなく 10×10 = 100 倍してしまう",
@@ -535,22 +535,22 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     },
     masteryCriteria: [
       {
-        ja: "Θ(n²)（二次時間）のアルゴリズムで入力の規模が k 倍になったとき、実行時間がおよそ k² 倍になる（T(k·n) ≈ k² · T(n)）ことを正確に予測できる",
-        ko: "Θ(n²)(이차 시간) 알고리즘에서 입력 크기가 k배가 될 때 실행 시간이 약 k²배가 됨(T(k·n) ≈ k² · T(n))을 정확히 예측할 수 있어요",
-        ms: "Meramalkan T(k·n) ≈ k² · T(n) bagi algoritma masa kuadratik Θ(n²)",
+        ja: "上界 O(n²) とタイトバウンド Θ(n²) を区別し、Θ(n²)（二次時間）のアルゴリズムで入力の規模が k 倍になったとき実行時間がおよそ k² 倍になる（T(k·n) ≈ k² · T(n)）ことを正確に予測できる",
+        ko: "점근적 상한 O(n²)과 긴밀한 한계 Θ(n²)을 구분하고, Θ(n²)(이차 시간) 알고리즘에서 입력 크기가 k배가 될 때 실행 시간이 약 k²배가 됨(T(k·n) ≈ k² · T(n))을 정확히 예측할 수 있어요",
+        ms: "Membezakan batas atas O(n²) daripada batas ketat Θ(n²) dan meramalkan T(k·n) ≈ k² · T(n) bagi algoritma masa kuadratik Θ(n²)",
       },
     ],
     intuition: {
-      ja: "外側のループが n 回まわり、その 1 回ごとに内側が n 回まわるので、合計の回数は正方形の面積 n×n = n²（すなわち Θ(n²)）と同じです！1 辺を 3 倍にすれば、面積は 3² = 9 倍になります。",
-      ko: "바깥 반복문이 n번 돌고, 한 번 돌 때마다 안쪽이 n번 돌므로 총횟수는 정사각형의 넓이 n×n = n²(즉 Θ(n²))과 같아요! 한 변을 3배로 늘리면 넓이는 3² = 9배가 돼요.",
-      ms: "Gelung bersarang n × n berkelakuan seperti luas segi empat sama Θ(n²): menskalakan sisi n sebanyak k kali menskalakan kerja sebanyak k²!",
+      ja: "外側のループが n 回まわり、その 1 回ごとに内側が n 回まわるので、合計の回数は正方形の面積 n×n = n²（タイトバウンド Θ(n²)）と同じです！1 辺を 3 倍にすれば、面積は 3² = 9 倍になります。（※O(n²) は漸近的上界にすぎないため、厳密な倍率予測には Θ(n²) を用います。）",
+      ko: "바깥 반복문이 n번 돌고, 한 번 돌 때마다 안쪽이 n번 돌므로 총횟수는 정사각형의 넓이 n×n = n²(긴밀한 한계 Θ(n²))과 같아요! 한 변을 3배로 늘리면 넓이는 3² = 9배가 돼요. (O(n²)은 점근적 상한일 뿐이므로 실행 시간 배율 예측에는 Θ(n²)을 사용해요.)",
+      ms: "Gelung bersarang n × n berkelakuan seperti luas segi empat sama (batas ketat Θ(n²)): menskalakan sisi n sebanyak k kali menskalakan kerja sebanyak k²! (Nota: O(n²) hanyalah batas atas berasimptot, manakala Θ(n²) menjamin penskalaan kuadratik.)",
     },
     steps: [
       {
         title: {
-          ja: "2 乗の倍率ですばやく見積もる",
-          ko: "제곱 배율로 빠르게 어림하기",
-          ms: "Faktor Penskalaan Kuadratik",
+          ja: "二次タイトバウンド Θ(n²) の倍率見積もり",
+          ko: "이차 긴밀한 한계 Θ(n²) 배율 어림하기",
+          ms: "Faktor Penskalaan Kuadratik Θ(n²)",
         },
         body: {
           ja: "Θ(n²) のバブルソートで 1000 件のデータの処理に 2 秒かかるとき、データ量が 3 倍の 3000 件になると、時間はおよそ 2 × 3² = 18 秒になります。",
@@ -567,9 +567,9 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     misconceptions: {
       misc_cs_quad_linear_scale: {
         label: {
-          ja: "Θ(n²) の実行時間を k² 倍ではなく k 倍の比例で見積もってしまう（倍率の 2 乗を忘れる）",
-          ko: "Θ(n²)의 실행 시간을 k²배가 아니라 k배로 비례 계산하기(배율의 제곱을 빠뜨림)",
-          ms: "Menskalakan masa larian Θ(n²) secara linear dengan k dan bukannya secara kuadratik dengan k²",
+          ja: "Θ(n²) の実行時間を k² 倍ではなく k 倍の比例で見積もる、または上界 O(n²) とタイトバウンド Θ(n²) を混同してしまう",
+          ko: "Θ(n²)의 실행 시간을 k²배가 아니라 k배로 비례 계산하거나, 상한 O(n²)과 긴밀한 한계 Θ(n²)을 혼동하기",
+          ms: "Menskalakan masa larian Θ(n²) secara linear dengan k dan bukannya k², atau mengelirukan batas atas O(n²) dengan batas ketat Θ(n²)",
         },
         wrongPattern: {
           ja: "規模が 3 倍になったとき、もとの 2 秒を 2 × 9 = 18 秒ではなく 2 × 3 = 6 秒と計算する",
@@ -579,7 +579,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
         remediationTip: {
           ja: "Θ(n²) は指数の 2 に注目しましょう！（注：単なる上界 O(n²) だけでは O(n) のアルゴリズムも含みうるので、倍率予測にはタイトバウンド Θ(n²) を用います。）入力を k 倍にしたら、時間はおよそ k² 倍になります。",
           ko: "Θ(n²)에서는 지수 2에 주목하세요! (단순 상한 O(n²)에는 선형 시간도 포함될 수 있으므로 배율 예측에는 긴밀한 한계 Θ(n²)을 써요.) 입력이 k배가 되면 시간은 약 k²배가 돼요.",
-          ms: "Dalam algoritma Θ(n²), mendarab saiz input dengan k mendarab bilangan operasi dengan k².",
+          ms: "Bagi pertumbuhan kuadratik ketat Θ(n²) (berbeza daripada sekadar batas atas O(n²)), mendarab saiz input dengan k mendarab masa operasi dengan k².",
         },
       },
     },

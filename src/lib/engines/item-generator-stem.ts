@@ -61,7 +61,7 @@ export function generateStemCore(
               promptZh: `第一步：求两种液体的总质量 m₁ + m₂ = ${m1} + ${m2}（单位 g）：`,
               promptEn: `Step 1: Find total mass m₁ + m₂ = ${m1} + ${m2} (in g):`,
               promptI18n: {
-                ja: `ステップ 1：全体の質量 m₁ + m₂ = ${m1} + ${m2} [g] を求めなさい：`,
+                ja: `ステップ 1：全体の質量 m₁ + m₂ = ${m1} + ${m2} [g] を求めなさい。`,
                 ko: `1단계: 전체 질량 m₁ + m₂ = ${m1} + ${koP(`${m2}(g)`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari jumlah jisim m₁ + m₂ = ${m1} + ${m2} (dalam g):`,
               },
@@ -70,24 +70,32 @@ export function generateStemCore(
               expectedAnswer: `${mTotal}`,
             },
             {
-              promptZh: `第二步：除以总体积 ${vTotal} cm³ 并乘以 1000 换算为 kg/m³：`,
-              promptEn: `Step 2: Divide ${mTotal} by ${vTotal} cm³ and multiply by 1000 for kg/m³:`,
+              promptZh: `第二步：用第一步求出的总质量除以总体积 ${vTotal} cm³，并乘以 1000 换算为 kg/m³：`,
+              promptEn: `Step 2: Divide your Step 1 total mass by ${vTotal} cm³ and multiply by 1000 for kg/m³:`,
               promptI18n: {
-                ja: `ステップ 2：${mTotal} ÷ ${vTotal} に 1000 をかけて kg/m³ で答えなさい：`,
-                ko: `2단계: ${mTotal} ÷ ${vTotal}에 1000을 곱하여 kg/m³ 단위로 답하시오:`,
-                ms: `Langkah 2: Bahagikan ${mTotal} dengan ${vTotal} dan darab 1000 untuk kg/m³:`,
+                ja: `ステップ 2：ステップ 1 の総質量を ${vTotal} cm³ でわり、1000 をかけて kg/m³ で答えなさい。`,
+                ko: `2단계: 1단계의 전체 질량을 ${vTotal} cm³로 나누고 1000을 곱하여 kg/m³ 단위로 답하시오:`,
+                ms: `Langkah 2: Bahagikan jumlah jisim Langkah 1 dengan ${vTotal} cm³ dan darab 1000 untuk kg/m³:`,
               },
-              hintZh: `(${mTotal} ÷ ${vTotal}) × 1000`,
-              hintEn: `(${mTotal} / ${vTotal}) × 1000`,
+              hintZh: `(总质量 ÷ ${vTotal}) × 1000`,
+              hintEn: `(Total mass / ${vTotal}) × 1000`,
+              hintI18n: {
+                ja: `(総質量 ÷ ${vTotal}) × 1000`,
+                ko: `(전체 질량 ÷ ${vTotal}) × 1000`,
+                ms: `(Jumlah jisim / ${vTotal}) × 1000`,
+              },
               expectedAnswer: `${ansKgM3}`,
             },
           ],
           distractors: [
-            { text: `${rhoMixG}`, misconceptionTag: "misc_density_halved" },
-            { text: `${avgTrap === ansKgM3 ? ansKgM3 + 100 : avgTrap}`, misconceptionTag: "misc_avg_speed_mean" },
+            { text: `${rhoMixG}`, misconceptionTag: "misc_density_unit_unconverted" },
+            { text: `${avgTrap === ansKgM3 ? ansKgM3 + 100 : avgTrap}`, misconceptionTag: "misc_density_arith_mean" },
             { text: `${mTotal * 10}` },
           ],
-          misconceptionsByValue: { [`${rhoMixG}`]: "misc_density_halved" },
+          misconceptionsByValue: {
+            [`${rhoMixG}`]: "misc_density_unit_unconverted",
+            [`${avgTrap === ansKgM3 ? ansKgM3 + 100 : avgTrap}`]: "misc_density_arith_mean",
+          },
         };
       } else {
         const rhoGcm3 = dTier === "standard" ? rng.pick([2.7, 7.8, 8.9, 10.5]) : rng.pick([2.5, 2.7, 7.8, 8.9]);
@@ -117,7 +125,7 @@ export function generateStemCore(
               promptZh: `先求该金属以 g/cm³ 为单位的密度：${massG} ÷ ${volCm3} = ?`,
               promptEn: `First compute ρ in g/cm³ (${massG} ÷ ${volCm3}):`,
               promptI18n: {
-                ja: `まず g/cm³ 単位での密度 ρ を求めなさい（${massG} ÷ ${volCm3}）：`,
+                ja: `まず g/cm³ 単位での密度 ρ を求めなさい（${massG} ÷ ${volCm3}）。`,
                 ko: `먼저 g/cm³ 단위의 밀도 ρ를 구하시오 (${massG} ÷ ${volCm3}):`,
                 ms: `Mula-mula hitung ρ dalam g/cm³ (${massG} ÷ ${volCm3}):`,
               },
@@ -126,12 +134,12 @@ export function generateStemCore(
               expectedAnswer: `${rhoGcm3}`,
             },
             {
-              promptZh: `1 g/cm³ = 1000 kg/m³，换算成 kg/m³ 是多少？`,
-              promptEn: `Convert ${rhoGcm3} g/cm³ to kg/m³:`,
+              promptZh: `根据 1 g/cm³ = 1000 kg/m³，将第一步求出的密度换算成 kg/m³ 是多少？`,
+              promptEn: `Convert your Step 1 density (g/cm³) to kg/m³:`,
               promptI18n: {
-                ja: `${rhoGcm3} g/cm³ を kg/m³ に換算しなさい：`,
-                ko: `${rhoGcm3} g/cm³를 kg/m³로 환산하시오:`,
-                ms: `Tukarkan ${rhoGcm3} g/cm³ kepada kg/m³:`,
+                ja: `ステップ 1 で求めた密度（g/cm³）を kg/m³ に換算しなさい。`,
+                ko: `1단계에서 구한 밀도(g/cm³)를 kg/m³ 단위로 환산하시오:`,
+                ms: `Tukarkan ketumpatan Langkah 1 (g/cm³) kepada kg/m³:`,
               },
               hintZh: `乘以 1000`,
               hintEn: `Multiply by 1000`,
@@ -142,11 +150,12 @@ export function generateStemCore(
           distractors: [
             { text: `${wrongDiv1000}`, misconceptionTag: "misc_density_halved" },
             { text: `${Math.round(ansKgM3 / 2)}`, misconceptionTag: "misc_density_halved" },
-            { text: `${rhoGcm3}` },
+            { text: `${rhoGcm3}`, misconceptionTag: "misc_density_unit_unconverted" },
           ],
           misconceptionsByValue: {
             [`${wrongDiv1000}`]: "misc_density_halved",
             [`${Math.round(ansKgM3 / 2)}`]: "misc_density_halved",
+            [`${rhoGcm3}`]: "misc_density_unit_unconverted",
           },
         };
       }
@@ -172,7 +181,7 @@ export function generateStemCore(
         const skipRestTrap = Math.round((dTotal / (t1 + t2)) * 100) / 100;
         const meanTrap = (v1 + v2) / 2;
         core = {
-          promptZh: `巡检机器人先以 v₁ = ${v1} m/s 匀速前进 ${d1} m，原地停留采样 ${tRest} s 后，再以 v₂ = ${v2} m/s 匀速前进 ${d2} m。求全程的平均速度（单位 m/s）：`,
+          promptZh: `巡检机器人先以 v₁ = ${v1} m/s 匀速前进 ${d1} m，原地停留采样 ${tRest} s 后，再以 v₂ = ${v2} m/s 匀速前进 ${d2} m。求全程的平均速率（单位 m/s）：`,
           promptEn: `An inspection robot moves ${d1} m at v₁ = ${v1} m/s, stops for ${tRest} s to sample data, and then moves ${d2} m at v₂ = ${v2} m/s. Find its overall average speed (in m/s):`,
           promptI18n: {
             ja: `点検ロボットがまず v₁ = ${v1} m/s で ${d1} m 進み、その場で ${tRest} s 停止した後、v₂ = ${v2} m/s で ${d2} m 進みました。全体の平均の速さ [m/s] を求めなさい。`,
@@ -181,7 +190,7 @@ export function generateStemCore(
           },
           answer: `${vAvg}`,
           unit: "m/s",
-          explanationZh: `总路程 s = ${d1} + ${d2} = ${dTotal} m；总时间必须包含中途停留时间：t = ${t1} + ${tRest} + ${t2} = ${tTotal} s，故全程平均速度 v = ${dTotal} / ${tTotal} = ${vAvg} m/s。`,
+          explanationZh: `总路程 s = ${d1} + ${d2} = ${dTotal} m；总时间必须包含中途停留时间：t = ${t1} + ${tRest} + ${t2} = ${tTotal} s，故全程平均速率 v = ${dTotal} / ${tTotal} = ${vAvg} m/s。`,
           explanationEn: `Total distance = ${dTotal} m; total time MUST include the ${tRest} s stop: t = ${t1} + ${tRest} + ${t2} = ${tTotal} s, so v_avg = ${dTotal}/${tTotal} = ${vAvg} m/s.`,
           explanationI18n: {
             ja: `全体の道のりは ${dTotal} m、全体の時間は停止時間も含めて ${t1} + ${tRest} + ${t2} = ${tTotal} s なので、平均の速さは ${dTotal}/${tTotal} = ${vAvg} m/s です。`,
@@ -193,8 +202,8 @@ export function generateStemCore(
               promptZh: `第一步：含停留 ${tRest} s 在内的全程总耗时 t₁ + t_停 + t₂ 等于多少秒？`,
               promptEn: `Step 1: Find total elapsed time including the ${tRest} s stop (${t1} + ${tRest} + ${t2}):`,
               promptI18n: {
-                ja: `ステップ 1：停止時間 ${tRest} s を含めた全体の時間（${t1} + ${tRest} + ${t2}）を求めなさい：`,
-                ko: `1단계: 정지 시간 ${tRest} s를 포함한 전체 걸린 시간${koP(`(${t1} + ${tRest} + ${t2})`, "을", "를")} 구하시오:`,
+                ja: `ステップ 1：停止時間 ${tRest} s を含めた全体の時間（${t1} + ${tRest} + ${t2}）を求めなさい。`,
+                ko: `1단계: 정지 시간 ${tRest} s를 포함한 전체 걸린 ${koP(`시간(${t1} + ${tRest} + ${t2})`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari jumlah masa termasuk berhenti ${tRest} s (${t1} + ${tRest} + ${t2}):`,
               },
               hintZh: `${t1} + ${tRest} + ${t2}`,
@@ -202,15 +211,20 @@ export function generateStemCore(
               expectedAnswer: `${tTotal}`,
             },
             {
-              promptZh: `第二步：用总路程 ${dTotal} m 除以总时间 ${tTotal} s，平均速度是？`,
-              promptEn: `Step 2: Divide total distance ${dTotal} m by total time ${tTotal} s:`,
+              promptZh: `第二步：用总路程 ${dTotal} m 除以第一步求出的总耗时，求全程平均速率：`,
+              promptEn: `Step 2: Divide total distance ${dTotal} m by your Step 1 total elapsed time:`,
               promptI18n: {
-                ja: `ステップ 2：全体の道のり ${dTotal} m を全体の時間 ${tTotal} s でわりなさい：`,
-                ko: `2단계: 전체 이동 거리 ${dTotal} m를 전체 시간 ${tTotal} s로 나누시오:`,
-                ms: `Langkah 2: Bahagikan jumlah jarak ${dTotal} m dengan jumlah masa ${tTotal} s:`,
+                ja: `ステップ 2：全体の道のり ${dTotal} m をステップ 1 の全体の時間でわりなさい。`,
+                ko: `2단계: 전체 이동 거리 ${dTotal} m를 1단계에서 구한 전체 시간으로 나누시오:`,
+                ms: `Langkah 2: Bahagikan jumlah jarak ${dTotal} m dengan jumlah masa Langkah 1:`,
               },
-              hintZh: `${dTotal} ÷ ${tTotal}`,
-              hintEn: `${dTotal} / ${tTotal}`,
+              hintZh: `总路程 ÷ 总耗时`,
+              hintEn: `Total distance / total time`,
+              hintI18n: {
+                ja: `全体の道のり ÷ 全体の時間`,
+                ko: `전체 이동 거리 ÷ 전체 시간`,
+                ms: `Jumlah jarak / jumlah masa`,
+              },
               expectedAnswer: `${vAvg}`,
             },
           ],
@@ -238,7 +252,7 @@ export function generateStemCore(
         const t1 = halfDist / v1;
         const t2 = halfDist / v2;
         core = {
-          promptZh: `一辆智能小车沿直线跑道测试：前 ${halfDist} m 以 v₁ = ${v1} m/s 匀速行驶，后 ${halfDist} m 以 v₂ = ${v2} m/s 匀速行驶。求全程 ${2 * halfDist} m 的平均速度（m/s）：`,
+          promptZh: `一辆智能小车沿直线跑道测试：前 ${halfDist} m 以 v₁ = ${v1} m/s 匀速行驶，后 ${halfDist} m 以 v₂ = ${v2} m/s 匀速行驶。求全程 ${2 * halfDist} m 的平均速率（m/s）：`,
           promptEn: `A rover travels the first ${halfDist} m at v₁ = ${v1} m/s and the next ${halfDist} m at v₂ = ${v2} m/s. Find its average speed (m/s) over the entire ${2 * halfDist} m trip:`,
           promptI18n: {
             ja: `探査車が直線コースの最初の ${halfDist} m を v₁ = ${v1} m/s、続く ${halfDist} m を v₂ = ${v2} m/s の一定の速さで走りました。全体 ${2 * halfDist} m の平均の速さ [m/s] を求めなさい。`,
@@ -247,7 +261,7 @@ export function generateStemCore(
           },
           answer: `${vAvg}`,
           unit: "m/s",
-          explanationZh: `前段耗时 t₁ = ${halfDist}/${v1} = ${t1} s，后段耗时 t₂ = ${halfDist}/${v2} = ${t2} s；全程平均速度 v = 总路程 / 总时间 = ${2 * halfDist} / (${t1} + ${t2}) = ${vAvg} m/s（绝不能直接算 (${v1}+${v2})/2 = ${arithTrap} m/s！）。`,
+          explanationZh: `前段耗时 t₁ = ${halfDist}/${v1} = ${t1} s，后段耗时 t₂ = ${halfDist}/${v2} = ${t2} s；全程平均速率 v = 总路程 / 总时间 = ${2 * halfDist} / (${t1} + ${t2}) = ${vAvg} m/s（绝不能直接算 (${v1}+${v2})/2 = ${arithTrap} m/s！）。`,
           explanationEn: `t₁ = ${t1} s, t₂ = ${t2} s; Average speed = Total distance / Total time = ${2 * halfDist} / ${t1 + t2} = ${vAvg} m/s.`,
           explanationI18n: {
             ja: `t₁ = ${t1} s、t₂ = ${t2} s より、平均の速さ = 全体の道のり ÷ 全体の時間 = ${2 * halfDist} / ${t1 + t2} = ${vAvg} m/s です（(${v1}+${v2})/2 = ${arithTrap} m/s としてはいけません）。`,
@@ -259,7 +273,7 @@ export function generateStemCore(
               promptZh: `分别算出两段耗时之和 t_总 = ${halfDist}÷${v1} + ${halfDist}÷${v2} 等于多少秒？`,
               promptEn: `Find total time t₁ + t₂ = ${halfDist}/${v1} + ${halfDist}/${v2} (in s):`,
               promptI18n: {
-                ja: `かかった時間の合計 t₁ + t₂ = ${halfDist}/${v1} + ${halfDist}/${v2} [s] を求めなさい：`,
+                ja: `かかった時間の合計 t₁ + t₂ = ${halfDist}/${v1} + ${halfDist}/${v2} [s] を求めなさい。`,
                 ko: `걸린 시간의 합 t₁ + t₂ = ${halfDist}/${v1} + ${halfDist}/${v2}(s)를 구하시오:`,
                 ms: `Cari jumlah masa t₁ + t₂ = ${halfDist}/${v1} + ${halfDist}/${v2} (dalam s):`,
               },
@@ -268,12 +282,12 @@ export function generateStemCore(
               expectedAnswer: `${t1 + t2}`,
             },
             {
-              promptZh: `用总路程 ${2 * halfDist} m 除以总时间 ${t1 + t2} s，平均速度是？`,
-              promptEn: `Divide total distance ${2 * halfDist} by total time ${t1 + t2}:`,
+              promptZh: `用总路程 ${2 * halfDist} m 除以第一步求出的总耗时，求平均速率：`,
+              promptEn: `Divide total distance ${2 * halfDist} by your Step 1 total time:`,
               promptI18n: {
-                ja: `全体の道のり ${2 * halfDist} m を全体の時間 ${t1 + t2} s でわりなさい：`,
-                ko: `전체 이동 거리 ${2 * halfDist} m를 전체 걸린 시간 ${t1 + t2} s로 나누시오:`,
-                ms: `Bahagikan jumlah jarak ${2 * halfDist} dengan jumlah masa ${t1 + t2}:`,
+                ja: `全体の道のり ${2 * halfDist} m をステップ 1 の全体の時間でわりなさい。`,
+                ko: `전체 이동 거리 ${2 * halfDist} m를 1단계에서 구한 전체 걸린 시간으로 나누시오:`,
+                ms: `Bahagikan jumlah jarak ${2 * halfDist} dengan jumlah masa Langkah 1:`,
               },
               hintZh: `s_总 ÷ t_总`,
               hintEn: `Total distance / Total time`,
@@ -329,7 +343,7 @@ export function generateStemCore(
               promptZh: `第一步：物块所需的合外力 F_合 = m × a = ${m} × ${a} 等于多少 N？`,
               promptEn: `Step 1: Find required net force F_net = ${m} × ${a} (in N):`,
               promptI18n: {
-                ja: `ステップ 1：必要な合力 F_net = ${m} × ${a} [N] を求めなさい：`,
+                ja: `ステップ 1：必要な合力 F_net = ${m} × ${a} [N] を求めなさい。`,
                 ko: `1단계: 필요한 알짜힘 F_net = ${m} × ${koP(`${a}(N)`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari daya paduan F_net = ${m} × ${a} (dalam N):`,
               },
@@ -341,7 +355,7 @@ export function generateStemCore(
               promptZh: `第二步：拉力还需抵消摩擦力 ${f} N，故 F = ${ignoreFricTrap} + ${f} = ?`,
               promptEn: `Step 2: Add friction ${f} N to get pulling force F:`,
               promptI18n: {
-                ja: `ステップ 2：摩擦力 ${f} N を加えて引く力 F を求めなさい：`,
+                ja: `ステップ 2：摩擦力 ${f} N を加えて引く力 F を求めなさい。`,
                 ko: `2단계: 마찰력 ${f} N을 더하여 당기는 힘 F를 구하시오:`,
                 ms: `Langkah 2: Tambahkan daya geseran ${f} N untuk mendapat F:`,
               },
@@ -392,7 +406,7 @@ export function generateStemCore(
               promptZh: `水平方向合力 F_合 = ${pull} - ${f} 等于多少 N？`,
               promptEn: `Compute net horizontal force F - f:`,
               promptI18n: {
-                ja: `水平方向の合力 F - f [N] を求めなさい：`,
+                ja: `水平方向の合力 F - f [N] を求めなさい。`,
                 ko: `수평 방향의 알짜힘 F - ${koP("f(N)", "을", "를")} 구하시오:`,
                 ms: `Hitung daya paduan mengufuk F - f:`,
               },
@@ -409,7 +423,7 @@ export function generateStemCore(
               promptZh: `由 a = F_合 / m，除以质量 ${m} kg 得加速度 a = ?`,
               promptEn: `Divide net force by mass ${m} kg:`,
               promptI18n: {
-                ja: `合力を質量 ${m} kg でわりなさい：`,
+                ja: `合力を質量 ${m} kg でわりなさい。`,
                 ko: `알짜힘을 질량 ${m} kg으로 나누시오:`,
                 ms: `Bahagikan daya paduan dengan jisim ${m} kg:`,
               },
@@ -482,7 +496,7 @@ export function generateStemCore(
               promptZh: `既然处处电流相等，通过 R₂ 的电流 I₂ 等于多少 A？`,
               promptEn: `Therefore, enter the current I₂ (in A) through R₂:`,
               promptI18n: {
-                ja: `したがって、R₂ を流れる電流 I₂ [A] はいくつですか：`,
+                ja: `したがって、R₂ を流れる電流 I₂ [A] はいくつですか。`,
                 ko: `따라서 R₂에 흐르는 전류 I₂(A)는 얼마입니까:`,
                 ms: `Oleh itu, berapakah arus I₂ (dalam A) melalui R₂:`,
               },
@@ -539,7 +553,7 @@ export function generateStemCore(
               promptZh: `第一步：由 I = U₁ / R₁ = ${u1} ÷ ${r1} 求串联电路电流 I（单位 A）：`,
               promptEn: `Step 1: Find the series current I = ${u1} / ${r1} (in A):`,
               promptI18n: {
-                ja: `ステップ 1：回路の電流 I = ${u1} ÷ ${r1} [A] を求めなさい：`,
+                ja: `ステップ 1：回路の電流 I = ${u1} ÷ ${r1} [A] を求めなさい。`,
                 ko: `1단계: 직렬 회로의 전류 I = ${u1} ÷ ${r1}(A)를 구하시오:`,
                 ms: `Langkah 1: Cari arus sesiri I = ${u1} / ${r1} (dalam A):`,
               },
@@ -551,7 +565,7 @@ export function generateStemCore(
               promptZh: `第二步：算 U = I × (R₁ + R₂) = ${curI} × ${r1 + r2} 求电源总电压（V）：`,
               promptEn: `Step 2: Multiply ${curI} A by total resistance (${r1} + ${r2}) Ω:`,
               promptI18n: {
-                ja: `ステップ 2：${curI} A に全体の抵抗 (${r1} + ${r2}) Ω をかけて V [V] を求めなさい：`,
+                ja: `ステップ 2：${curI} A に全体の抵抗 (${r1} + ${r2}) Ω をかけて V [V] を求めなさい。`,
                 ko: `2단계: ${curI} A에 전체 저항 (${r1} + ${r2}) Ω을 곱해 전압 V(V)를 구하시오:`,
                 ms: `Langkah 2: Darabkan ${curI} A dengan jumlah rintangan (${r1} + ${r2}) Ω:`,
               },
@@ -620,7 +634,7 @@ export function generateStemCore(
               promptZh: `利用分流规律 I₂ = I - I₁ = ${iTotal} - ${i1}（或 ${uSource} ÷ ${r2}）求 I₂：`,
               promptEn: `Compute I₂ = ${iTotal} - ${i1} (in A):`,
               promptI18n: {
-                ja: `I₂ = ${iTotal} - ${i1} [A] を計算しなさい：`,
+                ja: `I₂ = ${iTotal} - ${i1} [A] を計算しなさい。`,
                 ko: `I₂ = ${iTotal} - ${i1}(A)를 계산하시오:`,
                 ms: `Hitung I₂ = ${iTotal} - ${i1} (dalam A):`,
               },
@@ -681,7 +695,7 @@ export function generateStemCore(
               promptZh: `先用 1/R = 1/${r1} + 1/${r2} 求出并联等效总电阻 R（Ω）：`,
               promptEn: `First find parallel equivalent resistance R (Ω):`,
               promptI18n: {
-                ja: `まず並列の合成抵抗 R [Ω] を求めなさい：`,
+                ja: `まず並列の合成抵抗 R [Ω] を求めなさい。`,
                 ko: `먼저 병렬 합성저항 R(Ω)을 구하시오:`,
                 ms: `Mula-mula cari rintangan berkesan selari R (Ω):`,
               },
@@ -695,12 +709,12 @@ export function generateStemCore(
               expectedAnswer: `${rEq}`,
             },
             {
-              promptZh: `再用欧姆定律 I = U / R = ${u} ÷ ${rEq} 求总电流（A）：`,
-              promptEn: `Now compute I = ${u} / ${rEq} (in A):`,
+              promptZh: `再用欧姆定律 I = U / R（用电源电压 ${u} V 除以第一步求出的并联总电阻 R）求干路总电流（A）：`,
+              promptEn: `Now divide source voltage ${u} V by your Step 1 equivalent resistance R to find I (in A):`,
               promptI18n: {
-                ja: `次に I = ${u} / ${rEq} [A] を計算しなさい：`,
-                ko: `이제 I = ${u} / ${rEq}(A)의 값을 계산하시오:`,
-                ms: `Sekarang hitung I = ${u} / ${rEq} (dalam A):`,
+                ja: `次に電源電圧 ${u} V をステップ 1 の合成抵抗 R でわり、全体の電流 I [A] を求めなさい。`,
+                ko: `이제 전원 전압 ${u} V를 1단계의 합성저항 R로 나누어 전체 전류 I(A)를 계산하시오:`,
+                ms: `Sekarang bahagikan voltan bekalan ${u} V dengan rintangan berkesan R daripada Langkah 1 untuk mencari I (dalam A):`,
               },
               hintZh: `电压 U ÷ 总电阻 R`,
               hintEn: `Voltage V / resistance R`,
@@ -761,7 +775,7 @@ export function generateStemCore(
               promptZh: `计算 1/${r1} + 1/${r2} 化简后的分数是？`,
               promptEn: `Simplify 1/${r1} + 1/${r2}:`,
               promptI18n: {
-                ja: `1/${r1} + 1/${r2} を計算して約分しなさい：`,
+                ja: `1/${r1} + 1/${r2} を計算して約分しなさい。`,
                 ko: `1/${r1} + 1/${r2}의 값을 계산하여 약분하시오:`,
                 ms: `Permudahkan 1/${r1} + 1/${r2}:`,
               },
@@ -771,12 +785,12 @@ export function generateStemCore(
               expectedAnswer: `1/${rEq}`,
             },
             {
-              promptZh: `对 1/R = 1/${rEq} 两边取倒数，等效电阻 R = ?`,
-              promptEn: `Invert to obtain R (in Ω):`,
+              promptZh: `对 1/R 与第一步化简得到的分数两边同时取倒数，求等效电阻 R（Ω）：`,
+              promptEn: `Take the reciprocal of your Step 1 fraction to obtain R (in Ω):`,
               promptI18n: {
-                ja: `逆数をとって R [Ω] を求めなさい：`,
-                ko: `역수를 취하여 R(단위: Ω)을 구하시오:`,
-                ms: `Ambil salingan untuk mendapatkan R (dalam Ω):`,
+                ja: `ステップ 1 の分数の逆数をとって合成抵抗 R [Ω] を求めなさい。`,
+                ko: `1단계에서 구한 분수의 역수를 취하여 R(단위: Ω)을 구하시오:`,
+                ms: `Ambil salingan pecahan Langkah 1 untuk mendapatkan R (dalam Ω):`,
               },
               hintZh: `取倒数`,
               hintEn: `Reciprocal`,
@@ -828,7 +842,7 @@ export function generateStemCore(
               promptZh: `第一步：由 v² = 2E_k / m 计算 2 × ${ek} ÷ ${m} = ?`,
               promptEn: `Step 1: Compute v² = 2 × ${ek} / ${m}:`,
               promptI18n: {
-                ja: `ステップ 1：v² = 2 × ${ek} ÷ ${m} を計算しなさい：`,
+                ja: `ステップ 1：v² = 2 × ${ek} ÷ ${m} を計算しなさい。`,
                 ko: `1단계: v² = 2 × ${ek} ÷ ${m}의 값을 구하시오:`,
                 ms: `Langkah 1: Hitung v² = 2 × ${ek} / ${m}:`,
               },
@@ -837,21 +851,22 @@ export function generateStemCore(
               expectedAnswer: `${v * v}`,
             },
             {
-              promptZh: `第二步：对 ${v * v} 开正平方根求出速度 v（m/s）：`,
-              promptEn: `Step 2: Take √${v * v} to find v (in m/s):`,
+              promptZh: `第二步：对第一步求出的 v² 开正平方根，求出速度 v（m/s）：`,
+              promptEn: `Step 2: Take the positive square root of your Step 1 v² value to find v (in m/s):`,
               promptI18n: {
-                ja: `ステップ 2：√${v * v} から速さ v [m/s] を求めなさい：`,
-                ko: `2단계: √${koP(v * v, "을", "를")} 계산하여 속력 v(m/s)를 구하시오:`,
-                ms: `Langkah 2: Ambil √${v * v} untuk mencari v (dalam m/s):`,
+                ja: `ステップ 2：ステップ 1 で求めた v² の正の平方根をとって速さ v [m/s] を求めなさい。`,
+                ko: `2단계: 1단계에서 구한 v²의 양의 제곱근을 구하여 속력 v(m/s)를 답하시오:`,
+                ms: `Langkah 2: Ambil punca kuasa dua positif bagi nilai v² Langkah 1 untuk mencari v (dalam m/s):`,
               },
-              hintZh: `√${v * v}`,
-              hintEn: `√${v * v}`,
+              hintZh: `对 v² 开算术平方根`,
+              hintEn: `Take √(v²)`,
+              hintI18n: { ja: `v² の正の平方根をとる`, ko: `v²의 양의 제곱근 구하기`, ms: `Ambil punca kuasa dua v²` },
               expectedAnswer: `${v}`,
             },
           ],
           distractors: [
             { text: `${noSqrtTrap}`, misconceptionTag: "misc_ke_linear_v" },
-            { text: `${forgetTwoTrap}`, misconceptionTag: "misc_triangle_forget_half" },
+            { text: `${forgetTwoTrap}`, misconceptionTag: "misc_ke_linear_v" },
             { text: `${forgetTwoTrap === 2 * v ? 2 * v + 2 : 2 * v}` },
           ],
           misconceptionsByValue: { [`${noSqrtTrap}`]: "misc_ke_linear_v" },
@@ -883,7 +898,7 @@ export function generateStemCore(
               promptZh: `先算速度的平方 v² = ${v}² = ?`,
               promptEn: `First compute v² = ${v}²:`,
               promptI18n: {
-                ja: `まず v² = ${v}² を計算しなさい：`,
+                ja: `まず v² = ${v}² を計算しなさい。`,
                 ko: `먼저 v² = ${v}²의 값을 구하시오:`,
                 ms: `Mula-mula hitung v² = ${v}²:`,
               },
@@ -895,7 +910,7 @@ export function generateStemCore(
               promptZh: `代入 ½ × ${m} × ${v * v}，动能 E_k = ?`,
               promptEn: `Multiply ½ × ${m} × ${v * v}:`,
               promptI18n: {
-                ja: `½ × ${m} × ${v * v} を計算しなさい：`,
+                ja: `½ × ${m} × ${v * v} を計算しなさい。`,
                 ko: `½ × ${m} × ${v * v}의 값을 구하시오:`,
                 ms: `Darabkan ½ × ${m} × ${v * v}:`,
               },
@@ -957,26 +972,31 @@ export function generateStemCore(
               expectedAnswer: `${k}`,
             },
             {
-              promptZh: `第二步：将实际反应的氢气 ${k} g 与氧气 ${givenO2} g 相加，生成水多少 g？`,
-              promptEn: `Step 2: Sum the reacted masses ${k} + ${givenO2} (in g):`,
+              promptZh: `第二步：将第一步求出的实际反应氢气质量与氧气 ${givenO2} g 相加，生成水多少 g？`,
+              promptEn: `Step 2: Add your Step 1 reacted H₂ mass to ${givenO2} g of O₂ (in g):`,
               promptI18n: {
-                ja: `ステップ 2：実際に反応した ${k} g と ${givenO2} g の和を求めなさい：`,
-                ko: `2단계: 실제로 반응한 질량 ${k} + ${koP(givenO2, "을", "를")} 더하시오:`,
-                ms: `Langkah 2: Jumlahkan jisim yang bertindak balas ${k} + ${givenO2}:`,
+                ja: `ステップ 2：ステップ 1 で求めた反応した水素の質量と酸素 ${givenO2} g の和を求めなさい。`,
+                ko: `2단계: 1단계에서 구한 실제 반응 수소 질량에 산소 ${givenO2} g을 더하시오:`,
+                ms: `Langkah 2: Tambahkan jisim H₂ yang bertindak balas daripada Langkah 1 dengan ${givenO2} g O₂:`,
               },
-              hintZh: `${k} + ${givenO2}`,
-              hintEn: `${k} + ${givenO2}`,
+              hintZh: `实际消耗 H₂ 质量 + ${givenO2}`,
+              hintEn: `Reacted H₂ mass + ${givenO2}`,
+              hintI18n: {
+                ja: `反応した H₂ の質量 + ${givenO2}`,
+                ko: `실제 반응한 H₂ 질량 + ${givenO2}`,
+                ms: `Jisim H₂ bertindak balas + ${givenO2}`,
+              },
               expectedAnswer: `${h2oMass}`,
             },
           ],
           distractors: [
-            { text: `${naiveSumTrap}`, misconceptionTag: "misc_chem_alter_subscript" },
-            { text: `${9 * givenH2}`, misconceptionTag: "misc_chem_alter_subscript" },
+            { text: `${naiveSumTrap}`, misconceptionTag: "misc_chem_ignore_limiting_reactant" },
+            { text: `${9 * givenH2}`, misconceptionTag: "misc_chem_ignore_limiting_reactant" },
             { text: `${givenO2}` },
           ],
           misconceptionsByValue: {
-            [`${naiveSumTrap}`]: "misc_chem_alter_subscript",
-            [`${9 * givenH2}`]: "misc_chem_alter_subscript",
+            [`${naiveSumTrap}`]: "misc_chem_ignore_limiting_reactant",
+            [`${9 * givenH2}`]: "misc_chem_ignore_limiting_reactant",
           },
         };
       } else {
@@ -1018,7 +1038,7 @@ export function generateStemCore(
               promptZh: `根据质量守恒，反应物总质量 ${h2Mass} + ${o2Mass} 等于多少 g？`,
               promptEn: `Sum the reacting masses ${h2Mass} + ${o2Mass} (in g):`,
               promptI18n: {
-                ja: `反応した H₂ と O₂ の質量の和 ${h2Mass} + ${o2Mass} [g] を求めなさい：`,
+                ja: `反応した H₂ と O₂ の質量の和 ${h2Mass} + ${o2Mass} [g] を求めなさい。`,
                 ko: `반응한 H₂와 O₂의 질량 합 ${h2Mass} + ${koP(`${o2Mass}(g)`, "을", "를")} 구하시오:`,
                 ms: `Jumlahkan jisim yang bertindak balas ${h2Mass} + ${o2Mass} (dalam g):`,
               },
@@ -1059,7 +1079,7 @@ export function generateStemCore(
           promptEn: `In a Mendelian cross Aa × Aa yielding ${totalOffspring} F₂ offspring plants, how many plants are theoretically expected to have the ${targetEn} genotype?`,
           promptI18n: {
             ja: `メンデルの交配実験 Aa × Aa によって得られた子（F₂）が合計 ${totalOffspring} 個体あるとき、理論上、遺伝子型が${targetJa}となる個体はおよそ何個体ですか。`,
-            ko: `멘델의 교배 실험 Aa × Aa를 통해 얻은 자손(F₂)가 총 ${totalOffspring}개체일 때, 이론적으로 유전자형이 ${targetKo}인 개체는 약 몇 개체입니까?`,
+            ko: `멘델의 교배 실험 Aa × Aa를 통해 얻은 자손(F₂)이 총 ${totalOffspring}개체일 때, 이론적으로 유전자형이 ${targetKo}인 개체는 약 몇 개체입니까?`,
             ms: `Dalam kacukan Mendel Aa × Aa yang menghasilkan ${totalOffspring} pokok anak F₂, berapakah bilangan pokok yang dijangka mempunyai genotip ${targetMs} secara teori?`,
           },
           answer: `${expectedCount}`,
@@ -1075,7 +1095,7 @@ export function generateStemCore(
               promptZh: `第一步：在 Aa × Aa 的 4 格庞氏表中，${targetZh}占几分之几（写最简分数）？`,
               promptEn: `Step 1: What simplest fraction of the 4 Punnett cells has genotype ${askHetero ? "Aa" : "aa"}?`,
               promptI18n: {
-                ja: `ステップ 1：パネットの方形（交配表）の 4 マスのうち、${askHetero ? "Aa" : "aa"} が占める割合を既約分数で答えなさい：`,
+                ja: `ステップ 1：パネットの方形（交配表）の 4 マスのうち、${askHetero ? "Aa" : "aa"} が占める割合を既約分数で答えなさい。`,
                 ko: `1단계: 퍼넷 사각형 4칸 중 ${askHetero ? "Aa" : "aa"}가 차지하는 비율을 기약분수로 쓰시오:`,
                 ms: `Langkah 1: Apakah pecahan termudah bagi ${askHetero ? "Aa" : "aa"} daripada 4 petak Punnett?`,
               },
@@ -1092,7 +1112,7 @@ export function generateStemCore(
               promptZh: `第二步：乘以子代总数 ${totalOffspring}，求理论株数：`,
               promptEn: `Step 2: Multiply ${totalOffspring} by ${askHetero ? "1/2" : "1/4"}:`,
               promptI18n: {
-                ja: `ステップ 2：全体の個体数 ${totalOffspring} に ${askHetero ? "1/2" : "1/4"} をかけなさい：`,
+                ja: `ステップ 2：全体の個体数 ${totalOffspring} に ${askHetero ? "1/2" : "1/4"} をかけなさい。`,
                 ko: `2단계: 전체 개체 수 ${totalOffspring}에 ${koP(askHetero ? "1/2" : "1/4", "을", "를")} 곱하시오:`,
                 ms: `Langkah 2: Darabkan ${totalOffspring} dengan ${askHetero ? "1/2" : "1/4"}:`,
               },
@@ -1150,7 +1170,7 @@ export function generateStemCore(
                 promptZh: `与 aa 提供的 a（概率 1）结合，aa 占比化成百分数是？`,
                 promptEn: `Express 1/2 as a percentage:`,
                 promptI18n: {
-                  ja: `1/2 を百分率（%）で表しなさい：`,
+                  ja: `1/2 を百分率（%）で表しなさい。`,
                   ko: `${koP("1/2", "을", "를")} 백분율(%)로 나타내시오:`,
                   ms: `Nyatakan 1/2 dalam bentuk peratusan:`,
                 },
@@ -1177,7 +1197,7 @@ export function generateStemCore(
             promptEn: `In a monohybrid cross Aa × Aa, what percentage of offspring display the dominant phenotype (AA or Aa)?`,
             promptI18n: {
               ja: `一遺伝子雑種の交配 Aa × Aa で、子のうち顕性の表現型（AA または Aa）を示すものは何 % ですか。`,
-              ko: `단성 잡종 교배 Aa × Aa에서 자손 중 우성 표현형(AA 또는 Aa)를 나타내는 비율은 몇 %입니까?`,
+              ko: `단성 잡종 교배 Aa × Aa에서 자손 중 우성 표현형(AA 또는 Aa)을 나타내는 비율은 몇 %입니까?`,
               ms: `Dalam kacukan monohibrid Aa × Aa, berapakah peratusan anak yang menunjukkan fenotip dominan (AA atau Aa)?`,
             },
             answer: `75%`,
@@ -1207,7 +1227,7 @@ export function generateStemCore(
                 promptZh: `3/4 写成百分数是多少？`,
                 promptEn: `Convert 3/4 to a percentage:`,
                 promptI18n: {
-                  ja: `3/4 を百分率（%）で表しなさい：`,
+                  ja: `3/4 を百分率（%）で表しなさい。`,
                   ko: `${koP("3/4", "을", "를")} 백분율(%)로 나타내시오:`,
                   ms: `Tukarkan 3/4 kepada peratusan:`,
                 },
@@ -1251,7 +1271,7 @@ export function generateStemCore(
                 promptZh: `二胎基因组合受头胎结果影响吗？直接算 Aa × Aa 得到 aa 的概率分数：`,
                 promptEn: `Since births are independent, what fraction of Aa × Aa is aa?`,
                 promptI18n: {
-                  ja: `出産は独立なので、パネットの方形（交配表）で Aa × Aa のうち aa となる割合を分数で答えなさい：`,
+                  ja: `出産は独立なので、パネットの方形（交配表）で Aa × Aa のうち aa となる割合を分数で答えなさい。`,
                   ko: `출산은 서로 독립적이므로, Aa × Aa의 자손 중 aa의 비율을 분수로 나타내시오:`,
                   ms: `Oleh sebab kelahiran adalah tak bersandar, berapakah pecahan aa bagi Aa × Aa?`,
                 },
@@ -1263,7 +1283,7 @@ export function generateStemCore(
                 promptZh: `1/4 对应百分数是多少？`,
                 promptEn: `Write 1/4 as a percentage:`,
                 promptI18n: {
-                  ja: `1/4 を百分率（%）で表しなさい：`,
+                  ja: `1/4 を百分率（%）で表しなさい。`,
                   ko: `1/4을 백분율(%)로 나타내시오:`,
                   ms: `Tulis 1/4 sebagai peratusan:`,
                 },
@@ -1300,7 +1320,7 @@ export function generateStemCore(
             trap1: "which",
             trap2: "in that",
             trap3: "what",
-            prepHint: "boils AT that temperature",
+            clauseGap: "pure water boils ___ that temperature",
             explZh: `从句完整结构为 "pure water boils AT the temperature"，介词提前后修饰指物名词 temperature，应填 "at which"（介词后不能接 that，单填 which 则缺介词 at）。`,
             explEn: `The clause reconstructs as "pure water boils AT that temperature"; fronting the preposition before a non-human antecedent requires "at which".`,
             explJa: `元の文は "pure water boils AT the temperature" です。前置詞 at を前に出し、先行詞 temperature（物）を受けるため "at which" を用います。`,
@@ -1313,7 +1333,7 @@ export function generateStemCore(
             trap1: "which",
             trap2: "through that",
             trap3: "whom",
-            prepHint: "light signals travel THROUGH the medium",
+            clauseGap: "light signals travel ___ the medium",
             explZh: `从句语义为 "light signals travel THROUGH the medium"，介词 through 提前修饰 medium，必须使用 "through which"（介词后不可用 that）。`,
             explEn: `Light signals travel THROUGH the medium, so fronting the preposition gives "through which" ("that" cannot follow a preposition).`,
             explJa: `"light signals travel THROUGH the medium" の前置詞 through が前に出る形なので、"through which" が正解です（前置詞の直後に that は使えません）。`,
@@ -1326,7 +1346,7 @@ export function generateStemCore(
             trap1: "which",
             trap2: "under that",
             trap3: "whose",
-            prepHint: "remained stable UNDER those conditions",
+            clauseGap: "remained stable ___ those conditions",
             explZh: `固定搭配为 "remain stable UNDER the conditions"，介词 under 提前后接指物关系代词，故填 "under which"。`,
             explEn: `Because a structure remains stable UNDER certain conditions, the fronted preposition + relative pronoun form is "under which".`,
             explJa: `「その条件下で（under the conditions）」を表すため、前置詞 + 関係代名詞の "under which" を選びます。`,
@@ -1339,7 +1359,7 @@ export function generateStemCore(
           promptZh: `【定语从句进阶：介词+关系代词】选择唯一语法严密的选项填空：\n${item.sentence}`,
           promptEn: `[Advanced Relative Clauses] Choose the grammatically accurate option to complete the sentence:\n${item.sentence}`,
           promptI18n: {
-            ja: `【関係詞の応用：前置詞＋関係代名詞】文を完成させる最も適切な語句を選びなさい：\n${item.sentence}`,
+            ja: `【関係詞の応用：前置詞＋関係代名詞】文を完成させる最も適切な語句を選びなさい。\n${item.sentence}`,
             ko: `[관계사 심화: 전치사 + 관계대명사] 문장을 완성하기에 문법적으로 가장 알맞은 것을 고르시오:\n${item.sentence}`,
             ms: `[Klausa Relatif Lanjutan] Pilih jawapan yang paling tepat dari segi tatabahasa:\n${item.sentence}`,
           },
@@ -1350,36 +1370,36 @@ export function generateStemCore(
           explanationI18n: { ja: item.explJa, ko: item.explKo, ms: item.explMs },
           scaffolds: [
             {
-              promptZh: `第一步：把先行词放回从句末尾还原搭配（${item.prepHint}），从句谓语是不及物还是及物？是否必须带介词？（填 yes 或 no）`,
-              promptEn: `Step 1: Reconstruct the clause (${item.prepHint}). Is a preposition required to link the verb to the noun? (yes/no)`,
+              promptZh: `第一步：把先行词放回从句末尾（${item.clauseGap}），从句谓语是不及物结构、必须补介词才能连接先行词吗？（填 yes 或 no）`,
+              promptEn: `Step 1: Reconstruct the clause (${item.clauseGap}). Is a preposition required to link the verb phrase to the antecedent? (yes/no)`,
               promptI18n: {
-                ja: `ステップ 1：先行詞を後ろに戻した形（${item.prepHint}）を考えると、動詞と名詞をつなぐ前置詞が必要ですか？（yes / no）`,
-                ko: `1단계: 선행사를 절 뒤에 넣어 복원하면(${item.prepHint}), 동사와 명사를 연결하는 전치사가 필요합니까? (yes/no)`,
-                ms: `Langkah 1: Berdasarkan binaan asal (${item.prepHint}), adakah kata sendi nama diperlukan? (yes/no)`,
+                ja: `ステップ 1：先行詞を後ろに戻した形（${item.clauseGap}）を考えると、動詞句と名詞をつなぐ前置詞が必要ですか？（yes / no）`,
+                ko: `1단계: 선행사를 절 뒤에 넣어 복원하면(${item.clauseGap}), 동사구와 명사를 연결하는 전치사가 필요합니까? (yes/no)`,
+                ms: `Langkah 1: Berdasarkan binaan asal (${item.clauseGap}), adakah kata sendi nama diperlukan untuk menghubungkan frasa kerja? (yes/no)`,
               },
-              hintZh: `不及物搭配需要介词`,
-              hintEn: `Preposition is needed`,
+              hintZh: `不及物搭配需要介词连接先行词`,
+              hintEn: `Intransitive verb phrases require a preposition`,
               hintI18n: {
                 ja: `自動詞の結びつきには前置詞が必要です`,
                 ko: `자동사 구문이므로 전치사가 필요합니다`,
-                ms: `Kata sendi nama diperlukan untuk menghubungkan kata kerja`,
+                ms: `Frasa kerja tak transitif memerlukan kata sendi nama`,
               },
               expectedAnswer: `yes`,
             },
             {
-              promptZh: `第二步：英语语法规定介词后面指物不能接 that，请选出正确的“介词 + 关系代词”组合：`,
-              promptEn: `Step 2: Remember "that" cannot directly follow a preposition; select the valid preposition + relative pronoun pair:`,
+              promptZh: `第二步：英语语法规定介词后面不能直接接关系词 that，请选出搭配与语法均正确的选项：`,
+              promptEn: `Step 2: Apply the rule for non-human relative pronouns immediately after a fronted preposition:`,
               promptI18n: {
-                ja: `ステップ 2：前置詞の直後に that は置けません。正しい「前置詞＋関係代名詞」を選びなさい：`,
-                ko: `2단계: 전치사 바로 뒤에 that을 쓸 수 없다는 규칙을 적용하여 올바른 표현을 고르시오:`,
-                ms: `Langkah 2: Ingat bahawa "that" tidak boleh mengikuti kata sendi nama secara terus; pilih gabungan yang betul:`,
+                ja: `ステップ 2：前置詞の直後に置ける（物を表す先行詞を受ける）関係詞のきまりに従って、正しい選択肢を選びなさい。`,
+                ko: `2단계: 앞으로 나온 전치사 바로 뒤에 사물 선행사를 받을 때 쓰는 관계대명사 규칙을 적용하여 알맞은 보기를 고르시오:`,
+                ms: `Langkah 2: Gunakan peraturan kata ganti nama relatif bagi benda selepas kata sendi nama untuk memilih jawapan yang betul:`,
               },
-              hintZh: `介词 + 指物关系代词`,
-              hintEn: `Preposition + relative pronoun for things`,
+              hintZh: `核对固定介词搭配，且介词后指物不用 that`,
+              hintEn: `Match the collocation preposition; avoid "that" right after a preposition`,
               hintI18n: {
-                ja: `前置詞＋物の関係代名詞 which`,
-                ko: `전치사 + 사물 관계대명사 which`,
-                ms: `Kata sendi nama + kata ganti nama relatif benda`,
+                ja: `動詞と結びつく前置詞を確認し、前置詞の直後に that は使えないことに注意します`,
+                ko: `동사와 어울리는 전치사를 확인하고, 전치사 바로 뒤에는 that을 쓸 수 없음에 주의합니다`,
+                ms: `Semak kata sendi nama yang tepat; "that" tidak boleh diletakkan sejurus selepas kata sendi nama`,
               },
               expectedAnswer: item.ans,
             },
@@ -1469,7 +1489,7 @@ export function generateStemCore(
               promptZh: `第二步：根据该句法功能选出唯一匹配的关系词：`,
               promptEn: `Step 2: Select the relative word matching that exact syntactic role:`,
               promptI18n: {
-                ja: `ステップ 2：その働きに対応する関係詞を選びなさい：`,
+                ja: `ステップ 2：その働きに対応する関係詞を選びなさい。`,
                 ko: `2단계: 해당 문법 역할에 맞는 관계사를 고르시오:`,
                 ms: `Langkah 2: Pilih kata relatif yang sepadan dengan peranan tersebut:`,
               },
@@ -1569,14 +1589,14 @@ export function generateStemCore(
               expectedAnswer: sc.isObj ? `no` : `yes`,
             },
             {
-              promptZh: `第二步：无需介词（缺宾语）选 which，需要介词（缺地点状语）选 where——写出答案词（在 which 与 where 中选择）：`,
-              promptEn: `Step 2: Choose the relative pronoun or adverb (choose between which and where):`,
+              promptZh: `第二步：根据上一步结果——缺及物动词直接宾语选关系代词，缺地点状语选关系副词，写出正确关系词：`,
+              promptEn: `Step 2: Based on Step 1, select the relative pronoun (for a direct object) or relative adverb (for a place modifier):`,
               promptI18n: {
-                ja: `ステップ 2：目的語なら関係代名詞、場所の修飾語なら関係副詞を選びなさい（which と where から選択）：`,
-                ko: `2단계: 목적어 역할이면 관계대명사, 장소 부사어 역할이면 관계부사를 고르시오(which와 where 중 선택):`,
-                ms: `Langkah 2: Pilih kata ganti nama relatif atau kata keterangan tempat (pilih antara which dan where):`,
+                ja: `ステップ 2：ステップ 1 の結果にもとづき、目的語なら関係代名詞、場所の修飾語なら関係副詞を選びなさい。`,
+                ko: `2단계: 1단계 결과에 따라 목적어 역할이면 관계대명사, 장소 부사어 역할이면 관계부사를 고르시오:`,
+                ms: `Langkah 2: Berdasarkan Langkah 1, pilih kata ganti nama relatif (bagi objek) atau kata keterangan relatif (bagi keterangan tempat):`,
               },
-              hintZh: `根据上一步是否需要介词判断`,
+              hintZh: `根据上一步是否需要介词判断句法成分`,
               hintEn: `Match grammatical role`,
               hintI18n: {
                 ja: `文の中での文法的な働きに合わせます`,
@@ -1619,7 +1639,7 @@ export function generateStemCore(
           promptZh: `对两个 4 位无符号二进制数执行按位与（Bitwise AND）运算：(${binA})₂ AND (${binB})₂，将所得结果转换为十进制整数：`,
           promptEn: `Compute the bitwise AND of (${binA})₂ AND (${binB})₂, and convert the resulting binary value to a base-10 integer:`,
           promptI18n: {
-            ja: `2 つの 4 ビット二進数に対してビットごとの論理積（AND）を計算し、(${binA})₂ AND (${binB})₂ の結果を十進数の整数で答えなさい：`,
+            ja: `2 つの 4 ビット二進数に対してビットごとの論理積（AND）を計算し、(${binA})₂ AND (${binB})₂ の結果を十進数の整数で答えなさい。`,
             ko: `두 4비트 이진수에 대해 비트 논리곱(AND) 연산 (${binA})₂ AND (${binB})₂를 수행한 결과를 십진수 정수로 나타내시오:`,
             ms: `Lakukan operasi DAN mengikut bit (Bitwise AND) bagi (${binA})₂ AND (${binB})₂, kemudian tukarkan hasilnya kepada integer perpuluhan (asas 10):`,
           },
@@ -1636,7 +1656,7 @@ export function generateStemCore(
               promptZh: `第一步：逐位比较 ${binA} 与 ${binB}（同为 1 写 1，否则写 0），写出 4 位二进制结果：`,
               promptEn: `Step 1: Write the 4-bit binary result of ${binA} AND ${binB}:`,
               promptI18n: {
-                ja: `ステップ 1：${binA} と ${binB} の各桁の AND をとり、4 桁の二進数で書きなさい：`,
+                ja: `ステップ 1：${binA} と ${binB} の各桁の AND をとり、4 桁の二進数で書きなさい。`,
                 ko: `1단계: ${koP(binA, "과", "와")} ${binB}의 각 자리에 AND 연산을 적용한 4자리 이진수를 쓰시오:`,
                 ms: `Langkah 1: Tulis hasil perduaan 4-bit bagi ${binA} AND ${binB}:`,
               },
@@ -1653,7 +1673,7 @@ export function generateStemCore(
               promptZh: `第二步：按位权 8, 4, 2, 1 将 (${andBin})₂ 换算为十进制整数：`,
               promptEn: `Step 2: Convert (${andBin})₂ to decimal using weights 8, 4, 2, 1:`,
               promptI18n: {
-                ja: `ステップ 2：重み 8, 4, 2, 1 を使って (${andBin})₂ を十進数に直しなさい：`,
+                ja: `ステップ 2：重み 8, 4, 2, 1 を使って (${andBin})₂ を十進数に直しなさい。`,
                 ko: `2단계: 자릿값 8, 4, 2, 1을 이용해 (${andBin})₂를 십진수로 변환하시오:`,
                 ms: `Langkah 2: Tukarkan (${andBin})₂ kepada perpuluhan menggunakan nilai tempat 8, 4, 2, 1:`,
               },
@@ -1685,7 +1705,7 @@ export function generateStemCore(
           promptZh: `将无符号二进制数 (${bin})₂ 转换为十进制整数：`,
           promptEn: `Convert the unsigned binary number (${bin})₂ to base-10 decimal:`,
           promptI18n: {
-            ja: `符号なしの二進数 (${bin})₂ を十進数の整数に変換しなさい：`,
+            ja: `符号なしの二進数 (${bin})₂ を十進数の整数に変換しなさい。`,
             ko: `부호 없는 이진수 (${bin})₂를 십진수 정수로 변환하시오:`,
             ms: `Tukarkan nombor perduaan tanpa tanda (${bin})₂ kepada nombor perpuluhan (asas 10):`,
           },
@@ -1719,7 +1739,7 @@ export function generateStemCore(
               promptZh: `将所有为 1 的数位对应权值相加，十进制结果是？`,
               promptEn: `Sum the weights of all '1' bits in (${bin})₂:`,
               promptI18n: {
-                ja: `(${bin})₂ で 1 となっているビットの重みをすべてたしなさい：`,
+                ja: `(${bin})₂ で 1 となっているビットの重みをすべてたしなさい。`,
                 ko: `(${bin})₂에서 1인 비트의 자릿값을 모두 더하시오:`,
                 ms: `Jumlahkan nilai tempat semua bit '1' dalam (${bin})₂:`,
               },
@@ -1783,7 +1803,7 @@ export function generateStemCore(
               promptZh: `第一步：两地经度相差 ${diffDeg}°，除以 15° 得到相差几小时？`,
               promptEn: `Step 1: Divide the longitude difference ${diffDeg}° by 15°/h:`,
               promptI18n: {
-                ja: `ステップ 1：経度差 ${diffDeg}° を 15° でわって何時間の時差か求めなさい：`,
+                ja: `ステップ 1：経度差 ${diffDeg}° を 15° でわって何時間の時差か求めなさい。`,
                 ko: `1단계: 경도 차이 ${diffDeg}°를 15°로 나누어 몇 시간 차이인지 구하시오:`,
                 ms: `Langkah 1: Bahagikan perbezaan longitud ${diffDeg}° dengan 15°:`,
               },
@@ -1792,12 +1812,12 @@ export function generateStemCore(
               expectedAnswer: `${diffHrs}`,
             },
             {
-              promptZh: `第二步：按“东加西减”计算 ${hourA} ${isEastward ? "+" : "-"} ${diffHrs} = ?`,
-              promptEn: `Step 2: Apply ${isEastward ? "east (+)" : "west (-)"}: ${hourA} ${isEastward ? "+" : "-"} ${diffHrs} = ?`,
+              promptZh: `第二步：按“东加西减”规则，从已知时刻 ${hourA}:00 ${isEastward ? "加上" : "减去"}第一步求出的时差小时数：`,
+              promptEn: `Step 2: Apply ${isEastward ? "east (+)" : "west (-)"} to ${hourA}:00 using your Step 1 hour difference:`,
               promptI18n: {
-                ja: `ステップ 2：${hourA} ${isEastward ? "+" : "-"} ${diffHrs} を計算しなさい：`,
-                ko: `2단계: ${hourA} ${isEastward ? "+" : "-"} ${koP(diffHrs, "을", "를")} 계산하시오:`,
-                ms: `Langkah 2: Hitung ${hourA} ${isEastward ? "+" : "-"} ${diffHrs}:`,
+                ja: `ステップ 2：${hourA} 時にステップ 1 の時差を${isEastward ? "足して" : "引いて"}時刻を求めなさい。`,
+                ko: `2단계: ${hourA}시에서 1단계의 시차 시간을 ${isEastward ? "더하여" : "빼어"} 시각을 구하시오:`,
+                ms: `Langkah 2: Gunakan petua ${isEastward ? "timur (+)" : "barat (-)"} pada ${hourA}:00 dengan perbezaan jam Langkah 1:`,
               },
               hintZh: `东加西减`,
               hintEn: `East +, West -`,
@@ -1810,11 +1830,11 @@ export function generateStemCore(
             },
           ],
           distractors: [
-            { text: `${wrongDirTrap}`, misconceptionTag: "misc_dist_neg_sign" },
+            { text: `${wrongDirTrap}`, misconceptionTag: "misc_tz_east_west_reversed" },
             { text: `${diffHrs}` },
             { text: `${hourB + 1}` },
           ],
-          misconceptionsByValue: { [`${wrongDirTrap}`]: "misc_dist_neg_sign" },
+          misconceptionsByValue: { [`${wrongDirTrap}`]: "misc_tz_east_west_reversed" },
         };
       } else {
         const mapCm = rng.int(3, 9);
@@ -1857,7 +1877,7 @@ export function generateStemCore(
               promptZh: `图上 ${mapCm} cm 对应实地多少 km？`,
               promptEn: `Multiply by ${mapCm} cm:`,
               promptI18n: {
-                ja: `それに地図上の長さ ${mapCm} cm をかけなさい：`,
+                ja: `それに地図上の長さ ${mapCm} cm をかけなさい。`,
                 ko: `여기에 지도상 거리 ${mapCm} cm를 곱하시오:`,
                 ms: `Darab dengan ${mapCm} cm:`,
               },
@@ -1910,7 +1930,7 @@ export function generateStemCore(
               promptZh: `第一步：先算不考虑跨元修正的差值 ${span} - ${bce} = ?`,
               promptEn: `Step 1: First compute ${span} - ${bce}:`,
               promptI18n: {
-                ja: `ステップ 1：まず ${span} - ${bce} を計算しなさい：`,
+                ja: `ステップ 1：まず ${span} - ${bce} を計算しなさい。`,
                 ko: `1단계: 먼저 ${span} - ${koP(bce, "을", "를")} 계산하시오:`,
                 ms: `Langkah 1: Mula-mula hitung ${span} - ${bce}:`,
               },
@@ -1922,7 +1942,7 @@ export function generateStemCore(
               promptZh: `第二步：因为公元前 1 年直接跳到公元 1 年（无 0 年），需加 1 得到公元年份：`,
               promptEn: `Step 2: Add 1 to account for jumping directly from 1 BCE to 1 CE:`,
               promptI18n: {
-                ja: `ステップ 2：紀元前 1 年の次が紀元 1 年なので、1 を加えて西暦年を求めなさい：`,
+                ja: `ステップ 2：紀元前 1 年の次が紀元 1 年なので、1 を加えて西暦年を求めなさい。`,
                 ko: `2단계: 기원전 1년 다음이 바로 기원후 1년이므로 1을 더하여 서기 연도를 구하시오:`,
                 ms: `Langkah 2: Tambahkan 1 kerana 1 SM terus diikuti oleh 1 M:`,
               },
@@ -1964,7 +1984,7 @@ export function generateStemCore(
               promptZh: `若按普通数轴算 ${bce} + ${ce} 是多少？`,
               promptEn: `First sum ${bce} + ${ce}:`,
               promptI18n: {
-                ja: `まず ${bce} + ${ce} を計算しなさい：`,
+                ja: `まず ${bce} + ${ce} を計算しなさい。`,
                 ko: `먼저 ${bce} + ${koP(ce, "을", "를")} 계산하시오:`,
                 ms: `Mula-mula jumlahkan ${bce} + ${ce}:`,
               },
@@ -1976,7 +1996,7 @@ export function generateStemCore(
               promptZh: `扣除不存在的“公元 0 年”（减 1），实际相隔多少年？`,
               promptEn: `Subtract 1 for the non-existent Year 0:`,
               promptI18n: {
-                ja: `存在しない「紀元 0 年」の分として 1 を引きなさい：`,
+                ja: `存在しない「紀元 0 年」の分として 1 を引きなさい。`,
                 ko: `존재하지 않는 '0년'만큼 1을 빼시오:`,
                 ms: `Tolak 1 bagi Tahun 0 yang tidak wujud:`,
               },

@@ -18,9 +18,6 @@ export interface TokenizedMathSegment {
 
 const CURRENCY_TOKEN = "\u0000CUR\u0000";
 
-const PROSE_WORD_IN_CURRENCY_RE =
-  /\b(?:and|or|to|for|with|from|when|where|if|then|than|per|each|off|at|in|on|of|is|are|was|were|be|by|as|the|base|fee|tax|cost|price|total|save|pay|buy|sold|discount|after|before)\b/i;
-
 function hasUnwrappedNonAsciiProse(inner: string): boolean {
   const withoutTextMacros = inner.replace(
     /\\(?:text|mathrm|mathbf|mathit)\s*\{[^{}]*\}/g,
@@ -32,9 +29,9 @@ function hasUnwrappedNonAsciiProse(inner: string): boolean {
 }
 
 /**
- * Protects bare US currency `$` signs (`$85`, `$80 ... $60`, `$50 + $30`, `$12 and $18`)
+ * Protects bare currency `$` signs (`$85`, `$80 to $60, find $x$`, `$20-$50`, `$80, $$x=80$$`)
  * via a single-pass line scanner so valid digit-leading LaTeX (`$3/x$`, `$12 (x + 1)$`,
- * `$10 m$`, `$0$`, `$24^\circ\text{C}$`) is never broken.
+ * `$10 m$`, `$10 in$`, `$0$`, `$24^\circ\text{C}$`, `$100\%$`) is never broken.
  */
 function protectBareCurrencyDollars(input: string): string {
   return input
@@ -58,16 +55,28 @@ function protectBareCurrencyDollars(input: string): string {
             i += 1;
             continue;
           }
+          // If closeIdx is actually the start of a `$$...$$` display formula, line[i] is an unmatched bare `$`
+          if (line[closeIdx + 1] === "$") {
+            out += CURRENCY_TOKEN;
+            i += 1;
+            continue;
+          }
           const inner = line.slice(i + 1, closeIdx);
           const nextChar = line[closeIdx + 1] ?? "";
           const startsWithDigit = /^\d/.test(inner);
           const nextIsDigit = /\d/.test(nextChar);
-          const hasLatexSyntax = /\\[A-Za-z]+|[_^{}]/.test(inner);
+          const endsWithSpace = /\s$/.test(inner);
+          const hasLatexSyntax = /\\(?:[A-Za-z]+|%)|[_^{}]/.test(inner);
+          const hasNonAsciiProse = hasUnwrappedNonAsciiProse(inner);
           const looksLikeCurrencyPair =
             startsWithDigit &&
             (nextIsDigit ||
-              hasUnwrappedNonAsciiProse(inner) ||
-              (!hasLatexSyntax && PROSE_WORD_IN_CURRENCY_RE.test(inner)));
+              hasNonAsciiProse ||
+              (!hasLatexSyntax &&
+                (endsWithSpace ||
+                  /[,;:!?]\s*\p{L}/u.test(inner) ||
+                  /\.\s+\p{L}/u.test(inner) ||
+                  /\b\p{L}{2,}\s+\p{L}{2,}/u.test(inner))));
 
           if (looksLikeCurrencyPair) {
             out += CURRENCY_TOKEN;
@@ -88,8 +97,8 @@ function protectBareCurrencyDollars(input: string): string {
 
 /**
  * Tokenizes mixed prose + LaTeX (`$$...$$`, `\[...\]`, `\(...\)`, `$...$`) while safely
- * preserving escaped `\$`, prefixed currencies (`HK$`, `NT$`, `S$`, `US$`), and bare US dollar
- * amounts without corrupting digit-leading math (`$3/x$`, `$12 (x + 1)$`, `$10 m$`, `$24^\circ\text{C}$`).
+ * preserving escaped `\$`, prefixed currencies (`HK$`, `NT$`, `S$`, `SG$`, `US$`, `A$`, `AU$`,
+ * `C$`, `CA$`, `NZ$`, `M$`), and bare dollar amounts without corrupting digit-leading math.
  */
 export function tokenizeMathText(text: string, displayMode = false): TokenizedMathSegment[] {
   if (!text) return [];
@@ -127,7 +136,7 @@ export function tokenizeMathText(text: string, displayMode = false): TokenizedMa
 
   let protectedText = text
     .replace(/\\\$/g, CURRENCY_TOKEN)
-    .replace(/(?:HK|NT|S|US)\$(?=\d)/g, (m) => `${m.slice(0, -1)}${CURRENCY_TOKEN}`);
+    .replace(/\b(?:HK|NT|SG?|US|AU?|CA?|NZ|M)\$(?=\d)/g, (m) => `${m.slice(0, -1)}${CURRENCY_TOKEN}`);
 
   protectedText = protectBareCurrencyDollars(protectedText);
 
@@ -196,7 +205,8 @@ function renderFormattedProse(raw: string, keyPrefix: string): React.ReactNode {
       : line;
 
     const inlineNodes: React.ReactNode[] = [];
-    const inlineRe = /(`[^`\n]+`|\*\*[^*\n]+\*\*|(?<![*\d\w])\*(?!\s|\*)([^*\n]+?)(?<!\s|\*)\*(?![*\d\w]))/g;
+    const inlineRe =
+      /(`[^`\n]+`|\*\*[^*\n]+\*\*|(?<![*\d\w)\]}])\*(?!\s|\*)([^*\n]+?)(?<!\s|\*)\*(?![*\d\w(\[{]))/g;
     let last = 0;
     let m: RegExpExecArray | null;
     let tokIdx = 0;

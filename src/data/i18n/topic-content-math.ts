@@ -70,6 +70,23 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
           ms: "Pendaraban menghimpunkan kumpulan; kira 8 × 3 dahulu, kemudian barulah tambah 12.",
         },
       },
+      misc_div_subtract_remainder: {
+        label: {
+          ja: "あまりのあるわり算でわられる数を逆算するとき、あまりをたさずにひいてしまう（a = b×q + r）",
+          ko: "나머지가 있는 나눗셈의 검산식(a = b×q + r)에서 나머지를 더하지 않고 빼기",
+          ms: "Menolak baki dan bukannya menambah baki dalam hubungan a = b×q + r",
+        },
+        wrongPattern: {
+          ja: "わる数 5・商 8・あまり 3 のとき、5 × 8 + 3 = 43 ではなく 5 × 8 - 3 = 37 と計算する",
+          ko: "나누는 수 5, 몫 8, 나머지 3일 때 5 × 8 + 3 = 43이 아니라 5 × 8 - 3 = 37로 계산함",
+          ms: "Mengira 5 × 8 - 3 = 37 dan bukannya 5 × 8 + 3 = 43",
+        },
+        remediationTip: {
+          ja: "あまり r は q 個のまとまりを作ったあとに「残っている分」なので、もとの数を求めるときは必ず わる数 × 商 + あまり とたし算にします！",
+          ko: "나머지 r는 묶음을 다 만든 뒤에도 ‘남아 있는 수’이므로, 원래 수를 구할 때는 반드시 ‘나누는 수 × 몫 + 나머지’로 더해야 해요!",
+          ms: "Baki r ialah lebihan selepas q kumpulan dibentuk, jadi sentiasa tambah baki: nombor asal = pembahagi × hasil bahagi + baki.",
+        },
+      },
     },
   },
 
@@ -417,7 +434,7 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
     description: {
       ja: "数直線を使って反対の数と絶対値を理解し、正負の数の四則計算をすらすら行い、(-a)² と -a² をはっきり区別します。",
       ko: "수직선을 이용해 부호가 반대인 수와 절댓값을 이해하고, 양수와 음수의 사칙계산을 능숙하게 하며, (-a)²과 -a²을 정확히 구별해요.",
-      ms: "Mengendalikan operasi nombor nisbah positif dan negatif dengan lancar pada garis nombor, memahami nilai mutlak, dan membezakan (-a)^2 daripada -a^2.",
+      ms: "Mengendalikan operasi nombor nisbah positif dan negatif dengan lancar pada garis nombor, memahami nilai mutlak, dan membezakan (-a)² daripada -a².",
     },
     homeCheckPrompt: {
       ja: "お子さんに聞いてみましょう：気温が -5°C から +3°C になると、何度上がりましたか？ また、-3² と (-3)² の符号は同じですか？",
@@ -433,7 +450,7 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
       {
         ja: "(-3)² = 9（底は -3）と -3² = -9（底は 3）のちがいを正しく区別できる",
         ko: "(-3)² = 9 (밑이 -3)와 -3² = -9 (밑이 3)의 차이를 정확히 구별해요",
-        ms: "Membezakan (-3)^2 = 9 (asasnya -3) daripada -3^2 = -9 (asasnya 3)",
+        ms: "Membezakan (-3)² = 9 (asasnya -3) daripada -3² = -9 (asasnya 3)",
       },
     ],
     intuition: {
@@ -465,17 +482,17 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
         label: {
           ja: "-a² と (-a)² を混同し、-3² を +9 と計算してしまう",
           ko: "-a²과 (-a)²을 혼동하여 -3²을 +9로 계산하기",
-          ms: "Mengelirukan -a^2 dengan (-a)^2 dan menilai -3^2 sebagai +9",
+          ms: "Mengelirukan -a² dengan (-a)² dan menilai -3² sebagai +9",
         },
         wrongPattern: {
           ja: "-3² + 4 を 9 + 4 = 13 と計算する",
           ko: "-3² + 4를 9 + 4 = 13으로 계산함",
-          ms: "Menilai -3^2 + 4 sebagai 9 + 4 = 13",
+          ms: "Menilai -3² + 4 sebagai 9 + 4 = 13",
         },
         remediationTip: {
           ja: "負の符号がかっこでくくられていなければ、累乗が先です：-3² = -(3 × 3) = -9 になります！",
           ko: "음의 부호가 괄호로 묶여 있지 않으면 거듭제곱을 먼저 계산해요: -3² = -(3 × 3) = -9!",
-          ms: "Kuasa dikira sebelum penegatifan kecuali tanda kurung merangkumi tanda negatif: -3^2 = -(3·3) = -9.",
+          ms: "Kuasa dikira sebelum penegatifan kecuali tanda kurung merangkumi tanda negatif: -3² = -(3·3) = -9.",
         },
       },
     },
@@ -748,6 +765,23 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
           ja: "坂の急さは「上がった高さ ÷ 進んだ横の長さ」で決まります。Δy はいつも分子です！",
           ko: "경사가 가파른지는 ‘올라간 높이 ÷ 나아간 가로 거리’로 정해져요. Δy는 항상 분자예요!",
           ms: "Kecuraman ialah jarak mencancang dibahagi jarak mengufuk: Δy sentiasa di atas!",
+        },
+      },
+      misc_linear_confuse_k_and_b: {
+        label: {
+          ja: "傾き a と切片 b を取り違える（切片 b を問われているのに傾き a を答える、または b = y₁ - a·x₁ の符号を逆にする）",
+          ko: "기울기 a와 y절편 b를 혼동하기(y절편 b를 묻는데 기울기 a를 답하거나 b = y₁ - a·x₁에서 부호를 반대로 계산)",
+          ms: "Mengelirukan kecerunan m dengan pintasan-y c (menjawab kecerunan apabila ditanya pintasan-y, atau tersilap tanda dalam c = y₁ - m·x₁)",
+        },
+        wrongPattern: {
+          ja: "切片 b を求めるときに傾き a をそのまま答える、または b = y₁ - a·x₁ を y₁ + a·x₁ と計算する",
+          ko: "y절편 b를 구할 때 기울기 a를 그대로 답하거나 b = y₁ - a·x₁을 y₁ + a·x₁로 잘못 계산함",
+          ms: "Memberikan kecerunan m sebagai pintasan-y, atau mengira c = y₁ + m·x₁",
+        },
+        remediationTip: {
+          ja: "傾き a は変化の割合（Δy/Δx）、切片 b は x = 0 のときの y の値です。1 点 (x₁, y₁) を y = ax + b に代入し、符号に注意して b = y₁ - a·x₁ を求めましょう！",
+          ko: "기울기 a는 변화율(Δy/Δx)이고, y절편 b는 x = 0일 때의 함숫값이에요. 한 점 (x₁, y₁)을 대입해 부호에 주의하며 b = y₁ - a·x₁을 구하세요!",
+          ms: "Kecerunan m ialah kadar perubahan Δy/Δx, manakala pintasan-y c ialah nilai pada x = 0 yang diperoleh melalui c = y₁ - m·x₁.",
         },
       },
     },
@@ -1130,7 +1164,7 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
         },
         body: {
           ja: "物理で斜面上の重力 mg を分解するとき、斜面に沿って下向きの分力は mg·sin θ、斜面に垂直な分力は mg·cos θ です。",
-          ko: "물리에서 경사면 위의 중력 mg를 분해하면, 경사면을 따라 아래로 향하는 분력은 mg·sin θ, 경사면에 수직인 분력은 mg·cos θ예요.",
+          ko: "물리에서 경사면 위의 중력 $mg$의 성분을 분해하면, 경사면을 따라 아래로 향하는 분력은 $mg\\sin\\theta$, 경사면에 수직인 분력은 $mg\\cos\\theta$예요.",
           ms: "Pada satah condong bersudut θ, daya graviti mg dileraikan kepada mg·sin θ (selari dengan satah) dan mg·kos θ (normal kepada satah).",
         },
         checkQuestion: {

@@ -44,17 +44,33 @@ function getAuthSecret(): string {
   if (configured && configured.length >= 32) {
     return configured;
   }
-  if (process.env.ENFORCE_PRODUCTION_SECRETS === "true") {
-    throw new Error("FATAL: AUTH_SECRET (>= 32 chars) is required");
-  }
-  const g = globalThis as Record<string, unknown>;
   if (
-    typeof g.__OMNI_RUNTIME_AUTH_SECRET__ !== "string" ||
-    g.__OMNI_RUNTIME_AUTH_SECRET__.length < 32
+    (process.env.NODE_ENV === "production" &&
+      process.env.NEXT_PHASE !== "phase-production-build") ||
+    process.env.ENFORCE_PRODUCTION_SECRETS === "true"
   ) {
-    g.__OMNI_RUNTIME_AUTH_SECRET__ = randomBytes(32).toString("hex");
+    throw new Error("FATAL: AUTH_SECRET (>= 32 chars) is required in production.");
   }
-  return g.__OMNI_RUNTIME_AUTH_SECRET__ as string;
+  return createHmac("sha256", process.cwd())
+    .update("omnigraph:dev-session-secret:v2")
+    .digest("hex");
+}
+
+function getKidPinPepper(): string {
+  const pepper = process.env.KID_PIN_PEPPER?.trim();
+  if (pepper) return pepper;
+  const configured = process.env.AUTH_SECRET?.trim();
+  if (configured) return configured;
+  if (
+    (process.env.NODE_ENV === "production" &&
+      process.env.NEXT_PHASE !== "phase-production-build") ||
+    process.env.ENFORCE_PRODUCTION_SECRETS === "true"
+  ) {
+    throw new Error("FATAL: AUTH_SECRET (>= 32 chars) is required in production.");
+  }
+  return createHmac("sha256", process.cwd())
+    .update("omnigraph:kid-pin-pepper:v2")
+    .digest("hex");
 }
 
 const SCRYPT_PREFIX = "scrypt$";
@@ -123,7 +139,7 @@ export function verifySecret(plain: string, stored: string | null | undefined): 
  */
 export function hashKidPin(pin: string): string {
   const normalized = pin.trim();
-  const pepperSalt = createHmac("sha256", getAuthSecret())
+  const pepperSalt = createHmac("sha256", getKidPinPepper())
     .update("omnigraph:kid-pin-domain-salt:v1")
     .digest()
     .subarray(0, 16);
@@ -295,6 +311,7 @@ export interface AccessDecision {
   actorId: string;
   actorRole: UserRole;
   isDemo: boolean;
+  status?: number;
   reason?: string;
 }
 
@@ -302,6 +319,7 @@ export interface AccessDecision {
  * RBAC check for reading/writing a student's learning records:
  * - Built-in sandbox demo personas (`stu_leo`, `stu_mia`, etc.) are accessible in sandbox mode
  *   unless a real non-demo student session attempts to cross-write another non-demo student.
+ * - Demo personas (`session.demo` or `isDemoUserId(session.uid)`) are strictly blocked from accessing real student data.
  * - Real registered student accounts strictly require an authenticated session belonging to:
  *   (a) the student themselves, (b) a linked parent in `parent_child_links`, or (c) the student's classroom teacher.
  */
@@ -326,8 +344,22 @@ export async function authorizeStudentAccess(
       actorId: "anonymous",
       actorRole: "student",
       isDemo: false,
+      status: 401,
       reason: "Authentication required to access registered student records.",
     };
+  }
+
+  if (session.demo || isDemoUserId(session.uid)) {
+    if (!isDemoUserId(targetStudentId)) {
+      return {
+        allowed: false,
+        actorId: session.uid,
+        actorRole: session.role,
+        isDemo: true,
+        status: 403,
+        reason: "Demo persona cannot access real student data.",
+      };
+    }
   }
 
   if (session.uid === targetStudentId) {
@@ -529,6 +561,30 @@ export function checkRateLimit(
   return { allowed: true, retryAfterSec: 0 };
 }
 
+export function getClientIp(req: Request): string {
+  const vercelFwd = req.headers.get("x-vercel-forwarded-for");
+  if (vercelFwd) {
+    const parts = vercelFwd
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return "local";
+}
+
 export function toPublicQuestionInstance(
   inst: GeneratedQuestionInstance
 ): GeneratedQuestionInstance {
@@ -544,29 +600,30 @@ export function toPublicQuestionInstance(
       expectedAnswer: "",
       expectedAnswerEn: undefined,
       expectedAnswerI18n: undefined,
+      expectedAnswerZhTw: undefined,
+      acceptedEquivalents: undefined,
     } as Record<string, unknown>;
-    if ("expectedAnswerZhTw" in raw) {
-      raw.expectedAnswerZhTw = undefined;
-    }
     return raw as unknown as GeneratedQuestionInstance["scaffolds"][number];
   });
 
   const publicCopy: Record<string, unknown> = {
     ...inst,
+    seed: "",
     answer: "",
+    answerEn: undefined,
+    answerI18n: undefined,
+    answerZhTw: undefined,
     acceptedEquivalents: undefined,
     explanationZh: "",
     explanationEn: "",
     explanationI18n: undefined,
+    explanationZhTw: undefined,
     misconceptionsByValue: undefined,
     _activeTwinPrompt: undefined,
     choices: sanitizedChoices,
     scaffolds: sanitizedScaffolds,
     answerRevealed: false,
   };
-  if ("explanationZhTw" in publicCopy) {
-    publicCopy.explanationZhTw = undefined;
-  }
 
   return publicCopy as unknown as GeneratedQuestionInstance;
 }

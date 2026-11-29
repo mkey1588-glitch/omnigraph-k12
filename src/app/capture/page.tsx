@@ -63,15 +63,18 @@ export default function SmartCapturePage() {
     presets[0]?.wrongAns ?? ""
   );
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [uploadSeq, setUploadSeq] = useState<number>(0);
   const [imageFileName, setImageFileName] = useState<string>("");
   const [ocrLoading, setOcrLoading] = useState<boolean>(false);
   const [ocrProvider, setOcrProvider] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const loadedImgRef = useRef<HTMLImageElement | null>(null);
+  const loadSeqRef = useRef<number>(0);
   const isDrawingRef = useRef<boolean>(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const undoStackRef = useRef<ImageData[]>([]);
+  const totalStrokeCountRef = useRef<number>(0);
   const [hasClientMask, setHasClientMask] = useState<boolean>(false);
   const [canUndoMask, setCanUndoMask] = useState<boolean>(false);
 
@@ -178,21 +181,30 @@ export default function SmartCapturePage() {
   ]);
 
   const drawImageOntoCanvas = useCallback((dataUrl: string) => {
+    const seq = ++loadSeqRef.current;
     const img = new Image();
     img.onload = () => {
+      if (seq !== loadSeqRef.current) return;
       loadedImgRef.current = img;
       const canvas = canvasRef.current;
       if (!canvas) return;
+      const natW = Math.max(1, img.naturalWidth);
+      const natH = Math.max(1, img.naturalHeight);
       const maxWidth = 640;
-      const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
-      canvas.width = Math.max(120, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(90, Math.round(img.naturalHeight * scale));
+      const maxHeight = 640;
+      let scale = Math.min(1, maxWidth / natW, maxHeight / natH);
+      if (natW * scale < 120 && natH * (120 / natW) <= maxHeight) {
+        scale = 120 / natW;
+      }
+      canvas.width = Math.max(1, Math.round(natW * scale));
+      canvas.height = Math.max(1, Math.round(natH * scale));
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       undoStackRef.current = [];
+      totalStrokeCountRef.current = 0;
       setHasClientMask(false);
       setCanUndoMask(false);
     };
@@ -203,7 +215,7 @@ export default function SmartCapturePage() {
     if (imagePreviewUrl) {
       drawImageOntoCanvas(imagePreviewUrl);
     }
-  }, [imagePreviewUrl, drawImageOntoCanvas]);
+  }, [imagePreviewUrl, uploadSeq, drawImageOntoCanvas]);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -224,12 +236,13 @@ export default function SmartCapturePage() {
     if (!canvas || !ctx) return;
     const snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
     undoStackRef.current = [...undoStackRef.current.slice(-14), snapshot];
+    totalStrokeCountRef.current += 1;
     setCanUndoMask(true);
     setHasClientMask(true);
     isDrawingRef.current = true;
     const pt = getCanvasPoint(e);
     lastPointRef.current = pt;
-    const radius = Math.max(10, Math.round(canvas.height * 0.03));
+    const radius = Math.max(8, Math.round(canvas.height * 0.03));
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
     ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
@@ -244,7 +257,7 @@ export default function SmartCapturePage() {
     const pt = getCanvasPoint(e);
     const prev = lastPointRef.current ?? pt;
     ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = Math.max(20, Math.round(canvas.height * 0.06));
+    ctx.lineWidth = Math.max(16, Math.round(canvas.height * 0.06));
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(prev.x, prev.y);
@@ -266,11 +279,9 @@ export default function SmartCapturePage() {
     if (prev) {
       ctx.putImageData(prev, 0, 0);
     }
-    const remaining = undoStackRef.current.length;
-    setCanUndoMask(remaining > 0);
-    if (remaining === 0) {
-      setHasClientMask(false);
-    }
+    totalStrokeCountRef.current = Math.max(0, totalStrokeCountRef.current - 1);
+    setCanUndoMask(undoStackRef.current.length > 0);
+    setHasClientMask(totalStrokeCountRef.current > 0);
   };
 
   const clearPrivacyMask = () => {
@@ -280,6 +291,11 @@ export default function SmartCapturePage() {
   };
 
   const runVisionOcr = async (overrideDataUrl?: string, overrideName?: string) => {
+    if (!hasClientMask && !overrideDataUrl && typeof window !== "undefined") {
+      const confirmed = window.confirm(pick(CAPTURE_COPY.unmaskedConfirmPrompt));
+      if (!confirmed) return;
+    }
+
     const canvas = canvasRef.current;
     const maskedDataUrl =
       overrideDataUrl ??
@@ -333,6 +349,7 @@ export default function SmartCapturePage() {
       // Render strictly locally on <canvas> first so the minor or parent can mask header PII
       // BEFORE any image bytes leave the browser!
       setImagePreviewUrl(dataUrl);
+      setUploadSeq((s) => s + 1);
     };
     reader.readAsDataURL(file);
     e.target.value = "";
@@ -389,7 +406,7 @@ export default function SmartCapturePage() {
   const studentDisplayName = activeStudent ? userName(activeStudent) : "";
   const localizedRegime = getLocalizedPrivacyRegime(regionCode, locale);
   const localizedTwinSvg = result
-    ? localizeSvgDiagram(result.twinVariant.svgDiagram, locale)
+    ? localizeSvgDiagram(result.twinVariant.svgDiagram, locale, regionCode)
     : undefined;
 
   return (
@@ -511,7 +528,7 @@ export default function SmartCapturePage() {
                     disabled={!canUndoMask}
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500 disabled:opacity-40"
                   >
-                    <span>↶ Undo</span>
+                    <span>{pick(CAPTURE_COPY.undoMaskBtn)}</span>
                   </button>
                   <button
                     type="button"

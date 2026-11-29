@@ -10,7 +10,7 @@ export const REGIONS_DATA: RegionMetadata[] = [
     primaryLocale: "zh-CN",
     secondaryLocale: "en",
     schoolSystem: "小学6 + 初中3 + 高中3（兼容上海/山东五四制）",
-    curriculumName: "教育部 2022 义务教育课标 / 2017(2020修订) 普通高中课标",
+    curriculumName: "教育部义务教育课程标准（2022 年版）/ 普通高中课程标准（2017 年版 2020 年修订）",
     flagshipExams: ["中考", "新高考（3+1+2 / 3+3）"],
     privacyRegulation: "PIPL（《个人信息保护法》未成年人专章）",
     gradeLabels: {

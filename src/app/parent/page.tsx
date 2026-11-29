@@ -12,13 +12,16 @@ import {
   Sparkles,
   Clock,
   Award,
+  UserPlus,
 } from "lucide-react";
 import { usePlatform } from "@/components/PlatformProvider";
 import {
+  COMMON_COPY,
   localizePactReward,
   localizeRelationship,
   uiPick,
 } from "@/lib/i18n";
+import { AUTH_COPY } from "@/lib/i18n/copy-capture-clearance-auth";
 import { PARENT_COPY } from "@/lib/i18n/copy-educator-parent";
 import type { RegionCode } from "@/types/taxonomy";
 
@@ -27,6 +30,8 @@ export default function ParentPortalPage() {
     data,
     loading,
     locale,
+    activeRole,
+    setActiveRole,
     activeStudentId,
     setActiveStudentId,
     activeStudent,
@@ -49,25 +54,16 @@ export default function ParentPortalPage() {
   const [pactWeeklyNodes, setPactWeeklyNodes] = useState<number>(4);
   const [pactReward, setPactReward] = useState<string>("");
   const [pactBadgeUnlocked, setPactBadgeUnlocked] = useState<boolean>(false);
-  const [pactSaved, setPactSaved] = useState<boolean>(false);
+  const [pactSaving, setPactSaving] = useState<boolean>(false);
+  const [pactStatus, setPactStatus] = useState<{
+    ok: boolean;
+    msg: string;
+    isAuthError?: boolean;
+  } | null>(null);
 
-  const activePact = useMemo(
-    () =>
-      (data?.studyPacts ?? []).find((p) => p.studentId === activeStudentId),
-    [data, activeStudentId]
+  const isRealParent = Boolean(
+    sessionActor && !sessionActor.isDemo && sessionActor.role === "parent"
   );
-
-  useEffect(() => {
-    setPactSaved(false);
-    if (activePact) {
-      setPactLimitMin(activePact.dailyLimitMinutes);
-      setPactWeeklyNodes(activePact.weeklyTargetNodes);
-      setPactReward(localizePactReward(activePact, locale));
-      setPactBadgeUnlocked(activePact.badgeUnlocked);
-    } else {
-      setPactReward(uiPick(locale, PARENT_COPY.defaultPactReward));
-    }
-  }, [activePact, locale, activeStudentId]);
 
   const effectiveParentId =
     sessionActor?.role === "parent"
@@ -89,6 +85,42 @@ export default function ParentPortalPage() {
       .filter((x) => Boolean(x.child));
   }, [data, effectiveParentId]);
 
+  const effectiveChild = useMemo(() => {
+    if (isRealParent) {
+      return (
+        linkedChildren.find((x) => x.child.id === activeStudentId)?.child ??
+        linkedChildren[0]?.child
+      );
+    }
+    return (
+      linkedChildren.find((x) => x.child.id === activeStudentId)?.child ??
+      activeStudent ??
+      linkedChildren[0]?.child
+    );
+  }, [isRealParent, linkedChildren, activeStudentId, activeStudent]);
+
+  const effectiveChildId = effectiveChild?.id ?? "";
+
+  const activePact = useMemo(
+    () =>
+      effectiveChildId
+        ? (data?.studyPacts ?? []).find((p) => p.studentId === effectiveChildId)
+        : undefined,
+    [data, effectiveChildId]
+  );
+
+  useEffect(() => {
+    setPactStatus(null);
+    if (activePact) {
+      setPactLimitMin(activePact.dailyLimitMinutes);
+      setPactWeeklyNodes(activePact.weeklyTargetNodes);
+      setPactReward(localizePactReward(activePact, locale));
+      setPactBadgeUnlocked(activePact.badgeUnlocked);
+    } else {
+      setPactReward(uiPick(locale, PARENT_COPY.defaultPactReward));
+    }
+  }, [activePact, locale, effectiveChildId]);
+
   if (loading || !data) {
     return (
       <div className="p-12 text-center text-slate-400">
@@ -99,12 +131,43 @@ export default function ParentPortalPage() {
 
   const parentUser = data.users.find((u) => u.id === effectiveParentId);
   const parentDisplayName = parentUser ? userName(parentUser) : "";
-  const childDisplayName = activeStudent ? userName(activeStudent) : "";
-  const childGrade = activeStudent?.currentGrade ?? 9;
+
+  if (isRealParent && linkedChildren.length === 0) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-6">
+        <div className="rounded-2xl border border-indigo-500/40 bg-slate-900/85 p-8 text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/20 text-indigo-300">
+            <UserPlus className="h-6 w-6" />
+          </div>
+          <div className="text-xs font-semibold text-indigo-300">
+            {pick(PARENT_COPY.eyebrow)}
+          </div>
+          <h1 className="text-xl font-bold text-white">
+            {pick(AUTH_COPY.card2Title)}
+          </h1>
+          <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+            {pick(AUTH_COPY.childCreatedHint)}
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/auth"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 transition"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>{pick(AUTH_COPY.createChildSubmitBtn)}</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const childDisplayName = effectiveChild ? userName(effectiveChild) : "";
+  const childGrade = effectiveChild?.currentGrade ?? 9;
 
   // States of current selected child
   const childStates = data.studentStates.filter(
-    (s) => s.studentId === activeStudentId
+    (s) => s.studentId === effectiveChildId
   );
   const masteredList = childStates.filter(
     (s) => s.status === "mastered" || s.status === "inferred_mastered"
@@ -134,12 +197,12 @@ export default function ParentPortalPage() {
   });
 
   const readyInTarget = expectedTopicsInTarget.filter((t) => {
-    const st = getStudentTopicState(t.id, activeStudentId)?.status;
+    const st = getStudentTopicState(t.id, effectiveChildId)?.status;
     return st === "mastered" || st === "inferred_mastered";
   });
 
   const bridgeGapsInTarget = expectedTopicsInTarget.filter((t) => {
-    const st = getStudentTopicState(t.id, activeStudentId)?.status;
+    const st = getStudentTopicState(t.id, effectiveChildId)?.status;
     return st !== "mastered" && st !== "inferred_mastered";
   });
 
@@ -147,6 +210,53 @@ export default function ParentPortalPage() {
     expectedTopicsInTarget.length > 0
       ? Math.round((readyInTarget.length / expectedTopicsInTarget.length) * 100)
       : 100;
+
+  const saveStudyPact = async () => {
+    if (!effectiveChildId || pactSaving) return;
+    setPactStatus(null);
+    setPactSaving(true);
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_study_pact",
+          locale,
+          studentId: effectiveChildId,
+          parentId: effectiveParentId,
+          dailyLimitMinutes: pactLimitMin,
+          weeklyTargetNodes: pactWeeklyNodes,
+          rewardTitle: pactReward,
+          badgeUnlocked: pactBadgeUnlocked,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setPactStatus({
+          ok: false,
+          msg: `${prefix}${sep}${String(json.error || res.status)}`,
+          isAuthError: res.status === 401 || res.status === 403,
+        });
+        return;
+      }
+      setPactStatus({
+        ok: true,
+        msg: pick(COMMON_COPY.savedSuccessBanner),
+      });
+      await refreshData();
+    } catch (err) {
+      const prefix = pick(COMMON_COPY.requestFailedPrefix);
+      const sep = prefix.endsWith(" ") ? "" : " ";
+      setPactStatus({
+        ok: false,
+        msg: `${prefix}${sep}${(err as Error)?.message ?? ""}`.trim(),
+      });
+    } finally {
+      setPactSaving(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
@@ -166,7 +276,7 @@ export default function ParentPortalPage() {
           {/* Multi-Child Switcher Pills */}
           <div className="flex flex-wrap gap-2 pt-1">
             {linkedChildren.map(({ link, child }) => {
-              const selected = child.id === activeStudentId;
+              const selected = child.id === effectiveChildId;
               return (
                 <button
                   key={child.id}
@@ -199,7 +309,7 @@ export default function ParentPortalPage() {
         </div>
 
         <Link
-          href={`/parent/print?studentId=${activeStudentId}`}
+          href={`/parent/print?studentId=${effectiveChildId}`}
           className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 transition"
         >
           <Printer className="h-4 w-4" />
@@ -368,7 +478,7 @@ export default function ParentPortalPage() {
               ) : (
                 bridgeGapsInTarget.map((t) => {
                   const destAln = getAlignment(t.id, targetRegion);
-                  const st = getStudentTopicState(t.id, activeStudentId);
+                  const st = getStudentTopicState(t.id, effectiveChildId);
                   return (
                     <div
                       key={t.id}
@@ -505,36 +615,35 @@ export default function ParentPortalPage() {
 
               <button
                 type="button"
-                onClick={async () => {
-                  setPactSaved(false);
-                  const res = await fetch("/api/auth", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      action: "update_study_pact",
-                      locale,
-                      studentId: activeStudentId,
-                      parentId: effectiveParentId,
-                      dailyLimitMinutes: pactLimitMin,
-                      weeklyTargetNodes: pactWeeklyNodes,
-                      rewardTitle: pactReward,
-                      badgeUnlocked: pactBadgeUnlocked,
-                    }),
-                  });
-                  if (res.ok) {
-                    setPactSaved(true);
-                    await refreshData();
-                  }
-                }}
-                className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-500"
+                disabled={pactSaving}
+                onClick={() => void saveStudyPact()}
+                className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-500 disabled:opacity-50"
               >
                 {pick(PARENT_COPY.savePactBtn)}
               </button>
             </div>
 
-            {pactSaved && (
-              <div className="text-xs font-semibold text-emerald-300">
-                {pick(PARENT_COPY.pactSavedToast)}
+            {pactStatus && (
+              <div
+                className={`rounded-xl border p-3 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 ${
+                  pactStatus.ok
+                    ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-300"
+                    : "border-rose-500/40 bg-rose-950/30 text-rose-300"
+                }`}
+              >
+                <span>{pactStatus.msg}</span>
+                {!pactStatus.ok &&
+                  pactStatus.isAuthError &&
+                  (!sessionActor || sessionActor.isDemo) &&
+                  activeRole !== "parent" && (
+                    <button
+                      type="button"
+                      onClick={() => void setActiveRole("parent")}
+                      className="rounded-lg bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-500"
+                    >
+                      {pick(COMMON_COPY.switchToParentDemoBtn)}
+                    </button>
+                  )}
               </div>
             )}
           </section>

@@ -8,10 +8,13 @@ import {
   CheckSquare,
   ShieldAlert,
   FileCheck2,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { usePlatform } from "@/components/PlatformProvider";
 import { MathText } from "@/components/MathText";
 import {
+  COMMON_COPY,
   localizeChoice,
   localizeExplanation,
   localizePrompt,
@@ -21,7 +24,7 @@ import {
   getCognitiveTypeLabel,
   getDifficultyLabel,
 } from "@/lib/i18n/ui-common";
-import { PAPER_COPY } from "@/lib/i18n/copy-educator-parent";
+import { PAPER_COPY, PRINT_COPY } from "@/lib/i18n/copy-educator-parent";
 import type { SubjectId } from "@/types/taxonomy";
 import type { SmartExamBundle } from "@/lib/engines/smart-capture-and-paper";
 
@@ -33,6 +36,9 @@ export default function PaperBuilderPage() {
     bilingual,
     regionCode,
     setRegionCode,
+    activeRole,
+    setActiveRole,
+    sessionActor,
     pick,
     localizePlain,
     regionName,
@@ -51,10 +57,15 @@ export default function PaperBuilderPage() {
 
   const [generating, setGenerating] = useState(false);
   const [bundle, setBundle] = useState<SmartExamBundle | null>(null);
+  const [paperError, setPaperError] = useState<{
+    msg: string;
+    isAuthError: boolean;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<
     "blueprint" | "paperA" | "paperB" | "answerKey"
   >("blueprint");
-  const showAnswerKey = activeTab === "answerKey";
+  const [showBlueprintAnswersInPrint, setShowBlueprintAnswersInPrint] =
+    useState<boolean>(false);
 
   const subjectTopics = useMemo(
     () =>
@@ -81,6 +92,7 @@ export default function PaperBuilderPage() {
         customSeed || `exam_${regionCode}_${subjectId}_${Date.now()}`;
       setLastSeed(seedToUse);
       setGenerating(true);
+      setPaperError(null);
       try {
         const res = await fetch("/api/paper", {
           method: "POST",
@@ -97,10 +109,27 @@ export default function PaperBuilderPage() {
             ratio: { basicPct, standardPct, challengePct },
           }),
         });
-        const json = await res.json();
-        if (json.ok) {
-          setBundle(json.bundle as SmartExamBundle);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          const isAuthError = res.status === 401 || res.status === 403;
+          const prefix = pick(COMMON_COPY.requestFailedPrefix);
+          const sep = prefix.endsWith(" ") ? "" : " ";
+          setPaperError({
+            msg: isAuthError
+              ? pick(COMMON_COPY.educatorOrParentRequired)
+              : `${prefix}${sep}${String(json.error || res.status)}`,
+            isAuthError,
+          });
+          return;
         }
+        setBundle(json.bundle as SmartExamBundle);
+      } catch (err) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setPaperError({
+          msg: `${prefix}${sep}${(err as Error)?.message ?? ""}`.trim(),
+          isAuthError: false,
+        });
       } finally {
         setGenerating(false);
       }
@@ -116,6 +145,7 @@ export default function PaperBuilderPage() {
       basicPct,
       standardPct,
       challengePct,
+      pick,
     ]
   );
 
@@ -125,6 +155,26 @@ export default function PaperBuilderPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, selectedTopicIds.length]);
+
+  // Automatically re-fetch once role switches to teacher or parent after an auth/student notice
+  useEffect(() => {
+    const effectiveRole = sessionActor?.role ?? activeRole;
+    if (
+      data &&
+      selectedTopicIds.length > 0 &&
+      !bundle &&
+      (effectiveRole === "teacher" || effectiveRole === "parent")
+    ) {
+      void generatePapers(lastSeed);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    activeRole,
+    sessionActor?.role,
+    sessionActor?.userId,
+    data,
+    selectedTopicIds.length,
+  ]);
 
   // Re-sync bundle metadata cleanly when locale or regionCode changes
   useEffect(() => {
@@ -182,6 +232,25 @@ export default function PaperBuilderPage() {
           <span>{pick(PAPER_COPY.printBtn)}</span>
         </button>
       </div>
+
+      {paperError && (
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 text-xs text-amber-200">
+          <div className="flex items-center gap-2 font-semibold">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>{paperError.msg}</span>
+          </div>
+          {paperError.isAuthError &&
+            (!sessionActor || sessionActor.isDemo) && (
+              <button
+                type="button"
+                onClick={() => void setActiveRole("teacher")}
+                className="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition"
+              >
+                {pick(COMMON_COPY.switchToTeacherDemoBtn)}
+              </button>
+            )}
+        </div>
+      )}
 
       {/* Config Panel (Hidden on Print) */}
       <div className="no-print grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -457,7 +526,7 @@ export default function PaperBuilderPage() {
 
           {/* TAB 1: Two-Way Specification Matrix */}
           {activeTab === "blueprint" && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 print:border-slate-300 print:bg-white print:text-slate-900 space-y-4">
+            <div className="print-sheet rounded-2xl border border-slate-800 bg-slate-900/80 p-6 print:border-slate-300 print:bg-white print:text-slate-900 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 print:border-slate-300 pb-3">
                 <div>
                   <h3 className="text-lg font-bold text-white print:text-slate-900">
@@ -472,10 +541,29 @@ export default function PaperBuilderPage() {
                     )}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-300 print:text-emerald-700">
-                  <ShieldAlert className="h-3.5 w-3.5" />{" "}
-                  {pick(PAPER_COPY.zeroDuplicateBadge)}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowBlueprintAnswersInPrint((v) => !v)}
+                    className="no-print inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:border-indigo-400"
+                  >
+                    {showBlueprintAnswersInPrint ? (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" />
+                        <span>{pick(PRINT_COPY.hideAnswerKeyBtn)}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>{pick(PRINT_COPY.showAnswerKeyBtn)}</span>
+                      </>
+                    )}
+                  </button>
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-300 print:text-emerald-700">
+                    <ShieldAlert className="h-3.5 w-3.5" />{" "}
+                    {pick(PAPER_COPY.zeroDuplicateBadge)}
+                  </span>
+                </div>
               </div>
 
               <div className="overflow-x-auto">
@@ -498,14 +586,14 @@ export default function PaperBuilderPage() {
                       <th className="py-2.5 px-2">{pick(PAPER_COPY.colPoints)}</th>
                       <th
                         className={`py-2.5 px-2 ${
-                          showAnswerKey ? "" : "print:hidden"
+                          showBlueprintAnswersInPrint ? "" : "print:hidden"
                         }`}
                       >
                         {pick(PAPER_COPY.colAnsA)}
                       </th>
                       <th
                         className={`py-2.5 px-2 ${
-                          showAnswerKey ? "" : "print:hidden"
+                          showBlueprintAnswersInPrint ? "" : "print:hidden"
                         }`}
                       >
                         {pick(PAPER_COPY.colAnsB)}
@@ -564,14 +652,14 @@ export default function PaperBuilderPage() {
                           </td>
                           <td
                             className={`py-2.5 px-2 font-mono text-emerald-300 print:text-emerald-700 ${
-                              showAnswerKey ? "" : "print:hidden"
+                              showBlueprintAnswersInPrint ? "" : "print:hidden"
                             }`}
                           >
                             {row.answerA}
                           </td>
                           <td
                             className={`py-2.5 px-2 font-mono text-violet-300 print:text-violet-700 ${
-                              showAnswerKey ? "" : "print:hidden"
+                              showBlueprintAnswersInPrint ? "" : "print:hidden"
                             }`}
                           >
                             {row.answerB}
@@ -587,7 +675,7 @@ export default function PaperBuilderPage() {
 
           {/* TAB 2 & TAB 3: Printable Paper A or Paper B */}
           {(activeTab === "paperA" || activeTab === "paperB") && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/85 p-8 print:border-none print:bg-white print:text-black space-y-6">
+            <div className="print-sheet rounded-2xl border border-slate-800 bg-slate-900/85 p-8 print:border-none print:bg-white print:text-black space-y-6">
               <div className="text-center border-b border-slate-700 print:border-slate-400 pb-4 space-y-2">
                 <div className="inline-block rounded-md border border-indigo-500/40 px-3 py-0.5 text-xs font-bold text-indigo-300 print:border-black print:text-black">
                   {activeTab === "paperA"
@@ -607,12 +695,13 @@ export default function PaperBuilderPage() {
                   (item) => {
                     const svgHtml = localizeSvgDiagram(
                       item.instance.svgDiagram,
-                      locale
+                      locale,
+                      regionCode
                     );
                     return (
                       <div
                         key={item.itemNumber}
-                        className="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 print:border-slate-300 print:bg-white space-y-3"
+                        className="print-card rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 print:border-slate-300 print:bg-white space-y-3"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs text-slate-400 print:text-slate-600">
                           <span className="font-bold text-indigo-300 print:text-black">
@@ -651,7 +740,7 @@ export default function PaperBuilderPage() {
 
                         {svgHtml && (
                           <div
-                            className="max-w-xs py-2"
+                            className="max-w-xs py-2 text-slate-100 print:text-slate-900"
                             dangerouslySetInnerHTML={{
                               __html: svgHtml,
                             }}
@@ -687,9 +776,9 @@ export default function PaperBuilderPage() {
 
           {/* TAB 4: Teacher Answer Key & Detailed Solutions */}
           {activeTab === "answerKey" && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/85 p-6 print:bg-white print:text-black space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-                <FileCheck2 className="h-5 w-5 text-emerald-400" />
+            <div className="print-sheet rounded-2xl border border-slate-800 bg-slate-900/85 p-6 print:bg-white print:text-black space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-800 print:border-slate-300 pb-3">
+                <FileCheck2 className="h-5 w-5 text-emerald-400 print:text-emerald-700" />
                 <h3 className="text-base font-bold text-white print:text-black">
                   {pick(PAPER_COPY.answerKeyHeader)}
                 </h3>
@@ -701,7 +790,7 @@ export default function PaperBuilderPage() {
                   return (
                     <div
                       key={itemA.itemNumber}
-                      className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 print:border-slate-300 print:bg-white space-y-2 text-xs"
+                      className="print-card rounded-xl border border-slate-800 bg-slate-950/70 p-4 print:border-slate-300 print:bg-white space-y-2 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-white print:text-black">
                         <span>
@@ -715,7 +804,7 @@ export default function PaperBuilderPage() {
                         </span>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                        <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-3 space-y-1">
+                        <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 print:border-slate-300 print:bg-white p-3 space-y-1">
                           <div className="font-bold text-emerald-300 print:text-black">
                             {pick(PAPER_COPY.paperAKeyLabel)}
                             <code>{itemA.instance.answer}</code>
@@ -730,7 +819,7 @@ export default function PaperBuilderPage() {
                             />
                           </div>
                         </div>
-                        <div className="rounded-lg border border-violet-500/25 bg-violet-950/15 p-3 space-y-1">
+                        <div className="rounded-lg border border-violet-500/25 bg-violet-950/15 print:border-slate-300 print:bg-white p-3 space-y-1">
                           <div className="font-bold text-violet-300 print:text-black">
                             {pick(PAPER_COPY.paperBKeyLabel)}
                             <code>{itemB.instance.answer}</code>

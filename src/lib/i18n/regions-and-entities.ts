@@ -104,7 +104,7 @@ const REGION_EN_PROFILE: Record<RegionCode, Omit<LocalizedRegionProfile, "name">
   CN: {
     labelWithSystem: "Mainland China (6-3 / 5-4 System)",
     schoolSystem: "Primary 6 + Lower Secondary 3 + Upper Secondary 3",
-    curriculumName: "MOE 2022 Compulsory Standards (2025 Rev.) & Senior High Curriculum",
+    curriculumName: "MOE 2022 Compulsory Education Curriculum Standards & Senior High Curriculum",
     flagshipExams: ["Zhongkao (G9)", "New Gaokao (3+1+2 / 3+3)"],
     privacyRegulation: "China PIPL (Minor Personal Data Provisions)",
   },
@@ -170,7 +170,7 @@ const REGION_JA_PROFILE: Record<RegionCode, Omit<LocalizedRegionProfile, "name">
   CN: {
     labelWithSystem: "中国本土（6・3制 / 5・4制の学校制度）",
     schoolSystem: "小学校 6年＋初級中学 3年＋高級中学 3年の構成",
-    curriculumName: "中国教育部 2022 義務教育カリキュラム基準（2025年改訂）＆普通高校課程",
+    curriculumName: "中国教育部 2022年義務教育カリキュラム基準＆普通高校課程",
     flagshipExams: ["中考（高校進学テスト）", "新高考（共通大学入試テスト 3+1+2 / 3+3）"],
     privacyRegulation: "中国個人情報保護法（PIPL・未成年データ保護規定）",
   },
@@ -236,7 +236,7 @@ const REGION_KO_PROFILE: Record<RegionCode, Omit<LocalizedRegionProfile, "name">
   CN: {
     labelWithSystem: "중국 본토 (6·3제 / 5·4제)",
     schoolSystem: "초등학교 6년 + 초급중학 3년 + 고급중학 3년",
-    curriculumName: "중국 교육부 2022 의무교육 교육과정 기준(2025 개정) 및 보통고중 교육과정",
+    curriculumName: "중국 교육부 2022 의무교육 교육과정 기준 및 보통고중 교육과정",
     flagshipExams: ["중카오 (고입 시험)", "신가오카오 (3+1+2 / 3+3 대입)"],
     privacyRegulation: "중국 개인정보보호법 (PIPL · 미성년자 보호 규정)",
   },
@@ -302,7 +302,7 @@ const REGION_MS_PROFILE: Record<RegionCode, Omit<LocalizedRegionProfile, "name">
   CN: {
     labelWithSystem: "Tanah Besar China (Sistem 6-3 / 5-4)",
     schoolSystem: "Sekolah Rendah 6 Tahun + Menengah Rendah 3 Tahun + Menengah Atas 3 Tahun",
-    curriculumName: "Standard Kurikulum Wajib Kementerian Pendidikan China 2022 (Semakan 2025) & Menengah Atas",
+    curriculumName: "Standard Kurikulum Wajib Kementerian Pendidikan China 2022 & Menengah Atas",
     flagshipExams: ["Zhongkao (Gred 9)", "Gaokao Baharu (3+1+2 / 3+3)"],
     privacyRegulation: "Undang-undang Perlindungan Maklumat Peribadi China (PIPL · Peruntukan Bawah Umur)",
   },
@@ -357,7 +357,7 @@ const REGION_MS_PROFILE: Record<RegionCode, Omit<LocalizedRegionProfile, "name">
   },
   US: {
     labelWithSystem: "Amerika Syarikat (CCSS / NGSS / AP)",
-    schoolSystem: "Sekolah Rendah (K–5) + Sekolah Menengah Pertama (6–8) + Sekolah Menengah Tinggi (9–12)",
+    schoolSystem: "Sekolah Rendah (K–5) + Sekolah Menengah Rendah (6–8) + Sekolah Menengah Atas (9–12)",
     curriculumName: "Standard Negeri Teras Bersama AS (CCSS) + Sains NGSS + Lembaga Kolej AP",
     flagshipExams: ["Pertumbuhan NWEA MAP", "SAT / ACT", "Peperiksaan AP"],
     privacyRegulation: "COPPA & FERPA AS (Kebenaran Ibu Bapa Boleh Disahkan <13 Tahun)",
@@ -883,7 +883,7 @@ export const SEED_CUSTOM_QUESTION_EXPL_I18N: Record<string, Record<LocaleCode, s
     en: SEED_CUSTOM_QUESTION_EXPL_EN.csq_ohm_bridge_1,
     ja: "まず並列合成抵抗を求めます：$\\frac{1}{R_{\\text{eq}}} = \\frac{1}{6} + \\frac{1}{12} = \\frac{1}{4} \\Rightarrow R_{\\text{eq}} = 4\\,\\Omega$。次にオームの法則より $I = \\frac{12}{4} = 3\\,\\text{A}$ となります（選択肢 A）。",
     ko: "먼저 병렬 등가저항을 구합니다: $\\frac{1}{R_{\\text{eq}}} = \\frac{1}{6} + \\frac{1}{12} = \\frac{1}{4} \\Rightarrow R_{\\text{eq}} = 4\\,\\Omega$. 이어서 옴의 법칙으로 $I = \\frac{12}{4} = 3\\,\\text{A}$를 얻습니다 (선택지 A).",
-    ms: "Kira rintangan setara selari dahulu: $\\frac{1}{R_{\\text{eq}}} = \\frac{1}{6} + \\frac{1}{12} = \\frac{1}{4} \\Rightarrow R_{\\text{eq}} = 4\\,\\Omega$; kemudian $I = \\frac{12}{4} = 3\\,\\text{A}$ (Pilihan A).",
+    ms: "Kira rintangan berkesan selari dahulu: $\\frac{1}{R_{\\text{eq}}} = \\frac{1}{6} + \\frac{1}{12} = \\frac{1}{4} \\Rightarrow R_{\\text{eq}} = 4\\,\\Omega$; kemudian $I = \\frac{12}{4} = 3\\,\\text{A}$ (Pilihan A).",
   },
 };
 

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { ensureSeeded, resetDemoSandboxOnly } from "@/db/seed";
 import { REGIONS_DATA, SUBJECTS_DATA } from "@/data/regions-and-subjects";
@@ -6,14 +7,18 @@ import {
   ALL_REGIONAL_ALIGNMENTS,
 } from "@/data/canonical-graph";
 import { buildScopedWorkspacePayload } from "@/lib/workspace-query";
-import { checkRateLimit } from "@/lib/auth/session";
+import { checkRateLimit, getClientIp } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
-function getClientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip") ?? "local";
+function verifyAdminResetToken(
+  configured: string | undefined,
+  provided: string | undefined
+): boolean {
+  if (!configured || !provided) return false;
+  const a = Buffer.from(configured, "utf8");
+  const b = Buffer.from(provided, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export async function GET(req: Request) {
@@ -44,7 +49,7 @@ export async function POST(req: Request) {
       if (process.env.DISABLE_PUBLIC_DEMO_RESET === "true") {
         const configuredToken = process.env.ADMIN_RESET_TOKEN?.trim();
         const providedToken = req.headers.get("x-admin-reset-token")?.trim();
-        if (!configuredToken || configuredToken !== providedToken) {
+        if (!verifyAdminResetToken(configuredToken, providedToken)) {
           return NextResponse.json(
             { ok: false, error: "Public demo reset is disabled in this environment." },
             { status: 403 }
@@ -71,7 +76,7 @@ export async function POST(req: Request) {
     if (body.action === "admin_full_reseed") {
       const configuredToken = process.env.ADMIN_RESET_TOKEN?.trim();
       const providedToken = req.headers.get("x-admin-reset-token")?.trim();
-      if (!configuredToken || configuredToken !== providedToken) {
+      if (!verifyAdminResetToken(configuredToken, providedToken)) {
         return NextResponse.json(
           { ok: false, error: "Forbidden: valid x-admin-reset-token required" },
           { status: 403 }

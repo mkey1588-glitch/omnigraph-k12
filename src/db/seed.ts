@@ -1,5 +1,5 @@
 import { count, eq, inArray } from "drizzle-orm";
-import { db, ensureSchema, libsqlClient } from "./index";
+import { db, ensureSchema, libsqlClient, runDbTransaction } from "./index";
 import {
   attemptLogs,
   canonicalTopics,
@@ -35,12 +35,24 @@ import { computeAnonToken, PRIVACY_REGIMES } from "@/lib/engines/privacy-shield"
 import { priorBetaForDifficulty } from "@/lib/engines/irt-engine";
 import {
   DEMO_SEED_USER_IDS,
+  extractCreatorUserId,
   hashKidPin,
   hashSecret,
+  isDemoUserId,
   isHashedKidPin,
   isHashedSecret,
 } from "@/lib/auth/session";
 import type { MasteryStatus } from "@/types/taxonomy";
+
+const DEMO_PIN_BY_USER_ID: Record<string, string> = {
+  stu_leo: "880901",
+  stu_mia: "550502",
+  stu_chloe: "852309",
+  stu_mei: "650901",
+  stu_kenta: "810315",
+  stu_minjun: "820412",
+  stu_aryan: "600718",
+};
 
 let seedPromise: Promise<void> | null = null;
 let credentialsUpgraded = false;
@@ -50,14 +62,21 @@ async function upgradeLegacyPlaintextCredentials(): Promise<void> {
   const rows = await db.select().from(userAuthProfiles);
   for (const row of rows) {
     const needsSecretHash = !isHashedSecret(row.secretCode);
-    const needsPinHash = Boolean(row.kidPin && !isHashedKidPin(row.kidPin));
+    const demoPlainPin = DEMO_PIN_BY_USER_ID[row.userId];
+    const expectedDemoPinHash = demoPlainPin ? hashKidPin(demoPlainPin) : null;
+    const needsPinHash = expectedDemoPinHash
+      ? row.kidPin !== expectedDemoPinHash
+      : Boolean(row.kidPin && !isHashedKidPin(row.kidPin));
     if (needsSecretHash || needsPinHash) {
       await db
         .update(userAuthProfiles)
         .set({
           secretCode: needsSecretHash ? hashSecret(row.secretCode) : row.secretCode,
-          kidPin:
-            row.kidPin && needsPinHash ? hashKidPin(row.kidPin) : row.kidPin,
+          kidPin: expectedDemoPinHash
+            ? expectedDemoPinHash
+            : row.kidPin && needsPinHash
+              ? hashKidPin(row.kidPin)
+              : row.kidPin,
         })
         .where(eq(userAuthProfiles.userId, row.userId));
     }
@@ -101,13 +120,13 @@ export async function ensureSeeded(forceReset = false): Promise<void> {
   }
 }
 
-function isDemoCreatorLabel(createdBy: string): boolean {
-  return (
-    createdBy === "tch_wang" ||
-    createdBy.startsWith("tch_wang::") ||
-    createdBy.includes("王知行") ||
-    createdBy.includes("Evelyn Wang")
-  );
+function isDemoCreatorLabel(raw: string): boolean {
+  if (!raw) return false;
+  const explicitUid = extractCreatorUserId(raw);
+  if (explicitUid) {
+    return isDemoUserId(explicitUid);
+  }
+  return raw.includes("王知行") || raw.includes("Evelyn Wang");
 }
 
 /**
@@ -139,59 +158,61 @@ export async function resetDemoSandboxOnly(): Promise<void> {
     return computeAnonToken(uid, reg);
   });
 
-  await db.delete(attemptLogs).where(inArray(attemptLogs.studentId, demoUsers));
-  await db.delete(studyPacts).where(inArray(studyPacts.studentId, demoUsers));
-  await db
-    .delete(userAuthProfiles)
-    .where(inArray(userAuthProfiles.userId, demoUsers));
-  await db
-    .delete(diagnosticSessions)
-    .where(inArray(diagnosticSessions.studentId, demoUsers));
-  await db
-    .delete(wrongQuestions)
-    .where(inArray(wrongQuestions.studentId, demoUsers));
-  await db
-    .delete(studentTopicStates)
-    .where(inArray(studentTopicStates.studentId, demoUsers));
-  await db
-    .delete(classMemberships)
-    .where(inArray(classMemberships.studentId, demoUsers));
-  await db
-    .delete(differentiatedAssignments)
-    .where(eq(differentiatedAssignments.teacherId, "tch_wang"));
-  await db
-    .delete(differentiatedAssignments)
-    .where(inArray(differentiatedAssignments.id, demoAssignmentIds));
+  await runDbTransaction(async (tx) => {
+    await tx.delete(attemptLogs).where(inArray(attemptLogs.studentId, demoUsers));
+    await tx.delete(studyPacts).where(inArray(studyPacts.studentId, demoUsers));
+    await tx
+      .delete(userAuthProfiles)
+      .where(inArray(userAuthProfiles.userId, demoUsers));
+    await tx
+      .delete(diagnosticSessions)
+      .where(inArray(diagnosticSessions.studentId, demoUsers));
+    await tx
+      .delete(wrongQuestions)
+      .where(inArray(wrongQuestions.studentId, demoUsers));
+    await tx
+      .delete(studentTopicStates)
+      .where(inArray(studentTopicStates.studentId, demoUsers));
+    await tx
+      .delete(classMemberships)
+      .where(inArray(classMemberships.studentId, demoUsers));
+    await tx
+      .delete(differentiatedAssignments)
+      .where(eq(differentiatedAssignments.teacherId, "tch_wang"));
+    await tx
+      .delete(differentiatedAssignments)
+      .where(inArray(differentiatedAssignments.id, demoAssignmentIds));
 
-  const [allCustomEdges, allCustomQuestions] = await Promise.all([
-    db.select().from(customSchoolEdges),
-    db.select().from(customSchoolQuestions),
-  ]);
-  const demoEdgeIds = allCustomEdges
-    .filter((e) => e.id === "cse_chem_molar_rational" || isDemoCreatorLabel(e.createdBy))
-    .map((e) => e.id);
-  if (demoEdgeIds.length > 0) {
-    await db
-      .delete(customSchoolEdges)
-      .where(inArray(customSchoolEdges.id, demoEdgeIds));
-  }
-  const demoQuestionIds = allCustomQuestions
-    .filter((q) => q.id === "csq_ohm_bridge_1" || isDemoCreatorLabel(q.createdBy))
-    .map((q) => q.id);
-  if (demoQuestionIds.length > 0) {
-    await db
-      .delete(customSchoolQuestions)
-      .where(inArray(customSchoolQuestions.id, demoQuestionIds));
-  }
+    const [allCustomEdges, allCustomQuestions] = await Promise.all([
+      tx.select().from(customSchoolEdges),
+      tx.select().from(customSchoolQuestions),
+    ]);
+    const demoEdgeIds = allCustomEdges
+      .filter((e) => e.id === "cse_chem_molar_rational" || isDemoCreatorLabel(e.createdBy))
+      .map((e) => e.id);
+    if (demoEdgeIds.length > 0) {
+      await tx
+        .delete(customSchoolEdges)
+        .where(inArray(customSchoolEdges.id, demoEdgeIds));
+    }
+    const demoQuestionIds = allCustomQuestions
+      .filter((q) => q.id === "csq_ohm_bridge_1" || isDemoCreatorLabel(q.createdBy))
+      .map((q) => q.id);
+    if (demoQuestionIds.length > 0) {
+      await tx
+        .delete(customSchoolQuestions)
+        .where(inArray(customSchoolQuestions.id, demoQuestionIds));
+    }
 
-  await db
-    .delete(privacyAuditLogs)
-    .where(inArray(privacyAuditLogs.id, ["pal_seed_1", "pal_seed_2"]));
-  await db
-    .delete(privacyAuditLogs)
-    .where(inArray(privacyAuditLogs.actorAnonToken, demoAnonTokens));
+    await tx
+      .delete(privacyAuditLogs)
+      .where(inArray(privacyAuditLogs.id, ["pal_seed_1", "pal_seed_2"]));
+    await tx
+      .delete(privacyAuditLogs)
+      .where(inArray(privacyAuditLogs.actorAnonToken, demoAnonTokens));
 
-  await runFullSeed(false);
+    await runFullSeed(false);
+  });
 }
 
 async function runFullSeed(forceReset: boolean): Promise<void> {
@@ -1003,7 +1024,7 @@ async function runFullSeed(forceReset: boolean): Promise<void> {
         difficulty: "standard",
         promptZh: "【校本自建联考题】在双语物理实验课中，已知定值电阻 $R_1 = 6\\,\\Omega$ 与 $R_2 = 12\\,\\Omega$ 并联接在 $12\\,\\text{V}$ 电源两端，电路干路总电流 $I$ 为多少？",
         promptEn: "[School Benchmark] Given $R_1 = 6\\,\\Omega$ in parallel with $R_2 = 12\\,\\Omega$ across a $12\\,\\text{V}$ source, find total current $I$:",
-        latexFormula: "I = \\frac{U}{R_{\\text{eq}}}, \\quad \\frac{1}{R_{\\text{eq}}} = \\frac{1}{6} + \\frac{1}{12}",
+        latexFormula: null,
         choicesJson: ["3 A", "1.5 A", "0.67 A", "4 A"],
         answer: "A",
         explanationZh: "先算并联等效电阻 $\\frac{1}{R_{\\text{eq}}} = \\frac{1}{6} + \\frac{1}{12} = \\frac{1}{4} \\Rightarrow R_{\\text{eq}} = 4\\,\\Omega$，再由 $I = \\frac{12}{4} = 3\\,\\text{A}$ 得选项 A。",

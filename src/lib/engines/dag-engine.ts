@@ -341,6 +341,42 @@ function getRegionalLocalGrade(
   )?.localGrade;
 }
 
+/**
+ * Strict ancestor closure for `inferred_mastered` pruning:
+ * Only traverses same-subject `hard` prerequisite edges where each ancestor's regional `localGrade`
+ * does not exceed the mastered topic's regional `localGrade` (prevents cross-subject or grade-inverted inference).
+ */
+function getInferredMasteryAncestors(
+  topicId: string,
+  regionCode: RegionCode,
+  extraEdges?: CustomEdgeRef[]
+): string[] {
+  const curTopic = TOPIC_MAP.get(topicId);
+  if (!curTopic) return [];
+  const curGrade = getRegionalLocalGrade(topicId, regionCode) ?? curTopic.baselineGrade;
+  const effectiveEdges = getEffectiveEdges(extraEdges);
+
+  const visited = new Set<string>();
+  const queue = [topicId];
+
+  while (queue.length > 0) {
+    const u = queue.shift()!;
+    for (const edge of effectiveEdges) {
+      if (edge.topicId !== u || edge.relationType !== "hard") continue;
+      const ancId = edge.prerequisiteId;
+      if (ancId === topicId || visited.has(ancId)) continue;
+      const ancTopic = TOPIC_MAP.get(ancId);
+      if (!ancTopic || ancTopic.subjectId !== curTopic.subjectId) continue;
+      const ancGrade = getRegionalLocalGrade(ancId, regionCode) ?? ancTopic.baselineGrade;
+      if (ancGrade > curGrade) continue;
+      visited.add(ancId);
+      queue.push(ancId);
+    }
+  }
+
+  return [...visited];
+}
+
 export interface CreateSessionOptions {
   sessionId?: string;
   studentId: string;
@@ -677,9 +713,13 @@ export function applyDiagnosticAnswer(
   }
 
   if (consecutiveCorrect >= effectiveConfirmRequired) {
-    // 1. Confirmed MASTERED -> Ancestor Mastery Closure Pruning!
+    // 1. Confirmed MASTERED -> Strict Same-Subject Hard-Edge Monotone Ancestor Closure Pruning!
     session.statusByTopic[topicId] = "mastered";
-    const ancestors = getAncestors([topicId], true, session.customEdges);
+    const ancestors = getInferredMasteryAncestors(
+      topicId,
+      session.regionCode,
+      session.customEdges
+    );
     for (const ancId of ancestors) {
       if (
         session.statusByTopic[ancId] === "untested" ||
@@ -754,7 +794,11 @@ export function applyDiagnosticAnswer(
     const correctTotal = attempts.filter((a) => a.isCorrect).length;
     if (correctTotal >= 2 && grade.isCorrect) {
       session.statusByTopic[topicId] = "mastered";
-      for (const ancId of getAncestors([topicId], true, session.customEdges)) {
+      for (const ancId of getInferredMasteryAncestors(
+        topicId,
+        session.regionCode,
+        session.customEdges
+      )) {
         if ((session.statusByTopic[ancId] ?? "untested") === "untested") {
           session.statusByTopic[ancId] = "inferred_mastered";
           prunedAncestors.push(ancId);

@@ -57,6 +57,14 @@ function convertUnicodeSuperscripts(raw: string): string {
 export function normalizeAnswerText(raw: string): string {
   return convertUnicodeSuperscripts(raw)
     .replace(/℃/g, "°C")
+    .replace(/\\pm\b/g, "±")
+    .replace(/\\pi\b/gi, "π")
+    .replace(/\\(?:times|cdot)\b/g, "*")
+    .replace(/\\div\b/g, "/")
+    .replace(/\\arcsin\b/gi, "asin")
+    .replace(/\\arccos\b/gi, "acos")
+    .replace(/\\arctan\b/gi, "atan")
+    .replace(/\\(sin|cos|tan|cot|sec|csc|sqrt|abs|ln|log|exp)\b/gi, "$1")
     .normalize("NFKC")
     .trim()
     .replace(/[−–—]/g, "-")
@@ -68,12 +76,18 @@ export function normalizeAnswerText(raw: string): string {
     .replace(/；/g, ";")
     .replace(/：/g, ":")
     .replace(/％/g, "%")
+    .replace(/\barcsin\b/gi, "asin")
+    .replace(/\barccos\b/gi, "acos")
+    .replace(/\barctan\b/gi, "atan")
     .replace(/\bkos\b/gi, "cos")
     .replace(/\s+/g, " ");
 }
 
+const LEADING_VAR_ASSIGN_RE =
+  /^(?:(?:原式|답|정답|식|解|ans|answer)|[a-zA-Z][a-zA-Z0-9_₀₁₂₃₄₅₆₇₈₉]{0,8}|[a-zA-Z]'?\s*\(\s*[-+]?(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\))\s*=\s*/i;
+
 export function stripLeadingVarAssignment(raw: string): string {
-  return raw.trim().replace(/^[a-zA-Z](?:_?\d+)?\s*=\s*/, "").trim();
+  return raw.trim().replace(LEADING_VAR_ASSIGN_RE, "").trim();
 }
 
 // ==================== PHYSICAL & MULTI-LOCALE UNIT COMPATIBILITY ====================
@@ -95,6 +109,7 @@ const UNIT_ALIAS_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   ["n", "newton", "newtons", "牛", "牛顿", "牛頓", "ニュートン", "뉴턴"],
   ["j", "joule", "joules", "焦", "焦耳", "ジュール", "줄"],
   ["kj", "kilojoule", "kilojoules", "千焦", "キロジュール", "킬로줄"],
+  ["c", "coulomb", "coulombs", "库", "库仑", "庫", "庫侖", "クーロン", "쿨롬"],
   ["kg", "kilogram", "kilograms", "千克", "公斤", "キログラム", "킬로그램"],
   ["g", "gram", "grams", "克", "グラム", "그램"],
   ["mg", "milligram", "milligrams", "毫克", "ミリグラム", "밀리그램"],
@@ -104,23 +119,39 @@ const UNIT_ALIAS_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   ["km", "kilometer", "kilometers", "kilometre", "千米", "公里", "キロメートル", "킬로미터"],
   ["cm^2", "cm2", "sqcm", "平方厘米", "平方公分"],
   ["m^2", "m2", "sqm", "平方米", "平方公尺"],
-  ["cm^3", "cm3", "cc", "ml", "立方厘米", "立方公分", "毫升"],
+  [
+    "cm^3",
+    "cm3",
+    "cc",
+    "ml",
+    "milliliter",
+    "milliliters",
+    "millilitre",
+    "millilitres",
+    "mililiter",
+    "立方厘米",
+    "立方公分",
+    "毫升",
+    "ミリリットル",
+    "밀리리터",
+  ],
   ["m^3", "m3", "立方米", "立方公尺"],
   ["l", "liter", "liters", "litre", "litres", "dm^3", "dm3", "升", "公升", "リットル", "리터"],
   ["g/cm^3", "g/cm3", "g/ml", "克/立方厘米"],
   ["kg/m^3", "kg/m3", "千克/立方米"],
   ["m/s", "米/秒", "公尺/秒"],
-  ["km/h", "kph", "千米/时", "千米/小时", "公里/小时", "公里/小時"],
+  ["km/h", "km/hr", "km/j", "kph", "千米/时", "千米/小时", "公里/小时", "公里/小時", "km/時間", "km/시간"],
   ["m/s^2", "m/s2", "米/二次方秒"],
   ["mg/h", "mg/hr", "毫克/小时", "毫克/小時"],
   ["mol/l", "mol/dm^3", "mol/dm3"],
-  ["mol", "mole", "moles", "摩尔", "摩爾", "モル", "몰"],
+  ["mol", "mole", "moles", "摩尔", "摩爾", "莫耳", "モル", "몰"],
   ["s", "sec", "secs", "second", "seconds", "秒", "초", "saat"],
   ["min", "mins", "minute", "minutes", "分钟", "分鐘", "분", "minit"],
   ["h", "hr", "hrs", "hour", "hours", "小时", "小時", "時間", "시간", "jam"],
   ["yr", "yrs", "year", "years", "年", "년", "tahun"],
   ["°", "deg", "degree", "degrees", "度", "도", "darjah"],
-  ["°c", "celsius", "摄氏度", "攝氏度"],
+  ["°c", "celsius", "摄氏度", "攝氏度", "섭씨", "섭씨도"],
+  ["价", "價", "価", "가", "valence"],
   ["%", "percent", "peratus", "パーセント", "퍼센트"],
   ["pa", "pascal", "帕", "帕斯卡"],
   ["kpa", "千帕"],
@@ -131,8 +162,8 @@ const UNIT_ALIAS_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   ["nt$", "twd", "新台币", "新台幣"],
   ["s$", "sgd"],
   ["rm", "myr", "ringgit"],
-  ["¥", "￥", "cny", "rmb", "元", "人民币"],
-  ["円", "jpy"],
+  ["¥", "￥", "cny", "rmb", "元", "人民币", "人民幣"],
+  ["¥", "￥", "円", "jpy"],
   ["₩", "krw", "원"],
   ["£", "gbp"],
   ["€", "eur"],
@@ -155,17 +186,23 @@ export function areUnitsCompatible(userUnitRaw: string, expectedUnitRaw: string)
 
 /**
  * Unambiguous multi-locale units safe to strip when `expectedUnit` is not explicitly set
- * (excludes bare algebraic letters like `a`, `n`, `v`, `w`, `j`, `m` so `6a` NEVER collapses to `6`!).
+ * (excludes bare single ASCII letters like `a`, `c`, `n`, `v`, `w`, `j`, `m` so `6a` NEVER collapses to `6`!).
  */
 const SAFE_UNCONDITIONAL_UNIT_KEYS = new Set<string>([
   "cm^2", "cm2", "cm^3", "cm3", "m^2", "m2", "m^3", "m3",
   "kg/m^3", "kg/m3", "g/cm^3", "g/cm3", "mol/l", "mol/dm^3", "mol/dm3",
-  "m/s^2", "m/s2", "m/s", "km/h", "mg/h", "mg/hr",
-  "km", "cm", "mm", "kg", "mg", "mol", "kj", "kw", "ma", "kpa", "hz",
-  "Ω", "ohm", "ohms", "°c", "°", "deg",
+  "m/s^2", "m/s2", "m/s", "km/h", "km/hr", "km/j", "kph", "mg/h", "mg/hr",
+  "km", "cm", "mm", "kg", "mg", "ml", "mol", "kj", "kw", "ma", "kpa", "hz",
+  "Ω", "ohm", "ohms", "°c", "°", "deg", "degree", "degrees", "度", "도", "darjah", "摄氏度", "攝氏度",
+  "摩尔", "摩爾", "莫耳", "モル", "몰",
+  "毫升", "ミリリットル", "밀리리터", "升", "公升", "リットル", "리터",
+  "库仑", "庫侖", "クーロン", "쿨롬", "价", "價",
   "sec", "secs", "second", "seconds", "秒", "초", "saat",
+  "min", "mins", "minute", "minutes", "分钟", "分鐘", "분", "minit",
+  "hr", "hrs", "hour", "hours", "小时", "小時", "時間", "시간", "jam",
   "year", "years", "yr", "yrs", "年", "년", "tahun",
   "元", "円", "원", "万银元", "萬銀元",
+  "¥", "￥", "₩", "rm", "myr", "ringgit", "hk$", "nt$", "s$", "us$", "usd", "cny", "rmb", "jpy", "krw", "gbp", "eur", "$", "£", "€",
 ]);
 
 interface UnitInspectionResult {
@@ -181,9 +218,11 @@ function inspectAndStripUnit(
   let s = input.trim();
   if (!s) return { strippedValue: "", hasConflictingUnit: false };
 
-  // Preserve leading var assignment if present (e.g. "x = 12 Ω")
+  // Preserve leading var assignment if present (e.g. "x = 12 Ω", "y_min = -3", "E_k = 50 J")
   let varPrefix = "";
-  const varAssignMatch = s.match(/^([a-zA-Z](?:_?\d+)?\s*=\s*)(.+)$/);
+  const varAssignMatch = s.match(
+    /^((?:(?:原式|답|정답|식|解|ans|answer)|[a-zA-Z][a-zA-Z0-9_₀₁₂₃₄₅₆₇₈₉]{0,8}|[a-zA-Z]'?\s*\(\s*[-+]?(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\))\s*=\s*)(.+)$/i
+  );
   if (varAssignMatch && !s.includes(",") && !s.includes(";")) {
     varPrefix = varAssignMatch[1];
     s = varAssignMatch[2].trim();
@@ -191,7 +230,7 @@ function inspectAndStripUnit(
 
   // Check leading currency symbol before numeric value
   const leadCurrencyMatch = s.match(
-    /^(HK\$|NT\$|S\$|US\$|RM|MYR|SGD|HKD|TWD|USD|CNY|JPY|KRW|GBP|[$¥￥₩£€])\s*(?=[+-]?(?:\d|\.\d))/i
+    /^(HK\$|NT\$|S\$|US\$|RM|MYR|SGD|HKD|TWD|USD|CNY|RMB|JPY|KRW|GBP|EUR|[$¥￥₩£€])\s*(?=[+-]?(?:\d|\.\d))/i
   );
   if (leadCurrencyMatch) {
     const currSym = leadCurrencyMatch[1];
@@ -203,9 +242,9 @@ function inspectAndStripUnit(
     s = s.slice(leadCurrencyMatch[0].length).trim();
   }
 
-  // Match numeric/rational/scientific core + trailing unit suffix (not math operators or list separators)
+  // Match numeric/rational/scientific/thousands core + trailing unit suffix (not math operators or list separators)
   const numWithSuffix = s.match(
-    /^([+-]?(?:\d+\s+\d+\s*\/\s*\d+|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?:\s*[/:]\s*(?:\d+(?:\.\d+)?|\.\d+))?))\s*([a-zA-Z°℃Ωω%μµ$\u00a2-\uffff][a-zA-Z0-9°℃Ωω%/^.\-\u00a2-\uffff]*)$/
+    /^([+-]?(?:\d+\s+\d+\s*\/\s*\d+|\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+|\s*\*\s*10\s*\^\s*(?:\(\s*[+-]?\d+\s*\)|[+-]?\d+))?(?:\s*[/:]\s*(?:\d+(?:\.\d+)?|\.\d+))?))\s*([a-zA-Z°℃Ωω%μµ$¥￥₩£€\u00a2-\uffff][a-zA-Z0-9°℃Ωω%/^.\-$¥￥₩£€\u00a2-\uffff]*)$/
   );
 
   if (numWithSuffix) {
@@ -257,10 +296,20 @@ function stripKnownUnit(input: string, expectedUnit?: string): string {
 }
 
 /**
- * Checks whether a raw fraction string like "14/24" or "-6/10" is NOT in lowest terms (`gcd(|p|, |q|) > 1`).
+ * Checks whether a raw fraction/mixed-number/ratio string like "14/24", "-6/10", "14:24", "14.0/24", or "1 2/4"
+ * fails simplified-fraction form (`gcd(|p|, |q|) > 1`, decimal in fraction, colon ratio, or unreduced mixed fraction).
  */
 export function isUnreducedFractionInput(raw: string): boolean {
   const s = stripLeadingVarAssignment(normalizeAnswerText(raw));
+  if (s.includes(":")) return true;
+  if (s.includes("/") && s.includes(".")) return true;
+  const mixed = s.match(/^([+-]?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (mixed) {
+    const p = BigInt(mixed[2]);
+    const q = BigInt(mixed[3]);
+    if (q <= 1n || p === 0n || p >= q) return true;
+    return gcdBigInt(p, q) > 1n;
+  }
   const m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
   if (!m) return false;
   const p = BigInt(m[1]);
@@ -272,10 +321,11 @@ export function isUnreducedFractionInput(raw: string): boolean {
 }
 
 /**
- * Checks whether a ratio string like "6:8" is NOT simplified (`gcd(|a|, |b|) > 1`).
+ * Checks whether a ratio string like "6:8" or "6.0:8" is NOT simplified (`gcd(|a|, |b|) > 1`).
  */
 export function isUnreducedRatioInput(raw: string): boolean {
   const s = stripLeadingVarAssignment(normalizeAnswerText(raw));
+  if (s.includes(":") && s.includes(".")) return true;
   const m = s.match(/^([+-]?\d+)\s*:\s*([+-]?\d+)$/);
   if (!m) return false;
   const a = BigInt(m[1]);
@@ -293,8 +343,25 @@ function isSimplifiedCanonicalRatio(raw: string): boolean {
   return b > 0n && gcdBigInt(a, b) === 1n;
 }
 
+function stripSafeThousandsCommas(
+  raw: string,
+  expectedRat: RationalValue | null,
+  isMultiRootContext: boolean
+): string {
+  if (isMultiRootContext || !expectedRat) return raw;
+  const absExpected =
+    (expectedRat.num < 0n ? -expectedRat.num : expectedRat.num) / expectedRat.den;
+  if (absExpected < 1000n) return raw;
+  const trimmed = raw.trim();
+  if (/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(trimmed)) {
+    return trimmed.replace(/,/g, "");
+  }
+  return raw;
+}
+
 /**
- * Parse exact rational number from integer, decimal, scientific notation (`1.2e-3`), percentage, fraction, mixed fraction, or ratio.
+ * Parse exact rational number from integer, decimal, scientific notation (`1.2e-3`, `1.2 * 10^-3`, `1.2*10^(-3)`),
+ * percentage, fraction, mixed fraction, or ratio.
  */
 export function parseRational(raw: string): RationalValue | null {
   let s = stripLeadingVarAssignment(normalizeAnswerText(raw));
@@ -304,6 +371,45 @@ export function parseRational(raw: string): RationalValue | null {
   if (s.endsWith("%")) {
     isPercent = true;
     s = s.slice(0, -1).trim();
+  }
+  if (!s.includes(",")) {
+    s = unwrapOuterParens(s);
+  }
+  if (!s) return null;
+
+  // Scientific base-10 product notation e.g. "1.2 * 10^-3", "1.2 * 10^(-3)", "10^-3"
+  const sciProdMatch = s.match(
+    /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*\*\s*10\s*\^\s*(?:\(\s*([+-]?\d+)\s*\)|([+-]?\d+))$/
+  );
+  if (sciProdMatch) {
+    const dec = parseDecimalToRational(
+      `${sciProdMatch[1]}e${sciProdMatch[2] ?? sciProdMatch[3]}`
+    );
+    if (!dec) return null;
+    return reduceRational(dec.num, isPercent ? dec.den * 100n : dec.den);
+  }
+
+  const tenPowMatch = s.match(
+    /^([+-])?10\s*\^\s*(?:\(\s*([+-]?\d+)\s*\)|([+-]?\d+))$/
+  );
+  if (tenPowMatch) {
+    const signPrefix = tenPowMatch[1] === "-" ? "-" : "";
+    const dec = parseDecimalToRational(
+      `${signPrefix}1e${tenPowMatch[2] ?? tenPowMatch[3]}`
+    );
+    if (!dec) return null;
+    return reduceRational(dec.num, isPercent ? dec.den * 100n : dec.den);
+  }
+
+  // Constant scientific arithmetic fallback when input explicitly uses `10^` and only numbers/operators
+  if (/10\s*\^/.test(s) && /^[\d.\s+\-*/^()]+$/.test(s)) {
+    const val = evaluateAlgebraicExpression(s, {});
+    if (val !== null && Number.isFinite(val)) {
+      const dec = parseDecimalToRational(val.toPrecision(12));
+      if (dec) {
+        return reduceRational(dec.num, isPercent ? dec.den * 100n : dec.den);
+      }
+    }
   }
 
   // Mixed fraction e.g. "-1 2/3" or "2 1/4"
@@ -405,6 +511,96 @@ type Token =
   | { type: "lparen" }
   | { type: "rparen" };
 
+const SHORTHAND_NO_SPACE_FUNCS = new Set<MathFuncName>([
+  "sqrt",
+  "sin",
+  "cos",
+  "tan",
+  "cot",
+  "sec",
+  "csc",
+  "ln",
+  "log",
+]);
+
+function readBalancedTokenGroup(tokens: Token[], startIdx: number): number | null {
+  if (tokens[startIdx]?.type !== "lparen") return null;
+  let depth = 0;
+  for (let idx = startIdx; idx < tokens.length; idx++) {
+    if (tokens[idx].type === "lparen") depth++;
+    else if (tokens[idx].type === "rparen") {
+      depth--;
+      if (depth === 0) return idx + 1;
+    }
+  }
+  return null;
+}
+
+/**
+ * Desugars trig/function power shorthand `sin^2(x)` / `cos^(2)(x)` / `sin^2 x` into `(sin(x))^2`
+ * prior to implicit multiplication insertion.
+ */
+function desugarFunctionPowerTokens(rawTokens: Token[]): Token[] {
+  const res: Token[] = [];
+  let k = 0;
+  while (k < rawTokens.length) {
+    const t = rawTokens[k];
+    if (
+      t.type === "func" &&
+      rawTokens[k + 1]?.type === "op" &&
+      (rawTokens[k + 1] as { type: "op"; op: string }).op === "^"
+    ) {
+      let expStart = k + 2;
+      let expEnd = -1;
+      if (rawTokens[expStart]?.type === "lparen") {
+        const grpEnd = readBalancedTokenGroup(rawTokens, expStart);
+        if (grpEnd !== null) expEnd = grpEnd;
+      } else if (
+        rawTokens[expStart]?.type === "op" &&
+        ((rawTokens[expStart] as { type: "op"; op: string }).op === "+" ||
+          (rawTokens[expStart] as { type: "op"; op: string }).op === "-") &&
+        rawTokens[expStart + 1]?.type === "num"
+      ) {
+        expEnd = expStart + 2;
+      } else if (rawTokens[expStart]?.type === "num") {
+        expEnd = expStart + 1;
+      }
+
+      if (expEnd > expStart && expEnd < rawTokens.length) {
+        const argStart = expEnd;
+        let argEnd = -1;
+        if (rawTokens[argStart]?.type === "lparen") {
+          const grpEnd = readBalancedTokenGroup(rawTokens, argStart);
+          if (grpEnd !== null) argEnd = grpEnd;
+        } else if (
+          rawTokens[argStart]?.type === "var" ||
+          rawTokens[argStart]?.type === "num"
+        ) {
+          argEnd = argStart + 1;
+        }
+
+        if (argEnd > argStart) {
+          const expSlice = rawTokens.slice(expStart, expEnd);
+          const argSlice = rawTokens.slice(argStart, argEnd);
+          res.push(
+            { type: "lparen" },
+            t,
+            ...argSlice,
+            { type: "rparen" },
+            { type: "op", op: "^" },
+            ...expSlice
+          );
+          k = argEnd;
+          continue;
+        }
+      }
+    }
+    res.push(t);
+    k++;
+  }
+  return res;
+}
+
 function tokenizeExpression(expr: string): Token[] | null {
   const norm = stripLeadingVarAssignment(normalizeAnswerText(expr));
   if (!norm) return null;
@@ -441,24 +637,49 @@ function tokenizeExpression(expr: string): Token[] | null {
     }
 
     if (/[a-zA-Z]/.test(ch)) {
+      const notPrecededByLetter = i === 0 || !/[a-zA-Z]/.test(norm[i - 1]);
       const restLower = norm.slice(i).toLowerCase();
-      // Check constant "pi" when not part of a longer variable sequence followed by nothing? Keep p*i safe unless exact pi?
-      // Match multi-letter standard math functions (`sin`, `cos`, `tan`, `sqrt`, `abs`, `ln`, `log`, etc.)
-      let matchedFunc: MathFuncName | null = null;
-      for (const fn of ORDERED_MATH_FUNCS) {
-        if (restLower.startsWith(fn)) {
-          const afterFn = norm.slice(i + fn.length);
-          // Recognized as a function token when followed by `(`, `[`, whitespace + expr, or digit
-          if (/^\s*[([\d+-]/.test(afterFn) || /^\s+[a-zA-Z]/.test(afterFn)) {
-            matchedFunc = fn;
-            break;
+
+      if (notPrecededByLetter) {
+        // Support constant `pi` when not part of a longer word
+        if (restLower.startsWith("pi") && !/^[a-zA-Z]/.test(norm.slice(i + 2))) {
+          rawTokens.push({ type: "num", value: Math.PI });
+          i += 2;
+          continue;
+        }
+
+        // Match unary math functions ONLY when not preceded by a letter AND followed by `(`, `^exp(`,
+        // or unsigned argument (NEVER binary `+` or `-`, so `abs + 1` -> `a*b*s + 1` and `sec - 1` -> `s*e*c - 1`!)
+        let matchedFunc: MathFuncName | null = null;
+        for (const fn of ORDERED_MATH_FUNCS) {
+          if (restLower.startsWith(fn)) {
+            const afterFn = norm.slice(i + fn.length);
+            const hasParenArg = /^\s*[([]/.test(afterFn);
+            const hasFuncPower =
+              /^\s*\^\s*(?:\([^()]+\)|[+-]?\d+(?:\.\d+)?)\s*(?:[([]|[a-zA-Z\dπ])/.test(
+                afterFn
+              );
+            const hasSpacedUnsignedArg = /^\s+(?:\d|π|[a-zA-Z](?![a-zA-Z]))/.test(afterFn);
+            const hasNoSpaceShorthandArg =
+              SHORTHAND_NO_SPACE_FUNCS.has(fn) &&
+              /^(?:\d|π|[a-zA-Z](?![a-zA-Z]))/.test(afterFn);
+
+            if (
+              hasParenArg ||
+              hasFuncPower ||
+              hasSpacedUnsignedArg ||
+              hasNoSpaceShorthandArg
+            ) {
+              matchedFunc = fn;
+              break;
+            }
           }
         }
-      }
-      if (matchedFunc) {
-        rawTokens.push({ type: "func", name: matchedFunc });
-        i += matchedFunc.length;
-        continue;
+        if (matchedFunc) {
+          rawTokens.push({ type: "func", name: matchedFunc });
+          i += matchedFunc.length;
+          continue;
+        }
       }
 
       rawTokens.push({ type: "var", name: ch.toLowerCase() });
@@ -488,18 +709,21 @@ function tokenizeExpression(expr: string): Token[] | null {
     return null;
   }
 
+  const desugared = desugarFunctionPowerTokens(rawTokens);
+
   // Insert implicit multiplication: e.g. 2x -> 2*x, (x+1)(x-1) -> (x+1)*(x-1), 2cos(x) -> 2*cos(x), xy -> x*y
   const out: Token[] = [];
-  for (let k = 0; k < rawTokens.length; k++) {
+  for (let k = 0; k < desugared.length; k++) {
     const prev = out[out.length - 1];
-    const curr = rawTokens[k];
+    const curr = desugared[k];
     if (
       prev &&
       (prev.type === "num" || prev.type === "var" || prev.type === "rparen") &&
       (curr.type === "var" ||
         curr.type === "func" ||
         curr.type === "lparen" ||
-        (prev.type === "rparen" && curr.type === "num"))
+        curr.type === "num") &&
+      !(prev.type === "num" && curr.type === "num")
     ) {
       out.push({ type: "op", op: "*" });
     }
@@ -521,10 +745,10 @@ function fallbackDistinctVarValue(varName: string): number {
 }
 
 /**
- * Generates 8 deterministic prime-irrational sample environments across any variables in `a`..`z`:
- * - Environments 0..4 (5 environments) are strictly positive so fractional powers (`y^(1/2)` === `y^0.5`), `sqrt`, and `ln`/`log`
- *   yield >= 5 finite comparisons!
- * - Environments 5..7 (3 environments) test negative and mixed-sign quadrants so `|x| != x` and sign errors are strictly caught!
+ * Generates 16 deterministic multi-scale prime-irrational sample environments across any variables in `a`..`z`:
+ * - `s = 0..4` (5 environments): strictly inside `(-1, 1)` around `(-0.83, -0.37, 0.29, 0.71)` + mixed-sign so `asin(x)`/`acos(x)` get >= 5 valid samples!
+ * - `s = 5..9` (5 environments): mid-scale `(-4.1, -1.7, 1.9, 3.7)` + mixed-sign multi-variable quadrants!
+ * - `s = 10..15` (6 environments): shifted positive `(6.1, 8.9, 13.7, 19.3, 27.0, 38.9)` so `sqrt(x - 5)` and `ln(x - 3)` get >= 6 valid samples!
  * - Irrational offsets prevent colliding with rational poles like `1/((x-1.7)(x+2.9))`!
  */
 export function buildDynamicSampleEnvironments(
@@ -536,9 +760,10 @@ export function buildDynamicSampleEnvironments(
   const targetVars = uniqueVars.length > 0 ? uniqueVars : ["x"];
   const envs: Array<Record<string, number>> = [];
 
-  for (let s = 0; s < 8; s++) {
+  for (let s = 0; s < 16; s++) {
     const env: Record<string, number> = {};
-    for (const v of targetVars) {
+    for (let varPos = 0; varPos < targetVars.length; varPos++) {
+      const v = targetVars[varPos];
       const vIdx = Math.max(0, Math.min(25, v.charCodeAt(0) - 97));
       const p1 = SAMPLE_PRIMES[vIdx];
       const p2 = SAMPLE_PRIMES[(vIdx + s + 3) % SAMPLE_PRIMES.length];
@@ -547,23 +772,39 @@ export function buildDynamicSampleEnvironments(
 
       let val: number;
       if (s === 0) {
-        val = 0.19 + 0.68 * frac; // (0.19, 0.87) > 0 and in (-1, 1)
+        val = -0.89 + 0.12 * frac; // ~ -0.83, strictly in (-1, 0)
       } else if (s === 1) {
-        val = 0.24 + 0.64 * frac; // (0.24, 0.88) > 0 and in (-1, 1)
+        val = -0.44 + 0.14 * frac; // ~ -0.37, strictly in (-1, 0)
       } else if (s === 2) {
-        val = 1.13 + 2.31 * frac; // > 0
+        val = 0.22 + 0.14 * frac; // ~ 0.29, strictly in (0, 1)
       } else if (s === 3) {
-        val = 1.87 + 2.93 * frac; // > 0
+        val = 0.63 + 0.16 * frac; // ~ 0.71, strictly in (0, 1)
       } else if (s === 4) {
-        val = 0.53 + 3.89 * frac; // > 0
+        const sign = varPos % 2 === 0 ? -1 : 1;
+        val = sign * (0.14 + 0.29 * frac); // strictly in (-1, 1) with opposite multi-var signs
       } else if (s === 5) {
-        val = -(0.21 + 0.67 * frac); // < 0 and in (-1, 1)
+        val = -4.35 + 0.52 * frac; // ~ -4.1
       } else if (s === 6) {
-        const sign = (vIdx + s) % 2 === 0 ? -1 : 1;
-        val = sign * (1.29 + 2.47 * frac);
+        val = -1.96 + 0.52 * frac; // ~ -1.7
+      } else if (s === 7) {
+        val = 1.64 + 0.52 * frac; // ~ 1.9
+      } else if (s === 8) {
+        val = 3.42 + 0.56 * frac; // ~ 3.7
+      } else if (s === 9) {
+        const sign = varPos % 2 === 0 ? 1 : -1;
+        val = sign * (1.37 + 2.29 * frac); // opposite mixed-sign multi-var quadrant
+      } else if (s === 10) {
+        val = 5.82 + 0.56 * frac; // ~ 6.1 (> 5)
+      } else if (s === 11) {
+        val = 8.58 + 0.64 * frac; // ~ 8.9 (> 8)
+      } else if (s === 12) {
+        val = 13.32 + 0.76 * frac; // ~ 13.7 (> 13)
+      } else if (s === 13) {
+        val = 18.88 + 0.84 * frac; // ~ 19.3 (> 18)
+      } else if (s === 14) {
+        val = 26.41 + 1.18 * frac; // ~ 27.0 (> 26)
       } else {
-        const sign = (vIdx + s) % 2 === 0 ? 1 : -1;
-        val = sign * (0.47 + 3.17 * frac);
+        val = 38.19 + 1.42 * frac; // ~ 38.9 (> 38)
       }
       env[v] = val;
     }
@@ -817,9 +1058,34 @@ export function areAlgebraicExpressionsEquivalent(exprA: string, exprB: string):
   const sampleEnvs = buildDynamicSampleEnvironments(vars);
 
   let validComparisons = 0;
+  let nonPoleDomainMismatches = 0;
+
   for (const env of sampleEnvs) {
     const valA = evaluateTokens(tokA, env);
     const valB = evaluateTokens(tokB, env);
+
+    if ((valA === null) !== (valB === null)) {
+      // Distinguish open-interval domain restrictions (e.g. `sqrt(x)^2` vs `x` for x < 0)
+      // from isolated poles (`(x^2 - 4)/(x - 2)` at x = 2) by checking small neighborhood perturbations.
+      const envPlus: Record<string, number> = {};
+      const envMinus: Record<string, number> = {};
+      for (const [k, v] of Object.entries(env)) {
+        envPlus[k] = v + 1.3e-4;
+        envMinus[k] = v - 1.3e-4;
+      }
+      const pA = evaluateTokens(tokA, envPlus);
+      const pB = evaluateTokens(tokB, envPlus);
+      const mA = evaluateTokens(tokA, envMinus);
+      const mB = evaluateTokens(tokB, envMinus);
+      if ((pA === null) !== (pB === null) || (mA === null) !== (mB === null)) {
+        nonPoleDomainMismatches++;
+        if (nonPoleDomainMismatches >= 2) {
+          return false;
+        }
+      }
+      continue;
+    }
+
     if (valA === null || valB === null) continue;
     validComparisons++;
     const scale = Math.max(1, Math.abs(valA), Math.abs(valB));
@@ -894,18 +1160,26 @@ function hasUncombinedTopLevelLikeTerms(expr: string): boolean {
     const body = rawTerm.replace(/^[+-]\s*/, "").replace(/\s+/g, "");
     if (!body) continue;
 
+    // Reject additive "+ 0" or "- 0" terms in a multi-term sum
+    if (/^0(?:\.0+)?$/.test(body)) {
+      return true;
+    }
+
     // Strip scientific notation numbers so `e` in `1.2e-3` is not treated as variable `e`
     const withoutSci = body.replace(/(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+/g, "1");
 
-    // Skip complex rational/parenthesized/function terms unless exact duplicate body
+    // Strip leading numeric/rational coefficient so `2sin(x) + 3sin(x)` or `2(x+1) + 3(x+1)` share the same unit signature!
     const hasFunc = ORDERED_MATH_FUNCS.some((fn) =>
-      new RegExp(`\\b${fn}\\b`, "i").test(withoutSci)
+      new RegExp(`(?:^|[^a-zA-Z])${fn}(?:[^a-zA-Z]|$)`, "i").test(withoutSci)
     );
     const hasVarDenominator = /\/\s*[a-zA-Z([]/.test(withoutSci);
     const hasParens = /[()[\]]/.test(withoutSci);
 
     if (hasFunc || hasVarDenominator || hasParens) {
-      const exactKey = `expr:${withoutSci.toLowerCase()}`;
+      const unitBody = withoutSci
+        .replace(/^(?:\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)\*?/, "")
+        .toLowerCase();
+      const exactKey = `expr:${unitBody || withoutSci.toLowerCase()}`;
       if (signatures.has(exactKey)) return true;
       signatures.add(exactKey);
       continue;
@@ -927,11 +1201,146 @@ function hasUncombinedTopLevelLikeTerms(expr: string): boolean {
   return false;
 }
 
+function splitTopLevelMultiplicativeFactors(expr: string): string[] {
+  let cur = unwrapOuterParens(expr.trim().replace(/^[+-]\s*/, ""));
+  if (splitTopLevelAdditiveTerms(cur).length > 1) {
+    return [cur];
+  }
+
+  const factors: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < cur.length; i++) {
+    const ch = cur[i];
+    if (ch === "(" || ch === "[") {
+      if (depth === 0 && i > start) {
+        const prevSlice = cur.slice(start, i).trim();
+        const prevLast = prevSlice[prevSlice.length - 1] ?? "";
+        const isFuncCall = ORDERED_MATH_FUNCS.some((fn) =>
+          new RegExp(`(?:^|[^a-zA-Z])${fn}$`, "i").test(prevSlice)
+        );
+        if (prevSlice && prevLast !== "^" && prevLast !== "/" && !isFuncCall) {
+          factors.push(prevSlice);
+          start = i;
+        }
+      }
+      depth++;
+    } else if (ch === ")" || ch === "]") {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0 && i + 1 < cur.length) {
+        const rest = cur.slice(i + 1);
+        const nextNonSpace = rest.trimStart()[0] ?? "";
+        if (nextNonSpace && nextNonSpace !== "*" && nextNonSpace !== "/" && nextNonSpace !== "^") {
+          factors.push(cur.slice(start, i + 1).trim());
+          start = i + 1;
+        }
+      }
+    } else if (depth === 0 && ch === "*") {
+      const part = cur.slice(start, i).trim();
+      if (part) factors.push(part);
+      start = i + 1;
+    }
+  }
+  const tail = cur.slice(start).trim();
+  if (tail) factors.push(tail);
+  return factors.filter(Boolean);
+}
+
+function estimatePolynomialFactorDegree(expr: string): number {
+  const vars = extractExpressionVariables(expr);
+  if (vars.length === 0) return 0;
+  const baseEnv = buildDynamicSampleEnvironments(vars)[7] ?? { [vars[0]]: 1.9 };
+  const env1: Record<string, number> = {};
+  const env2: Record<string, number> = {};
+  for (const v of vars) {
+    const anchor = Math.abs(baseEnv[v] ?? 1.9) + 1.1;
+    env1[v] = anchor * 50;
+    env2[v] = anchor * 500;
+  }
+  const y1 = evaluateAlgebraicExpression(expr, env1);
+  const y2 = evaluateAlgebraicExpression(expr, env2);
+  if (y1 === null || y2 === null || Math.abs(y1) < 1e-12 || Math.abs(y2) < 1e-12) {
+    return 1;
+  }
+  const deg = Math.round(Math.log10(Math.abs(y2 / y1)));
+  return Number.isFinite(deg) ? Math.max(0, deg) : 1;
+}
+
+function analyzeFactorizationStructure(expr: string): {
+  nonConstantMultiplicity: number;
+  maxBaseDegree: number;
+} {
+  const factors = splitTopLevelMultiplicativeFactors(expr);
+  let nonConstantMultiplicity = 0;
+  let maxBaseDegree = 0;
+
+  for (const rawF of factors) {
+    const f = rawF.trim().replace(/^[+-]\s*/, "");
+    if (!f) continue;
+
+    // Split top-level `Base ^ k` ONLY when `f` is a single multiplicative/power term (NOT a sum like `9 - x^2`!)
+    let caretIdx = -1;
+    if (splitTopLevelAdditiveTerms(f).length === 1) {
+      let depth = 0;
+      for (let i = 0; i < f.length; i++) {
+        if (f[i] === "(" || f[i] === "[") depth++;
+        else if (f[i] === ")" || f[i] === "]") depth = Math.max(0, depth - 1);
+        else if (depth === 0 && f[i] === "^") {
+          caretIdx = i;
+          break;
+        }
+      }
+    }
+
+    let base = f;
+    let mult = 1;
+    if (caretIdx > 0) {
+      base = f.slice(0, caretIdx).trim();
+      const expStr = unwrapOuterParens(f.slice(caretIdx + 1).trim());
+      const expNum = Number(expStr);
+      if (Number.isInteger(expNum) && expNum >= 1) {
+        mult = expNum;
+      }
+    }
+
+    const unwrappedBase = unwrapOuterParens(base);
+    if (extractExpressionVariables(unwrappedBase).length === 0) continue;
+
+    // Handle monomial like `2x` where constant coefficient is glued to `x`
+    const subVars = extractExpressionVariables(unwrappedBase);
+    if (
+      splitTopLevelAdditiveTerms(unwrappedBase).length === 1 &&
+      !/[()[\]]/.test(unwrappedBase) &&
+      caretIdx === -1
+    ) {
+      let monoMult = 0;
+      for (const m of unwrappedBase.matchAll(/([a-zA-Z])(?:\^([+-]?\d+))?/g)) {
+        if (m[1].toLowerCase() === "e" && /\d[eE]$/.test(unwrappedBase.slice(0, m.index))) {
+          continue;
+        }
+        const p = m[2] !== undefined ? Number(m[2]) : 1;
+        if (p > 0) monoMult += p;
+      }
+      if (monoMult > 0 && subVars.length > 0) {
+        nonConstantMultiplicity += monoMult;
+        maxBaseDegree = Math.max(maxBaseDegree, 1);
+        continue;
+      }
+    }
+
+    nonConstantMultiplicity += mult;
+    const baseDeg = estimatePolynomialFactorDegree(unwrappedBase);
+    maxBaseDegree = Math.max(maxBaseDegree, baseDeg);
+  }
+
+  return { nonConstantMultiplicity, maxBaseDegree };
+}
+
 /**
  * Verifies that a student's algebraic expression matches the structural form of `expectedExpr`:
  * - When `expectedExpr` is expanded (no brackets), rejects unexpanded brackets.
- * - When `expectedExpr` is factored (e.g. `(x + 2)(x + 3)`), rejects unfactored expanded polynomials (`x^2 + 5x + 6`).
- * - Rejects trivial `/1`, `*1`, `1x`, `0x`, `x*x`, `+ -`, and uncombined like terms (`x^2 + 6x + 6x + 36/1`).
+ * - When `expectedExpr` is factored (e.g. `(x + 2)(x + 3)`), rejects unfactored or trivially wrapped polynomials (`x^2 + 5x + 6`, `1*(x^2 - 9)`, `(x^2 - 9)^1`, `-(9 - x^2)`).
+ * - Rejects trivial `/1`, `*1`, `^1`, `^0`, `+ 0`, `1x`, `0x`, `xx`, `4x*x`, `+ -`, and uncombined like terms (`2sin(x) + 3sin(x)`).
  */
 export function isExpandedAndSimplifiedLikeExpected(
   userExpr: string,
@@ -948,8 +1357,32 @@ export function isExpandedAndSimplifiedLikeExpected(
   const uUnwrapped = unwrapOuterParens(u);
   const eUnwrapped = unwrapOuterParens(e);
 
+  // Reject unsimplified artifacts: "+ -", "- -", "/1", "*1", "1*(", "^1", "^0", "0x", "1x", "xx", "4x*x"
+  if (/[+-]\s*[+-]/.test(u)) return false;
+  if (/\/\s*1(?![\d.])/.test(u)) return false;
+  if (/\*\s*1(?:$|[+\-*/)\]\s])/.test(u)) return false;
+  if (/(?:^|[+\-*/([\s])1\s*\*\s*[a-zA-Z(]/.test(u)) return false;
+  if (/\^\s*(?:\(\s*\+?1\s*\)|\+?1(?![\d./]))/.test(u)) return false;
+  if (/\^\s*(?:\(\s*[+-]?0\s*\)|[+-]?0(?![\d.]))/.test(u)) return false;
+  if (/(?:^|[^\d.])0\s*\*?\s*[a-zA-Z(]/.test(u)) return false;
+  if (/(?:^|[+\-*/([\s])1\s*\*?\s*(?![eE][+-]?\d)[a-zA-Z]/.test(u)) return false;
+
+  // Reject repeated adjacent variables (`xx`, `aa`) and uncombined products (`x*x`, `4x*x`, `2x*3x`)
+  if (/([a-zA-Z])\1/i.test(u)) return false;
+  const uWithoutFuncs = u.replace(
+    /\b(?:sqrt|asin|acos|atan|sin|cos|tan|cot|sec|csc|abs|log|exp|ln|pi)\b/gi,
+    "1"
+  );
+  if (
+    /(?<![a-zA-Z])([a-zA-Z])(?:\^[+-]?\d+)?\s*\*\s*[+-]?\d*(?:\.\d+)?\s*\1(?![a-zA-Z])/i.test(
+      uWithoutFuncs
+    )
+  ) {
+    return false;
+  }
+
   // If expected has parenthesized algebraic sum/difference (factored product `(x+2)(x+3)`, `(x+3)^2`, or vertex form `2(x-3)^2 + 5`),
-  // reject answers that drop parentheses into expanded standard form!
+  // reject answers that drop parentheses or disguise unfactored polynomials via `-(9 - x^2)` or `2*(x^2 - 9)`!
   const expectedHasAlgFactorParens = /\([^()]*[a-zA-Z][^()]*[+-][^()]*\)/.test(e);
   if (expectedHasAlgFactorParens) {
     if (!/[()[\]]/.test(uUnwrapped)) {
@@ -957,26 +1390,28 @@ export function isExpandedAndSimplifiedLikeExpected(
     }
     const eTopTerms = splitTopLevelAdditiveTerms(eUnwrapped);
     const uTopTerms = splitTopLevelAdditiveTerms(uUnwrapped);
-    // When expected is a pure factored product/power (1 top-level multiplicative term), user must also be factored!
-    if (eTopTerms.length === 1 && uTopTerms.length > 1) {
-      return false;
+    if (eTopTerms.length === 1) {
+      if (uTopTerms.length > 1) {
+        return false;
+      }
+      const eFact = analyzeFactorizationStructure(eUnwrapped);
+      const uFact = analyzeFactorizationStructure(uUnwrapped);
+      if (
+        eFact.nonConstantMultiplicity >= 2 &&
+        (uFact.nonConstantMultiplicity < eFact.nonConstantMultiplicity ||
+          (eFact.maxBaseDegree > 0 && uFact.maxBaseDegree > eFact.maxBaseDegree))
+      ) {
+        return false;
+      }
     }
   }
 
-  // Reject unsimplified artifacts: "+ -", "- -", "/1", "*1", "0x", "1x" (excluding sci-notation 1e-3), "x*x"
-  if (/[+-]\s*[+-]/.test(u)) return false;
-  if (/\/\s*1(?![\d.])/.test(u)) return false;
-  if (/\*\s*1(?:$|[+\-*/)\]\s])/.test(u)) return false;
-  if (/(?:^|[^\d.])0\s*\*?\s*[a-zA-Z(]/.test(u)) return false;
-  if (/(?:^|[+\-*/([\s])1\s*\*?\s*(?![eE][+-]?\d)[a-zA-Z]/.test(u)) return false;
-  if (/\b([a-zA-Z])\s*\*\s*\1\b/i.test(u)) return false;
-
-  // Check uncombined like terms at top level (does NOT get bypassed by `/1` or rational coefficients!)
+  // Check uncombined like terms (and "+ 0" / "- 0") at top level
   if (hasUncombinedTopLevelLikeTerms(uUnwrapped)) {
     return false;
   }
 
-  // Also check uncombined like terms inside any parenthesized factor (e.g. `(x + 1 + 1)(x + 3)`)
+  // Also check uncombined like terms inside any parenthesized factor (e.g. `(x + 1 + 1)(x + 3)`, `(x + 0)(x + 3)`)
   for (const parenMatch of uUnwrapped.matchAll(/\(([^()]+)\)/g)) {
     if (hasUncombinedTopLevelLikeTerms(parenMatch[1])) {
       return false;
@@ -993,13 +1428,37 @@ export interface GradeResult {
 }
 
 export function splitUnorderedParts(s: string): string[] {
-  return normalizeAnswerText(s)
+  const rawChunks = normalizeAnswerText(s)
     .replace(/\b(?:or|and|atau|dan)\b/gi, ",")
     .replace(/または|および|또는|및|或|和|與|与/g, ",")
-    .replace(/(?<=\d)\s*と\s*(?=[+-]?\d)/g, ",")
+    .replace(/\s*と\s*/g, ",")
     .split(/[,;]/)
     .map((p) => stripLeadingVarAssignment(p))
     .filter(Boolean);
+
+  const expanded: string[] = [];
+  for (const part of rawChunks) {
+    const unaryPm = part.match(/^(?:±|\+-|-\+)\s*(.+)$/);
+    if (unaryPm) {
+      const val = unaryPm[1].trim();
+      if (val === "0") {
+        expanded.push("0");
+      } else if (val) {
+        expanded.push(val, val.startsWith("-") ? val.slice(1).trim() : `-${val}`);
+      }
+      continue;
+    }
+    const binaryPm = part.match(/^(.+?)\s*±\s*(.+)$/);
+    if (binaryPm) {
+      expanded.push(
+        `${binaryPm[1].trim()} + ${binaryPm[2].trim()}`,
+        `${binaryPm[1].trim()} - ${binaryPm[2].trim()}`
+      );
+      continue;
+    }
+    expanded.push(part);
+  }
+  return expanded;
 }
 
 export interface QuickCheckGradeOptions {
@@ -1007,11 +1466,25 @@ export interface QuickCheckGradeOptions {
   acceptedEquivalents?: string[];
 }
 
+function isTopLevelMultiRootList(ans: string): boolean {
+  const s = ans.trim();
+  if (!s.includes(",")) return false;
+  if (/^[(\[{]/.test(s)) return false;
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "(" || ch === "[" || ch === "{") depth++;
+    else if (ch === ")" || ch === "]" || ch === "}") depth = Math.max(0, depth - 1);
+    else if (ch === "," && depth === 0) return true;
+  }
+  return false;
+}
+
 /**
  * Flexible multi-locale grader for Micro-Lesson Quick Checks in `/explore`:
  * Handles whitespace, case, signed oxidation states (`+6` === `6`), unordered multi-roots (`-1, 5` === `x=5, x=-1`),
- * multi-locale units (`mg/h`, `g/cm³`, `m/s`, `km/h`, `s`, `sec`, `秒`, `초`, `saat`, `年`, `years`, `년`, `tahun`, `万银元`, `萬銀元`, `%`),
- * scientific notation (`1.2e-3` === `0.0012`), and simplified fractions/ratios.
+ * multi-locale units (`mg/h`, `g/cm³`, `m/s`, `km/h`, `km/j`, `s`, `sec`, `秒`, `초`, `saat`, `年`, `years`, `년`, `tahun`, `万银元`, `萬銀元`, `%`),
+ * scientific notation (`1.2e-3` === `1.2 * 10^-3` === `0.0012`), `%` <-> decimal/fraction (`25%` === `0.25` === `1/4`), and simplified fractions/ratios.
  */
 export function gradeQuickCheckAnswer(
   expectedRaw: string,
@@ -1026,34 +1499,66 @@ export function gradeQuickCheckAnswer(
   );
   if (allCandidates.length === 0) return false;
 
-  const hasPercentContext =
-    options?.unit === "%" ||
-    allCandidates.some((c) => normalizeAnswerText(c).endsWith("%"));
+  const userNoVarDirect = stripLeadingVarAssignment(rawUserNorm);
 
+  // Pass 1: Direct exact / `%`-rational / candidate-specific unit match BEFORE rejecting on `options.unit` conflict!
+  // Ensures `acceptedEquivalents` with alternate units (e.g. `"1.5 million"`, `"1.5 juta"`, `"150万銀元"`, `"150만 은화"`)
+  // and `%` <-> decimal/fraction (`"25%"` === `"0.25"` === `"1/4"`) pass cleanly!
+  for (const cand of allCandidates) {
+    const rawCandNorm = normalizeAnswerText(cand);
+    const candNoVar = stripLeadingVarAssignment(rawCandNorm);
+    if (!candNoVar) continue;
+
+    if (rawCandNorm.toLowerCase() === rawUserNorm.toLowerCase()) return true;
+    if (candNoVar.toLowerCase() === userNoVarDirect.toLowerCase()) return true;
+
+    const cRatDirect = parseRational(candNoVar);
+    const userThousandsClean = stripSafeThousandsCommas(
+      userNoVarDirect,
+      cRatDirect,
+      isTopLevelMultiRootList(candNoVar)
+    );
+    const uRatDirect = parseRational(userThousandsClean);
+    if (cRatDirect && uRatDirect && areRationalsEqual(cRatDirect, uRatDirect)) {
+      if (candNoVar.includes("/") && !candNoVar.endsWith("%") && isUnreducedFractionInput(userThousandsClean)) {
+        continue;
+      }
+      if (isSimplifiedCanonicalRatio(candNoVar) && isUnreducedRatioInput(userThousandsClean)) {
+        continue;
+      }
+      return true;
+    }
+  }
+
+  // Pass 2: Inspect and strip unit relative to `options.unit`
   const usrUnitCheck = inspectAndStripUnit(rawUserNorm, options?.unit, {
     allowBareSecondS: true,
-    allowPercentAsUnit: hasPercentContext,
+    allowPercentAsUnit: options?.unit === "%",
   });
   if (usrUnitCheck.hasConflictingUnit) {
     return false;
   }
-  const usrNorm = stripLeadingVarAssignment(usrUnitCheck.strippedValue);
-  if (!usrNorm) return false;
+  const usrNormRaw = stripLeadingVarAssignment(usrUnitCheck.strippedValue);
+  if (!usrNormRaw) return false;
 
   for (const cand of allCandidates) {
     const rawCandNorm = normalizeAnswerText(cand);
     const expUnitCheck = inspectAndStripUnit(rawCandNorm, options?.unit, {
       allowBareSecondS: true,
-      allowPercentAsUnit: hasPercentContext && !rawUserNorm.endsWith("%") ? true : hasPercentContext,
+      allowPercentAsUnit: options?.unit === "%",
     });
+    if (expUnitCheck.hasConflictingUnit) continue;
     const expNorm = stripLeadingVarAssignment(expUnitCheck.strippedValue);
     if (!expNorm) continue;
 
+    const isMulti = expNorm.includes(",") || expNorm.includes(";");
+    const expRat = isMulti ? null : parseRational(expNorm);
+    const usrNorm = stripSafeThousandsCommas(usrNormRaw, expRat, isMulti);
+
     if (expNorm.toLowerCase() === usrNorm.toLowerCase()) return true;
-    if (rawCandNorm.toLowerCase() === rawUserNorm.toLowerCase()) return true;
 
     // Multi-part unordered check if expected contains comma/semicolon
-    if (expNorm.includes(",") || expNorm.includes(";")) {
+    if (isMulti) {
       const expParts = splitUnorderedParts(expNorm);
       const usrParts = splitUnorderedParts(usrNorm);
       if (expParts.length > 1 && expParts.length === usrParts.length) {
@@ -1077,11 +1582,10 @@ export function gradeQuickCheckAnswer(
       }
     }
 
-    // Exact rational check (handles `+6` vs `6`, `2.0` vs `2`, `1.2e-3` vs `0.0012`)
-    const expRat = parseRational(expNorm);
+    // Exact rational check (handles `+6` vs `6`, `2.0` vs `2`, `1.2e-3` vs `0.0012`, `1.2 * 10^-3` vs `0.0012`)
     const usrRat = parseRational(usrNorm);
     if (expRat && usrRat && areRationalsEqual(expRat, usrRat)) {
-      if (expNorm.includes("/") && isUnreducedFractionInput(usrNorm)) {
+      if (expNorm.includes("/") && !expNorm.endsWith("%") && isUnreducedFractionInput(usrNorm)) {
         continue;
       }
       if (isSimplifiedCanonicalRatio(expNorm) && isUnreducedRatioInput(usrNorm)) {
@@ -1092,6 +1596,41 @@ export function gradeQuickCheckAnswer(
   }
 
   return false;
+}
+
+function isAllowedExpressionLhsPrefix(
+  rawInputNorm: string,
+  expectedNorm: string,
+  instance: GeneratedQuestionInstance
+): boolean {
+  if (!rawInputNorm.includes("=")) return true;
+  const uEqParts = rawInputNorm.split("=");
+  if (uEqParts.length !== 2) return false;
+  const uLhs = uEqParts[0].trim();
+  if (!uLhs) return false;
+
+  if (expectedNorm.includes("=")) {
+    const eLhs = expectedNorm.split("=")[0].trim();
+    return uLhs.toLowerCase() === eLhs.toLowerCase();
+  }
+
+  // Reject if LHS variable appears inside the RHS expression itself (e.g. `x = 4x + 5` for `4x + 5`)
+  const expVars = new Set(extractExpressionVariables(expectedNorm));
+  if (/^[a-zA-Z]$/.test(uLhs) && expVars.has(uLhs.toLowerCase())) {
+    return false;
+  }
+
+  // Allow standard generic expression labels (`y`, `f(x)`, `原式`, `식`, `답`, `ans`)
+  if (/^(?:y|f\s*\(\s*[a-zA-Z]\s*\)|原式|식|답|정답|ans|answer)$/i.test(uLhs)) {
+    return true;
+  }
+
+  // Allow if prompt explicitly asked for `<uLhs> =` or `find <uLhs>`
+  const escaped = uLhs.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const promptText = `${instance.promptZh ?? ""} ${instance.promptEn ?? ""}`;
+  return new RegExp(`(?:^|[^a-zA-Z0-9])${escaped}\\s*=|\\b${escaped}\\b`, "i").test(
+    promptText
+  );
 }
 
 /**
@@ -1106,33 +1645,55 @@ export function gradeQuestionResponse(
     return { isCorrect: false, normalizedAnswer: "" };
   }
 
-  // 1. Multiple Choice (matches key A-D OR choice text in zh-CN, zh-TW, en, ja, ko, ms)
+  // 1. Multiple Choice: check `choice.key` across ALL choices FIRST so single-letter option text (e.g. Option A having text "D")
+  //    NEVER hijacks a user selecting/typing key "D"! Fall back to choice text match only when input is not a choice key.
   if (instance.itemType === "choice" && instance.choices) {
     const upper = normalized.toUpperCase();
     const normLower = normalized.toLowerCase();
-    const matchedChoice = instance.choices.find((c) => {
-      if (c.key.toUpperCase() === upper) return true;
-      const variants = [
-        c.text,
-        /[\u3400-\u9fff]/.test(c.text) ? toTraditionalChinese(c.text) : undefined,
-        c.textEn,
-        c.textI18n?.ja,
-        c.textI18n?.ko,
-        c.textI18n?.ms,
-      ];
-      return variants.some(
-        (v) => v && normalizeAnswerText(v).toLowerCase() === normLower
-      );
-    });
-    const isCorrect =
-      matchedChoice?.key.toUpperCase() === instance.answer.trim().toUpperCase() ||
-      upper === instance.answer.trim().toUpperCase();
+    const keyMatch = instance.choices.find((c) => c.key.toUpperCase() === upper);
+    const matchedChoice =
+      keyMatch ??
+      instance.choices.find((c) => {
+        const variants = [
+          c.text,
+          /[\u3400-\u9fff]/.test(c.text) ? toTraditionalChinese(c.text) : undefined,
+          c.textEn,
+          c.textI18n?.ja,
+          c.textI18n?.ko,
+          c.textI18n?.ms,
+        ];
+        return variants.some(
+          (v) => v && normalizeAnswerText(v).toLowerCase() === normLower
+        );
+      });
+    const expectedKeyUpper = instance.answer.trim().toUpperCase();
+    const isCorrect = matchedChoice
+      ? matchedChoice.key.toUpperCase() === expectedKeyUpper
+      : upper === expectedKeyUpper;
 
     return {
       isCorrect,
       normalizedAnswer: matchedChoice?.key ?? normalized,
       detectedMisconception: isCorrect ? undefined : matchedChoice?.misconceptionTag,
     };
+  }
+
+  const candidates = [instance.answer, ...(instance.acceptedEquivalents ?? [])];
+
+  // Check exact normalized match against `candidates` BEFORE rejecting on unit conflict
+  // so explicit `acceptedEquivalents` with alternate units (e.g. `"1.5 million"`) pass!
+  if (instance.itemType !== "expression") {
+    const normNoVar = stripLeadingVarAssignment(normalized).toLowerCase();
+    for (const cand of candidates) {
+      const candNorm = normalizeAnswerText(cand);
+      const candNoVar = stripLeadingVarAssignment(candNorm).toLowerCase();
+      if (
+        candNorm.toLowerCase() === normalized.toLowerCase() ||
+        (candNoVar && candNoVar === normNoVar)
+      ) {
+        return { isCorrect: true, normalizedAnswer: normalized };
+      }
+    }
   }
 
   // Never strip physical units on algebraic expression items (so "6" or "6kg" NEVER matches "6a"!)
@@ -1169,26 +1730,29 @@ export function gradeQuestionResponse(
     return undefined;
   };
 
-  // 2. Unordered multi-root answers (e.g., quadratic roots "5, -1" === "-1, 5" === "x = 5, x = -1")
+  // 2. Unordered multi-root answers (e.g., quadratic roots "5, -1" === "-1, 5" === "x = 5, x = -1", "-4, 4" === "±4")
   if (
     instance.unorderedMulti ||
-    (instance.itemType === "numeric" &&
-      instance.answer.includes(",") &&
-      !/^\s*[(\[{]/.test(instance.answer))
+    ((instance.itemType === "numeric" || instance.itemType === "expression") &&
+      isTopLevelMultiRootList(instance.answer))
   ) {
     const expectedParts = splitUnorderedParts(instance.answer).map((p) =>
-      stripLeadingVarAssignment(stripKnownUnit(p, instance.unit))
+      instance.itemType === "expression"
+        ? stripLeadingVarAssignment(p)
+        : stripLeadingVarAssignment(stripKnownUnit(p, instance.unit))
     );
     const userParts = splitUnorderedParts(normalized).map((p) => {
       const uPart = stripLeadingVarAssignment(p);
-      if (instance.unit) {
+      if (instance.itemType !== "expression" && instance.unit) {
         const check = inspectAndStripUnit(uPart, instance.unit, {
           allowPercentAsUnit: instance.unit === "%",
         });
         if (check.hasConflictingUnit) return "__CONFLICTING_UNIT__";
         return stripLeadingVarAssignment(check.strippedValue);
       }
-      return stripLeadingVarAssignment(stripKnownUnit(uPart));
+      return instance.itemType === "expression"
+        ? uPart
+        : stripLeadingVarAssignment(stripKnownUnit(uPart));
     });
 
     if (userParts.includes("__CONFLICTING_UNIT__")) {
@@ -1226,27 +1790,44 @@ export function gradeQuestionResponse(
   }
 
   // 3. Exact Rational / Numeric / Algebraic Expression comparison
-  const candidates = [instance.answer, ...(instance.acceptedEquivalents ?? [])];
-  const userClean = stripLeadingVarAssignment(stripped);
-  const userRat = instance.itemType === "expression" ? null : parseRational(userClean);
+  const rawUserClean = stripLeadingVarAssignment(stripped);
   const enforceReducedFraction =
     instance.requireSimplifiedFraction ??
     (instance.itemType === "numeric" && /^\s*[+-]?\d+\s*\/\s*\d+\s*$/.test(instance.answer));
 
   for (const exp of candidates) {
+    const rawExpNorm = normalizeAnswerText(exp);
     const expClean =
       instance.itemType === "expression"
-        ? stripLeadingVarAssignment(normalizeAnswerText(exp))
+        ? stripLeadingVarAssignment(rawExpNorm)
         : stripLeadingVarAssignment(
-            inspectAndStripUnit(normalizeAnswerText(exp), instance.unit, {
+            inspectAndStripUnit(rawExpNorm, instance.unit, {
               allowPercentAsUnit: instance.unit === "%",
             }).strippedValue
           );
 
-    // For algebraic expression items, enforce equivalent evaluation AND canonical expanded/factored structure!
+    // For algebraic expression items, enforce LHS variable sanity, equivalent evaluation, AND canonical expanded/factored structure!
     if (instance.itemType === "expression") {
-      if (areAlgebraicExpressionsEquivalent(userClean, expClean)) {
-        if (!isExpandedAndSimplifiedLikeExpected(userClean, expClean)) {
+      if (!isAllowedExpressionLhsPrefix(normalized, rawExpNorm, instance)) {
+        continue;
+      }
+      if (isSimplifiedCanonicalRatio(expClean)) {
+        if (isUnreducedRatioInput(rawUserClean)) {
+          return {
+            isCorrect: false,
+            normalizedAnswer: stripped,
+            detectedMisconception: "misc_unsimplified_fraction",
+          };
+        }
+        const expRat = parseRational(expClean);
+        const uRat = parseRational(rawUserClean);
+        if (expRat && uRat && areRationalsEqual(expRat, uRat) && rawUserClean.includes(":")) {
+          return { isCorrect: true, normalizedAnswer: stripped };
+        }
+        continue;
+      }
+      if (areAlgebraicExpressionsEquivalent(rawUserClean, expClean)) {
+        if (!isExpandedAndSimplifiedLikeExpected(rawUserClean, expClean)) {
           return {
             isCorrect: false,
             normalizedAnswer: stripped,
@@ -1257,6 +1838,10 @@ export function gradeQuestionResponse(
       }
       continue;
     }
+
+    const expRat = parseRational(expClean);
+    const userClean = stripSafeThousandsCommas(rawUserClean, expRat, false);
+    const userRat = parseRational(userClean);
 
     // Enforce simplified ratio `3:4` vs `6:8` BEFORE exact or rational match
     if (isSimplifiedCanonicalRatio(expClean) && isUnreducedRatioInput(userClean)) {
@@ -1271,7 +1856,6 @@ export function gradeQuestionResponse(
       return { isCorrect: true, normalizedAnswer: stripped };
     }
 
-    const expRat = parseRational(expClean);
     if (userRat && expRat && areRationalsEqual(userRat, expRat)) {
       if (enforceReducedFraction && isUnreducedFractionInput(userClean)) {
         return {

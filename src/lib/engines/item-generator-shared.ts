@@ -110,42 +110,71 @@ export function formatQuadraticExpr(a: number, b: number, c: number, varName = "
  *   - "rieul": ㄹ batchim (일/칠/팔, 줄/몰/데시벨 -> 을, 이, 은, 로, 과)
  *   - "other": non-ㄹ consonant batchim (영/삼/육/십/백/천/만, 옴/그램/뉴턴/시간/제곱 -> 을, 이, 은, 으로, 과)
  */
-function classifyKoreanTail(value: number | string): "none" | "rieul" | "other" {
-  const raw = String(value).trim();
-  // Strip ONLY trailing whitespace and closing wrapper delimiters (NEVER %, °, ℃, Ω, ², ³)
-  const s = raw.replace(/[\s$)\]}"']+$/u, "");
+export function classifyKoreanTail(value: number | string): "none" | "rieul" | "other" {
+  const raw = String(value).trim().replace(/^["']+|["']+$/gu, "").trim();
+  if (!raw) return "none";
+
+  // 0. Korean head-noun followed by parenthetical unit/formula/gloss: e.g. 에너지(kJ), 기온(°C), 시간(10 + 5), 자손(F₂)
+  const rawNoDollar = raw.replace(/[\s$]+$/u, "");
+  const headNounMatch = rawNoDollar.match(/^(.*[가-힣])\s*(?:\([^()]*\))+$/u);
+  if (headNounMatch) {
+    return classifyKoreanTail(headNounMatch[1]!);
+  }
+
+  // Strip trailing whitespace and math-mode $ delimiters BEFORE checking LaTeX braces {...}
+  let s = rawNoDollar;
   if (!s) return "none";
 
-  // 1. LaTeX fractions \frac{a}{b} -> Korean reads "b분의 a" (numerator last)
+  // 1. LaTeX fractions \frac{a}{b} -> Korean reads "<den>분의 <num>" (numerator spoken last)
   const latexFrac = s.match(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}$/u);
   if (latexFrac) {
     return classifyKoreanTail(latexFrac[1]!);
   }
 
-  // 2. Plain numeric fractions a/b -> Korean reads "b분의 a" (numerator last)
+  // Unwrap \text{...} / \mathrm{...} so units inside LaTeX ($12\text{ mL}$, $60\text{ km/h}$, $\text{cm}^2$) classify cleanly
+  s = s.replace(/\\(?:text|mathrm)\{([^{}]*)\}/gu, "$1").trim();
+
+  // 2. Metric area/volume units cm², m², km², mm², cm³, m³ (including g/cm³, kg/m³) -> ...미터 (no batchim)
+  if (/(?:^|[^A-Za-z])(?:mm|cm|km|m)(?:²|³|\^2|\^3|\^\{2\}|\^\{3\})$/u.test(s)) {
+    return "none";
+  }
+
+  // 3. Exponents / powers ², ^2, ^{2}, ³, ^3, ^{3}, ^n -> 제곱 / 세제곱 / 승 (consonant batchim)
+  if (/(?:²|³|\^(?:\{[^{}]+\}|[0-9A-Za-z]))$/u.test(s)) {
+    return "other";
+  }
+
+  // 4. Compound rate/concentration units km/h, m/s, mg/h, mol/L -> vowel ending in Korean STEM reading ("로"/"를")
+  if (/(?:km|m|mg|g|L|mL|mol|kJ|J)\s*\/\s*(?:h|s|L|mL)$/u.test(s)) {
+    return "none";
+  }
+
+  // Strip closing wrapper delimiters such as `)` in `(-4)` or `(x - 3)` (never %, °, ℃, Ω, ², ³)
+  s = s.replace(/[\s$)\]}"']+$/u, "");
+  if (!s) return "none";
+
+  // 5. Plain numeric fractions a/b -> Korean reads "<den>분의 <num>" (numerator spoken last)
   const numFrac = s.match(/(?:^|[^A-Za-z0-9\\])([+-]?\d+)\s*\/\s*(\d+)$/u);
   if (numFrac) {
     return classifyKoreanTail(numFrac[1]!);
   }
 
-  // 3. Metric area/volume units cm², m², km², mm², cm³, m³ (including g/cm³, kg/m³) -> ...미터 (no batchim)
+  // Re-check metric area/volume and exponents if wrapped inside parentheses like (cm²) or (x²)
   if (/(?:^|[^A-Za-z])(?:mm|cm|km|m)(?:²|³|\^2|\^3|\^\{2\}|\^\{3\})$/u.test(s)) {
     return "none";
   }
-
-  // 4. Exponents / powers ², ^2, ³, ^3 -> 제곱 / 세제곱 (ㅂ batchim)
-  if (/(?:²|³|\^2|\^3|\^\{2\}|\^\{3\})$/u.test(s)) {
+  if (/(?:²|³|\^(?:\{[^{}]+\}|[0-9A-Za-z]))$/u.test(s)) {
     return "other";
   }
 
-  // 5. Base-2 subscript ₂ -> 이 (no batchim)
+  // 6. Base-2 subscript ₂ -> 이 (no batchim)
   if (/₂$/u.test(s)) {
     return "none";
   }
 
-  // 6. STEM symbols & units by actual Korean reading
+  // 7. STEM symbols & units by actual Korean reading
   if (/%$/u.test(s)) return "none"; // 퍼센트
-  if (/(?:°C|℃|°|\\circ(?:\s*\\(?:text|mathrm)\{C)?)$/u.test(s)) return "none"; // 도
+  if (/(?:°C|℃|°|\\circ\s*C?)$/u.test(s)) return "none"; // 도
   if (/(?:Ω|\\Omega)$/u.test(s)) return "other"; // 옴 (ㅁ)
   if (/(?:^|[^A-Za-z])(?:kg|mg|g)$/u.test(s)) return "other"; // 그램 (ㅁ)
   if (/(?:^|[^A-Za-z])(?:km|cm|mm|m)$/u.test(s)) return "none"; // 미터
@@ -154,7 +183,7 @@ function classifyKoreanTail(value: number | string): "none" | "rieul" | "other" 
   if (/(?:^|[^A-Za-z])dB$/u.test(s)) return "rieul"; // 데시벨 (ㄹ)
   if (/(?:^|[^A-Za-z])(?:kJ|J)$/u.test(s)) return "rieul"; // 줄 (ㄹ)
   if (/(?:^|[^A-Za-z])N$/u.test(s)) return "other"; // 뉴턴 (ㄴ)
-  if (/(?:^|[^A-Za-z])h$/u.test(s)) return "other"; // 시간 (ㄴ)
+  if (/(?:^|[^/A-Za-z])h$/u.test(s)) return "other"; // 시간 (ㄴ)
   if (/(?:^|[^A-Za-z])(?:s|mA|A|kV|mV|V|kW|mW|W)$/u.test(s)) return "none"; // 초/암페어/볼트/와트
 
   const lastChar = s[s.length - 1]!;
@@ -239,7 +268,7 @@ export function svgBarModel(partsTotal: number, shadedParts: number, totalValue:
     }" stroke="currentColor" stroke-width="1.5"/>`;
   }).join("");
   const shadedWidth = shadedParts * boxW;
-  return `<svg viewBox="0 0 ${w} 96" class="w-full max-w-sm h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 ${w} 96" class="w-full max-w-sm h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
     <text x="30" y="22" font-size="11" fill="currentColor">Total = ${currency}${totalValue} (${partsTotal} units)</text>
     ${rects}
     <path d="M 30 70 L ${30 + shadedWidth} 70" stroke="#6366f1" stroke-width="2"/>
@@ -248,7 +277,7 @@ export function svgBarModel(partsTotal: number, shadedParts: number, totalValue:
 }
 
 export function svgRightTriangle(aLabel: string, bLabel: string, cLabel: string, angleLabel?: string): string {
-  return `<svg viewBox="0 0 260 150" class="w-full max-w-xs h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 260 150" class="w-full max-w-xs h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
     <polygon points="45,120 205,120 45,28" fill="rgba(99,102,241,0.10)" stroke="currentColor" stroke-width="2"/>
     <polyline points="45,106 59,106 59,120" fill="none" stroke="currentColor" stroke-width="1.5"/>
     <text x="125" y="138" text-anchor="middle" font-size="12" fill="currentColor" font-weight="600">${bLabel}</text>
@@ -260,14 +289,14 @@ export function svgRightTriangle(aLabel: string, bLabel: string, cLabel: string,
 
 export function svgTrapezoidOrTriangle(mode: "triangle" | "trapezoid", b1: number, b2: number, h: number): string {
   if (mode === "triangle") {
-    return `<svg viewBox="0 0 260 135" class="w-full max-w-xs h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 260 135" class="w-full max-w-xs h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
       <polygon points="35,110 225,110 115,25" fill="rgba(16,185,129,0.12)" stroke="currentColor" stroke-width="2"/>
       <line x1="115" y1="25" x2="115" y2="110" stroke="#10b981" stroke-width="1.6" stroke-dasharray="4 3"/>
       <text x="130" y="128" text-anchor="middle" font-size="12" fill="currentColor">b = ${b1} cm</text>
       <text x="142" y="74" font-size="12" fill="#10b981" font-weight="600">h = ${h} cm</text>
     </svg>`;
   }
-  return `<svg viewBox="0 0 260 135" class="w-full max-w-xs h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 260 135" class="w-full max-w-xs h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
     <polygon points="75,30 185,30 225,110 35,110" fill="rgba(16,185,129,0.12)" stroke="currentColor" stroke-width="2"/>
     <line x1="85" y1="30" x2="85" y2="110" stroke="#10b981" stroke-width="1.6" stroke-dasharray="4 3"/>
     <text x="130" y="22" text-anchor="middle" font-size="11" fill="currentColor">a = ${b1} cm</text>
@@ -289,7 +318,7 @@ export function svgParabola(h: number, k: number, opensUp: boolean, showCoords =
   const ctrlY = 2 * vy - endY;
   const path = `M ${vx - armSpan} ${endY} Q ${vx} ${ctrlY} ${vx + armSpan} ${endY}`;
   const label = showCoords ? `V(${h}, ${k})` : "V";
-  return `<svg viewBox="0 0 260 150" class="w-full max-w-xs h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 260 150" class="w-full max-w-xs h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
     <line x1="20" y1="78" x2="240" y2="78" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
     <line x1="130" y1="12" x2="130" y2="140" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
     <line x1="${vx}" y1="14" x2="${vx}" y2="138" stroke="#6366f1" stroke-dasharray="4 3" stroke-width="1.2"/>
@@ -302,7 +331,7 @@ export function svgParabola(h: number, k: number, opensUp: boolean, showCoords =
 export function svgForceDiagram(massKg: number, pullN: number | string, frictionN: number): string {
   const pullText =
     typeof pullN === "string" && pullN.includes("=") ? pullN : `F = ${pullN} N`;
-  return `<svg viewBox="0 0 290 120" class="w-full max-w-sm h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 290 120" class="w-full max-w-sm h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
     <line x1="20" y1="92" x2="270" y2="92" stroke="currentColor" stroke-width="2"/>
     <rect x="105" y="48" width="76" height="44" rx="5" fill="rgba(245,158,11,0.18)" stroke="currentColor" stroke-width="2"/>
     <text x="143" y="74" text-anchor="middle" font-size="12" fill="currentColor" font-weight="700">${massKg} kg</text>
@@ -323,7 +352,7 @@ export function svgCircuit(mode: "series" | "parallel", r1Label: string, r2Label
       ? `${sourceLabel.trim()} (Source)`
       : sourceLabel;
   if (mode === "series") {
-    return `<svg viewBox="0 0 290 130" class="w-full max-w-sm h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 290 130" class="w-full max-w-sm h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
       <rect x="35" y="26" width="220" height="78" fill="none" stroke="currentColor" stroke-width="2"/>
       <rect x="72" y="18" width="54" height="16" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
       <text x="99" y="13" text-anchor="middle" font-size="11" fill="#6366f1" font-weight="700">${r1Label}</text>
@@ -333,7 +362,7 @@ export function svgCircuit(mode: "series" | "parallel", r1Label: string, r2Label
       <text x="145" y="108" text-anchor="middle" font-size="10" fill="#f59e0b" font-weight="700">${sourceLabel}</text>
     </svg>`;
   }
-  return `<svg viewBox="0 0 290 140" class="w-full max-w-sm h-auto text-slate-700 dark:text-slate-200" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 290 140" class="w-full max-w-sm h-auto text-current print:text-slate-900" xmlns="http://www.w3.org/2000/svg">
     <rect x="40" y="22" width="210" height="96" fill="none" stroke="currentColor" stroke-width="2"/>
     <line x1="70" y1="66" x2="220" y2="66" stroke="currentColor" stroke-width="2"/>
     <line x1="70" y1="22" x2="70" y2="66" stroke="currentColor" stroke-width="2"/>

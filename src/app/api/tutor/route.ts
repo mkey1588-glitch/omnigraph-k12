@@ -1,16 +1,68 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureSeeded } from "@/db/seed";
-import { privacyAuditLogs, users } from "@/db/schema";
+import {
+  diagnosticSessions,
+  privacyAuditLogs,
+  users,
+  wrongQuestions,
+} from "@/db/schema";
+import type {
+  DifficultyTier,
+  GeneratedQuestionInstance,
+  LocaleCode,
+  RegionCode,
+} from "@/types/taxonomy";
 import {
   generateSocraticTutorReply,
   type SocraticTutorRequest,
 } from "@/lib/engines/socratic-tutor";
-import { sanitizeForExternalAi } from "@/lib/engines/privacy-shield";
+import { generateQuestion } from "@/lib/engines/item-generator";
+import {
+  computeAnonToken,
+  getLocalizedPrivacyRegime,
+  sanitizeForExternalAi,
+} from "@/lib/engines/privacy-shield";
 import { authorizeStudentAccess } from "@/lib/auth/session";
 import { c, uiPick } from "@/lib/i18n";
+
+const VALID_REGION_CODES = new Set<RegionCode>([
+  "CN",
+  "HK",
+  "TW",
+  "SG",
+  "MY",
+  "JP",
+  "KR",
+  "UK",
+  "US",
+]);
+
+function normalizeLocale(raw: unknown): LocaleCode {
+  const val = typeof raw === "string" ? raw.trim() : "";
+  if (
+    val === "zh-CN" ||
+    val === "zh-TW" ||
+    val === "en" ||
+    val === "ja" ||
+    val === "ko" ||
+    val === "ms"
+  ) {
+    return val;
+  }
+  const lower = val.toLowerCase();
+  if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-hant") {
+    return "zh-TW";
+  }
+  if (lower.startsWith("zh")) return "zh-CN";
+  if (lower.startsWith("en")) return "en";
+  if (lower.startsWith("ja")) return "ja";
+  if (lower.startsWith("ko")) return "ko";
+  if (lower.startsWith("ms")) return "ms";
+  return "zh-CN";
+}
 
 function chunkReplyForStream(text: string): string[] {
   const tokens = text.match(/(\s+|\S+)/g) ?? [text];
@@ -27,17 +79,210 @@ function chunkReplyForStream(text: string): string[] {
   return chunks;
 }
 
+async function rehydrateServerQuestionForScaffolds(params: {
+  studentId: string;
+  regionCode: RegionCode;
+  topicId?: string;
+  sessionId?: string;
+  wrongId?: string;
+  clientQuestion: GeneratedQuestionInstance;
+}): Promise<GeneratedQuestionInstance | null> {
+  const { studentId, regionCode, topicId, sessionId, wrongId, clientQuestion } =
+    params;
+
+  if (sessionId) {
+    const diagRows = await db
+      .select()
+      .from(diagnosticSessions)
+      .where(
+        and(
+          eq(diagnosticSessions.id, sessionId),
+          eq(diagnosticSessions.studentId, studentId)
+        )
+      );
+    const pending = diagRows[0]?.stateJson?.pendingPrompt as
+      | {
+          topicId: string;
+          templateId: string;
+          difficulty: DifficultyTier;
+          regionCode?: RegionCode;
+          seed: string;
+          variantIndex?: number;
+        }
+      | undefined;
+    if (pending && pending.seed) {
+      return generateQuestion({
+        templateId: pending.templateId,
+        topicId: pending.topicId,
+        difficulty: pending.difficulty,
+        regionCode: pending.regionCode ?? regionCode,
+        seed: pending.seed.replace(/#\d+$/, ""),
+        variantIndex: pending.variantIndex ?? 0,
+      });
+    }
+  }
+
+  if (wrongId) {
+    const wqRows = await db
+      .select()
+      .from(wrongQuestions)
+      .where(
+        and(
+          eq(wrongQuestions.id, wrongId),
+          eq(wrongQuestions.studentId, studentId)
+        )
+      );
+    if (wqRows[0]) {
+      const rawSnap =
+        typeof wqRows[0].questionSnapshotJson === "string"
+          ? (JSON.parse(
+              wqRows[0].questionSnapshotJson
+            ) as GeneratedQuestionInstance)
+          : wqRows[0].questionSnapshotJson;
+      const activeTwin = rawSnap?._activeTwinPrompt as
+        | {
+            templateId: string;
+            difficulty: DifficultyTier;
+            regionCode: RegionCode;
+            seed: string;
+            variantIndex?: number;
+          }
+        | undefined;
+      if (activeTwin && activeTwin.seed) {
+        return generateQuestion({
+          templateId: activeTwin.templateId,
+          topicId: wqRows[0].topicId,
+          difficulty: activeTwin.difficulty,
+          regionCode: activeTwin.regionCode ?? regionCode,
+          seed: activeTwin.seed.replace(/#\d+$/, ""),
+          variantIndex: activeTwin.variantIndex ?? 0,
+        });
+      }
+      if (rawSnap?.scaffolds?.some((s) => Boolean(s.expectedAnswer))) {
+        return rawSnap;
+      }
+    }
+  }
+
+  // Fallback automatic lookup across student's active diagnostic session or wrong-book cards when client omitted sessionId/wrongId
+  const resolvedTopicId = topicId || clientQuestion.topicId;
+  const recentDiag = await db
+    .select()
+    .from(diagnosticSessions)
+    .where(eq(diagnosticSessions.studentId, studentId))
+    .orderBy(desc(diagnosticSessions.updatedAt))
+    .limit(5);
+
+  for (const row of recentDiag) {
+    const pending = row.stateJson?.pendingPrompt as
+      | {
+          topicId: string;
+          templateId: string;
+          difficulty: DifficultyTier;
+          regionCode?: RegionCode;
+          seed: string;
+          variantIndex?: number;
+        }
+      | undefined;
+    if (
+      !row.stateJson?.finished &&
+      pending?.seed &&
+      (!resolvedTopicId || pending.topicId === resolvedTopicId)
+    ) {
+      const candidate = generateQuestion({
+        templateId: pending.templateId,
+        topicId: pending.topicId,
+        difficulty: pending.difficulty,
+        regionCode: pending.regionCode ?? regionCode,
+        seed: pending.seed.replace(/#\d+$/, ""),
+        variantIndex: pending.variantIndex ?? 0,
+      });
+      if (
+        !clientQuestion.promptZh ||
+        candidate.promptZh === clientQuestion.promptZh ||
+        candidate.promptEn === clientQuestion.promptEn
+      ) {
+        return candidate;
+      }
+    }
+  }
+
+  if (resolvedTopicId) {
+    const wqMatches = await db
+      .select()
+      .from(wrongQuestions)
+      .where(
+        and(
+          eq(wrongQuestions.studentId, studentId),
+          eq(wrongQuestions.topicId, resolvedTopicId)
+        )
+      )
+      .limit(5);
+    for (const wq of wqMatches) {
+      const rawSnap =
+        typeof wq.questionSnapshotJson === "string"
+          ? (JSON.parse(wq.questionSnapshotJson) as GeneratedQuestionInstance)
+          : wq.questionSnapshotJson;
+      const activeTwin = rawSnap?._activeTwinPrompt as
+        | {
+            templateId: string;
+            difficulty: DifficultyTier;
+            regionCode: RegionCode;
+            seed: string;
+            variantIndex?: number;
+          }
+        | undefined;
+      if (activeTwin?.seed) {
+        const candidate = generateQuestion({
+          templateId: activeTwin.templateId,
+          topicId: wq.topicId,
+          difficulty: activeTwin.difficulty,
+          regionCode: activeTwin.regionCode ?? regionCode,
+          seed: activeTwin.seed.replace(/#\d+$/, ""),
+          variantIndex: activeTwin.variantIndex ?? 0,
+        });
+        if (
+          !clientQuestion.promptZh ||
+          candidate.promptZh === clientQuestion.promptZh ||
+          candidate.promptEn === clientQuestion.promptEn
+        ) {
+          return candidate;
+        }
+      }
+      if (
+        rawSnap?.scaffolds?.some((s) => Boolean(s.expectedAnswer)) &&
+        (!clientQuestion.promptZh ||
+          rawSnap.promptZh === clientQuestion.promptZh ||
+          rawSnap.promptEn === clientQuestion.promptEn)
+      ) {
+        return rawSnap;
+      }
+    }
+  }
+
+  return null;
+}
+
 export async function POST(req: Request) {
   try {
     await ensureSeeded(false);
     const body = (await req.json()) as SocraticTutorRequest & {
       studentId?: string;
+      sessionId?: string;
+      diagnosticSessionId?: string;
+      wrongId?: string;
+      wrongQuestionId?: string;
       stream?: boolean;
     };
 
-    const locale = body.locale ?? "zh-CN";
-    const regionCode = body.regionCode || "CN";
-    const studentId = body.studentId || "stu_leo";
+    const locale = normalizeLocale(body.locale);
+    const rawRegion = String(body.regionCode || "CN")
+      .trim()
+      .toUpperCase();
+    const regionCode: RegionCode = VALID_REGION_CODES.has(rawRegion as RegionCode)
+      ? (rawRegion as RegionCode)
+      : "CN";
+    const studentId = String(body.studentId || "stu_leo").trim();
     const access = await authorizeStudentAccess(req, studentId);
     if (!access.allowed) {
       return NextResponse.json(
@@ -54,7 +299,7 @@ export async function POST(req: Request) {
             )
           ),
         },
-        { status: 403 }
+        { status: access.status ?? 403 }
       );
     }
 
@@ -62,9 +307,11 @@ export async function POST(req: Request) {
     const displayName = userRows[0]?.displayName;
 
     const redactedTypeSet = new Set<string>();
-    let latestPreview = "";
-    let anonToken = "";
-    let regulation = "";
+    const anonToken = computeAnonToken(studentId, regionCode);
+    const regulation = getLocalizedPrivacyRegime(
+      regionCode,
+      locale
+    ).regulationName;
 
     const scrub = (raw: string | undefined): string => {
       if (!raw) return "";
@@ -73,24 +320,28 @@ export async function POST(req: Request) {
         userId: studentId,
         displayName,
         regionCode,
+        locale,
       });
       for (const t of res.redactedTypes) redactedTypeSet.add(t);
-      latestPreview = res.sanitizedText.slice(0, 140);
-      anonToken = res.anonToken;
-      regulation = res.regulation;
       return res.sanitizedText;
     };
 
-    const sanitizedMessages = (body.messages ?? []).map((msg) => ({
-      role: msg.role === "assistant" ? ("assistant" as const) : ("user" as const),
-      content: scrub(String(msg.content ?? "")),
-    }));
+    let lastStudentMessagePreview = "";
+    const sanitizedMessages = (body.messages ?? []).map((msg) => {
+      const role =
+        msg.role === "assistant" ? ("assistant" as const) : ("user" as const);
+      const content = scrub(String(msg.content ?? ""));
+      if (role === "user" && content.trim()) {
+        lastStudentMessagePreview = content.slice(0, 140);
+      }
+      return { role, content };
+    });
 
     const sanitizedWrongAnswer = body.studentWrongAnswer
       ? scrub(String(body.studentWrongAnswer))
       : undefined;
 
-    const sanitizedQuestion = body.question
+    let sanitizedQuestion: GeneratedQuestionInstance | undefined = body.question
       ? {
           ...body.question,
           promptZh: scrub(body.question.promptZh),
@@ -98,8 +349,48 @@ export async function POST(req: Request) {
           promptZhTw: body.question.promptZhTw
             ? scrub(body.question.promptZhTw)
             : undefined,
+          promptI18n: body.question.promptI18n
+            ? (Object.fromEntries(
+                Object.entries(body.question.promptI18n).map(([k, v]) => [
+                  k,
+                  typeof v === "string" ? scrub(v) : v,
+                ])
+              ) as GeneratedQuestionInstance["promptI18n"])
+            : undefined,
         }
       : undefined;
+
+    if (
+      sanitizedQuestion &&
+      !sanitizedQuestion.scaffolds?.some((s) => Boolean(s.expectedAnswer))
+    ) {
+      const serverHydrated = await rehydrateServerQuestionForScaffolds({
+        studentId,
+        regionCode,
+        topicId: body.topicId,
+        sessionId: String(
+          body.sessionId ?? body.diagnosticSessionId ?? ""
+        ).trim() || undefined,
+        wrongId: String(body.wrongId ?? body.wrongQuestionId ?? "").trim() || undefined,
+        clientQuestion: sanitizedQuestion,
+      });
+      if (serverHydrated?.scaffolds?.length) {
+        sanitizedQuestion = {
+          ...sanitizedQuestion,
+          scaffolds: serverHydrated.scaffolds,
+          answer: sanitizedQuestion.answer || serverHydrated.answer,
+          acceptedEquivalents:
+            sanitizedQuestion.acceptedEquivalents ??
+            serverHydrated.acceptedEquivalents,
+        };
+      }
+    }
+
+    const latestPreview =
+      lastStudentMessagePreview ||
+      sanitizedWrongAnswer?.slice(0, 140) ||
+      sanitizedQuestion?.promptZh?.slice(0, 140) ||
+      "[Empty prompt]";
 
     const latestRedacted = Array.from(redactedTypeSet);
 
@@ -113,7 +404,7 @@ export async function POST(req: Request) {
         endpoint: "/api/tutor",
         redactedFieldsJson:
           latestRedacted.length > 0 ? latestRedacted : ["NO_RAW_PII_DETECTED"],
-        payloadPreview: latestPreview || "[Empty prompt]",
+        payloadPreview: latestPreview,
       });
     }
 

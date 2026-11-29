@@ -15,6 +15,7 @@ import {
 import { generatePhase2Core } from "./item-generator-phase2";
 import { generateStemCore } from "./item-generator-stem";
 import {
+  classifyKoreanTail,
   DeterministicRng,
   formatFrac,
   formatLinearExpr,
@@ -35,6 +36,7 @@ import {
 } from "./item-generator-shared";
 
 export {
+  classifyKoreanTail,
   DeterministicRng,
   formatLinearExpr,
   formatQuadraticExpr,
@@ -193,7 +195,14 @@ export interface GenerateQuestionParams {
 export function generateQuestion(params: GenerateQuestionParams): GeneratedQuestionInstance {
   const difficulty = params.difficulty ?? "standard";
   const regionCode = params.regionCode ?? "CN";
-  const variantIndex = params.variantIndex ?? 0;
+  const seedMatch = params.seed.match(/^(.*)#(\d+)$/);
+  const baseSeed = seedMatch ? seedMatch[1] : params.seed;
+  const resolvedVariant =
+    params.variantIndex !== undefined
+      ? params.variantIndex
+      : seedMatch
+        ? Number(seedMatch[2])
+        : 0;
 
   let template: QuestionTemplateSeed | undefined;
   if (params.templateId) {
@@ -210,7 +219,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
   }
 
   const rng = new DeterministicRng(
-    `${params.seed}::${template.id}::${regionCode}::v${variantIndex}`
+    `${baseSeed}::${template.id}::${regionCode}::v${resolvedVariant}`
   );
   const cur = getCurrency(regionCode);
   const dTier = template.difficulty;
@@ -247,7 +256,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `先算整分出去的部分：${q} × ${div} 等于多少？`,
               promptEn: `First multiply ${q} × ${div}:`,
               promptI18n: {
-                ja: `まず ${q} × ${div} を計算しなさい：`,
+                ja: `まず ${q} × ${div} を計算しなさい。`,
                 ko: `먼저 ${q} × ${koP(div, "을", "를")} 계산하시오:`,
                 ms: `Mula-mula darabkan ${q} × ${div}:`,
               },
@@ -261,26 +270,31 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${div * q}`,
             },
             {
-              promptZh: `再加上剩余的 ${r}，原数是多少？`,
-              promptEn: `Now add the remainder ${r}:`,
+              promptZh: `再把第一步求出的乘积加上余数 ${r}，原数是多少？`,
+              promptEn: `Now add the remainder ${r} to your Step 1 product:`,
               promptI18n: {
-                ja: `次に余りの ${r} を加えなさい：`,
-                ko: `이제 나머지 ${koP(r, "을", "를")} 더하시오:`,
-                ms: `Sekarang tambahkan baki ${r}:`,
+                ja: `次にステップ 1 の積に余りの ${r} を加えなさい。`,
+                ko: `이제 1단계에서 구한 곱에 나머지 ${koP(r, "을", "를")} 더하시오:`,
+                ms: `Sekarang tambahkan baki ${r} kepada hasil darab Langkah 1:`,
               },
-              hintZh: `${div * q} + ${r}`,
-              hintEn: `${div * q} + ${r}`,
+              hintZh: `第一步的积 + 余数`,
+              hintEn: `Step 1 product + remainder`,
+              hintI18n: {
+                ja: `ステップ 1 の積 + あまり`,
+                ko: `1단계의 곱 + 나머지`,
+                ms: `Hasil darab Langkah 1 + baki`,
+              },
               expectedAnswer: `${total}`,
             },
           ],
           distractors: [
             { text: `${div * (q + r)}`, misconceptionTag: "misc_order_left_to_right" },
-            { text: `${div * q - r}`, misconceptionTag: "misc_dist_neg_sign" },
+            { text: `${div * q - r}`, misconceptionTag: "misc_div_subtract_remainder" },
             { text: `${wrongR}` },
           ],
           misconceptionsByValue: {
             [`${div * (q + r)}`]: "misc_order_left_to_right",
-            [`${div * q - r}`]: "misc_dist_neg_sign",
+            [`${div * q - r}`]: "misc_div_subtract_remainder",
           },
         };
       } else if (dTier === "standard") {
@@ -312,7 +326,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `先算乘法部分：${b} × ${c} 等于多少？`,
               promptEn: `Evaluate ${b} × ${c} first:`,
               promptI18n: {
-                ja: `まず ${b} × ${c} を計算しなさい：`,
+                ja: `まず ${b} × ${c} を計算しなさい。`,
                 ko: `먼저 ${b} × ${koP(c, "을", "를")} 계산하시오:`,
                 ms: `Nilaikan ${b} × ${c} dahulu:`,
               },
@@ -325,7 +339,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `再从左往右计算 ${a} - ${b * c} + ${d}：`,
               promptEn: `Now compute ${a} - ${b * c} + ${d} from left to right:`,
               promptI18n: {
-                ja: `左から順に ${a} - ${b * c} + ${d} を計算しなさい：`,
+                ja: `左から順に ${a} - ${b * c} + ${d} を計算しなさい。`,
                 ko: `왼쪽부터 차례대로 ${a} - ${b * c} + ${koP(d, "을", "를")} 계산하시오:`,
                 ms: `Sekarang kira ${a} - ${b * c} + ${d} dari kiri ke kanan:`,
               },
@@ -371,7 +385,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `加号和乘号同时出现，应先算哪一步的结果？写出 ${b} × ${c} 的值。`,
               promptEn: `Evaluate ${b} × ${c} first:`,
               promptI18n: {
-                ja: `まず ${b} × ${c} を計算しなさい：`,
+                ja: `まず ${b} × ${c} を計算しなさい。`,
                 ko: `먼저 ${b} × ${koP(c, "을", "를")} 계산하시오:`,
                 ms: `Nilaikan ${b} × ${c} dahulu:`,
               },
@@ -384,7 +398,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `把 ${a} 与刚才的积相加，最终答案是？`,
               promptEn: `Add ${a} to that product:`,
               promptI18n: {
-                ja: `その積に ${a} を加えなさい：`,
+                ja: `その積に ${a} を加えなさい。`,
                 ko: `그 곱에 ${koP(a, "을", "를")} 더하시오:`,
                 ms: `Tambahkan ${a} kepada hasil darab itu:`,
               },
@@ -427,7 +441,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `利用最大公因数将分数 ${numBig}/${denBig} 约分为最简分数（格式 a/b）：`,
           promptEn: `Simplify the fraction ${numBig}/${denBig} to lowest terms (simplest fraction a/b):`,
           promptI18n: {
-            ja: `最大公約数を使って、分数 ${numBig}/${denBig} を既約分数 a/b に約分しなさい：`,
+            ja: `最大公約数を使って、分数 ${numBig}/${denBig} を既約分数 a/b に約分しなさい。`,
             ko: `최대공약수를 이용하여 분수 ${koP(`${numBig}/${denBig}`, "을", "를")} 기약분수 a/b로 약분하시오:`,
             ms: `Permudahkan pecahan ${numBig}/${denBig} kepada sebutan terendah (pecahan termudah a/b):`,
           },
@@ -445,7 +459,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `分子 ${numBig} 和分母 ${denBig} 的最大公因数是多少？`,
               promptEn: `Find the GCD of ${numBig} and ${denBig}:`,
               promptI18n: {
-                ja: `${numBig} と ${denBig} の最大公約数を求めなさい：`,
+                ja: `${numBig} と ${denBig} の最大公約数を求めなさい。`,
                 ko: `${koP(numBig, "과", "와")} ${denBig}의 최대공약수를 구하시오:`,
                 ms: `Cari FSTB bagi ${numBig} dan ${denBig}:`,
               },
@@ -462,7 +476,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `将分子分母同除以 ${k}，写出最简分数 a/b：`,
               promptEn: `Divide both by ${k} and write as simplest fraction a/b:`,
               promptI18n: {
-                ja: `分子と分母を ${k} でわって既約分数 a/b を書きなさい：`,
+                ja: `分子と分母を ${k} でわって既約分数 a/b を書きなさい。`,
                 ko: `분자와 분모를 ${koP(k, "으로", "로")} 나누어 기약분수 a/b를 쓰시오:`,
                 ms: `Bahagikan kedua-duanya dengan ${k} dan tulis pecahan termudah a/b:`,
               },
@@ -524,7 +538,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `分子 ${p} 同步乘以 ${k} 等于多少？`,
               promptEn: `Multiply numerator ${p} by ${k}:`,
               promptI18n: {
-                ja: `分子 ${p} に ${k} をかけなさい：`,
+                ja: `分子 ${p} に ${k} をかけなさい。`,
                 ko: `분자 ${p}에 ${koP(k, "을", "를")} 곱하시오:`,
                 ms: `Darabkan pengangka ${p} dengan ${k}:`,
               },
@@ -589,7 +603,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `分母 ${d1}、${d2}、${d3} 的最小公倍数是多少？`,
               promptEn: `Find the LCM of ${d1}, ${d2}, and ${d3}:`,
               promptI18n: {
-                ja: `${d1}, ${d2}, ${d3} の最小公倍数を求めなさい：`,
+                ja: `${d1}, ${d2}, ${d3} の最小公倍数を求めなさい。`,
                 ko: `${d1}, ${d2}, ${d3}의 최소공배수를 구하시오:`,
                 ms: `Cari GSTK bagi ${d1}, ${d2}, dan ${d3}:`,
               },
@@ -602,7 +616,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `通分后计算 (${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} 并化为最简分数：`,
               promptEn: `Compute (${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} in simplest form:`,
               promptI18n: {
-                ja: `(${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} を計算し、既約分数で答えなさい：`,
+                ja: `(${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} を計算し、既約分数で答えなさい。`,
                 ko: `식 (${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd}의 값을 계산하여 기약분수로 나타내시오:`,
                 ms: `Hitung (${n1 * k1} + ${n2 * k2} - ${n3 * k3})/${lcd} dalam bentuk pecahan termudah:`,
               },
@@ -663,7 +677,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `分母 ${d1} 和 ${d2} 的最小公倍数是多少？`,
               promptEn: `Find the LCM of ${d1} and ${d2}:`,
               promptI18n: {
-                ja: `${d1} と ${d2} の最小公倍数を求めなさい：`,
+                ja: `${d1} と ${d2} の最小公倍数を求めなさい。`,
                 ko: `${koP(d1, "과", "와")} ${d2}의 최소공배수를 구하시오:`,
                 ms: `Cari GSTK bagi ${d1} dan ${d2}:`,
               },
@@ -676,7 +690,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `通分后两分子相加，写出最简分数结果：`,
               promptEn: `Add the converted fractions in simplest form:`,
               promptI18n: {
-                ja: `通分した分数をたし、既約分数で答えなさい：`,
+                ja: `通分した分数をたし、既約分数で答えなさい。`,
                 ko: `통분한 분수를 더하여 기약분수로 나타내시오:`,
                 ms: `Tambahkan pecahan yang telah ditukar dalam bentuk termudah:`,
               },
@@ -736,7 +750,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `先把 (${a}/${b}) ÷ (${c}/${d}) 化简为最简分数：`,
               promptEn: `First compute (${a}/${b}) ÷ (${c}/${d}) in simplest form:`,
               promptI18n: {
-                ja: `まず (${a}/${b}) ÷ (${c}/${d}) を既約分数で求めなさい：`,
+                ja: `まず (${a}/${b}) ÷ (${c}/${d}) を既約分数で求めなさい。`,
                 ko: `먼저 (${a}/${b}) ÷ (${c}/${d})의 값을 기약분수로 구하시오:`,
                 ms: `Mula-mula hitung (${a}/${b}) ÷ (${c}/${d}) dalam bentuk termudah:`,
               },
@@ -748,7 +762,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `再乘以 ${e}/${f} 并约分为最简分数：`,
               promptEn: `Now multiply by ${e}/${f} and simplify:`,
               promptI18n: {
-                ja: `次に ${e}/${f} をかけて約分しなさい：`,
+                ja: `次に ${e}/${f} をかけて約分しなさい。`,
                 ko: `이제 분수 ${koP(`${e}/${f}`, "을", "를")} 곱하고 약분하시오:`,
                 ms: `Sekarang darabkan dengan ${e}/${f} dan permudahkan:`,
               },
@@ -850,7 +864,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `计算 (${a}/${b}) × (${d}/${c}) 并约分为最简分数：`,
               promptEn: `Multiply (${a}/${b}) × (${d}/${c}) and simplify:`,
               promptI18n: {
-                ja: `(${a}/${b}) × (${d}/${c}) を計算し、約分しなさい：`,
+                ja: `(${a}/${b}) × (${d}/${c}) を計算し、約分しなさい。`,
                 ko: `식 (${a}/${b}) × (${d}/${c})의 값을 계산하고 약분하시오:`,
                 ms: `Darabkan (${a}/${b}) × (${d}/${c}) dan permudahkan:`,
               },
@@ -919,7 +933,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `原价 ${orig} 提价 ${p}% 后的新价格是多少？`,
               promptEn: `Find the intermediate price after increasing ${orig} by ${p}%:`,
               promptI18n: {
-                ja: `元の価格 ${orig} を ${p}% 値上げした後の価格を求めなさい：`,
+                ja: `元の価格 ${orig} を ${p}% 値上げした後の価格を求めなさい。`,
                 ko: `원래 가격 ${orig}에서 ${p}% 인상한 후의 가격을 구하시오:`,
                 ms: `Cari harga pertengahan selepas ${orig} dinaikkan sebanyak ${p}%:`,
               },
@@ -931,7 +945,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `以 ${mid} 为基准再降价 ${q}%，最终售价是多少？`,
               promptEn: `Discount ${mid} by ${q}% to find the final price:`,
               promptI18n: {
-                ja: `${mid} から ${q}% 値引きした最終価格を求めなさい：`,
+                ja: `${mid} から ${q}% 値引きした最終価格を求めなさい。`,
                 ko: `${mid}에서 ${q}% 할인한 최종 가격을 구하시오:`,
                 ms: `Berikan diskaun ${q}% ke atas ${mid} untuk mencari harga akhir:`,
               },
@@ -985,7 +999,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `条形图平均分成 ${parts} 份等于 ${total}，先求 1 份代表多少？`,
               promptEn: `If ${parts} equal units = ${total}, find 1 unit:`,
               promptI18n: {
-                ja: `等しい ${parts} 目もり分が ${total} のとき、1 目もり分を求めなさい：`,
+                ja: `等しい ${parts} 目もり分が ${total} のとき、1 目もり分を求めなさい。`,
                 ko: `똑같은 ${parts}칸이 ${total}일 때, 1칸의 값을 구하시오:`,
                 ms: `Jika ${parts} unit yang sama = ${total}, cari nilai 1 unit:`,
               },
@@ -997,7 +1011,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `补贴占 ${shaded} 份，金额是多少？`,
               promptEn: `Now find ${shaded} units:`,
               promptI18n: {
-                ja: `次に ${shaded} 目もり分を求めなさい：`,
+                ja: `次に ${shaded} 目もり分を求めなさい。`,
                 ko: `이제 ${shaded}칸의 값을 구하시오:`,
                 ms: `Sekarang cari nilai ${shaded} unit:`,
               },
@@ -1029,7 +1043,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `求图中梯形的面积（上底 a = ${a} cm，下底 b = ${b} cm，高 h = ${h} cm），单位 cm²：`,
           promptEn: `Find the area (in cm²) of the trapezoid with bases a = ${a} cm, b = ${b} cm, and height h = ${h} cm:`,
           promptI18n: {
-            ja: `上底 a = ${a} cm、下底 b = ${b} cm、高さ h = ${h} cm の台形の面積（cm²）を求めなさい：`,
+            ja: `上底 a = ${a} cm、下底 b = ${b} cm、高さ h = ${h} cm の台形の面積（cm²）を求めなさい。`,
             ko: `윗변 a = ${a} cm, 아랫변 b = ${b} cm, 높이 h = ${h} cm인 사다리꼴의 넓이(cm²)를 구하시오:`,
             ms: `Cari luas (dalam cm²) trapezium dengan sisi selari a = ${a} cm, b = ${b} cm, dan tinggi h = ${h} cm:`,
           },
@@ -1048,7 +1062,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `先算上底加下底之和 ${a} + ${b} = ?`,
               promptEn: `Sum the parallel bases ${a} + ${b}:`,
               promptI18n: {
-                ja: `上底と下底の和 ${a} + ${b} を求めなさい：`,
+                ja: `上底と下底の和 ${a} + ${b} を求めなさい。`,
                 ko: `윗변과 아랫변의 합 ${a} + ${koP(b, "을", "를")} 구하시오:`,
                 ms: `Jumlahkan sisi selari ${a} + ${b}:`,
               },
@@ -1061,7 +1075,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `乘以高 ${h} 再除以 2，梯形面积是多少？`,
               promptEn: `Multiply by ${h} and divide by 2:`,
               promptI18n: {
-                ja: `${h} をかけて 2 でわりなさい：`,
+                ja: `${h} をかけて 2 でわりなさい。`,
                 ko: `${koP(h, "을", "를")} 곱하고 2로 나누시오:`,
                 ms: `Darab dengan ${h} dan bahagi dengan 2:`,
               },
@@ -1086,7 +1100,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `如图，三角形的底 b = ${b} cm，对应的高 h = ${h} cm，它的面积是多少 cm²？`,
           promptEn: `Find the area (in cm²) of the triangle with base b = ${b} cm and perpendicular height h = ${h} cm:`,
           promptI18n: {
-            ja: `底辺 b = ${b} cm、高さ h = ${h} cm の三角形の面積（cm²）を求めなさい：`,
+            ja: `底辺 b = ${b} cm、高さ h = ${h} cm の三角形の面積（cm²）を求めなさい。`,
             ko: `밑변 b = ${b} cm, 높이 h = ${h} cm인 삼각형의 넓이(cm²)를 구하시오:`,
             ms: `Cari luas (dalam cm²) segi tiga dengan tapak b = ${b} cm dan tinggi tegak h = ${h} cm:`,
           },
@@ -1105,7 +1119,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `等底等高平行四边形的面积 b × h 是多少？`,
               promptEn: `Compute base × height (${b} × ${h}):`,
               promptI18n: {
-                ja: `底辺 × 高さ（${b} × ${h}）を計算しなさい：`,
+                ja: `底辺 × 高さ（${b} × ${h}）を計算しなさい。`,
                 ko: `밑변 × 높이인 ${b} × ${koP(h, "을", "를")} 계산하시오:`,
                 ms: `Hitung tapak × tinggi (${b} × ${h}):`,
               },
@@ -1117,7 +1131,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `三角形面积需要除以 2，结果是多少？`,
               promptEn: `Halve that area for the triangle:`,
               promptI18n: {
-                ja: `三角形の面積はその半分なので、2 でわりなさい：`,
+                ja: `三角形の面積はその半分なので、2 でわりなさい。`,
                 ko: `삼각형의 넓이는 그 절반이므로 2로 나누시오:`,
                 ms: `Bahagi dua luas itu untuk mendapat luas segi tiga:`,
               },
@@ -1170,7 +1184,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `先分别算出 -${m}² 的值（注意负号不在括号内）：`,
               promptEn: `First find the value of -${m}²:`,
               promptI18n: {
-                ja: `まず -${m}² の値を求めなさい：`,
+                ja: `まず -${m}² の値を求めなさい。`,
                 ko: `먼저 -${m}²의 값을 구하시오:`,
                 ms: `Mula-mula cari nilai -${m}²:`,
               },
@@ -1182,7 +1196,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `再化简 - (-${p}) × ${q} = +${p * q}，与 -${m * m} 相加得多少？`,
               promptEn: `Combine -${m * m} + ${p * q}:`,
               promptI18n: {
-                ja: `-${m * m} + ${p * q} を計算しなさい：`,
+                ja: `-${m * m} + ${p * q} を計算しなさい。`,
                 ko: `-${m * m} + ${koP(p * q, "을", "를")} 계산하시오:`,
                 ms: `Hitung -${m * m} + ${p * q}:`,
               },
@@ -1263,7 +1277,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `再加上 ${k}，结果是多少？`,
               promptEn: `Now add ${k}:`,
               promptI18n: {
-                ja: `次に ${k} を加えなさい：`,
+                ja: `次に ${k} を加えなさい。`,
                 ko: `이제 ${koP(k, "을", "를")} 더하시오:`,
                 ms: `Sekarang tambahkan ${k}:`,
               },
@@ -1319,7 +1333,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `展开 2(${a}x + ${b}) 后常数项是多少？去掉 -(${cTerm} - ${d}) 后常数项变成加几？两者相加得：`,
               promptEn: `Combine the expanded constants ${2 * b} - (-${d}):`,
               promptI18n: {
-                ja: `展開後の定数項 ${2 * b} - (-${d}) をまとめなさい：`,
+                ja: `展開後の定数項 ${2 * b} - (-${d}) をまとめなさい。`,
                 ko: `전개한 상수항 ${2 * b} - ${koP(`(-${d})`, "을", "를")} 계산하시오:`,
                 ms: `Gabungkan pemalar ${2 * b} - (-${d}):`,
               },
@@ -1328,19 +1342,19 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${cst}`,
             },
             {
-              promptZh: `合并同类项后写出最简一次式：`,
-              promptEn: `Combine like terms and write the simplified linear expression:`,
+              promptZh: `合并一次项并与第一步求出的常数项组合，写出最简一次式：`,
+              promptEn: `Combine the x-terms and attach your Step 1 constant to write the simplified linear expression:`,
               promptI18n: {
-                ja: `同類項をまとめて、最も簡単な式を書きなさい：`,
-                ko: `동류항끼리 정리하여 가장 간단한 일차식을 쓰시오:`,
-                ms: `Gabungkan sebutan serupa dan tulis ungkapan linear termudah:`,
+                ja: `x の項をまとめ、ステップ 1 の定数項と合わせて最も簡単な一次式を書きなさい。`,
+                ko: `일차항끼리 정리하고 1단계의 상수항과 결합하여 가장 간단한 일차식을 쓰시오:`,
+                ms: `Gabungkan sebutan x bersama pemalar Langkah 1 untuk menulis ungkapan linear termudah:`,
               },
-              hintZh: `一次项系数为 ${coef}，常数项为 ${cst}`,
-              hintEn: `x-coefficient is ${coef}, constant is ${cst}`,
+              hintZh: `先合并 2×${a}x 与 -${cTerm}，再接上第一步的常数项`,
+              hintEn: `Combine (2·${a}x - ${cTerm}) and attach your Step 1 constant`,
               hintI18n: {
-                ja: `x の係数は ${coef}、定数項は ${cst} です`,
-                ko: `x의 계수는 ${coef}, 상수항은 ${cst}입니다`,
-                ms: `Pekali x ialah ${coef}, pemalar ialah ${cst}`,
+                ja: `(2×${a}x - ${cTerm}) を計算し、ステップ 1 の定数項をつなげます`,
+                ko: `(2×${a}x - ${cTerm})의 계수를 구한 뒤 1단계의 상수항을 이어 씁니다`,
+                ms: `Hitung (2·${a}x - ${cTerm}) dan gabungkan dengan pemalar Langkah 1`,
               },
               expectedAnswer: exprAns,
             },
@@ -1372,7 +1386,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `先化简整式 (${a}x + ${b}) - (${c}x - ${d})，再求当 x = ${xVal} 时代数式的值：`,
           promptEn: `Simplify (${a}x + ${b}) - (${c}x - ${d}) and evaluate at x = ${xVal}:`,
           promptI18n: {
-            ja: `(${a}x + ${b}) - (${c}x - ${d}) を簡単にし、x = ${xVal} のときの式の値を求めなさい：`,
+            ja: `(${a}x + ${b}) - (${c}x - ${d}) を簡単にし、x = ${xVal} のときの式の値を求めなさい。`,
             ko: `식 (${a}x + ${b}) - (${c}x - ${d})의 괄호를 풀어 간단히 한 뒤, x = ${xVal}일 때의 식의 값을 구하시오:`,
             ms: `Permudahkan (${a}x + ${b}) - (${c}x - ${d}) dan nilaikan apabila x = ${xVal}:`,
           },
@@ -1389,7 +1403,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `去括号合并常数项：${b} - (-${d}) 等于多少？`,
               promptEn: `Combine the constants ${b} - (-${d}):`,
               promptI18n: {
-                ja: `定数項 ${b} - (-${d}) をまとめなさい：`,
+                ja: `定数項 ${b} - (-${d}) をまとめなさい。`,
                 ko: `상수항 ${b} - (-${d})의 값을 구하시오:`,
                 ms: `Gabungkan pemalar ${b} - (-${d}):`,
               },
@@ -1398,15 +1412,20 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${cst}`,
             },
             {
-              promptZh: `将 x = ${xVal} 代入 ${simpStr} 计算结果：`,
-              promptEn: `Substitute x = ${xVal} into ${simpStr}:`,
+              promptZh: `将一次项 (${a} - ${c})x 与第一步常数项合并后，代入 x = ${xVal} 计算结果：`,
+              promptEn: `Combine (${a} - ${c})x with your Step 1 constant, then substitute x = ${xVal}:`,
               promptI18n: {
-                ja: `${simpStr} に x = ${xVal} を代入して計算しなさい：`,
-                ko: `${simpStr}에 x = ${koP(xVal, "을", "를")} 대입하여 계산하시오:`,
-                ms: `Gantikan x = ${xVal} ke dalam ${simpStr}:`,
+                ja: `(${a} - ${c})x とステップ 1 の定数項をまとめた式に x = ${xVal} を代入して計算しなさい。`,
+                ko: `(${a} - ${c})x와 1단계 상수항을 합친 식에 x = ${koP(xVal, "을", "를")} 대입하여 계산하시오:`,
+                ms: `Gabungkan (${a} - ${c})x dengan pemalar Langkah 1, kemudian gantikan x = ${xVal}:`,
               },
-              hintZh: `${coef} × (${xVal}) + ${cst}`,
-              hintEn: `${coef} × (${xVal}) + ${cst}`,
+              hintZh: `把 x = ${xVal} 代入化简后的一次式求值`,
+              hintEn: `Evaluate your simplified expression at x = ${xVal}`,
+              hintI18n: {
+                ja: `簡単にした一次式に x = ${xVal} を代入します`,
+                ko: `간단히 정리한 일차식에 x = ${koP(xVal, "을", "를")} 대입합니다`,
+                ms: `Nilaikan ungkapan termudah pada x = ${xVal}`,
+              },
               expectedAnswer: `${valAns}`,
             },
           ],
@@ -1461,15 +1480,20 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${6 * b}`,
             },
             {
-              promptZh: `展开左边得 x + ${3 * a + 2 * c} = ${6 * b}，求出 x：`,
-              promptEn: `Solve x + ${3 * a + 2 * c} = ${6 * b} for x:`,
+              promptZh: `展开左边 3(x + ${a}) - 2(x - ${c})（注意负负得正），令其等于第一步求出的右边数值，求出 x：`,
+              promptEn: `Expand 3(x + ${a}) - 2(x - ${c}), set equal to your Step 1 RHS value, and solve for x:`,
               promptI18n: {
-                ja: `x + ${3 * a + 2 * c} = ${6 * b} を解いて x を求めなさい：`,
-                ko: `x + ${3 * a + 2 * c} = ${koP(6 * b, "을", "를")} 풀어 x를 구하시오:`,
-                ms: `Selesaikan x + ${3 * a + 2 * c} = ${6 * b} bagi x:`,
+                ja: `左辺 3(x + ${a}) - 2(x - ${c}) を展開し、ステップ 1 の右辺と等しいとおいて x を求めなさい。`,
+                ko: `좌변 3(x + ${a}) - 2(x - ${c})의 괄호를 풀고 1단계의 우변 값과 같다고 놓아 x를 구하시오:`,
+                ms: `Kembangkan 3(x + ${a}) - 2(x - ${c}), samakan dengan nilai sebelah kanan Langkah 1, dan selesaikan bagi x:`,
               },
-              hintZh: `${6 * b} - ${3 * a + 2 * c}`,
-              hintEn: `${6 * b} - ${3 * a + 2 * c}`,
+              hintZh: `用第一步右边数值减去左边合并后的常数项`,
+              hintEn: `Subtract the combined LHS constant from your Step 1 RHS value`,
+              hintI18n: {
+                ja: `ステップ 1 の右辺から左辺の定数項を引きます`,
+                ko: `1단계의 우변 값에서 좌변 상수항의 합을 뺍니다`,
+                ms: `Tolak pemalar sebelah kiri daripada nilai Langkah 1`,
+              },
               expectedAnswer: `${xAns}`,
             },
           ],
@@ -1511,7 +1535,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `方程两边每一项同乘 ${den} 后，右边的 ${b} 变成多少？`,
               promptEn: `Multiplying both sides by ${den} turns the RHS ${b} into:`,
               promptI18n: {
-                ja: `両辺に ${den} をかけると、右辺の ${b} はいくつになりますか：`,
+                ja: `両辺に ${den} をかけると、右辺の ${b} はいくつになりますか。`,
                 ko: `양변에 ${koP(den, "을", "를")} 곱하면 우변의 ${koP(b, "은", "는")} 얼마가 됩니까:`,
                 ms: `Apabila kedua-dua belah didarab dengan ${den}, ${b} di sebelah kanan menjadi:`,
               },
@@ -1520,12 +1544,12 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${den * b}`,
             },
             {
-              promptZh: `左边变为 x + ${a} - ${den} = ${den * b}，解出 x = ?`,
-              promptEn: `Solve x + ${a} - ${den} = ${den * b} for x:`,
+              promptZh: `左边同乘 ${den} 得 (x + ${a}) - ${den}，令其等于第一步求出的右边数值，解出 x = ?`,
+              promptEn: `Set the cleared LHS (x + ${a}) - ${den} equal to your Step 1 RHS value and solve for x:`,
               promptI18n: {
-                ja: `x + ${a} - ${den} = ${den * b} を解いて x を求めなさい：`,
-                ko: `x + ${a} - ${den} = ${koP(den * b, "을", "를")} 풀어 x를 구하시오:`,
-                ms: `Selesaikan x + ${a} - ${den} = ${den * b} bagi x:`,
+                ja: `分母をはらった左辺 (x + ${a}) - ${den} をステップ 1 の右辺と等しいとおいて x を求めなさい。`,
+                ko: `분모를 없앤 좌변 (x + ${a}) - ${koP(den, "을", "를")} 1단계 우변 값과 같다고 놓아 x를 구하시오:`,
+                ms: `Samakan sebelah kiri (x + ${a}) - ${den} dengan nilai Langkah 1 dan selesaikan bagi x:`,
               },
               hintZh: `移项计算`,
               hintEn: `Isolate x`,
@@ -1557,7 +1581,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `用加减消元法解二元一次方程组：{ 2x + y = ${s1} ； x - 2y = ${d1} }，求 x + y 的值：`,
           promptEn: `Solve the linear system { 2x + y = ${s1},  x - 2y = ${d1} } and find the value of x + y:`,
           promptI18n: {
-            ja: `連立方程式 { 2x + y = ${s1},  x - 2y = ${d1} } を解き、x + y の値を求めなさい：`,
+            ja: `連立方程式 { 2x + y = ${s1},  x - 2y = ${d1} } を解き、x + y の値を求めなさい。`,
             ko: `연립방정식 { 2x + y = ${s1},  x - 2y = ${d1} }을 풀어 x + y의 값을 구하시오:`,
             ms: `Selesaikan persamaan linear serentak { 2x + y = ${s1},  x - 2y = ${d1} } dan cari nilai x + y:`,
           },
@@ -1574,7 +1598,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `将 2x + y = ${s1} 两边乘 2 后与 x - 2y = ${d1} 相加，5x = ?`,
               promptEn: `Compute 2(${s1}) + (${d1}) to get 5x:`,
               promptI18n: {
-                ja: `2 × ${s1} + (${d1}) を計算して 5x を求めなさい：`,
+                ja: `2 × ${s1} + (${d1}) を計算して 5x を求めなさい。`,
                 ko: `2 × ${s1} + ${koP(`(${d1})`, "을", "를")} 계산하여 5x의 값을 구하시오:`,
                 ms: `Hitung 2(${s1}) + (${d1}) untuk mendapat 5x:`,
               },
@@ -1583,15 +1607,20 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${5 * x}`,
             },
             {
-              promptZh: `求出 x = ${x} 后代回求 y = ${y}，计算 x + y：`,
-              promptEn: `With x = ${x} and y = ${y}, find x + y:`,
+              promptZh: `由第一步 5x 的值除以 5 求出 x，再代回 2x + y = ${s1} 求出 y，最后计算 x + y：`,
+              promptEn: `Divide your Step 1 value by 5 to find x, substitute into 2x + y = ${s1} for y, and compute x + y:`,
               promptI18n: {
-                ja: `x = ${x}, y = ${y} から x + y を求めなさい：`,
-                ko: `x = ${x}, y = ${y}일 때 x + y를 구하시오:`,
-                ms: `Dengan x = ${x} dan y = ${y}, cari x + y:`,
+                ja: `ステップ 1 の 5x の値から x を求め、2x + y = ${s1} に代入して y を出してから x + y を計算しなさい。`,
+                ko: `1단계의 5x 값에서 x를 구한 뒤 2x + y = ${s1}에 대입하여 y를 구하고 x + y를 계산하시오:`,
+                ms: `Bahagikan nilai 5x daripada Langkah 1 dengan 5 untuk mendapat x, gantikan ke dalam 2x + y = ${s1} untuk y, kemudian hitung x + y:`,
               },
-              hintZh: `${x} + ${y}`,
-              hintEn: `${x} + ${y}`,
+              hintZh: `先求 x，再由 y = ${s1} - 2x 求 y，最后把 x 与 y 相加`,
+              hintEn: `Find x first, then y = ${s1} - 2x, then sum x + y`,
+              hintI18n: {
+                ja: `まず x を求め、次に y = ${s1} - 2x を計算して x + y を出します`,
+                ko: `먼저 x를 구하고 y = ${s1} - 2x를 계산한 뒤 x + y를 더합니다`,
+                ms: `Cari x dahulu, kemudian y = ${s1} - 2x, dan jumlahkan x + y`,
+              },
               expectedAnswer: `${x + y}`,
             },
           ],
@@ -1615,7 +1644,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `解二元一次方程组：{ x + y = ${s} ； 2x - y = ${d} }，求 x 的值：`,
           promptEn: `Solve the linear system { x + y = ${s},  2x - y = ${d} }. Find the value of x:`,
           promptI18n: {
-            ja: `連立方程式 { x + y = ${s},  2x - y = ${d} } を解き、x の値を求めなさい：`,
+            ja: `連立方程式 { x + y = ${s},  2x - y = ${d} } を解き、x の値を求めなさい。`,
             ko: `연립방정식 { x + y = ${s},  2x - y = ${d} }을 풀어 x의 값을 구하시오:`,
             ms: `Selesaikan persamaan linear serentak { x + y = ${s},  2x - y = ${d} }. Cari nilai x:`,
           },
@@ -1644,7 +1673,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `两边同除以 3，x = ?`,
               promptEn: `Divide by 3 to find x:`,
               promptI18n: {
-                ja: `両辺を 3 でわって x を求めなさい：`,
+                ja: `両辺を 3 でわって x を求めなさい。`,
                 ko: `양변을 3으로 나누어 x를 구하시오:`,
                 ms: `Bahagikan dengan 3 untuk mencari x:`,
               },
@@ -1678,7 +1707,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `已知一次函数 y = kx + b 的图像经过点 A(${x1}, ${y1}) 和点 B(${x2}, ${y2})，求它在 y 轴上的截距 b：`,
           promptEn: `A linear function y = kx + b passes through A(${x1}, ${y1}) and B(${x2}, ${y2}). Find its y-intercept b:`,
           promptI18n: {
-            ja: `一次関数 y = ax + b のグラフが 2 点 A(${x1}, ${y1})、B(${x2}, ${y2}) を通るとき、切片 b の値を求めなさい：`,
+            ja: `一次関数 y = ax + b のグラフが 2 点 A(${x1}, ${y1})、B(${x2}, ${y2}) を通るとき、切片 b の値を求めなさい。`,
             ko: `일차함수 y = ax + b의 그래프가 두 점 A(${x1}, ${y1}), ${koP(`B(${x2}, ${y2})`, "을", "를")} 지날 때, y절편 b의 값을 구하시오:`,
             ms: `Suatu fungsi linear y = mx + c melalui titik A(${x1}, ${y1}) dan B(${x2}, ${y2}). Cari pintasan-y (c):`,
           },
@@ -1695,7 +1724,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `第一步：求直线的斜率 (${y2} - (${y1})) ÷ (${x2} - ${x1}) = ?`,
               promptEn: `Step 1: Find the slope (${y2} - (${y1})) / (${x2} - ${x1}):`,
               promptI18n: {
-                ja: `ステップ 1：傾き a = (${y2} - (${y1})) ÷ (${x2} - ${x1}) を求めなさい：`,
+                ja: `ステップ 1：傾き a = (${y2} - (${y1})) ÷ (${x2} - ${x1}) を求めなさい。`,
                 ko: `1단계: 기울기 a = (${y2} - (${y1})) ÷ ${koP(`(${x2} - ${x1})`, "을", "를")} 구하시오:`,
                 ms: `Langkah 1: Cari kecerunan (${y2} - (${y1})) / (${x2} - ${x1}):`,
               },
@@ -1704,26 +1733,31 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${k}`,
             },
             {
-              promptZh: `第二步：利用 b = ${y1} - (${k})×${x1} 求截距 b：`,
-              promptEn: `Step 2: Solve b = ${y1} - (${k}) × ${x1}:`,
+              promptZh: `第二步：将点 (${x1}, ${y1}) 与第一步求出的斜率代入 b = y₁ - k·x₁，求截距 b：`,
+              promptEn: `Step 2: Substitute (${x1}, ${y1}) and your Step 1 slope into b = y₁ - m·x₁ to find b:`,
               promptI18n: {
-                ja: `ステップ 2：切片 b = ${y1} - (${k}) × ${x1} を求めなさい：`,
-                ko: `2단계: y절편 b = ${y1} - (${k}) × ${x1}의 값을 구하시오:`,
-                ms: `Langkah 2: Selesaikan pintasan-y = ${y1} - (${k}) × ${x1}:`,
+                ja: `ステップ 2：点 (${x1}, ${y1}) とステップ 1 の傾き a を b = y₁ - a·x₁ に代入して切片 b を求めなさい。`,
+                ko: `2단계: 점 (${x1}, ${y1})과 1단계에서 구한 기울기 a를 b = y₁ - a·x₁에 대입하여 y절편 b를 구하시오:`,
+                ms: `Langkah 2: Gantikan titik (${x1}, ${y1}) dan kecerunan daripada Langkah 1 ke dalam c = y₁ - m·x₁ untuk mencari pintasan-y:`,
               },
-              hintZh: `${y1} - (${k * x1})`,
-              hintEn: `${y1} - (${k * x1})`,
+              hintZh: `计算 ${y1} 减去（第一步斜率 × ${x1}），注意符号`,
+              hintEn: `Compute ${y1} minus (Step 1 slope × ${x1}), watching signs`,
+              hintI18n: {
+                ja: `${y1} から（傾き a × ${x1}）を引きます（符号に注意）`,
+                ko: `${y1}에서 (기울기 a × ${x1})을 뺍니다(부호 주의)`,
+                ms: `Kira ${y1} tolak (kecerunan × ${x1}), perhatikan tanda`,
+              },
               expectedAnswer: `${b}`,
             },
           ],
           distractors: [
-            { text: `${wrongSignB}`, misconceptionTag: "misc_dist_neg_sign" },
-            { text: `${k}`, misconceptionTag: "misc_slope_run_over_rise" },
+            { text: `${wrongSignB}`, misconceptionTag: "misc_linear_confuse_k_and_b" },
+            { text: `${k}`, misconceptionTag: "misc_linear_confuse_k_and_b" },
             { text: `${-b}` },
           ],
           misconceptionsByValue: {
-            [`${wrongSignB}`]: "misc_dist_neg_sign",
-            [`${k}`]: "misc_slope_run_over_rise",
+            [`${wrongSignB}`]: "misc_linear_confuse_k_and_b",
+            [`${k}`]: "misc_linear_confuse_k_and_b",
           },
         };
       } else {
@@ -1739,7 +1773,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `已知一次函数 y = kx + b 的图像经过点 A(${x1}, ${y1}) 和点 B(${x2}, ${y2})，求该直线的斜率 k：`,
           promptEn: `A linear function y = kx + b passes through A(${x1}, ${y1}) and B(${x2}, ${y2}). Find its slope k:`,
           promptI18n: {
-            ja: `一次関数 y = ax + b のグラフが点 A(${x1}, ${y1}) と点 B(${x2}, ${y2}) を通ります。変化の割合（傾き a）を求めなさい：`,
+            ja: `一次関数 y = ax + b のグラフが点 A(${x1}, ${y1}) と点 B(${x2}, ${y2}) を通ります。変化の割合（傾き a）を求めなさい。`,
             ko: `일차함수 y = ax + b의 그래프가 점 ${koP(`A(${x1}, ${y1})`, "과", "와")} 점 ${koP(`B(${x2}, ${y2})`, "을", "를")} 지납니다. 기울기 a를 구하시오:`,
             ms: `Suatu fungsi linear y = mx + c melalui titik A(${x1}, ${y1}) dan B(${x2}, ${y2}). Cari kecerunannya m:`,
           },
@@ -1756,7 +1790,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `先算纵坐标变化量 Δy = y₂ - y₁ = ${y2} - (${y1}) = ?`,
               promptEn: `Compute vertical change Δy = ${y2} - (${y1}):`,
               promptI18n: {
-                ja: `y の増加量 Δy = ${y2} - (${y1}) を計算しなさい：`,
+                ja: `y の増加量 Δy = ${y2} - (${y1}) を計算しなさい。`,
                 ko: `y의 증가량 Δy = ${y2} - (${y1})의 값을 계산하시오:`,
                 ms: `Hitung perubahan menegak Δy = ${y2} - (${y1}):`,
               },
@@ -1768,7 +1802,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `再除以横坐标变化量 Δx = ${dx}，斜率等于多少？`,
               promptEn: `Divide by Δx = ${dx} to get the slope:`,
               promptI18n: {
-                ja: `x の増加量 ${dx} でわって傾き a を求めなさい：`,
+                ja: `x の増加量 ${dx} でわって傾き a を求めなさい。`,
                 ko: `x의 증가량 ${koP(dx, "으로", "로")} 나누어 기울기 a를 구하시오:`,
                 ms: `Bahagikan dengan Δx = ${dx} untuk mendapat kecerunan:`,
               },
@@ -1811,12 +1845,12 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
             ms: `Kembangkan ungkapan kuasa dua sempurna kepada bentuk trinomial piawai: ${stemExpr}`,
           },
           answer: exprAns,
-          explanationZh: `${stemExpr} 展开后必须包含中间交叉项 2ab：结果为 ${exprAns}（切忌漏掉一次项误写成 ${exprTrap}！）。`,
-          explanationEn: `Expanding ${stemExpr} includes the middle cross-term 2ab, giving ${exprAns} (never drop the middle term to write ${exprTrap}!).`,
+          explanationZh: `${stemExpr} 展开后必须包含中间交叉项 $2ab$：结果为 $${exprAns}$（切忌漏掉一次项误写成 $${exprTrap}$！）。`,
+          explanationEn: `Expanding ${stemExpr} includes the middle cross-term $2ab$, giving $${exprAns}$ (never drop the middle term to write $${exprTrap}$!).`,
           explanationI18n: {
-            ja: `${stemExpr} を展開すると中央の項 2ab が現れ、${exprAns} になります（${exprTrap} としないよう注意しましょう）。`,
-            ko: `${koP(stemExpr, "을", "를")} 전개하면 가운데 항 2ab가 포함되어 ${koP(exprAns, "이", "가")} 됩니다 (${exprTrap}처럼 가운데 항을 빠뜨리지 마세요).`,
-            ms: `Mengembangkan ${stemExpr} menghasilkan sebutan tengah 2ab, iaitu ${exprAns} (jangan tertinggal sebutan tengah seperti ${exprTrap}!).`,
+            ja: `${stemExpr} を展開すると中央の項 $2ab$ が現れ、$${exprAns}$ になります（$${exprTrap}$ としないよう注意しましょう）。`,
+            ko: `${koP(stemExpr, "을", "를")} 전개하면 가운데 항 $2ab$가 포함되어 ${koP(`$${exprAns}$`, "이", "가")} 됩니다 ($${exprTrap}$처럼 가운데 항을 빠뜨리지 마세요).`,
+            ms: `Mengembangkan ${stemExpr} menghasilkan sebutan tengah $2ab$, iaitu $${exprAns}$ (jangan tertinggal sebutan tengah seperti $${exprTrap}$!).`,
           },
           scaffolds: [
             {
@@ -1835,12 +1869,12 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `写出完整展开后的二次三项式：`,
               promptEn: `Write the full expanded trinomial:`,
               promptI18n: {
-                ja: `展開した二次三項式をすべて書きなさい：`,
+                ja: `展開した二次三項式をすべて書きなさい。`,
                 ko: `전개한 이차식을 모두 쓰시오:`,
                 ms: `Tulis trinomial yang dikembangkan sepenuhnya:`,
               },
-              hintZh: `二次三项式 ax^2 ± bx + c`,
-              hintEn: `ax^2 ± bx + c`,
+              hintZh: `二次三项式 $ax^2 \\pm bx + c$`,
+              hintEn: `$ax^2 \\pm bx + c$`,
               expectedAnswer: exprAns,
             },
           ],
@@ -1875,7 +1909,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `将 ${p} 和 ${q} 写成 (${base} + ${delta})(${base} - ${delta})，先算 ${base}² 等于多少？`,
               promptEn: `Rewrite as (${base} + ${delta})(${base} - ${delta}); first compute ${base}²:`,
               promptI18n: {
-                ja: `(${base} + ${delta})(${base} - ${delta}) とみて、まず ${base}² を求めなさい：`,
+                ja: `(${base} + ${delta})(${base} - ${delta}) とみて、まず ${base}² を求めなさい。`,
                 ko: `(${base} + ${delta})${koRo(`(${base} - ${delta})`)} 고쳐 먼저 ${base}²을 계산하시오:`,
                 ms: `Tulis sebagai (${base} + ${delta})(${base} - ${delta}); mula-mula hitung ${base}²:`,
               },
@@ -1887,7 +1921,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `再减去 ${delta}² = ${delta * delta}，结果是多少？`,
               promptEn: `Now subtract ${delta}² = ${delta * delta}:`,
               promptI18n: {
-                ja: `そこから ${delta}² = ${delta * delta} を引きなさい：`,
+                ja: `そこから ${delta}² = ${delta * delta} を引きなさい。`,
                 ko: `거기서 ${delta}² = ${koP(delta * delta, "을", "를")} 빼시오:`,
                 ms: `Sekarang tolakkan ${delta}² = ${delta * delta}:`,
               },
@@ -1911,7 +1945,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `已知 x = ${x}，计算完全平方式 (x + ${m})² 的值（注意对比它与 x² + ${m}² 的区别）：`,
           promptEn: `Given x = ${x}, evaluate (x + ${m})² (be careful not to confuse it with x² + ${m}²):`,
           promptI18n: {
-            ja: `x = ${x} のとき、(x + ${m})² の値を求めなさい（x² + ${m}² と混同しないよう注意）：`,
+            ja: `x = ${x} のとき、(x + ${m})² の値を求めなさい（x² + ${m}² と混同しないよう注意）。`,
             ko: `x = ${x}일 때, 완전제곱식 (x + ${m})²의 값을 구하시오 (x² + ${m}²과 혼동하지 마시오):`,
             ms: `Diberi x = ${x}, nilaikan (x + ${m})² (berhati-hati supaya tidak mengelirukannya dengan x² + ${m}²):`,
           },
@@ -1928,7 +1962,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `中间交叉项 2 × ${x} × ${m} 等于多少？`,
               promptEn: `Compute the middle cross-term 2 × ${x} × ${m}:`,
               promptI18n: {
-                ja: `中央の項 2 × ${x} × ${m} を計算しなさい：`,
+                ja: `中央の項 2 × ${x} × ${m} を計算しなさい。`,
                 ko: `가운데 항 2 × ${x} × ${koP(m, "을", "를")} 계산하시오:`,
                 ms: `Hitung sebutan tengah 2 × ${x} × ${m}:`,
               },
@@ -1941,7 +1975,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `加上 ${x}² + ${m}² = ${freshmanTrap}，总和是多少？`,
               promptEn: `Add ${freshmanTrap} + ${2 * x * m}:`,
               promptI18n: {
-                ja: `${freshmanTrap} + ${2 * x * m} を計算しなさい：`,
+                ja: `${freshmanTrap} + ${2 * x * m} を計算しなさい。`,
                 ko: `${freshmanTrap} + ${koP(2 * x * m, "을", "를")} 계산하시오:`,
                 ms: `Tambahkan ${freshmanTrap} + ${2 * x * m}:`,
               },
@@ -1986,7 +2020,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `解分式方程并检验分母不为零：${p}/(x - ${a}) = ${q}/(x + ${b})，求 x 的值：`,
           promptEn: `Solve the rational equation (checking for extraneous roots): ${p}/(x - ${a}) = ${q}/(x + ${b})`,
           promptI18n: {
-            ja: `分母が 0 になる不適な解（無縁解）に注意して、分数方程式 ${p}/(x - ${a}) = ${q}/(x + ${b}) を解きなさい：`,
+            ja: `分母が 0 になる不適な解（無縁解）に注意して、分数方程式 ${p}/(x - ${a}) = ${q}/(x + ${b}) を解きなさい。`,
             ko: `분모가 0이 되는 무연근에 주의하여 다음 분수방정식을 푸시오: ${p}/(x - ${a}) = ${q}/(x + ${b})`,
             ms: `Selesaikan persamaan pecahan ${p}/(x - ${a}) = ${q}/(x + ${b}) (semak penyebut tidak sifar):`,
           },
@@ -2003,7 +2037,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `交叉相乘去分母得 ${pFactor} = ${q}(x - ${a})，展开后常数项移到同一边：${p * b} + ${q * a} = ?`,
               promptEn: `Cross-multiply to ${pFactor} = ${q}(x - ${a}); combine constants ${p * b} + ${q * a}:`,
               promptI18n: {
-                ja: `${pFactor} = ${q}(x - ${a}) を展開し、定数項の和 ${p * b} + ${q * a} を求めなさい：`,
+                ja: `${pFactor} = ${q}(x - ${a}) を展開し、定数項の和 ${p * b} + ${q * a} を求めなさい。`,
                 ko: `${pFactor} = ${q}${koP(`(x - ${a})`, "을", "를")} 전개하여 상수항의 합 ${p * b} + ${koP(q * a, "을", "를")} 구하시오:`,
                 ms: `Darab silang kepada ${pFactor} = ${q}(x - ${a}); jumlahkan ${p * b} + ${q * a}:`,
               },
@@ -2012,15 +2046,20 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${p * b + q * a}`,
             },
             {
-              promptZh: `由 ${diffTerm} = ${p * b + q * a} 求出 x（并确认分母不为 0）：`,
-              promptEn: `Solve ${diffTerm} = ${p * b + q * a} for x:`,
+              promptZh: `将含 x 的项移到同一边合并（${q}x - ${pTerm}），用第一步的常数和除以 x 的系数求出 x（并检验分母不为 0）：`,
+              promptEn: `Collect the x-terms (${q}x - ${pTerm}) on one side and divide your Step 1 constant sum by (${q} - ${p}) to find x:`,
               promptI18n: {
-                ja: `${diffTerm} = ${p * b + q * a} から x の値を求めなさい：`,
-                ko: `${diffTerm} = ${p * b + q * a}에서 x의 값을 구하시오:`,
-                ms: `Selesaikan ${diffTerm} = ${p * b + q * a} bagi x:`,
+                ja: `x の項（${q}x - ${pTerm}）をまとめ、ステップ 1 の定数項の和を x の係数（${q} - ${p}）でわって x を求めなさい（分母 ≠ 0 を確認）。`,
+                ko: `x항(${q}x - ${pTerm})을 한쪽으로 모아 정리하고, 1단계의 상수항 합을 x의 계수(${q} - ${p})로 나누어 x를 구하시오(분모 ≠ 0 확인):`,
+                ms: `Kumpulkan sebutan x (${q}x - ${pTerm}) pada satu belah dan bahagikan hasil tambah pemalar Langkah 1 dengan (${q} - ${p}) untuk mencari x:`,
               },
-              hintZh: `${p * b + q * a} ÷ ${q - p}`,
-              hintEn: `${p * b + q * a} / ${q - p}`,
+              hintZh: `第一步常数和 ÷ (${q} - ${p})，并确认 x ≠ ${a} 且 x ≠ -${b}`,
+              hintEn: `Divide your Step 1 sum by (${q} - ${p}) and verify x ≠ ${a}, -${b}`,
+              hintI18n: {
+                ja: `ステップ 1 の和 ÷ (${q} - ${p}) を計算し、x ≠ ${a}, -${b} を確かめます`,
+                ko: `1단계의 합 ÷ (${q} - ${p})를 계산하고 분모가 0이 아님을 확인합니다`,
+                ms: `Bahagikan hasil tambah Langkah 1 dengan (${q} - ${p}) dan semak penyebut ≠ 0`,
+              },
               expectedAnswer: `${xAns}`,
             },
           ],
@@ -2073,7 +2112,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `先计算右边分数之和 1/${a} + 1/${b}（化为最简分数）：`,
               promptEn: `Add the RHS fractions 1/${a} + 1/${b} in simplest form:`,
               promptI18n: {
-                ja: `右辺の分数 1/${a} + 1/${b} を既約分数で計算しなさい：`,
+                ja: `右辺の分数 1/${a} + 1/${b} を既約分数で計算しなさい。`,
                 ko: `우변의 분수 1/${a} + ${koP(`1/${b}`, "을", "를")} 기약분수로 계산하시오:`,
                 ms: `Tambahkan pecahan di sebelah kanan 1/${a} + 1/${b}:`,
               },
@@ -2083,12 +2122,12 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `1/${ans}`,
             },
             {
-              promptZh: `既然 1/x = 1/${ans} 且 x ≠ 0，那么 x = ?`,
-              promptEn: `Since 1/x = 1/${ans}, find x:`,
+              promptZh: `对 1/x 与第一步求出的最简分数两边同时取倒数（且 x ≠ 0），求 x：`,
+              promptEn: `Take the reciprocal of both sides using your Step 1 simplified fraction to find x:`,
               promptI18n: {
-                ja: `1/x = 1/${ans} より、x を求めなさい：`,
-                ko: `1/x = 1/${ans}이므로 x를 구하시오:`,
-                ms: `Oleh sebab 1/x = 1/${ans}, cari x:`,
+                ja: `ステップ 1 で求めた右辺の分数と 1/x の両辺の逆数をとって、x を求めなさい。`,
+                ko: `1단계에서 구한 기약분수와 1/x의 양변에 역수를 취하여 x를 구하시오:`,
+                ms: `Ambil salingan pada kedua-dua belah menggunakan pecahan termudah Langkah 1 untuk mencari x:`,
               },
               hintZh: `两边同时取倒数`,
               hintEn: `Take the reciprocal`,
@@ -2129,7 +2168,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `在直角三角形中，已知斜边 c = ${c} cm，一条直角边 a = ${a} cm，求该直角三角形的面积（单位 cm²）：`,
           promptEn: `A right triangle has hypotenuse c = ${c} cm and one leg a = ${a} cm. Find its area (in cm²):`,
           promptI18n: {
-            ja: `斜辺 c = ${c} cm、他の 1 辺 a = ${a} cm の直角三角形の面積（cm²）を求めなさい：`,
+            ja: `斜辺 c = ${c} cm、他の 1 辺 a = ${a} cm の直角三角形の面積（cm²）を求めなさい。`,
             ko: `빗변 c = ${c} cm, 한 직각변 a = ${a} cm인 직각삼각형의 넓이(cm²)를 구하시오:`,
             ms: `Sebuah segi tiga bersudut tegak mempunyai hipotenus c = ${c} cm dan satu sisi tegak a = ${a} cm. Cari luasnya (dalam cm²):`,
           },
@@ -2140,7 +2179,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           explanationEn: `Step 1: Find the other leg b = √(${c}² - ${a}²) = ${b} cm. Step 2: Area = ½ × ${a} × ${b} = ${area} cm².`,
           explanationI18n: {
             ja: `まず三平方の定理より残りの辺 b = √(${c}² - ${a}²) = ${b} cm を求め、面積 ½ × ${a} × ${b} = ${area} cm² を計算します。`,
-            ko: `먼저 피타고라스 정리로 다른 직각변 b = √(${c}² - ${a}²) = ${b} cm를 구한 뒤, 넓이 ½ × ${a} × ${b} = ${area} cm²를 구합니다.`,
+            ko: `먼저 피타고라스 정리로 다른 직각변 b = √(${c}² - ${a}²) = ${b} cm를 구한 뒤, 넓이는 ½ × ${a} × ${b} = ${area} cm²입니다.`,
             ms: `Langkah 1: Cari sisi tegak satu lagi b = √(${c}² - ${a}²) = ${b} cm. Langkah 2: Luas = ½ × ${a} × ${b} = ${area} cm².`,
           },
           scaffolds: [
@@ -2148,7 +2187,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `第一步：用勾股定理求另一条直角边 b = √(${c}² - ${a}²) = ?`,
               promptEn: `Step 1: Find the unknown leg b = √(${c}² - ${a}²):`,
               promptI18n: {
-                ja: `ステップ 1：残りの辺 b = √(${c}² - ${a}²) を求めなさい：`,
+                ja: `ステップ 1：残りの辺 b = √(${c}² - ${a}²) を求めなさい。`,
                 ko: `1단계: 나머지 직각변 b = √(${c}² - ${a}²)의 길이를 구하시오:`,
                 ms: `Langkah 1: Cari sisi b = √(${c}² - ${a}²):`,
               },
@@ -2160,7 +2199,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `第二步：用两条直角边求面积 ½ × ${a} × ${b} = ?`,
               promptEn: `Step 2: Compute area ½ × ${a} × ${b}:`,
               promptI18n: {
-                ja: `ステップ 2：面積 ½ × ${a} × ${b} を計算しなさい：`,
+                ja: `ステップ 2：面積 ½ × ${a} × ${b} を計算しなさい。`,
                 ko: `2단계: 넓이 ½ × ${a} × ${koP(b, "을", "를")} 계산하시오:`,
                 ms: `Langkah 2: Hitung luas ½ × ${a} × ${b}:`,
               },
@@ -2189,7 +2228,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `在直角三角形中，已知斜边 c = ${sc}，一条直角边 a = ${sa}，求另一条直角边 b 的长度：`,
           promptEn: `In a right triangle with hypotenuse c = ${sc} and leg a = ${sa}, find the other leg b:`,
           promptI18n: {
-            ja: `斜辺 c = ${sc}、他の 1 辺 a = ${sa} の直角三角形で、残りの辺 b の長さを求めなさい：`,
+            ja: `斜辺 c = ${sc}、他の 1 辺 a = ${sa} の直角三角形で、残りの辺 b の長さを求めなさい。`,
             ko: `빗변 c = ${sc}, 한 직각변 a = ${sa}인 직각삼각형에서 나머지 한 변 b의 길이를 구하시오:`,
             ms: `Dalam sebuah segi tiga bersudut tegak dengan hipotenus c = ${sc} dan sisi a = ${sa}, cari sisi b yang satu lagi:`,
           },
@@ -2207,7 +2246,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `已知斜边求直角边，先算 c² - a² = ${sc}² - ${sa}² 等于多少？`,
               promptEn: `Compute c² - a² = ${sc}² - ${sa}²:`,
               promptI18n: {
-                ja: `c² - a² = ${sc}² - ${sa}² を計算しなさい：`,
+                ja: `c² - a² = ${sc}² - ${sa}² を計算しなさい。`,
                 ko: `c² - a² = ${sc}² - ${sa}²의 값을 계산하시오:`,
                 ms: `Hitung c² - a² = ${sc}² - ${sa}²:`,
               },
@@ -2219,7 +2258,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `对 ${sb * sb} 开算术平方根，直角边 b = ?`,
               promptEn: `Take the positive square root √${sb * sb}:`,
               promptI18n: {
-                ja: `正の平方根 √${sb * sb} を求めなさい：`,
+                ja: `正の平方根 √${sb * sb} を求めなさい。`,
                 ko: `양의 제곱근 √${koP(sb * sb, "을", "를")} 구하시오:`,
                 ms: `Ambil punca kuasa dua positif √${sb * sb}:`,
               },
@@ -2256,7 +2295,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `若关于 x 的一元二次方程 x² - ${bAbs}x + k = 0 有两个相等的实数根（判别式 Δ = 0），求常数 k 的值：`,
           promptEn: `If the quadratic equation x² - ${bAbs}x + k = 0 has two equal real roots (discriminant b² - 4ac = 0), find the constant k:`,
           promptI18n: {
-            ja: `二次方程式 x² - ${bAbs}x + k = 0 が重解をもつ（判別式 D = b² - 4ac = 0 となる）とき、定数 k の値を求めなさい：`,
+            ja: `二次方程式 x² - ${bAbs}x + k = 0 が重解をもつ（判別式 D = b² - 4ac = 0 となる）とき、定数 k の値を求めなさい。`,
             ko: `이차방정식 x² - ${bAbs}x + k = 0이 중근을 가질 때(판별식 D = b² - 4ac = 0), 상수 k의 값을 구하시오:`,
             ms: `Jika persamaan kuadratik x² - ${bAbs}x + k = 0 mempunyai dua punca nyata yang sama (pembezalayan b² - 4ac = 0), cari nilai pemalar k:`,
           },
@@ -2285,7 +2324,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `将其平方得到常数项 k = ${h}² = ?`,
               promptEn: `Square ${h} to find k:`,
               promptI18n: {
-                ja: `${h} を 2 乗して定数 k を求めなさい：`,
+                ja: `${h} を 2 乗して定数 k を求めなさい。`,
                 ko: `${koP(h, "을", "를")} 제곱하여 상수 k를 구하시오:`,
                 ms: `Kuasa duakan ${h} untuk mencari k:`,
               },
@@ -2310,12 +2349,12 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
         const r2 = h - r;
         const quadStr = formatQuadraticExpr(1, bCoef, cCoef);
         core = {
-          promptZh: `用配方法或因式分解解一元二次方程：${quadStr} = 0（若有两根请用逗号隔开，如 a, b）：`,
-          promptEn: `Solve the quadratic equation ${quadStr} = 0 (enter both roots separated by a comma):`,
+          promptZh: `用配方法或因式分解解一元二次方程：$${quadStr} = 0$（若有两根请用逗号隔开，如 a, b）：`,
+          promptEn: `Solve the quadratic equation $${quadStr} = 0$ (enter both roots separated by a comma):`,
           promptI18n: {
-            ja: `二次方程式 ${quadStr} = 0 を解きなさい（2 つの解をコンマで区切って入力）：`,
-            ko: `이차방정식 ${quadStr} = 0을 푸시오 (두 근을 쉼표로 구분하여 입력):`,
-            ms: `Selesaikan persamaan kuadratik ${quadStr} = 0 (masukkan kedua-dua punca dipisahkan dengan koma):`,
+            ja: `二次方程式 $${quadStr} = 0$ を解きなさい（2 つの解をコンマで区切って入力）。`,
+            ko: `이차방정식 $${quadStr} = 0$을 푸시오 (두 근을 쉼표로 구분하여 입력):`,
+            ms: `Selesaikan persamaan kuadratik $${quadStr} = 0$ (masukkan kedua-dua punca dipisahkan dengan koma):`,
           },
           answer: `${r1}, ${r2}`,
           unorderedMulti: true,
@@ -2348,7 +2387,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `开方得 x - ${h} = ±${r}，写出两个根（逗号分隔）：`,
               promptEn: `Solve x - ${h} = ±${r} (comma-separated):`,
               promptI18n: {
-                ja: `x - ${h} = ±${r} を解きなさい（コンマで区切る）：`,
+                ja: `x - ${h} = ±${r} を解きなさい（コンマで区切る）。`,
                 ko: `x - ${h} = ±${koP(r, "을", "를")} 푸시오 (쉼표로 구분):`,
                 ms: `Selesaikan x - ${h} = ±${r} (dipisahkan dengan koma):`,
               },
@@ -2390,12 +2429,12 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
         const kSuffix = k >= 0 ? `+ ${k}` : `- ${Math.abs(k)}`;
         const addSqTrap = cCoef + h * h;
         core = {
-          promptZh: `将二次函数一般式 y = ${stdQuad} 配方为顶点式，求该函数图像的最小值 y_min：`,
-          promptEn: `Convert the quadratic function y = ${stdQuad} to vertex form and find its minimum value y_min:`,
+          promptZh: `将二次函数一般式 $y = ${stdQuad}$ 配方为顶点式，求该函数图像的最小值 $y_{\\min}$：`,
+          promptEn: `Convert the quadratic function $y = ${stdQuad}$ to vertex form and find its minimum value $y_{\\min}$:`,
           promptI18n: {
-            ja: `二次関数 y = ${stdQuad} を平方完成し、最小値を求めなさい：`,
-            ko: `이차함수 y = ${koP(stdQuad, "을", "를")} 완전제곱식으로 고쳐 최솟값을 구하시오:`,
-            ms: `Tukarkan fungsi kuadratik y = ${stdQuad} kepada bentuk verteks dan cari nilai minimumnya:`,
+            ja: `二次関数 $y = ${stdQuad}$ を平方完成し、最小値を求めなさい。`,
+            ko: `이차함수 ${koP(`$y = ${stdQuad}$`, "을", "를")} 완전제곱식으로 고쳐 최솟값을 구하시오:`,
+            ms: `Tukarkan fungsi kuadratik $y = ${stdQuad}$ kepada bentuk verteks dan cari nilai minimumnya:`,
           },
           latexFormula: `y = ${stdQuad}`,
           svgDiagram: svgParabola(h, k, true),
@@ -2412,8 +2451,8 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `第一步：对称轴横坐标 x = -b/(2a) = ${2 * h}/2 等于多少？`,
               promptEn: `Step 1: Find the vertex x-coordinate h = ${2 * h} / 2:`,
               promptI18n: {
-                ja: `ステップ 1：頂点の x 座標 h = ${2 * h} ÷ 2 を求めなさい：`,
-                ko: `1단계: 꼭짓점의 x좌표 h = ${2 * h} ÷ 2를 구하시오:`,
+                ja: `ステップ 1：頂点の x 座標 p = ${2 * h} ÷ 2 を求めなさい。`,
+                ko: `1단계: 꼭짓점의 x좌표 p = ${2 * h} ÷ 2를 구하시오:`,
                 ms: `Langkah 1: Cari koordinat-x verteks h = ${2 * h} / 2:`,
               },
               hintZh: `${2 * h} ÷ 2`,
@@ -2421,15 +2460,15 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${h}`,
             },
             {
-              promptZh: `第二步：代入 x = ${h} 计算最小值 ${cCoef} - ${h}² = ?`,
-              promptEn: `Step 2: Compute minimum value k = ${cCoef} - ${h}²:`,
+              promptZh: `第二步：将第一步求出的顶点横坐标代入计算最小值（${cCoef} 减去该横坐标的平方）：`,
+              promptEn: `Step 2: Subtract the square of your Step 1 vertex x-coordinate from ${cCoef} to find minimum value k:`,
               promptI18n: {
-                ja: `ステップ 2：最小値 k = ${cCoef} - ${h}² を計算しなさい：`,
-                ko: `2단계: 최솟값 k = ${cCoef} - ${h}²을 계산하시오:`,
-                ms: `Langkah 2: Hitung nilai minimum k = ${cCoef} - ${h}²:`,
+                ja: `ステップ 2：最小値 q = ${cCoef} - p² を計算しなさい。`,
+                ko: `2단계: 최솟값 q = ${cCoef} - p²을 계산하시오:`,
+                ms: `Langkah 2: Hitung nilai minimum k = ${cCoef} - h²:`,
               },
-              hintZh: `${cCoef} - ${h * h}`,
-              hintEn: `${cCoef} - ${h * h}`,
+              hintZh: `${cCoef} - 顶点横坐标²`,
+              hintEn: `${cCoef} - h²`,
               expectedAnswer: `${k}`,
             },
           ],
@@ -2450,7 +2489,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `已知二次函数顶点式 y = ${aPrefix}(x - ${h})² ${kSuffix}（图像见下），它的对称轴直线 x = ?（只需填数字）`,
           promptEn: `For the parabola y = ${aPrefix}(x - ${h})² ${kSuffix}, find the x-coordinate of its vertex (axis of symmetry x = ?):`,
           promptI18n: {
-            ja: `放物線 y = ${aPrefix}(x - ${h})² ${kSuffix} の軸の方程式 x = ?（頂点の x 座標）を求めなさい：`,
+            ja: `放物線 y = ${aPrefix}(x - ${h})² ${kSuffix} の軸の方程式 x = ?（頂点の x 座標）を求めなさい。`,
             ko: `포물선 y = ${aPrefix}(x - ${h})² ${kSuffix}의 꼭짓점의 x좌표(축의 방정식 x = ?)를 구하시오:`,
             ms: `Bagi parabola y = ${aPrefix}(x - ${h})² ${kSuffix}, cari koordinat-x bagi verteks (paksi simetri x = ?):`,
           },
@@ -2478,8 +2517,8 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           explanationZh: `令平方项 (x - ${h})² = 0 得顶点横坐标 x = ${h}，顶点为 (${h}, ${k})。注意括号内是“- ${h}”，对称轴是 x = +${h} 而非 -${h}！`,
           explanationEn: `Setting (x - ${h})² = 0 gives vertex x-coordinate h = ${h} (watch the sign inside (x - h)²!).`,
           explanationI18n: {
-            ja: `(x - ${h})² = 0 とおくと頂点の x 座標は h = ${h} です（(x - h)² のかっこ内の符号に注意しましょう）。`,
-            ko: `(x - ${h})² = 0으로 놓으면 꼭짓점의 x좌표는 h = ${h}입니다 ((x - h)² 괄호 안의 부호에 주의하세요).`,
+            ja: `(x - ${h})² = 0 とおくと頂点の x 座標は p = ${h} です（y = a(x - p)² + q のかっこ内の符号に注意しましょう）。`,
+            ko: `(x - ${h})² = 0으로 놓으면 꼭짓점의 x좌표는 p = ${h}입니다 (y = a(x - p)² + q 괄호 안의 부호에 주의하세요).`,
             ms: `Dengan menetapkan (x - ${h})² = 0, koordinat-x verteks ialah h = ${h} (perhatikan tanda di dalam (x - h)²!).`,
           },
           scaffolds: [
@@ -2504,7 +2543,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `由 x - ${h} = 0 解出对称轴横坐标 x = ?`,
               promptEn: `Solve x - ${h} = 0 for x:`,
               promptI18n: {
-                ja: `x - ${h} = 0 を解いて x の値を求めなさい：`,
+                ja: `x - ${h} = 0 を解いて x の値を求めなさい。`,
                 ko: `x - ${h} = 0을 풀어 x의 값을 구하시오:`,
                 ms: `Selesaikan x - ${h} = 0 bagi x:`,
               },
@@ -2547,7 +2586,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `在 Rt△ABC 中，已知锐角 θ 的对边为 ${opp}、邻边为 ${adj}（斜边未知）。求 cos θ 的值（填最简分数 a/b）：`,
           promptEn: `In a right triangle, relative to acute angle θ, opposite = ${opp} and adjacent = ${adj}. First find the hypotenuse, then write cos θ as a simplest fraction a/b:`,
           promptI18n: {
-            ja: `直角三角形において、鋭角 θ に対する対辺が ${opp}、隣辺が ${adj} です。斜辺の長さを求めた上で、cos θ の値を既約分数 a/b で答えなさい：`,
+            ja: `直角三角形において、鋭角 θ に対する対辺が ${opp}、隣辺が ${adj} です。斜辺の長さを求めた上で、cos θ の値を既約分数 a/b で答えなさい。`,
             ko: `직각삼각형에서 예각 θ에 대하여 높이(대변) = ${opp}, 밑변(이웃변) = ${adj}입니다. 빗변의 길이를 먼저 구한 뒤, cos θ의 값을 기약분수 a/b로 나타내시오:`,
             ms: `Dalam sebuah segi tiga bersudut tegak, merujuk kepada sudut tirus θ, sisi bertentangan = ${opp} dan sisi bersebelahan = ${adj}. Cari hipotenus dahulu, kemudian nyatakan kos θ (cos θ) sebagai pecahan termudah a/b:`,
           },
@@ -2566,7 +2605,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `第一步：由勾股定理求斜边 √(${opp}² + ${adj}²) = ?`,
               promptEn: `Step 1: Compute the hypotenuse √(${opp}² + ${adj}²):`,
               promptI18n: {
-                ja: `ステップ 1：斜辺 √(${opp}² + ${adj}²) を求めなさい：`,
+                ja: `ステップ 1：斜辺 √(${opp}² + ${adj}²) を求めなさい。`,
                 ko: `1단계: 빗변의 길이 √(${opp}² + ${adj}²)를 구하시오:`,
                 ms: `Langkah 1: Hitung hipotenus √(${opp}² + ${adj}²):`,
               },
@@ -2578,7 +2617,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `第二步：写出 cos θ = 邻边 / 斜边（最简分数 a/b）：`,
               promptEn: `Step 2: Write cos θ = adjacent / hypotenuse in simplest form a/b:`,
               promptI18n: {
-                ja: `ステップ 2：cos θ = 隣辺 / 斜辺 を既約分数 a/b で書きなさい：`,
+                ja: `ステップ 2：cos θ = 隣辺 / 斜辺 を既約分数 a/b で書きなさい。`,
                 ko: `2단계: cos θ = 밑변 / 빗변을 기약분수 a/b로 쓰시오:`,
                 ms: `Langkah 2: Tulis kos θ = sisi bersebelahan / hipotenus sebagai pecahan termudah a/b:`,
               },
@@ -2614,7 +2653,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `如图在 Rt△ABC 中，锐角 θ 的对边为 ${sOpp}、邻边为 ${sAdj}、斜边为 ${sHyp}。求 sin θ 的值（填最简分数 a/b）：`,
           promptEn: `In the right triangle shown, relative to angle θ, opposite = ${sOpp}, adjacent = ${sAdj}, hypotenuse = ${sHyp}. Find sin θ (write as simplest fraction a/b):`,
           promptI18n: {
-            ja: `図の直角三角形で、角 θ に対して対辺 = ${sOpp}、隣辺 = ${sAdj}、斜辺 = ${sHyp} です。sin θ の値を既約分数 a/b で求めなさい：`,
+            ja: `図の直角三角形で、角 θ に対して対辺 = ${sOpp}、隣辺 = ${sAdj}、斜辺 = ${sHyp} です。sin θ の値を既約分数 a/b で求めなさい。`,
             ko: `그림의 직각삼각형에서 각 θ에 대하여 높이(대변) = ${sOpp}, 밑변(이웃변) = ${sAdj}, 빗변 = ${sHyp}입니다. sin θ의 값을 기약분수 a/b로 구하시오:`,
             ms: `Dalam segi tiga bersudut tegak yang ditunjukkan, merujuk kepada sudut θ, sisi bertentangan = ${sOpp}, sisi bersebelahan = ${sAdj}, hipotenus = ${sHyp}. Cari nilai sin θ (tulis sebagai pecahan termudah a/b):`,
           },
@@ -2643,19 +2682,19 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               expectedAnswer: `${sOpp}`,
             },
             {
-              promptZh: `除以斜边 ${sHyp} 并约分为最简分数，sin θ = ?`,
-              promptEn: `Divide by hypotenuse ${sHyp} and simplify to lowest terms a/b:`,
+              promptZh: `用第一步的对边长度除以斜边 ${sHyp}，并化为最简分数 a/b，sin θ = ?`,
+              promptEn: `Divide the opposite side from Step 1 by hypotenuse ${sHyp} and express in lowest terms a/b:`,
               promptI18n: {
-                ja: `斜辺 ${sHyp} でわり、既約分数 a/b に約分しなさい：`,
-                ko: `빗변 ${koP(sHyp, "으로", "로")} 나누어 기약분수 a/b로 나타내시오:`,
-                ms: `Bahagikan dengan hipotenus ${sHyp} dan permudahkan kepada a/b:`,
+                ja: `ステップ 1 の対辺を斜辺 ${sHyp} でわり、既約分数 a/b で表しなさい。`,
+                ko: `1단계의 대변 길이를 빗변 ${koP(sHyp, "으로", "로")} 나누어 기약분수 a/b로 나타내시오:`,
+                ms: `Bahagikan sisi bertentangan daripada Langkah 1 dengan hipotenus ${sHyp} dalam sebutan terendah a/b:`,
               },
-              hintZh: `${sOpp}/${sHyp} 约分`,
-              hintEn: `Reduce ${sOpp}/${sHyp}`,
+              hintZh: `对边 ÷ 斜边（若分子分母有大于 1 的公因数须约分）`,
+              hintEn: `Opposite / Hypotenuse in lowest terms (divide by GCD if > 1)`,
               hintI18n: {
-                ja: `${sOpp}/${sHyp} を約分します`,
-                ko: `${koP(`${sOpp}/${sHyp}`, "을", "를")} 기약분수로 약분합니다`,
-                ms: `Permudahkan ${sOpp}/${sHyp}`,
+                ja: `対辺 ÷ 斜辺を計算し、公約数があれば約分して既約分数にします`,
+                ko: `대변 ÷ 빗변을 구하고 공약수가 있으면 기약분수로 약분합니다`,
+                ms: `Sisi bertentangan ÷ hipotenus dalam bentuk pecahan termudah`,
               },
               expectedAnswer: ans,
             },
@@ -2693,7 +2732,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `求三次曲线 f(x) = ${aStr}x³ - ${dStr}x² + ${b}x - ${c} 在点 x = -2 处的切线斜率 f'(-2)：`,
           promptEn: `Find the tangent line slope f'(-2) to the curve f(x) = ${aStr}x³ - ${dStr}x² + ${b}x - ${c} at x = -2:`,
           promptI18n: {
-            ja: `曲線 f(x) = ${aStr}x³ - ${dStr}x² + ${b}x - ${c} 上の x = -2 における接線の傾き f'(-2) を求めなさい：`,
+            ja: `曲線 f(x) = ${aStr}x³ - ${dStr}x² + ${b}x - ${c} 上の x = -2 における接線の傾き f'(-2) を求めなさい。`,
             ko: `곡선 f(x) = ${aStr}x³ - ${dStr}x² + ${b}x - ${c} 위의 x = -2인 점에서의 접선의 기울기 f'(-2)를 구하시오:`,
             ms: `Cari kecerunan garis tangen f'(-2) kepada lengkung f(x) = ${aStr}x³ - ${dStr}x² + ${b}x - ${c} pada x = -2:`,
           },
@@ -2722,7 +2761,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `再加上 -${2 * d}×(-2) + ${b} = ${4 * d + b}，求出 f'(-2)：`,
               promptEn: `Now add ${4 * d + b} to get f'(-2):`,
               promptI18n: {
-                ja: `さらに ${4 * d + b} を加えて f'(-2) を求めなさい：`,
+                ja: `さらに ${4 * d + b} を加えて f'(-2) を求めなさい。`,
                 ko: `여기에 ${koP(4 * d + b, "을", "를")} 더하여 f'(-2)를 구하시오:`,
                 ms: `Sekarang tambahkan ${4 * d + b} untuk mendapat f'(-2):`,
               },
@@ -2761,7 +2800,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           promptZh: `求曲线 f(x) = ${aStr}x³ - ${b}x + ${c} 在点 x = ${x0} 处的切线斜率 f'(${x0})：`,
           promptEn: `Find the tangent line slope f'(${x0}) to the curve f(x) = ${aStr}x³ - ${b}x + ${c} at x = ${x0}:`,
           promptI18n: {
-            ja: `曲線 f(x) = ${aStr}x³ - ${b}x + ${c} の x = ${x0} における接線の傾き f'(${x0}) を求めなさい：`,
+            ja: `曲線 f(x) = ${aStr}x³ - ${b}x + ${c} の x = ${x0} における接線の傾き f'(${x0}) を求めなさい。`,
             ko: `곡선 f(x) = ${aStr}x³ - ${b}x + ${c} 위의 x = ${x0}인 점에서의 접선의 기울기 ${koP(`f'(${x0})`, "을", "를")} 구하시오:`,
             ms: `Cari kecerunan garis tangen f'(${x0}) kepada lengkung f(x) = ${aStr}x³ - ${b}x + ${c} pada x = ${x0}:`,
           },
@@ -2791,7 +2830,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
               promptZh: `将 x = ${x0} 代入导函数 f'(x) = ${3 * a}x² - ${b}，计算斜率：`,
               promptEn: `Substitute x = ${x0} into f'(x) = ${3 * a}x² - ${b}:`,
               promptI18n: {
-                ja: `導関数 f'(x) = ${3 * a}x² - ${b} に x = ${x0} を代入しなさい：`,
+                ja: `導関数 f'(x) = ${3 * a}x² - ${b} に x = ${x0} を代入しなさい。`,
                 ko: `도함수 f'(x) = ${3 * a}x² - ${b}에 x = ${koP(x0, "을", "를")} 대입하시오:`,
                 ms: `Gantikan x = ${x0} ke dalam f'(x) = ${3 * a}x² - ${b}:`,
               },
@@ -2824,5 +2863,5 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
     }
   }
 
-  return finalizeInstance(rng, template, params.seed, variantIndex, core);
+  return finalizeInstance(rng, template, baseSeed, resolvedVariant, core);
 }

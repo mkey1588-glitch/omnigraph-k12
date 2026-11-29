@@ -3,6 +3,7 @@ import { ALL_CANONICAL_TOPICS, ALL_QUESTION_TEMPLATES, CANONICAL_EDGES } from ".
 import { generateQuestion } from "../src/lib/engines/item-generator";
 import {
   areAlgebraicExpressionsEquivalent,
+  evaluateAlgebraicExpression,
   gradeQuestionResponse,
   gradeQuickCheckAnswer,
   parseRational,
@@ -67,9 +68,9 @@ import {
 import { createHmac } from "node:crypto";
 import { evaluateAssignmentAndPactSync } from "../src/lib/progress-sync";
 import { eq } from "drizzle-orm";
-import { db } from "../src/db";
+import { db, runDbTransaction } from "../src/db";
 import { ensureSeeded, resetDemoSandboxOnly } from "../src/db/seed";
-import { wrongQuestions } from "../src/db/schema";
+import { diagnosticSessions, wrongQuestions } from "../src/db/schema";
 import { SESSION_COOKIE_NAME } from "../src/lib/auth/session";
 import { POST as studioPost } from "../src/app/api/studio/route";
 import { POST as paperPost } from "../src/app/api/paper/route";
@@ -1271,18 +1272,22 @@ async function runAllEngineTests(): Promise<void> {
     );
     assert.equal(rStart.status, 200);
     const startJson = (await rStart.json()) as {
-      session: { sessionId: string };
+      session: { sessionId: string; seed?: string };
       nextPrompt: {
         instance: {
           answer: string;
           answerRevealed?: boolean;
           templateId: string;
           seed: string;
+          promptZh: string;
+          promptEn: string;
           difficulty: "basic" | "standard" | "challenge";
         };
       };
     };
     assert.equal(startJson.nextPrompt.instance.answer, "", "Pre-submission prompt must strip answer");
+    assert.equal(startJson.nextPrompt.instance.seed, "", "Pre-submission prompt must strip server seed");
+    assert.equal(startJson.session.seed ?? "", "", "Client session DTO must strip server seed");
     assert.equal(startJson.nextPrompt.instance.answerRevealed, false);
 
     const rForged = await diagnosePost(
@@ -1299,12 +1304,42 @@ async function runAllEngineTests(): Promise<void> {
     );
     assert.equal(rForged.status, 404, "Forged stateless session must return 404");
 
+    const persistedDiagRows = await db
+      .select()
+      .from(diagnosticSessions)
+      .where(eq(diagnosticSessions.id, startJson.session.sessionId));
+    assert.equal(persistedDiagRows.length, 1);
+    const persistedSession = (
+      typeof persistedDiagRows[0].stateJson === "string"
+        ? JSON.parse(persistedDiagRows[0].stateJson)
+        : persistedDiagRows[0].stateJson
+    ) as {
+      pendingPrompt: {
+        templateId: string;
+        seed: string;
+        variantIndex?: number;
+        difficulty: "basic" | "standard" | "challenge";
+      };
+    };
     const realServerQ = generateQuestion({
-      templateId: startJson.nextPrompt.instance.templateId,
-      seed: startJson.nextPrompt.instance.seed,
-      difficulty: startJson.nextPrompt.instance.difficulty,
+      templateId: persistedSession.pendingPrompt.templateId,
+      seed: persistedSession.pendingPrompt.seed,
+      variantIndex: persistedSession.pendingPrompt.variantIndex ?? 0,
+      difficulty: persistedSession.pendingPrompt.difficulty,
       regionCode: "CN",
     });
+    // CRITICAL R2-P0-02 INVARIANT: Shown prompt MUST strictly match server-graded prompt (no #0#0 double-seed drift!)
+    assert.equal(
+      realServerQ.promptZh,
+      startJson.nextPrompt.instance.promptZh,
+      "Server-graded diagnostic promptZh must equal shown promptZh!"
+    );
+    assert.equal(
+      realServerQ.promptEn,
+      startJson.nextPrompt.instance.promptEn,
+      "Server-graded diagnostic promptEn must equal shown promptEn!"
+    );
+
     const rAns = await diagnosePost(
       jsonReq(
         "http://localhost/api/diagnose",
@@ -1320,13 +1355,15 @@ async function runAllEngineTests(): Promise<void> {
     assert.equal(rAns.status, 200);
     const ansJson = (await rAns.json()) as {
       outcome: { isCorrect: boolean };
-      gradedInstance: { answer: string; answerRevealed?: boolean };
+      gradedInstance: { answer: string; promptZh: string; promptEn: string; answerRevealed?: boolean };
     };
     assert.equal(ansJson.outcome.isCorrect, true);
     assert.equal(ansJson.gradedInstance.answer, realServerQ.answer);
+    assert.equal(ansJson.gradedInstance.promptZh, startJson.nextPrompt.instance.promptZh);
+    assert.equal(ansJson.gradedInstance.promptEn, startJson.nextPrompt.instance.promptEn);
     assert.equal(ansJson.gradedInstance.answerRevealed, true);
 
-    // (d) /api/wrong-book one-time twin nonce & replay rejection
+    // (d) /api/wrong-book one-time twin nonce, double-seed identity & replay rejection
     const rSpawn = await wrongBookPost(
       jsonReq(
         "http://localhost/api/wrong-book",
@@ -1344,17 +1381,43 @@ async function runAllEngineTests(): Promise<void> {
         answer: string;
         templateId: string;
         seed: string;
+        promptZh: string;
+        promptEn: string;
         difficulty: "basic" | "standard" | "challenge";
       };
     };
     assert.equal(spawnJson.twinInstance.answer, "", "spawn_twin must strip twinInstance.answer");
+    assert.equal(spawnJson.twinInstance.seed, "", "spawn_twin must strip twinInstance.seed");
 
+    const persistedWqRows = await db
+      .select()
+      .from(wrongQuestions)
+      .where(eq(wrongQuestions.id, capJson.wrongQuestionId));
+    const persistedSnap = (
+      typeof persistedWqRows[0].questionSnapshotJson === "string"
+        ? JSON.parse(persistedWqRows[0].questionSnapshotJson)
+        : persistedWqRows[0].questionSnapshotJson
+    ) as {
+      _activeTwinPrompt: {
+        templateId: string;
+        seed: string;
+        variantIndex?: number;
+        difficulty: "basic" | "standard" | "challenge";
+      };
+    };
     const realTwin = generateQuestion({
-      templateId: spawnJson.twinInstance.templateId,
-      seed: spawnJson.twinInstance.seed,
-      difficulty: spawnJson.twinInstance.difficulty,
+      templateId: persistedSnap._activeTwinPrompt.templateId,
+      seed: persistedSnap._activeTwinPrompt.seed,
+      variantIndex: persistedSnap._activeTwinPrompt.variantIndex ?? 0,
+      difficulty: persistedSnap._activeTwinPrompt.difficulty,
       regionCode: "CN",
     });
+    assert.equal(
+      realTwin.promptZh,
+      spawnJson.twinInstance.promptZh,
+      "Server-graded twin promptZh must equal shown twin promptZh!"
+    );
+
     const rTwin1 = await wrongBookPost(
       jsonReq(
         "http://localhost/api/wrong-book",
@@ -1380,14 +1443,260 @@ async function runAllEngineTests(): Promise<void> {
       )
     );
     assert.equal(rTwin1.status, 200, "First twin submission must succeed");
+    const twin1Json = (await rTwin1.json()) as {
+      grade: { isCorrect: boolean };
+      gradedTwinInstance: { promptZh: string; answer: string };
+    };
+    assert.equal(twin1Json.grade.isCorrect, true);
+    assert.equal(twin1Json.gradedTwinInstance.promptZh, spawnJson.twinInstance.promptZh);
     assert.equal(rTwinReplay.status, 409, "Replaying an already-consumed twin prompt must return 409!");
+
+    // -------------------------------------------------------------------------
+    // 15. Round 2 Second-Order Adversarial Suite (Oracle, mXSS, 4x TOCTOU, Reentrant Tx, Step-Checker, Grader, MathText)
+    // -------------------------------------------------------------------------
+    // 15a. Zero-auth & student `preview_question` oracle blocked; diag_/twin_ seeds blocked even for educators
+    const rOracleAnon = await diagnosePost(
+      jsonReq("http://localhost/api/diagnose", {
+        action: "preview_question",
+        topicId: "mt_math_linear_eq_one",
+        difficulty: "standard",
+        regionCode: "CN",
+        seed: "any_seed",
+      })
+    );
+    assert.equal(rOracleAnon.status, 403, "Anonymous preview_question oracle must return 403");
+    const rOracleStudent = await diagnosePost(
+      jsonReq(
+        "http://localhost/api/diagnose",
+        {
+          action: "preview_question",
+          topicId: "mt_math_linear_eq_one",
+          difficulty: "standard",
+          regionCode: "CN",
+          seed: "any_seed",
+        },
+        leoToken
+      )
+    );
+    assert.equal(rOracleStudent.status, 403, "Student preview_question oracle must return 403");
+    const rOracleDiagPrefix = await diagnosePost(
+      jsonReq(
+        "http://localhost/api/diagnose",
+        {
+          action: "preview_question",
+          topicId: "mt_math_linear_eq_one",
+          difficulty: "standard",
+          regionCode: "CN",
+          seed: persistedSession.pendingPrompt.seed,
+        },
+        parentToken
+      )
+    );
+    assert.equal(rOracleDiagPrefix.status, 403, "Reserved diag_ seed must be rejected on preview_question");
+
+    // 15b. SVG Allowlist Serializer against mXSS Vectors A, B, C & RangeError DoS Vector D
+    const mxssVectors = [
+      `<svg style=javascript:1;"&#x30;onload=alert(1)//></svg>`,
+      `<svg data-x=" style=@import;on&#xaa;load=alert(1) "></svg>`,
+      `<svg><desc><svg></desc><div>phishing</div></svg>`,
+      `<svg style="background:url(javascript&colon;alert(1));@&#xaa;import'//evil.test/x.css'"><a href="&#x6a;avascript:alert(1)"><text>x</text></a></svg>`,
+      `<svg data-x="&#9999999;&#x110000;&#0;"><text>safe</text></svg>`,
+    ];
+    for (const vec of mxssVectors) {
+      const cleaned = sanitizeSvgDiagram(vec);
+      assert.equal(/(?:["'\s/])on[a-z]+\s*=/i.test(cleaned), false, `mXSS event leaked: ${cleaned}`);
+      assert.equal(/<div|<desc|<a\b|javascript:|@import/i.test(cleaned), false, `Disallowed tag/scheme leaked: ${cleaned}`);
+    }
+
+    // 15c. 4x Concurrent TOCTOU Replay on Wrong-Book `submit_retest` + Reentrant `runDbTransaction`
+    const nestedResult = await runDbTransaction(async () => {
+      return await runDbTransaction(async () => "reentrant_ok");
+    });
+    assert.equal(nestedResult, "reentrant_ok", "Nested runDbTransaction must be reentrant without deadlocking");
+
+    const rSpawnRace = await wrongBookPost(
+      jsonReq(
+        "http://localhost/api/wrong-book",
+        { action: "spawn_twin", wrongQuestionId: "wq_leo_factor", regionCode: "CN" },
+        leoToken
+      )
+    );
+    assert.equal(rSpawnRace.status, 200);
+    const raceStatuses = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        wrongBookPost(
+          jsonReq(
+            "http://localhost/api/wrong-book",
+            { action: "submit_retest", wrongId: "wq_leo_factor", userAnswer: "0", selfRating: 3 },
+            leoToken
+          )
+        ).then((r) => r.status)
+      )
+    );
+    assert.equal(
+      raceStatuses.filter((s) => s === 200).length,
+      1,
+      `4x concurrent submit_retest must yield exactly 1 HTTP 200, got ${JSON.stringify(raceStatuses)}`
+    );
+    assert.equal(raceStatuses.filter((s) => s === 409).length, 3);
+
+    // 15d. Uninvited teacher blocked (403); real teacher named "王知行" survives resetDemoSandboxOnly(); demo teacher blocked from real student
+    const rUninvitedTch = await authPost(
+      jsonReq("http://localhost/api/auth", {
+        action: "register_user",
+        role: "teacher",
+        displayName: "Rogue Educator",
+        loginHandle: "rogue.tch.r2@example.com",
+        secretCode: "pass1234",
+        regionCode: "CN",
+      })
+    );
+    assert.equal(rUninvitedTch.status, 403, "Uninvited teacher self-registration must return 403");
+
+    const rInvitedTch = await authPost(
+      jsonReq("http://localhost/api/auth", {
+        action: "register_user",
+        role: "teacher",
+        displayName: "王知行",
+        loginHandle: `real.wang.${Date.now()}@school.edu.cn`,
+        secretCode: "teach9999",
+        regionCode: "CN",
+        teacherInviteCode: process.env.TEACHER_INVITE_CODE || "OMNI-EDU-2026",
+      })
+    );
+    assert.equal(rInvitedTch.status, 200, "Invited real teacher registration must succeed");
+    const invitedTchCookie = (rInvitedTch.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    const invitedTchToken = decodeURIComponent(invitedTchCookie.replace(/^[^=]+=/, ""));
+    const rAddRealQ = await studioPost(
+      jsonReq(
+        "http://localhost/api/studio",
+        {
+          action: "add_custom_question",
+          topicId: "mt_math_linear_eq_one",
+          difficulty: "challenge",
+          promptZh: "真实王知行老师的私有校本题",
+          answer: "42",
+        },
+        invitedTchToken
+      )
+    );
+    assert.equal(rAddRealQ.status, 200);
+    const addedRealQ = (await rAddRealQ.json()) as { question?: { id: string }; id?: string };
+    const addedRealQId = addedRealQ.question?.id ?? addedRealQ.id;
+    assert.ok(addedRealQId);
+
+    await resetDemoSandboxOnly();
+    const realTchWsRes = await workspaceGet(
+      new Request("http://localhost/api/me/workspace", {
+        headers: { cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(invitedTchToken)}` },
+      })
+    );
+    const realTchWsJson = (await realTchWsRes.json()) as { customQuestions: Array<{ id: string }> };
+    assert.equal(
+      realTchWsJson.customQuestions.some((q) => q.id === addedRealQId),
+      true,
+      "Real teacher named 王知行 must survive resetDemoSandboxOnly()!"
+    );
+    // Clean up test custom question
+    await studioPost(
+      jsonReq(
+        "http://localhost/api/studio",
+        { action: "delete_custom_question", id: addedRealQId },
+        invitedTchToken
+      )
+    );
+
+    // 15e. Fullwidth PII Shield, Step-Checker Second-Order Cases, Grader & MathText Mixed Currency + Formula
+    const fwPii = sanitizeForExternalAi({
+      rawText: "手机 １３８１２３４５６７８，邮箱 alice.student＠gmail.com，Reach me at 91234567，2Al + 3O2 -> Al2O3",
+      userId: "stu_leo",
+      regionCode: "SG",
+    });
+    assert.equal(fwPii.sanitizedText.includes("１３８"), false);
+    assert.equal(fwPii.sanitizedText.includes("gmail.com"), false);
+    assert.equal(fwPii.sanitizedText.includes("91234567"), false);
+    assert.equal(fwPii.sanitizedText.includes("2Al"), true);
+
+    assert.equal(diagnoseStepByStepWorking("5 - 2x = 11\n-2x = 6\nx = -3")?.allStepsValid, true);
+    assert.equal(diagnoseStepByStepWorking("(2)^3 + 4\n= 8 + 4\n= 12")?.allStepsValid, true);
+    assert.equal(diagnoseStepByStepWorking("120/x = 4\n4x = 120\nx = 30")?.allStepsValid, true);
+    assert.equal(diagnoseStepByStepWorking("sqrt(x - 5) = 2\nx - 5 = 4\nx = 9")?.allStepsValid, true);
+    assert.equal(diagnoseStepByStepWorking("F = m*a\na = F/m")?.allStepsValid, true);
+    assert.equal(diagnoseStepByStepWorking("2(x + 1) = 2x + 2\n0 = 0")?.allStepsValid, true);
+    assert.equal(diagnoseStepByStepWorking("x^2 = 4\nx = 2 or x = -2")?.allStepsValid, true);
+    assert.equal(diagnoseStepByStepWorking("(x - 2)(x - 30) = 0\nx = 2")?.allStepsValid, false);
+    assert.equal(diagnoseStepByStepWorking("x = 3\nx^2 = 9")?.allStepsValid, false);
+    assert.equal(diagnoseStepByStepWorking("2x - 6 = 10\nHow do I solve this?"), null);
+
+    assert.equal(
+      gradeQuickCheckAnswer("150", "1.5 million", {
+        unit: "万银元",
+        acceptedEquivalents: ["1.5 million", "1.5 juta", "150万銀元", "150만 은화"],
+      }),
+      true
+    );
+    assert.equal(gradeQuickCheckAnswer("25%", "0.25"), true);
+    assert.equal(areAlgebraicExpressionsEquivalent("asin(x)", "asin(x)"), true);
+    assert.equal(areAlgebraicExpressionsEquivalent("sqrt(x - 5)", "sqrt(x - 5)"), true);
+    assert.equal(areAlgebraicExpressionsEquivalent("x", "sqrt(x)^2"), false);
+    assert.equal(evaluateAlgebraicExpression("abs + 1", { a: 2, b: 3, s: 4 }), 25);
+
+    const mixedTokens = tokenizeMathText("A shirt drops from $80 to $60, find $x$ when $2x + 60 = 80$.", false);
+    const mathContents = mixedTokens.filter((t) => t.isMath).map((t) => t.raw);
+    assert.deepEqual(mathContents, ["x", "2x + 60 = 80"]);
+    const budgetTokens = tokenizeMathText("Budget $20-$50, pick $n$ items.", false);
+    assert.deepEqual(budgetTokens.filter((t) => t.isMath).map((t) => t.raw), ["n"]);
+    const malayTokens = tokenizeMathText("Harga asal $80, diskaun $60, cari $x$", false);
+    assert.deepEqual(malayTokens.filter((t) => t.isMath).map((t) => t.raw), ["x"]);
+
+    // DAG inferred_mastered monotonicity: mastering G8 Physics mt_phy_ohm_law in TW must NOT infer G10 Math mt_math_rational_eq
+    const twPhysSession = createDiagnosticSession({
+      studentId: "stu_leo",
+      subjectId: "physics",
+      regionCode: "TW",
+      mode: "target",
+      targetTopicIds: ["mt_phy_ohm_law"],
+      confirmRequired: 1,
+    });
+    const twQ = getNextDiagnosticQuestion(twPhysSession);
+    if (twQ && twQ.topicId === "mt_phy_ohm_law") {
+      const twOut = applyDiagnosticAnswer(twPhysSession, twQ.instance, twQ.instance.answer);
+      assert.equal(
+        twOut.prunedAncestors.includes("mt_math_rational_eq"),
+        false,
+        "Mastering G8 Physics must never infer G10 Math mastery!"
+      );
+    }
+
+    // Weekly badge reset on ISO week rollover
+    const rolloverSync = evaluateAssignmentAndPactSync({
+      studentId: "stu_leo",
+      assignments: [],
+      masteredTopicIds: new Set<string>(),
+      newlyMasteredCount: 0,
+      minutesDelta: 5,
+      regionCode: "CN",
+      now: new Date("2026-12-07T10:00:00Z"), // Monday of new ISO week
+      pact: {
+        id: "pact_leo",
+        studentId: "stu_leo",
+        dailyLimitMinutes: 45,
+        todayUsedMinutes: 20,
+        weeklyTargetNodes: 4,
+        completedNodesThisWeek: 4,
+        badgeUnlocked: true,
+        updatedAt: "2026-11-29T10:00:00Z", // Previous ISO week
+      },
+    });
+    assert.equal(rolloverSync.updatedPact?.completedNodesThisWeek, 0);
+    assert.equal(rolloverSync.updatedPact?.badgeUnlocked, false, "Weekly badgeUnlocked must reset on new ISO week!");
 
     const wsRes = await workspaceGet(new Request("http://localhost/api/me/workspace"));
     assert.equal(wsRes.status, 200);
 
     await resetDemoSandboxOnly();
   }
-  console.log("  ✔ API Route E2E Security: RBAC, IDOR, Stored XSS, answer-stripping, forgery guard & twin replay passed");
+  console.log("  ✔ API Route E2E & Round 2 Second-Order Adversarial Suite passed");
 
   console.log("🎉 ALL ENGINE TESTS PASSED!");
 }

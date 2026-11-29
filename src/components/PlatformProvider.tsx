@@ -218,7 +218,7 @@ interface PlatformContextValue {
   bilingual: boolean;
   setBilingual: (v: boolean) => void;
   activeRole: UserRole;
-  setActiveRole: (r: UserRole) => void;
+  setActiveRole: (r: UserRole) => void | Promise<void>;
   activeStudentId: string;
   setActiveStudentId: (id: string) => void;
   loggedInUserId: string;
@@ -294,11 +294,20 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const [bilingual, setBilingual] = useState<boolean>(false);
   const [activeRole, setActiveRoleState] = useState<UserRole>("student");
   const [activeStudentId, setActiveStudentIdState] = useState<string>("stu_leo");
-  const [loggedInUserId, setLoggedInUserId] = useState<string>("stu_leo");
+  const [loggedInUserId, setLoggedInUserIdState] = useState<string>("stu_leo");
   const [sessionActor, setSessionActor] = useState<SessionActorInfo | null>(null);
 
   const catalogRef = useRef<StaticCatalogPayload | null>(null);
   const hydratedSessionRef = useRef<boolean>(false);
+  const dataRef = useRef<BootstrapPayload | null>(null);
+  const sessionActorRef = useRef<SessionActorInfo | null>(null);
+  const loggedInUserIdRef = useRef<string>("stu_leo");
+  const activeStudentIdRef = useRef<string>("stu_leo");
+
+  const setLoggedInUserId = useCallback((id: string) => {
+    loggedInUserIdRef.current = id;
+    setLoggedInUserIdState(id);
+  }, []);
 
   // Restore saved UI locale preference on client mount
   useEffect(() => {
@@ -371,17 +380,47 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           attemptLogs: wsJson.attemptLogs,
           privacyAuditLogs: wsJson.privacyAuditLogs,
         };
+        dataRef.current = merged;
         setData(merged);
         const actor = (wsJson.sessionActor as SessionActorInfo | null) ?? null;
+        sessionActorRef.current = actor;
         setSessionActor(actor);
 
-        // Hydrate server-verified HttpOnly session identity on first load
-        if (!hydratedSessionRef.current && actor) {
+        if (actor && !actor.isDemo) {
           hydratedSessionRef.current = true;
-          setLoggedInUserId(actor.userId);
+          loggedInUserIdRef.current = actor.userId;
+          setLoggedInUserIdState(actor.userId);
+          setActiveRoleState(actor.role);
+          if (actor.role === "student") {
+            activeStudentIdRef.current = actor.userId;
+            setActiveStudentIdState(actor.userId);
+            setRegionCodeState(actor.regionCode);
+          } else if (actor.role === "parent") {
+            const linkedChildIds = (wsJson.parentChildLinks ?? [])
+              .filter(
+                (l: { parentId: string; studentId: string }) =>
+                  l.parentId === actor.userId
+              )
+              .map((l: { parentId: string; studentId: string }) => l.studentId);
+            if (
+              linkedChildIds.length > 0 &&
+              !linkedChildIds.includes(activeStudentIdRef.current)
+            ) {
+              const firstChildId = linkedChildIds[0];
+              activeStudentIdRef.current = firstChildId;
+              setActiveStudentIdState(firstChildId);
+              const childRec = merged.users.find((u) => u.id === firstChildId);
+              setRegionCodeState(childRec?.regionCode ?? actor.regionCode);
+            }
+          }
+        } else if (!hydratedSessionRef.current && actor) {
+          hydratedSessionRef.current = true;
+          loggedInUserIdRef.current = actor.userId;
+          setLoggedInUserIdState(actor.userId);
           setActiveRoleState(actor.role);
           setRegionCodeState(actor.regionCode);
           if (actor.role === "student") {
+            activeStudentIdRef.current = actor.userId;
             setActiveStudentIdState(actor.userId);
           } else if (actor.role === "parent") {
             const firstChild = (wsJson.parentChildLinks ?? []).find(
@@ -389,6 +428,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
                 l.parentId === actor.userId
             );
             if (firstChild) {
+              activeStudentIdRef.current = firstChild.studentId;
               setActiveStudentIdState(firstChild.studentId);
             }
           }
@@ -402,12 +442,14 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           })
             .then(async (r) => {
               if (r.ok) {
-                setSessionActor({
+                const demoActor: SessionActorInfo = {
                   userId: "stu_leo",
                   role: "student",
                   regionCode: "CN",
                   isDemo: true,
-                });
+                };
+                sessionActorRef.current = demoActor;
+                setSessionActor(demoActor);
               }
             })
             .catch(() => undefined);
@@ -435,84 +477,122 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     [data, setLocale]
   );
 
+  // Ensure a real (non-demo) parent never stays stuck on demo "stu_leo" when linked children exist
+  useEffect(() => {
+    if (
+      data &&
+      sessionActor &&
+      !sessionActor.isDemo &&
+      sessionActor.role === "parent"
+    ) {
+      const linkedChildIds = data.parentChildLinks
+        .filter((l) => l.parentId === sessionActor.userId)
+        .map((l) => l.studentId);
+      if (
+        linkedChildIds.length > 0 &&
+        !linkedChildIds.includes(activeStudentId)
+      ) {
+        const firstChildId = linkedChildIds[0];
+        activeStudentIdRef.current = firstChildId;
+        setActiveStudentIdState(firstChildId);
+        const childRec = data.users.find((u) => u.id === firstChildId);
+        if (childRec) {
+          setRegionCodeState(childRec.regionCode);
+        }
+      }
+    }
+  }, [data, sessionActor, activeStudentId]);
+
   const setActiveRole = useCallback(
-    (role: UserRole) => {
+    async (role: UserRole) => {
       setActiveRoleState(role);
-      const inDemoMode =
-        (!sessionActor || sessionActor.isDemo) &&
-        DEMO_ALL_USER_IDS.has(loggedInUserId);
+      const currentActor = sessionActorRef.current;
+      const inDemoMode = !currentActor || currentActor.isDemo;
       if (inDemoMode) {
+        const currentStudentId = activeStudentIdRef.current;
         const targetDemoUid =
           role === "teacher"
             ? "tch_wang"
             : role === "parent"
               ? "par_lin"
-              : DEMO_STUDENT_IDS.has(activeStudentId)
-                ? activeStudentId
+              : DEMO_STUDENT_IDS.has(currentStudentId)
+                ? currentStudentId
                 : "stu_leo";
-        setLoggedInUserId(targetDemoUid);
-        void fetch("/api/auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "switch_demo_persona",
-            userId: targetDemoUid,
-          }),
-        })
-          .then((r) => {
-            if (r.ok) {
-              setSessionActor({
-                userId: targetDemoUid,
-                role,
-                regionCode,
-                isDemo: true,
-              });
-            }
-          })
-          .catch(() => undefined);
+        loggedInUserIdRef.current = targetDemoUid;
+        setLoggedInUserIdState(targetDemoUid);
+        try {
+          const r = await fetch("/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "switch_demo_persona",
+              userId: targetDemoUid,
+            }),
+          });
+          if (r.ok) {
+            const nextActor: SessionActorInfo = {
+              userId: targetDemoUid,
+              role,
+              regionCode,
+              isDemo: true,
+            };
+            sessionActorRef.current = nextActor;
+            setSessionActor(nextActor);
+            await refreshData();
+          }
+        } catch {
+          // Ignore network errors during demo persona switch
+        }
       }
     },
-    [sessionActor, loggedInUserId, activeStudentId, regionCode]
+    [regionCode, refreshData]
   );
 
   const setActiveStudentId = useCallback(
     (id: string) => {
+      activeStudentIdRef.current = id;
       setActiveStudentIdState(id);
-      const stu = data?.users.find((u) => u.id === id);
+      const latestData = dataRef.current ?? data;
+      const stu = latestData?.users.find((u) => u.id === id);
       if (stu) {
         setRegionCodeState(stu.regionCode);
-        const reg = data?.regions.find((r) => r.code === stu.regionCode);
+        const reg = latestData?.regions.find((r) => r.code === stu.regionCode);
         if (reg) {
           setLocale(reg.primaryLocale);
         }
       }
       // If currently browsing in demo student mode, sync demo cookie sequentially
+      const currentActor = sessionActorRef.current;
       if (
         DEMO_STUDENT_IDS.has(id) &&
-        DEMO_ALL_USER_IDS.has(loggedInUserId) &&
+        DEMO_ALL_USER_IDS.has(loggedInUserIdRef.current) &&
         activeRole === "student" &&
-        (!sessionActor || sessionActor.isDemo)
+        (!currentActor || currentActor.isDemo)
       ) {
-        setLoggedInUserId(id);
+        loggedInUserIdRef.current = id;
+        setLoggedInUserIdState(id);
         void fetch("/api/auth", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "switch_demo_persona", userId: id }),
         })
-          .then((r) => {
+          .then(async (r) => {
             if (r.ok) {
-              setSessionActor({
+              const nextActor: SessionActorInfo = {
                 userId: id,
                 role: "student",
                 regionCode: stu?.regionCode ?? regionCode,
                 isDemo: true,
-              });
+              };
+              sessionActorRef.current = nextActor;
+              setSessionActor(nextActor);
+              await refreshData();
             }
           })
           .catch(() => undefined);
       }
     },
-    [data, loggedInUserId, activeRole, sessionActor, regionCode, setLocale]
+    [data, activeRole, regionCode, setLocale, refreshData]
   );
 
   const signOut = useCallback(async () => {
@@ -525,10 +605,36 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore network errors on logout
     }
-    setSessionActor(null);
-    setLoggedInUserId("stu_leo");
+    let demoRestored = false;
+    try {
+      const demoRes = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "switch_demo_persona",
+          userId: "stu_leo",
+        }),
+      });
+      demoRestored = demoRes.ok;
+    } catch {
+      // Ignore network errors on demo persona restore
+    }
+    const fallbackActor: SessionActorInfo | null = demoRestored
+      ? {
+          userId: "stu_leo",
+          role: "student",
+          regionCode: "CN",
+          isDemo: true,
+        }
+      : null;
+    sessionActorRef.current = fallbackActor;
+    loggedInUserIdRef.current = "stu_leo";
+    activeStudentIdRef.current = "stu_leo";
+    setSessionActor(fallbackActor);
+    setLoggedInUserIdState("stu_leo");
     setActiveStudentIdState("stu_leo");
     setActiveRoleState("student");
+    setRegionCodeState("CN");
     await refreshData();
   }, [refreshData]);
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import type { LocaleCode, RegionCode } from "../src/types/taxonomy";
 import { REGIONS_DATA, SUBJECTS_DATA } from "../src/data/regions-and-subjects";
 import {
@@ -22,15 +23,19 @@ import {
   getRegionDisplayName,
   localizeAlignment,
   localizeChoice,
+  localizeClassroomName,
   localizeExplanation,
+  localizePactReward,
   localizePrompt,
   localizeScaffold,
   localizeSvgDiagram,
   localizeText,
+  localizeUserName,
   toTraditionalChinese,
   uiPick,
   type UiCopy,
 } from "../src/lib/i18n";
+import { koP } from "../src/lib/engines/item-generator-shared";
 import { generateQuestion } from "../src/lib/engines/item-generator";
 import { generateSocraticTutorReply } from "../src/lib/engines/socratic-tutor";
 import {
@@ -171,6 +176,91 @@ async function main(): Promise<void> {
   }
   assert.equal(tsxViolations, 0, `Found ${tsxViolations} hardcoded CJK lines in TSX files!`);
   console.log(`  ✔ Static TSX Scan: 0 hardcoded CJK characters across ${tsxFiles.length} .tsx files`);
+
+  // 1b. Static React Rules of Hooks AST Gate: ZERO hooks after early `return` or inside conditional/loop blocks
+  const HOOK_NAME_RE = /^use[A-Z0-9]/;
+  let hookOrderViolations = 0;
+  for (const file of tsxFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    const sf = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    function inspectFunctionBody(body: ts.Block, fnLabel: string): void {
+      let seenTopLevelReturn = false;
+      function containsReturn(stmt: ts.Statement): boolean {
+        if (ts.isReturnStatement(stmt)) return true;
+        if (ts.isBlock(stmt)) return stmt.statements.some(containsReturn);
+        if (ts.isIfStatement(stmt)) {
+          return (
+            containsReturn(stmt.thenStatement) ||
+            (stmt.elseStatement ? containsReturn(stmt.elseStatement) : false)
+          );
+        }
+        return false;
+      }
+      function scanNestedForIllegalHook(node: ts.Node, inConditionalOrLoop: boolean): void {
+        if (
+          ts.isFunctionDeclaration(node) ||
+          ts.isFunctionExpression(node) ||
+          ts.isArrowFunction(node)
+        ) {
+          return;
+        }
+        if (ts.isCallExpression(node)) {
+          let calleeName = "";
+          if (ts.isIdentifier(node.expression)) {
+            calleeName = node.expression.text;
+          } else if (ts.isPropertyAccessExpression(node.expression)) {
+            calleeName = node.expression.name.text;
+          }
+          if (HOOK_NAME_RE.test(calleeName) && (inConditionalOrLoop || seenTopLevelReturn)) {
+            const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+            console.error(
+              `  ❌ React Rules of Hooks violation in ${path.relative(rootDir, file)}:${line + 1} (${fnLabel}): ${calleeName}() called ${seenTopLevelReturn ? "after early return" : "inside conditional/loop"}`
+            );
+            hookOrderViolations++;
+          }
+        }
+        const nextCond =
+          inConditionalOrLoop ||
+          ts.isIfStatement(node) ||
+          ts.isConditionalExpression(node) ||
+          ts.isForStatement(node) ||
+          ts.isForOfStatement(node) ||
+          ts.isForInStatement(node) ||
+          ts.isWhileStatement(node) ||
+          ts.isSwitchStatement(node);
+        ts.forEachChild(node, (child) => scanNestedForIllegalHook(child, nextCond));
+      }
+      for (const stmt of body.statements) {
+        scanNestedForIllegalHook(stmt, false);
+        if (containsReturn(stmt)) {
+          seenTopLevelReturn = true;
+        }
+      }
+    }
+    function visitAst(node: ts.Node): void {
+      if (ts.isFunctionDeclaration(node) && node.name && node.body) {
+        const name = node.name.text;
+        if (/^[A-Z]/.test(name) || HOOK_NAME_RE.test(name)) {
+          inspectFunctionBody(node.body, name);
+        }
+      } else if (
+        ts.isVariableDeclaration(node) &&
+        ts.isIdentifier(node.name) &&
+        node.initializer &&
+        (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer)) &&
+        ts.isBlock(node.initializer.body)
+      ) {
+        const name = node.name.text;
+        if (/^[A-Z]/.test(name) || HOOK_NAME_RE.test(name)) {
+          inspectFunctionBody(node.initializer.body, name);
+        }
+      }
+      ts.forEachChild(node, visitAst);
+    }
+    visitAst(sf);
+  }
+  assert.equal(hookOrderViolations, 0, `Found ${hookOrderViolations} React Rules of Hooks violation(s)!`);
+  console.log(`  ✔ Static React Hooks Gate: 0 conditional or post-early-return hooks across ${tsxFiles.length} .tsx files`);
 
   // 2. Canonical Subjects, Topics, Micro-Lessons, Misconceptions & Edges across all 6 locales
   for (const locale of allLocales) {
@@ -501,6 +591,40 @@ async function main(): Promise<void> {
     `Knowledge-graph content has ${topicCov.gaps.length} ja/ko/ms gap(s). Run: pnpm exec tsx scripts/topic-i18n-coverage.ts`
   );
   console.log(`  ✔ Knowledge-Graph Native Coverage: ${topicCov.checked} topics & edges fully translated into ja / ko / ms`);
+
+  // 8. Round 2 Regression Invariants (s2tw chemistry subscript, Japanese Shinjitai names, Korean koP, Malay spoiler guard)
+  assert.equal(toTraditionalChinese("改下标会变成"), "改下標會變成");
+  assert.equal(toTraditionalChinese("分子式右下角下标").includes("索引"), false);
+  assert.equal(toTraditionalChinese("挣扎"), "掙扎");
+  assert.equal(toTraditionalChinese("商 8 余 3"), "商 8 餘 3");
+  assert.equal(toTraditionalChinese("Python 循环代码与程序运行"), "Python 迴圈程式碼與程式執行");
+
+  assert.equal(localizeUserName({ id: "stu_custom_jp", displayName: "高橋 学" }, "ja"), "高橋 学");
+  assert.equal(
+    localizeClassroomName({ id: "cls_jp1", name: "中学3年 数学クラス" }, "ja"),
+    "中学3年 数学クラス"
+  );
+  assert.equal(
+    localizePactReward({ id: "pact_jp1", rewardTitle: "週末の科学館に行こう" }, "ja"),
+    "週末の科学館に行こう"
+  );
+  assert.equal(
+    localizePactReward({ id: "pact_leo", rewardTitle: "Custom Astronomy Night" }, "en"),
+    "Custom Astronomy Night"
+  );
+
+  assert.equal(koP("$\\frac{1}{2}$", "을", "를"), "$\\frac{1}{2}$을");
+  assert.equal(koP("$\\frac{2}{3}$", "을", "를"), "$\\frac{2}{3}$를");
+  assert.equal(koP("$x^{2}$", "을", "를"), "$x^{2}$을");
+  assert.equal(koP("60 km/h", "으로", "로"), "60 km/h로");
+  assert.equal(koP("에너지(kJ)", "을", "를"), "에너지(kJ)를");
+  assert.equal(koP("시간(10 + 5 + 5)", "을", "를"), "시간(10 + 5 + 5)을");
+
+  const tradeTopic = ALL_CANONICAL_TOPICS.find((t) => t.id === "mt_his_trade_demographics");
+  assert.ok(tradeTopic);
+  const tradeMsCheck = localizeText(tradeTopic.microLesson.steps[0].checkQuestion!, "ms", false);
+  assert.equal(/iaitu\s+150/i.test(tradeMsCheck), false, "Malay quick-check must not leak iaitu 150");
+  console.log("  ✔ Round 2 i18n Regression Guards: s2tw chemistry 下標, Japanese Shinjitai names, Korean koP & Malay spoiler guard passed");
 
   console.log("🎉 ALL I18N ZERO-LEAK AUDIT CHECKS PASSED!");
 }

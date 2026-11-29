@@ -42,6 +42,7 @@ export function KnowledgeGraphCanvas({
 }: KnowledgeGraphCanvasProps) {
   const { locale, pick, localizePlain } = usePlatform();
   const [zoom, setZoom] = useState(1);
+  const [focusedTopicId, setFocusedTopicId] = useState<string | null>(null);
 
   const visibleIds = useMemo(() => new Set(topics.map((t) => t.id)), [topics]);
   const visibleEdges = useMemo(
@@ -352,15 +353,32 @@ export function KnowledgeGraphCanvas({
                 aria-label={`${fullTitle} (${getMasteryStatusLabel(status, locale)})`}
                 transform={`translate(${pos.x}, ${pos.y})`}
                 onClick={() => onSelectTopic(topic.id)}
+                onFocus={() => setFocusedTopicId(topic.id)}
+                onBlur={() =>
+                  setFocusedTopicId((prev) => (prev === topic.id ? null : prev))
+                }
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     onSelectTopic(topic.id);
                   }
                 }}
-                className="cursor-pointer transition-opacity focus:outline-none"
+                className="group cursor-pointer transition-opacity focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
                 style={{ opacity: dimmed ? 0.35 : 1 }}
               >
+                {focusedTopicId === topic.id && (
+                  <rect
+                    x={-3}
+                    y={-3}
+                    width={nodeW + 6}
+                    height={nodeH + 6}
+                    rx={15}
+                    fill="none"
+                    stroke="#818cf8"
+                    strokeWidth={2.5}
+                    className="pointer-events-none"
+                  />
+                )}
                 <rect
                   width={nodeW}
                   height={nodeH}
