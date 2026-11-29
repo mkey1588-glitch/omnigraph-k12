@@ -111,6 +111,9 @@ export default function ParentPortalPage() {
 
   useEffect(() => {
     setPactStatus(null);
+  }, [effectiveChildId]);
+
+  useEffect(() => {
     if (activePact) {
       setPactLimitMin(activePact.dailyLimitMinutes);
       setPactWeeklyNodes(activePact.weeklyTargetNodes);
@@ -162,7 +165,13 @@ export default function ParentPortalPage() {
     );
   }
 
-  const childDisplayName = effectiveChild ? userName(effectiveChild) : "";
+  const rawChildDisplayName = effectiveChild ? userName(effectiveChild) : "";
+  const childDisplayName =
+    locale === "ja" || locale === "ko"
+      ? rawChildDisplayName
+          .replace(/\s*[\uFF08(][A-Za-z0-9\s.'&-]+[\uFF09)]\s*$/, "")
+          .trim()
+      : rawChildDisplayName;
   const childGrade = effectiveChild?.currentGrade ?? 9;
 
   // States of current selected child
@@ -236,7 +245,7 @@ export default function ParentPortalPage() {
         const sep = prefix.endsWith(" ") ? "" : " ";
         setPactStatus({
           ok: false,
-          msg: `${prefix}${sep}${String(json.error || res.status)}`,
+          msg: `${prefix}${sep}${String(json.error || res.statusText || res.status)}`,
           isAuthError: res.status === 401 || res.status === 403,
         });
         return;

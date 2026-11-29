@@ -39,11 +39,9 @@ export default function AuthAndPrivacyPage() {
     locale,
     regionCode,
     setRegionCode,
-    setActiveRole,
     activeStudentId,
     setActiveStudentId,
     loggedInUserId,
-    setLoggedInUserId,
     sessionActor,
     signOut,
     pick,
@@ -135,13 +133,7 @@ export default function AuthAndPrivacyPage() {
     });
     const json = await res.json();
     if (json.ok && json.user) {
-      setLoggedInUserId(json.user.id);
-      setRegionCode(json.user.regionCode);
       await refreshData();
-      await setActiveRole(json.user.role);
-      if (json.user.role === "student") {
-        setActiveStudentId(json.user.id);
-      }
       setAuthBanner({
         kind: "login_ok",
         user: json.user as UserRecord,
@@ -169,11 +161,7 @@ export default function AuthAndPrivacyPage() {
     });
     const json = await res.json();
     if (json.ok && json.user) {
-      setLoggedInUserId(json.user.id);
       await refreshData();
-      await setActiveRole("student");
-      setActiveStudentId(json.user.id);
-      setRegionCode(json.user.regionCode);
       setAuthBanner({
         kind: "pin_ok",
         user: json.user as UserRecord,
@@ -207,12 +195,7 @@ export default function AuthAndPrivacyPage() {
     });
     const json = await res.json();
     if (json.ok && json.user) {
-      setLoggedInUserId(json.user.id);
       await refreshData();
-      await setActiveRole(json.user.role);
-      if (json.user.role === "student") {
-        setActiveStudentId(json.user.id);
-      }
       setAuthBanner({
         kind: "register_ok",
         kidPin: json.kidPin ? String(json.kidPin) : null,

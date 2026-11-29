@@ -691,7 +691,7 @@ export const MATH_TOPICS: TopicSeedDefinition[] = [
       MY: { grade: 7, code: "MY-KSSM-T1-6.3", chapter: "Form 1 Persamaan Linear Serentak", edition: "DSKP KSSM" },
       JP: { grade: 8, code: "JP-MEXT-835028A2", chapter: "中2 連立二元一次方程式", edition: "学習指導要領" },
       KR: { grade: 8, code: "KR-2022:[9수02-13]", chapter: "중2 미지수가 2개인 연립일차방정식", edition: "2022 개정 교육과정" },
-      UK: { grade: 9, code: "UK-NC-KS3-A19", chapter: "Year 9 (KS3) Simultaneous Linear Equations", edition: "England NC KS3" },
+      UK: { grade: 9, code: "UK-NC-KS3/4-Alg-A19", chapter: "Year 9 (KS3/KS4 Bridge) Simultaneous Linear Equations", edition: "England NC KS3 / GCSE A19" },
       US: { grade: 8, code: "CCSS.MATH.8.EE.C.8", chapter: "Grade 8 / Algebra 1 Linear Systems", edition: "Common Core" },
     },
   },

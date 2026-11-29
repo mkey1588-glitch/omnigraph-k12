@@ -19,6 +19,7 @@ import { MathText } from "@/components/MathText";
 import { InteractiveWidget } from "@/components/InteractiveWidget";
 import type { GeneratedQuestionInstance } from "@/types/taxonomy";
 import {
+  COMMON_COPY,
   localizeChoice,
   localizeExplanation,
   localizeMisconceptionLabel,
@@ -62,6 +63,7 @@ export default function WrongBookPage() {
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [spawningTwinId, setSpawningTwinId] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   // Socratic AI Coach state
   const [tutorMessages, setTutorMessages] = useState<
@@ -77,6 +79,7 @@ export default function WrongBookPage() {
   // Clear cached tutor conversation when UI language switches so no stale locale text remains
   useEffect(() => {
     setTutorMessages([]);
+    setErrorBanner(null);
   }, [locale]);
 
   // Reset active wrong-question & twin state and invalidate in-flight twin spawns when switching students
@@ -87,6 +90,7 @@ export default function WrongBookPage() {
       submittingTwinRef.current = false;
       setSpawningTwinId(null);
       setBusy(false);
+      setErrorBanner(null);
       setActiveWqId(null);
       setTwinInstance(null);
       setTwinAnswer("");
@@ -125,6 +129,7 @@ export default function WrongBookPage() {
     const reqId = ++spawnReqIdRef.current;
     setSpawningTwinId(wq.id);
     setBusy(true);
+    setErrorBanner(null);
     setActiveWqId(wq.id);
     setTwinInstance(null);
     setTwinResult(null);
@@ -143,10 +148,24 @@ export default function WrongBookPage() {
           locale,
         }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (reqId !== spawnReqIdRef.current) return;
-      if (json.ok) {
-        setTwinInstance(json.twinInstance as GeneratedQuestionInstance);
+      if (!res.ok || !json.ok) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+        );
+        return;
+      }
+      setTwinInstance(json.twinInstance as GeneratedQuestionInstance);
+    } catch (err) {
+      if (reqId === spawnReqIdRef.current) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${(err as Error)?.message || "Error"}`
+        );
       }
     } finally {
       if (reqId === spawnReqIdRef.current) {
@@ -166,6 +185,7 @@ export default function WrongBookPage() {
     const reqId = spawnReqIdRef.current;
     submittingTwinRef.current = true;
     setBusy(true);
+    setErrorBanner(null);
     try {
       const res = await fetch("/api/wrong-book", {
         method: "POST",
@@ -180,20 +200,34 @@ export default function WrongBookPage() {
           locale,
         }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (reqId !== spawnReqIdRef.current) return;
-      if (json.ok) {
-        if (json.gradedTwinInstance) {
-          setTwinInstance(json.gradedTwinInstance as GeneratedQuestionInstance);
-        }
-        setTwinResult({
-          isCorrect: json.grade.isCorrect,
-          status: json.scheduled.status,
-          streak: json.scheduled.twinClearStreak,
-          nextStability: json.scheduled.stability,
-          scheduledDays: json.scheduled.scheduledDays,
-        });
-        await refreshData();
+      if (!res.ok || !json.ok) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+        );
+        return;
+      }
+      if (json.gradedTwinInstance) {
+        setTwinInstance(json.gradedTwinInstance as GeneratedQuestionInstance);
+      }
+      setTwinResult({
+        isCorrect: json.grade.isCorrect,
+        status: json.scheduled.status,
+        streak: json.scheduled.twinClearStreak,
+        nextStability: json.scheduled.stability,
+        scheduledDays: json.scheduled.scheduledDays,
+      });
+      await refreshData();
+    } catch (err) {
+      if (reqId === spawnReqIdRef.current) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${(err as Error)?.message || "Error"}`
+        );
       }
     } finally {
       submittingTwinRef.current = false;
@@ -218,12 +252,14 @@ export default function WrongBookPage() {
       setTutorInput("");
     }
     setTutorLoading(true);
+    setErrorBanner(null);
 
     try {
       const res = await fetch("/api/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          wrongId: activeWq.id,
           topicId: activeWq.topicId,
           regionCode,
           locale,
@@ -235,13 +271,29 @@ export default function WrongBookPage() {
           messages: nextMessages,
         }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (reqId !== spawnReqIdRef.current) return;
-      if (json.ok && json.reply) {
+      if (!res.ok || !json.ok) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+        );
+        return;
+      }
+      if (json.reply) {
         setTutorMessages([
           ...nextMessages,
           { role: "assistant", content: String(json.reply) },
         ]);
+      }
+    } catch (err) {
+      if (reqId === spawnReqIdRef.current) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${(err as Error)?.message || "Error"}`
+        );
       }
     } finally {
       if (reqId === spawnReqIdRef.current) {
@@ -295,6 +347,16 @@ export default function WrongBookPage() {
           </button>
         </div>
       </div>
+
+      {errorBanner && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-xs font-semibold text-rose-200"
+        >
+          <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{errorBanner}</span>
+        </div>
+      )}
 
       {/* Main Split: Wrong Question Ledger + Interactive Twin Variant Arena */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -470,7 +532,7 @@ export default function WrongBookPage() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="rounded bg-violet-500/20 px-2 py-0.5 font-mono text-violet-300">
                     {WRONG_BOOK_COPY.freshSeedBadge(
-                      twinInstance.seed.slice(-8),
+                      twinInstance.instanceId.slice(-8),
                       locale
                     )}
                   </span>

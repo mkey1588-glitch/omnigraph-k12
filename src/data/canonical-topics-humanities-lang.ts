@@ -329,7 +329,7 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
       SG: { grade: 9, code: "SG-O-Geog-Solar", chapter: "Latitude & Solar Angle", edition: "MOE Geography" },
       MY: { grade: 8, code: "MY-KSSM-Geog-T2-2", chapter: "Form 2 Pergerakan Bumi & Solstis/Ekuinoks", edition: "DSKP Geografi" },
       JP: { grade: 9, code: "JP-MEXT-Sci-3Earth", chapter: "中3理科 地球の公転と太陽の南中高度", edition: "学習指導要領" },
-      KR: { grade: 11, code: "KR-2022:[12지과03-01]", chapter: "지구과학 태양의 연주 운동·적위와 남중 고도(초6 [6과14-02] 계절별 남중 고도 심화)", edition: "2022 개정 과학과" },
+      KR: { grade: 11, code: "KR-2022:[12지구02-01]", chapter: "지구과학 태양의 연주 운동·적위와 남중 고도(초6 [6과13-02] 계절별 남중 고도 심화)", edition: "2022 개정 과학과" },
       UK: { grade: 9, code: "UK-NC-KS3-Geog-Clim", chapter: "KS3 Geography: Latitude, Insolation & Global Climate", edition: "England NC KS3" },
       US: { grade: 8, code: "NGSS.MS-ESS1-1", chapter: "Earth-Sun System & Seasonal Solar Angle", edition: "NGSS Earth & Space" },
     },
@@ -377,6 +377,10 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
           checkAnswer: "150",
           checkUnit: "万银元",
           checkAcceptedEquivalents: [
+            "150万",
+            "150萬",
+            "150만",
+            "1500000",
             "150万银元",
             "150萬銀元",
             "150万銀元",
@@ -402,7 +406,7 @@ export const HUMANITIES_AND_LANG_EXPANSION_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 8, code: "chs-2022:Mod-2.1", chapter: "八上/高一 中外历史纲要 近代经济结构变动与贸易统计", edition: "统编版历史" },
       HK: { grade: 9, code: "HK-EDB-S3-Hist-DBQ", chapter: "S3 History: Data-Based Economic & Trade Sources", edition: "EDB 初中歷史" },
-      TW: { grade: 8, code: "108-Soc:歷Cb-IV-2", chapter: "國中八下 近代東亞商貿出超與入超", edition: "108課綱 歷史" },
+      TW: { grade: 8, code: "108-Soc:歷Ia-IV-2", chapter: "國中八下 近代東亞商貿出超與入超", edition: "108課綱 歷史" },
       SG: { grade: 8, code: "SG-MOE-Hist-S2-SBQ", chapter: "Sec 2 Historical Investigation: Quantitative Trade & Demographic Sources", edition: "MOE History" },
       MY: { grade: 9, code: "MY-KSSM-Sej-T3-Perdagangan", chapter: "Form 3 Sejarah Ekonomi & Perdagangan", edition: "DSKP Sejarah" },
       JP: { grade: 10, code: "JP-MEXT-HistComp-2A", chapter: "高校歴史総合 近代の世界市場と貿易統計読解", edition: "高校学習指導要領" },

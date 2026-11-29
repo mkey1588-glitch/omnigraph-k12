@@ -10,6 +10,7 @@ import {
   GitBranch,
   BookmarkPlus,
   CheckCircle2,
+  XCircle,
   Upload,
   ArrowRight,
   Eraser,
@@ -22,10 +23,12 @@ import type { SmartCaptureAnalysisResult } from "@/lib/engines/smart-capture-and
 import { getLocalizedPrivacyRegime } from "@/lib/engines/privacy-shield";
 import { gradeQuestionResponse } from "@/lib/engines/grader";
 import {
+  COMMON_COPY,
   localizeChoice,
   localizeExplanation,
   localizePrompt,
   localizeSvgDiagram,
+  uiPick,
 } from "@/lib/i18n";
 import {
   CAPTURE_COPY,
@@ -89,6 +92,7 @@ export default function SmartCapturePage() {
 
   const [saving, setSaving] = useState(false);
   const [savedWqId, setSavedWqId] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [twinTryInput, setTwinTryInput] = useState<string>("");
   const [twinFeedback, setTwinFeedback] = useState<"idle" | "right" | "wrong">(
     "idle"
@@ -103,6 +107,7 @@ export default function SmartCapturePage() {
     }) => {
       if (params.stem.trim().length < 3) return;
       setAnalyzing(true);
+      setErrorBanner(null);
       setSavedWqId(null);
       setTwinFeedback("idle");
       setTwinTryInput("");
@@ -120,12 +125,30 @@ export default function SmartCapturePage() {
             preferredSubjectId: params.preferredSubj,
           }),
         });
-        const json = await res.json();
-        if (json.ok) {
-          setResult(json.analysis as SmartCaptureAnalysisResult);
-          setShieldInfo(json.privacyShield);
-          await refreshData();
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          const prefix = uiPick(
+            params.targetLocale,
+            COMMON_COPY.requestFailedPrefix
+          );
+          const sep = prefix.endsWith(" ") ? "" : " ";
+          setErrorBanner(
+            `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+          );
+          return;
         }
+        setResult(json.analysis as SmartCaptureAnalysisResult);
+        setShieldInfo(json.privacyShield);
+        await refreshData();
+      } catch (err) {
+        const prefix = uiPick(
+          params.targetLocale,
+          COMMON_COPY.requestFailedPrefix
+        );
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${(err as Error)?.message || "Error"}`
+        );
       } finally {
         setAnalyzing(false);
       }
@@ -158,6 +181,7 @@ export default function SmartCapturePage() {
 
     if (prevLocaleRef.current !== locale) {
       prevLocaleRef.current = locale;
+      setErrorBanner(null);
       if (result !== null) {
         void executeAnalyze({
           stem: nextStem,
@@ -303,6 +327,7 @@ export default function SmartCapturePage() {
     if (!maskedDataUrl) return;
 
     setOcrLoading(true);
+    setErrorBanner(null);
     try {
       const res = await fetch("/api/capture", {
         method: "POST",
@@ -318,21 +343,33 @@ export default function SmartCapturePage() {
           clientHeaderMasked: hasClientMask,
         }),
       });
-      const json = await res.json();
-      if (json.ok) {
-        setRawQuestionText(String(json.stemText ?? ""));
-        if (json.wrongAnswer) {
-          setStudentWrongAnswer(String(json.wrongAnswer));
-        }
-        if (json.detectedSubjectId) {
-          setSubjectHint(json.detectedSubjectId as SubjectId);
-        }
-        setOcrProvider(String(json.provider ?? "local_demo_ocr"));
-        setShieldInfo(json.privacyShield ?? null);
-        setSelectedPresetIdx(null);
-        setIsOcrGenerated(json.provider === "local_demo_ocr");
-        setUserEditedStem(json.provider !== "local_demo_ocr");
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+        );
+        return;
       }
+      setRawQuestionText(String(json.stemText ?? ""));
+      if (json.wrongAnswer) {
+        setStudentWrongAnswer(String(json.wrongAnswer));
+      }
+      if (json.detectedSubjectId) {
+        setSubjectHint(json.detectedSubjectId as SubjectId);
+      }
+      setOcrProvider(String(json.provider ?? "local_demo_ocr"));
+      setShieldInfo(json.privacyShield ?? null);
+      setSelectedPresetIdx(null);
+      setIsOcrGenerated(json.provider === "local_demo_ocr");
+      setUserEditedStem(json.provider !== "local_demo_ocr");
+    } catch (err) {
+      const prefix = pick(COMMON_COPY.requestFailedPrefix);
+      const sep = prefix.endsWith(" ") ? "" : " ";
+      setErrorBanner(
+        `${prefix}${sep}${(err as Error)?.message || "Error"}`
+      );
     } finally {
       setOcrLoading(false);
     }
@@ -343,6 +380,7 @@ export default function SmartCapturePage() {
     if (!file) return;
     setImageFileName(file.name);
     setOcrProvider(null);
+    setErrorBanner(null);
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = String(reader.result);
@@ -367,6 +405,7 @@ export default function SmartCapturePage() {
   const handleSaveToWrongBook = async () => {
     if (!result) return;
     setSaving(true);
+    setErrorBanner(null);
     try {
       const res = await fetch("/api/capture", {
         method: "POST",
@@ -385,11 +424,23 @@ export default function SmartCapturePage() {
           misconceptionLabel: result.detectedMisconception.label,
         }),
       });
-      const json = await res.json();
-      if (json.ok) {
-        setSavedWqId(json.wrongQuestionId as string);
-        await refreshData();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+        );
+        return;
       }
+      setSavedWqId(json.wrongQuestionId as string);
+      await refreshData();
+    } catch (err) {
+      const prefix = pick(COMMON_COPY.requestFailedPrefix);
+      const sep = prefix.endsWith(" ") ? "" : " ";
+      setErrorBanner(
+        `${prefix}${sep}${(err as Error)?.message || "Error"}`
+      );
     } finally {
       setSaving(false);
     }
@@ -433,6 +484,16 @@ export default function SmartCapturePage() {
         </Link>
       </div>
 
+      {errorBanner && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-xs font-semibold text-rose-200"
+        >
+          <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{errorBanner}</span>
+        </div>
+      )}
+
       {/* Quick Preset Strip */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5">
         <div className="text-xs font-semibold text-slate-300">
@@ -453,6 +514,7 @@ export default function SmartCapturePage() {
                 setResult(null);
                 setShieldInfo(null);
                 setSavedWqId(null);
+                setErrorBanner(null);
               }}
               className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                 selectedPresetIdx === idx && !userEditedStem

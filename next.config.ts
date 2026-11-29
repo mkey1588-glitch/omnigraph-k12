@@ -6,14 +6,15 @@ const nextConfig: NextConfig = {
     "/api/**/*": ["./drizzle/**/*"],
   },
   async headers() {
+    const devEval =
+      process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : "";
     return [
       {
         source: "/(.*)",
         headers: [
           {
             key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+            value: `default-src 'self'; script-src 'self' 'unsafe-inline'${devEval}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
           },
           {
             key: "Strict-Transport-Security",

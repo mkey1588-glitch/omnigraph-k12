@@ -536,7 +536,7 @@ export async function POST(req: Request) {
         // Provision an isolated private classroom for newly registered teachers
         if (role === "teacher") {
           const privInvite = `CLS-${crypto
-            .randomBytes(3)
+            .randomBytes(5)
             .toString("hex")
             .toUpperCase()}`;
           await tx.insert(classrooms).values({
@@ -580,6 +580,25 @@ export async function POST(req: Request) {
         );
       }
 
+      if (access.isDemo || isDemoUserId(access.actorId)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: uiPick(
+              locale,
+              c(
+                "演示家长账号不支持新建真实子账号，请先注册真实家长账号。",
+                "Demo parent accounts cannot create real child subaccounts. Please register a real parent account first.",
+                "デモ保護者アカウントでは実子アカウントを作成できません。先に保護者アカウントをご登録ください。",
+                "데모 학부모 계정으로는 실제 자녀 계정을 생성할 수 없습니다. 먼저 실제 학부모 계정을 등록해 주세요.",
+                "Akaun ibu bapa demo tidak boleh mencipta subakaun anak sebenar. Sila daftar akaun ibu bapa sebenar dahulu."
+              )
+            ),
+          },
+          { status: 403 }
+        );
+      }
+
       const effectiveParentId = access.actorId;
       const childName = String(body.childName ?? "").trim().slice(0, 80);
       const validatedRegion = parseValidatedRegionCode(body.regionCode);
@@ -611,10 +630,24 @@ export async function POST(req: Request) {
           )
         );
       const customPin = String(body.kidPin ?? "").trim();
-      const dailyLimitMinutes = Math.max(
-        15,
-        Math.min(180, Number(body.dailyLimitMinutes ?? 40))
-      );
+      const rawChildDaily =
+        body.dailyLimitMinutes !== undefined &&
+        body.dailyLimitMinutes !== null &&
+        body.dailyLimitMinutes !== ""
+          ? Number(body.dailyLimitMinutes)
+          : 40;
+      const dailyLimitMinutes = Number.isFinite(rawChildDaily)
+        ? Math.max(15, Math.min(180, Math.round(rawChildDaily)))
+        : 45;
+      const rawChildWeekly =
+        body.weeklyTargetNodes !== undefined &&
+        body.weeklyTargetNodes !== null &&
+        body.weeklyTargetNodes !== ""
+          ? Number(body.weeklyTargetNodes)
+          : 3;
+      const weeklyTargetNodes = Number.isFinite(rawChildWeekly)
+        ? Math.max(1, Math.min(20, Math.round(rawChildWeekly)))
+        : 3;
 
       if (!childName) {
         return NextResponse.json(
@@ -771,7 +804,7 @@ export async function POST(req: Request) {
             parentId: effectiveParentId,
             dailyLimitMinutes,
             todayUsedMinutes: 0,
-            weeklyTargetNodes: 3,
+            weeklyTargetNodes,
             completedNodesThisWeek: 0,
             rewardTitle: uiPick(
               locale,
@@ -812,6 +845,30 @@ export async function POST(req: Request) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
           { status: access.status ?? 403 }
+        );
+      }
+
+      const rlJoin = checkRateLimit(
+        `join_cls:${clientIp}:${studentId}`,
+        8,
+        60_000
+      );
+      if (!rlJoin.allowed) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: uiPick(
+              locale,
+              c(
+                "加入班级尝试过于频繁，请稍后再试。",
+                "Too many class join attempts. Please wait a moment and try again.",
+                "クラス参加の試行が多すぎます。しばらくしてから再試行してください。",
+                "학급 참여 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+                "Terlalu banyak percubaan menyertai kelas. Sila cuba sebentar lagi."
+              )
+            ),
+          },
+          { status: 429 }
         );
       }
 
@@ -934,14 +991,24 @@ export async function POST(req: Request) {
         );
       }
 
-      const dailyLimitMinutes = Math.max(
-        15,
-        Math.min(180, Number(body.dailyLimitMinutes ?? 45))
-      );
-      const weeklyTargetNodes = Math.max(
-        1,
-        Math.min(20, Number(body.weeklyTargetNodes ?? 4))
-      );
+      const rawDaily =
+        body.dailyLimitMinutes !== undefined &&
+        body.dailyLimitMinutes !== null &&
+        body.dailyLimitMinutes !== ""
+          ? Number(body.dailyLimitMinutes)
+          : NaN;
+      const dailyLimitMinutes = Number.isFinite(rawDaily)
+        ? Math.max(15, Math.min(180, Math.round(rawDaily)))
+        : 45;
+      const rawWeekly =
+        body.weeklyTargetNodes !== undefined &&
+        body.weeklyTargetNodes !== null &&
+        body.weeklyTargetNodes !== ""
+          ? Number(body.weeklyTargetNodes)
+          : NaN;
+      const weeklyTargetNodes = Number.isFinite(rawWeekly)
+        ? Math.max(1, Math.min(20, Math.round(rawWeekly)))
+        : 3;
       const rewardTitle = String(
         body.rewardTitle ??
           body.rewardNote ??

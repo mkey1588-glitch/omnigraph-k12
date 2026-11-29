@@ -111,17 +111,18 @@ export function formatQuadraticExpr(a: number, b: number, c: number, varName = "
  *   - "other": non-ㄹ consonant batchim (영/삼/육/십/백/천/만, 옴/그램/뉴턴/시간/제곱 -> 을, 이, 은, 으로, 과)
  */
 export function classifyKoreanTail(value: number | string): "none" | "rieul" | "other" {
-  const raw = String(value).trim().replace(/^["']+|["']+$/gu, "").trim();
+  const raw = String(value).trim().replace(/^["'`]+|["'`]+$/gu, "").trim();
   if (!raw) return "none";
 
-  // 0. Korean head-noun followed by parenthetical unit/formula/gloss: e.g. 에너지(kJ), 기온(°C), 시간(10 + 5), 자손(F₂)
-  const rawNoDollar = raw.replace(/[\s$]+$/u, "");
-  const headNounMatch = rawNoDollar.match(/^(.*[가-힣])\s*(?:\([^()]*\))+$/u);
+  // 0. Korean head-noun followed immediately (no space) by parenthetical unit/formula/gloss (allowing 1 level of nested parens):
+  // e.g. 에너지(kJ), 기온(°C), 변화량(10 - (-2)), 자손(F₂), while spaced math "다항식 (x + 2)" evaluates (x + 2)!
+  const rawNoDollar = raw.replace(/[\s$`]+$/u, "");
+  const headNounMatch = rawNoDollar.match(/^(.*[가-힣])(?:\([^()]*(?:\([^()]*\)[^()]*)*\))+$/u);
   if (headNounMatch) {
     return classifyKoreanTail(headNounMatch[1]!);
   }
 
-  // Strip trailing whitespace and math-mode $ delimiters BEFORE checking LaTeX braces {...}
+  // Strip trailing whitespace, backticks, and math-mode $ delimiters BEFORE checking LaTeX braces {...}
   let s = rawNoDollar;
   if (!s) return "none";
 
@@ -134,7 +135,12 @@ export function classifyKoreanTail(value: number | string): "none" | "rieul" | "
   // Unwrap \text{...} / \mathrm{...} so units inside LaTeX ($12\text{ mL}$, $60\text{ km/h}$, $\text{cm}^2$) classify cleanly
   s = s.replace(/\\(?:text|mathrm)\{([^{}]*)\}/gu, "$1").trim();
 
-  // 2. Metric area/volume units cm², m², km², mm², cm³, m³ (including g/cm³, kg/m³) -> ...미터 (no batchim)
+  // 2a. Degree / Celsius ($30^{\circ}$, $30^\circ\text{C}$, 30°, 30℃) MUST run BEFORE generic ^{...} exponents! -> 도 (no batchim)
+  if (/(?:(?:\^\{\s*\\circ\s*\}|\^\\circ|\\circ|°)\s*C?|℃)$/u.test(s)) {
+    return "none";
+  }
+
+  // 2b. Metric area/volume units cm², m², km², mm², cm³, m³ (including g/cm³, kg/m³) -> ...미터 (no batchim)
   if (/(?:^|[^A-Za-z])(?:mm|cm|km|m)(?:²|³|\^2|\^3|\^\{2\}|\^\{3\})$/u.test(s)) {
     return "none";
   }
@@ -150,7 +156,7 @@ export function classifyKoreanTail(value: number | string): "none" | "rieul" | "
   }
 
   // Strip closing wrapper delimiters such as `)` in `(-4)` or `(x - 3)` (never %, °, ℃, Ω, ², ³)
-  s = s.replace(/[\s$)\]}"']+$/u, "");
+  s = s.replace(/[\s$`)\]}"']+$/u, "");
   if (!s) return "none";
 
   // 5. Plain numeric fractions a/b -> Korean reads "<den>분의 <num>" (numerator spoken last)
@@ -159,7 +165,10 @@ export function classifyKoreanTail(value: number | string): "none" | "rieul" | "
     return classifyKoreanTail(numFrac[1]!);
   }
 
-  // Re-check metric area/volume and exponents if wrapped inside parentheses like (cm²) or (x²)
+  // Re-check degree, metric area/volume, and exponents if wrapped inside parentheses like (30^{\circ}), (cm²), or (x²)
+  if (/(?:(?:\^\{\s*\\circ\s*\}|\^\\circ|\\circ|°)\s*C?|℃)$/u.test(s)) {
+    return "none";
+  }
   if (/(?:^|[^A-Za-z])(?:mm|cm|km|m)(?:²|³|\^2|\^3|\^\{2\}|\^\{3\})$/u.test(s)) {
     return "none";
   }
@@ -173,18 +182,18 @@ export function classifyKoreanTail(value: number | string): "none" | "rieul" | "
   }
 
   // 7. STEM symbols & units by actual Korean reading
+  // Single-letter units m / h / g / L / J / s / A / V / W only trigger when preceded by a digit so bare variables ($m$, $x = h$) read as letters!
   if (/%$/u.test(s)) return "none"; // 퍼센트
-  if (/(?:°C|℃|°|\\circ\s*C?)$/u.test(s)) return "none"; // 도
   if (/(?:Ω|\\Omega)$/u.test(s)) return "other"; // 옴 (ㅁ)
-  if (/(?:^|[^A-Za-z])(?:kg|mg|g)$/u.test(s)) return "other"; // 그램 (ㅁ)
-  if (/(?:^|[^A-Za-z])(?:km|cm|mm|m)$/u.test(s)) return "none"; // 미터
-  if (/(?:^|[^A-Za-z])(?:mL|L)$/u.test(s)) return "none"; // 리터
+  if (/(?:^|[^A-Za-z])(?:kg|mg)$/u.test(s) || /(?:\d\s*)g$/u.test(s)) return "other"; // 그램 (ㅁ)
+  if (/(?:^|[^A-Za-z])(?:km|cm|mm)$/u.test(s) || /(?:\d\s*)m$/u.test(s)) return "none"; // 미터
+  if (/(?:^|[^A-Za-z])mL$/u.test(s) || /(?:\d\s*)L$/u.test(s)) return "none"; // 리터
   if (/(?:^|[^A-Za-z])mol$/u.test(s)) return "rieul"; // 몰 (ㄹ)
   if (/(?:^|[^A-Za-z])dB$/u.test(s)) return "rieul"; // 데시벨 (ㄹ)
-  if (/(?:^|[^A-Za-z])(?:kJ|J)$/u.test(s)) return "rieul"; // 줄 (ㄹ)
-  if (/(?:^|[^A-Za-z])N$/u.test(s)) return "other"; // 뉴턴 (ㄴ)
-  if (/(?:^|[^/A-Za-z])h$/u.test(s)) return "other"; // 시간 (ㄴ)
-  if (/(?:^|[^A-Za-z])(?:s|mA|A|kV|mV|V|kW|mW|W)$/u.test(s)) return "none"; // 초/암페어/볼트/와트
+  if (/(?:^|[^A-Za-z])kJ$/u.test(s) || /(?:\d\s*)J$/u.test(s)) return "rieul"; // 줄 (ㄹ)
+  if (/(?:^|[^A-Za-z])N$/u.test(s)) return "other"; // 뉴턴 (ㄴ) / 엔 (ㄴ)
+  if (/(?:\d\s*)h$/u.test(s)) return "other"; // 시간 (ㄴ)
+  if (/(?:^|[^A-Za-z])(?:mA|kV|mV|kW|mW)$/u.test(s) || /(?:\d\s*)(?:s|A|V|W)$/u.test(s)) return "none"; // 초/암페어/볼트/와트
 
   const lastChar = s[s.length - 1]!;
   const code = lastChar.charCodeAt(0);

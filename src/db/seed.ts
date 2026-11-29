@@ -81,6 +81,10 @@ async function upgradeLegacyPlaintextCredentials(): Promise<void> {
         .where(eq(userAuthProfiles.userId, row.userId));
     }
   }
+  await db
+    .update(customSchoolQuestions)
+    .set({ latexFormula: null })
+    .where(eq(customSchoolQuestions.id, "csq_ohm_bridge_1"));
   credentialsUpgraded = true;
 }
 

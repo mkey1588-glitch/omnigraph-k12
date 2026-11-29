@@ -24,6 +24,10 @@ import type {
 } from "@/types/taxonomy";
 import { c, localizeText, sanitizeSvgDiagram, uiPick } from "@/lib/i18n";
 import {
+  ALL_CANONICAL_TOPICS,
+  ALL_REGIONAL_ALIGNMENTS,
+} from "@/data/canonical-graph";
+import {
   applyDiagnosticAnswer,
   createDiagnosticSession,
   getAncestors,
@@ -333,7 +337,14 @@ export async function POST(req: Request) {
       const explicitTargetGrades =
         hasExplicitTargets && mode !== "grade_screen"
           ? targetTopicIds
-              .map((tid) => getTopicById(tid)?.baselineGrade ?? 0)
+              .map(
+                (tid) =>
+                  ALL_REGIONAL_ALIGNMENTS.find(
+                    (a) => a.topicId === tid && a.regionCode === regionCode
+                  )?.localGrade ??
+                  getTopicById(tid)?.baselineGrade ??
+                  0
+              )
               .filter((g) => g > 0)
           : [];
       const maxAllowedGrade =
@@ -512,6 +523,24 @@ export async function POST(req: Request) {
             : undefined,
         };
 
+        const submittedInstId =
+          typeof (body.instance as { instanceId?: unknown } | undefined)
+            ?.instanceId === "string"
+            ? (body.instance as { instanceId: string }).instanceId.trim()
+            : "";
+        if (
+          submittedInstId &&
+          submittedInstId !== authoritativeInstance.instanceId
+        ) {
+          return {
+            status: 409,
+            payload: {
+              ok: false,
+              error: "Stale question instance submission.",
+            },
+          };
+        }
+
         const outcome = applyDiagnosticAnswer(
           session,
           authoritativeInstance,
@@ -666,9 +695,23 @@ export async function POST(req: Request) {
         // Auto-capture wrong answers into the FSRS Wrong-Question Book using clean server snapshot
         if (!outcome.isCorrect) {
           const topic = getTopicById(authoritativeInstance.topicId);
-          const matchedMisc = topic?.microLesson.misconceptions.find(
-            (m) => m.tag === outcome.detectedMisconception
-          );
+          const detectedTag = outcome.detectedMisconception;
+          let matchedMisc = detectedTag
+            ? topic?.microLesson.misconceptions.find(
+                (m) => m.tag === detectedTag
+              )
+            : undefined;
+          if (!matchedMisc && detectedTag) {
+            for (const candTopic of ALL_CANONICAL_TOPICS) {
+              const found = candTopic.microLesson.misconceptions.find(
+                (m) => m.tag === detectedTag
+              );
+              if (found) {
+                matchedMisc = found;
+                break;
+              }
+            }
+          }
           const fallbackMisc =
             matchedMisc ?? topic?.microLesson.misconceptions[0];
           const card = createInitialWrongCard(now);

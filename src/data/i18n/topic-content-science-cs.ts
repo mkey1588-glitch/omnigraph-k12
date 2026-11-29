@@ -542,7 +542,7 @@ export const TOPIC_CONTENT_I18N_SCIENCE_CS: TopicContentOverlay = {
     ],
     intuition: {
       ja: "外側のループが n 回まわり、その 1 回ごとに内側が n 回まわるので、合計の回数は正方形の面積 n×n = n²（タイトバウンド Θ(n²)）と同じです！1 辺を 3 倍にすれば、面積は 3² = 9 倍になります。（※O(n²) は漸近的上界にすぎないため、厳密な倍率予測には Θ(n²) を用います。）",
-      ko: "바깥 반복문이 n번 돌고, 한 번 돌 때마다 안쪽이 n번 돌므로 총횟수는 정사각형의 넓이 n×n = n²(긴밀한 한계 Θ(n²))과 같아요! 한 변을 3배로 늘리면 넓이는 3² = 9배가 돼요. (O(n²)은 점근적 상한일 뿐이므로 실행 시간 배율 예측에는 Θ(n²)을 사용해요.)",
+      ko: "바깥 반복문이 n번 돌고, 한 번 돌 때마다 안쪽이 n번 도므로 총횟수는 정사각형의 넓이 n×n = n²(긴밀한 한계 Θ(n²))과 같아요! 한 변을 3배로 늘리면 넓이는 3² = 9배가 돼요. (O(n²)은 점근적 상한일 뿐이므로 실행 시간 배율 예측에는 Θ(n²)을 사용해요.)",
       ms: "Gelung bersarang n × n berkelakuan seperti luas segi empat sama (batas ketat Θ(n²)): menskalakan sisi n sebanyak k kali menskalakan kerja sebanyak k²! (Nota: O(n²) hanyalah batas atas berasimptot, manakala Θ(n²) menjamin penskalaan kuadratik.)",
     },
     steps: [

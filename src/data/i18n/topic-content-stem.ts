@@ -83,9 +83,9 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
           ms: "Mengira ketumpatan aloi sebagai (ρ₁ + ρ₂)/2 apabila isi padu komponen berbeza",
         },
         remediationTip: {
-          ja: "混合物の平均密度は必ず「全体の質量 ÷ 全体の体積 = (m₁ + m₂)/(V₁ + V₂)」で求めます。密度どうしを足して 2 で割ってはいけません！",
-          ko: "혼합물의 평균 밀도는 반드시 ‘전체 질량 ÷ 전체 부피 = (m₁ + m₂)/(V₁ + V₂)’로 구해야 해요. 두 밀도를 그냥 더해 2로 나누면 안 돼요!",
-          ms: "Ketumpatan komposit sentiasa Jumlah Jisim ÷ Jumlah Isi Padu = (m₁ + m₂)/(V₁ + V₂), bukan (ρ₁ + ρ₂)/2!",
+          ja: "混合物の平均密度は必ず「全体の質量 ÷ 全体の体積 = (m₁ + m₂)/(V₁ + V₂)」で求めます（各成分の体積が異なるとき、密度どうしを足して 2 で割ってはいけません）！",
+          ko: "혼합물의 평균 밀도는 반드시 ‘전체 질량 ÷ 전체 부피 = (m₁ + m₂)/(V₁ + V₂)’로 구해야 해요(각 성분의 부피가 다를 때 두 밀도를 그냥 더해 2로 나누면 안 돼요)!",
+          ms: "Ketumpatan komposit sentiasa Jumlah Jisim ÷ Jumlah Isi Padu = (m₁ + m₂)/(V₁ + V₂) — apabila isi padu komponen berbeza, jangan ambil (ρ₁ + ρ₂)/2!",
         },
       },
       misc_density_unit_unconverted: {
@@ -383,7 +383,7 @@ export const TOPIC_CONTENT_I18N_STEM: TopicContentOverlay = {
   mt_phy_work_kinetic_energy: {
     description: {
       ja: "仕事 W = F·d·cos θ を計算し、摩擦のない場合に mgh₁ + ½mv₁² = mgh₂ + ½mv₂²（力学的エネルギー保存）を用いて速さや高さを求めます。",
-      ko: "일 W = F·d·cos θ를 계산하고, 마찰이 없는 계에서 mgh₁ + ½mv₁² = mgh₂ + ½mv₂²(역학적 에너지 보존)를 이용해 속력과 높이를 구해요.",
+      ko: "일 W = F·d·cos θ를 계산하고, 마찰이 없는 계에서 mgh₁ + ½mv₁² = mgh₂ + ½mv₂²(역학적 에너지 보존)을 이용해 속력과 높이를 구해요.",
       ms: "Mengira kerja mekanik W = F·d·kos θ dan menggunakan mgh₁ + ½mv₁² = mgh₂ + ½mv₂² dalam sistem tanpa geseran untuk mencari laju dan ketinggian.",
     },
     homeCheckPrompt: {

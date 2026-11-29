@@ -264,9 +264,10 @@ export default function TeacherWorkbenchPage() {
         const prefix = pick(COMMON_COPY.requestFailedPrefix);
         const sep = prefix.endsWith(" ") ? "" : " ";
         setAssignError({
-          msg: isAuthError
-            ? pick(COMMON_COPY.educatorOrParentRequired)
-            : `${prefix}${sep}${String(json.error || res.status)}`,
+          msg:
+            isAuthError && activeRole === "student"
+              ? pick(COMMON_COPY.educatorOrParentRequired)
+              : `${prefix}${sep}${String(json.error || res.statusText || res.status)}`,
           isAuthError,
         });
         return;

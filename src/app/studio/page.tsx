@@ -70,9 +70,7 @@ export default function SchoolStudioPage() {
   const [qTopicId, setQTopicId] = useState<string>("mt_math_quad_complete_sq");
   const [qTier, setQTier] = useState<DifficultyTier>("standard");
   const [qPrompt, setQPrompt] = useState<string | null>(null);
-  const [qLatex, setQLatex] = useState<string>(
-    "x^2 - 8x + 7 = (x - 4)^2 - 9 = 0"
-  );
+  const [qLatex, setQLatex] = useState<string>("x^2 - 8x + 7 = 0");
   const [optA, setOptA] = useState<string>("$x_1 = 7,\\; x_2 = 1$");
   const [optB, setOptB] = useState<string>("$x_1 = -7,\\; x_2 = -1$");
   const [optC, setOptC] = useState<string | null>(null);
@@ -104,10 +102,35 @@ export default function SchoolStudioPage() {
   const displayPrompt = qPrompt ?? pick(STUDIO_COPY.sampleQPrompt);
   const displayOptC = optC ?? pick(STUDIO_COPY.sampleOptC);
   const displayExplain = qExplain ?? pick(STUDIO_COPY.sampleQExplain);
-  const isStudentVisitor = (sessionActor?.role ?? activeRole) === "student";
+  const isStudentVisitor = activeRole === "student";
+  const isRealNonDemoUser = Boolean(sessionActor && !sessionActor.isDemo);
+
+  const isDemoSeedCreator = (createdBy: string) =>
+    createdBy === "tch_wang" ||
+    createdBy.startsWith("tch_wang::") ||
+    createdBy === "Teacher Wang";
+
+  const canDeleteStudioItem = (createdBy: string) => {
+    if (!sessionActor || sessionActor.isDemo) return true;
+    return (
+      sessionActor.role === "teacher" &&
+      (createdBy === sessionActor.userId ||
+        createdBy.startsWith(`${sessionActor.userId}::`))
+    );
+  };
+
+  const visibleCustomEdges = isRealNonDemoUser
+    ? (data.customEdges ?? []).filter((ce) => !isDemoSeedCreator(ce.createdBy))
+    : (data.customEdges ?? []);
+
+  const visibleCustomQuestions = isRealNonDemoUser
+    ? (data.customQuestions ?? []).filter(
+        (cq) => !isDemoSeedCreator(cq.createdBy)
+      )
+    : (data.customQuestions ?? []);
 
   const formatErrMsg = (status: number, rawErr?: unknown, fallback?: string) => {
-    if (status === 401 || status === 403) {
+    if ((status === 401 || status === 403) && activeRole === "student") {
       return pick(COMMON_COPY.educatorOrParentRequired);
     }
     const prefix = pick(COMMON_COPY.requestFailedPrefix);
@@ -162,7 +185,7 @@ export default function SchoolStudioPage() {
             ? String(json.error || pick(STUDIO_COPY.edgeAddFailedFallback))
             : formatErrMsg(
                 res.status,
-                json.error,
+                json.error || res.statusText,
                 pick(STUDIO_COPY.edgeAddFailedFallback)
               ),
           cyclePath: json.cyclePath,
@@ -191,7 +214,7 @@ export default function SchoolStudioPage() {
       if (!res.ok || !json.ok) {
         setEdgeFeedback({
           ok: false,
-          msg: formatErrMsg(res.status, json.error),
+          msg: formatErrMsg(res.status, json.error || res.statusText),
           isAuthError: res.status === 401 || res.status === 403,
         });
         return;
@@ -250,7 +273,7 @@ export default function SchoolStudioPage() {
         await refreshData();
       } else {
         setQError({
-          msg: formatErrMsg(res.status, json.error),
+          msg: formatErrMsg(res.status, json.error || res.statusText),
           isAuthError: res.status === 401 || res.status === 403,
         });
       }
@@ -274,7 +297,7 @@ export default function SchoolStudioPage() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) {
         setQError({
-          msg: formatErrMsg(res.status, json.error),
+          msg: formatErrMsg(res.status, json.error || res.statusText),
           isAuthError: res.status === 401 || res.status === 403,
         });
         return;
@@ -485,7 +508,8 @@ export default function SchoolStudioPage() {
                   </div>
                   {!edgeFeedback.ok &&
                     edgeFeedback.isAuthError &&
-                    (!sessionActor || sessionActor.isDemo) && (
+                    (!sessionActor || sessionActor.isDemo) &&
+                    activeRole !== "teacher" && (
                       <button
                         type="button"
                         onClick={() => void setActiveRole("teacher")}
@@ -513,14 +537,14 @@ export default function SchoolStudioPage() {
           <div className="lg:col-span-6 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
             <h2 className="text-sm font-bold text-white">
               {STUDIO_COPY.activeEdgesTitle(
-                (data.customEdges ?? []).length,
+                visibleCustomEdges.length,
                 data.edges.length,
                 locale
               )}
             </h2>
 
             <div className="space-y-2.5">
-              {(data.customEdges ?? []).map((ce) => {
+              {visibleCustomEdges.map((ce) => {
                 const tObj = data.topics.find((t) => t.id === ce.topicId);
                 const pObj = data.topics.find(
                   (t) => t.id === ce.prerequisiteId
@@ -546,14 +570,16 @@ export default function SchoolStudioPage() {
                         )}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void deleteCustomEdge(ce.id)}
-                      className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-rose-500/40 hover:text-rose-300"
-                      title={pick(STUDIO_COPY.deleteEdgeTitle)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    {canDeleteStudioItem(ce.createdBy) && (
+                      <button
+                        type="button"
+                        onClick={() => void deleteCustomEdge(ce.id)}
+                        className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-rose-500/40 hover:text-rose-300"
+                        title={pick(STUDIO_COPY.deleteEdgeTitle)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -713,7 +739,8 @@ export default function SchoolStudioPage() {
                   <span>{qError.msg}</span>
                 </div>
                 {qError.isAuthError &&
-                  (!sessionActor || sessionActor.isDemo) && (
+                  (!sessionActor || sessionActor.isDemo) &&
+                  activeRole !== "teacher" && (
                     <button
                       type="button"
                       onClick={() => void setActiveRole("teacher")}
@@ -769,11 +796,11 @@ export default function SchoolStudioPage() {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
               <h3 className="text-xs font-bold text-white">
                 {STUDIO_COPY.savedBankHeader(
-                  (data.customQuestions ?? []).length,
+                  visibleCustomQuestions.length,
                   locale
                 )}
               </h3>
-              {(data.customQuestions ?? []).map((cq) => (
+              {visibleCustomQuestions.map((cq) => (
                 <div
                   key={cq.id}
                   className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs"
@@ -798,14 +825,16 @@ export default function SchoolStudioPage() {
                       )}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void deleteCustomQuestion(cq.id)}
-                    className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:text-rose-300"
-                    title={pick(STUDIO_COPY.deleteQuestionTitle)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  {canDeleteStudioItem(cq.createdBy) && (
+                    <button
+                      type="button"
+                      onClick={() => void deleteCustomQuestion(cq.id)}
+                      className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:text-rose-300"
+                      title={pick(STUDIO_COPY.deleteQuestionTitle)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

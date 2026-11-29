@@ -31,6 +31,8 @@ import {
   localizeSvgDiagram,
   localizeText,
   localizeUserName,
+  formatCreatorDisplayName,
+  hasForeignScriptForLocale,
   toTraditionalChinese,
   uiPick,
   type UiCopy,
@@ -624,7 +626,22 @@ async function main(): Promise<void> {
   assert.ok(tradeTopic);
   const tradeMsCheck = localizeText(tradeTopic.microLesson.steps[0].checkQuestion!, "ms", false);
   assert.equal(/iaitu\s+150/i.test(tradeMsCheck), false, "Malay quick-check must not leak iaitu 150");
-  console.log("  ✔ Round 2 i18n Regression Guards: s2tw chemistry 下標, Japanese Shinjitai names, Korean koP & Malay spoiler guard passed");
+
+  // Round 3 Third-Order Linguistic Guards
+  assert.equal(toTraditionalChinese("十日台风与十余个数周房间里定律里"), "十日颱風與十餘個數週房間裡定律裡");
+  assert.equal(toTraditionalChinese("支持这一结论与导出公式"), "支持這一結論與導出公式");
+  assert.equal(hasForeignScriptForLocale("刘洋", "ja"), true);
+  assert.equal(hasForeignScriptForLocale("公园野餐", "ja"), true);
+  assert.equal(hasForeignScriptForLocale("高橋 学", "ja"), false);
+  assert.equal(formatCreatorDisplayName("tea_real::王知行", "en"), "tea_real");
+  assert.equal(formatCreatorDisplayName("tea_real::王知行", "zh-CN"), "王知行");
+  assert.equal(koP("`a^2 + b^2 = c^2`", "을", "를"), "`a^2 + b^2 = c^2`을");
+  assert.equal(koP("$30^{\\circ}$", "을", "를"), "$30^{\\circ}$를");
+  assert.equal(koP("$m$", "을", "를"), "$m$을");
+  assert.equal(koP("$x = h$", "을", "를"), "$x = h$를");
+  assert.equal(koP("변화량(10 - (-2))", "을", "를"), "변화량(10 - (-2))을");
+  assert.equal(koP("다항식 (x + 2)", "을", "를"), "다항식 (x + 2)를");
+  console.log("  ✔ Round 2 & Round 3 i18n Regression Guards: s2tw, Japanese Shinjitai/Mainland filter, Korean koP & Malay spoiler guard passed");
 
   console.log("🎉 ALL I18N ZERO-LEAK AUDIT CHECKS PASSED!");
 }

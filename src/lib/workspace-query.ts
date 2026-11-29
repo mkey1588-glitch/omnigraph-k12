@@ -28,6 +28,7 @@ import {
 } from "@/lib/auth/session";
 import { sanitizeSvgDiagram } from "@/lib/i18n";
 import { computeAnonToken } from "@/lib/engines/privacy-shield";
+import { evaluateAssignmentAndPactSync } from "@/lib/progress-sync";
 import type { EdgeRelationType, RegionCode } from "@/types/taxonomy";
 
 export async function loadMergedGraphEdges(allowedTeacherIds?: Set<string>): Promise<{
@@ -151,6 +152,27 @@ export async function buildScopedWorkspacePayload(req: Request) {
       for (const link of childLinks) {
         allowedUserSet.add(link.studentId);
         allowedStudentSet.add(link.studentId);
+      }
+      if (childLinks.length > 0) {
+        const enrolled = await db
+          .select()
+          .from(classMemberships)
+          .where(inArray(classMemberships.studentId, [...allowedStudentSet]));
+        if (enrolled.length > 0) {
+          const enrolledClasses = await db
+            .select()
+            .from(classrooms)
+            .where(
+              inArray(
+                classrooms.id,
+                enrolled.map((m) => m.classId)
+              )
+            );
+          for (const cl of enrolledClasses) {
+            allowedTeacherSet.add(cl.teacherId);
+            allowedUserSet.add(cl.teacherId);
+          }
+        }
       }
     } else if (session.role === "teacher") {
       allowedTeacherSet.add(session.uid);
@@ -345,6 +367,29 @@ export async function buildScopedWorkspacePayload(req: Request) {
     privacyRegime: p.privacyRegime,
   }));
 
+  const userRegionById = new Map<string, RegionCode>(
+    scopedUsers.map((u) => [u.id, (u.regionCode as RegionCode) || "CN"])
+  );
+  const projectedStudyPacts = scopedStudyPacts.map((pact) => {
+    const sync = evaluateAssignmentAndPactSync({
+      studentId: pact.studentId,
+      masteredTopicIds: new Set<string>(),
+      newlyMasteredCount: 0,
+      minutesDelta: 0,
+      assignments: [],
+      regionCode: userRegionById.get(pact.studentId) ?? "CN",
+      now,
+      pact,
+    });
+    if (!sync.updatedPact) return pact;
+    return {
+      ...pact,
+      todayUsedMinutes: sync.updatedPact.todayUsedMinutes,
+      completedNodesThisWeek: sync.updatedPact.completedNodesThisWeek,
+      badgeUnlocked: sync.updatedPact.badgeUnlocked,
+    };
+  });
+
   return {
     edges: edgeBundle.mergedEdges,
     users: scopedUsers,
@@ -355,7 +400,7 @@ export async function buildScopedWorkspacePayload(req: Request) {
     wrongQuestions: enrichedWrongQuestions,
     assignments: scopedAssignments,
     authProfiles: safeAuthProfiles,
-    studyPacts: scopedStudyPacts,
+    studyPacts: projectedStudyPacts,
     customEdges: edgeBundle.customEdgesRows,
     customQuestions: scopedCustomQuestions,
     irtStats: allIrtStats,

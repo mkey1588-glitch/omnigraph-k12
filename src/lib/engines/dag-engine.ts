@@ -762,12 +762,21 @@ export function applyDiagnosticAnswer(
     const warmStartExemptSet = new Set(session.warmStartExemptIds ?? []);
     for (const edge of sortedForLifoPush) {
       const pId = edge.prerequisiteId;
-      // Suppress grade-inverted prerequisites when regional localGrade exceeds maxAllowedGrade
+      // Suppress grade-inverted prerequisites when regional localGrade exceeds maxAllowedGrade,
+      // and NEVER pull a student forward into a higher regional grade along non-hard (soft / cross_subject) edges!
       const prereqLocalGrade = getRegionalLocalGrade(pId, session.regionCode);
       if (
         maxAllowedGrade !== undefined &&
         prereqLocalGrade !== undefined &&
         prereqLocalGrade > maxAllowedGrade
+      ) {
+        continue;
+      }
+      if (
+        edge.relationType !== "hard" &&
+        topicLocalGrade !== undefined &&
+        prereqLocalGrade !== undefined &&
+        prereqLocalGrade > topicLocalGrade
       ) {
         continue;
       }

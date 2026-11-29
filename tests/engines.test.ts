@@ -6,6 +6,9 @@ import {
   evaluateAlgebraicExpression,
   gradeQuestionResponse,
   gradeQuickCheckAnswer,
+  isExpandedAndSimplifiedLikeExpected,
+  isUnreducedFractionInput,
+  isUnreducedRatioInput,
   parseRational,
   areRationalsEqual,
 } from "../src/lib/engines/grader";
@@ -50,6 +53,7 @@ import {
 import {
   analyzeCapturedWrongQuestion,
   buildSmartExamPapers,
+  remapReversedChoiceRefs,
 } from "../src/lib/engines/smart-capture-and-paper";
 import {
   authorizeEducatorMutation,
@@ -1691,12 +1695,192 @@ async function runAllEngineTests(): Promise<void> {
     assert.equal(rolloverSync.updatedPact?.completedNodesThisWeek, 0);
     assert.equal(rolloverSync.updatedPact?.badgeUnlocked, false, "Weekly badgeUnlocked must reset on new ISO week!");
 
+    // -------------------------------------------------------------------------
+    // 16. Round 3 Third-Order Sign-Off Adversarial Suite (All 13 U3-P1 + Key R3-P2 Guards)
+    // -------------------------------------------------------------------------
+    // 16a. U3-P1-05: 2pi / 2π / 2πr implicit multiplication & step-checker rearrangement
+    assert.ok(Math.abs((evaluateAlgebraicExpression("2pi", {}) ?? 0) - 2 * Math.PI) < 1e-9);
+    assert.ok(Math.abs((evaluateAlgebraicExpression("2π", {}) ?? 0) - 2 * Math.PI) < 1e-9);
+    assert.equal(areAlgebraicExpressionsEquivalent("2pi", "2*pi"), true);
+    assert.equal(diagnoseStepByStepWorking("C = 2πr\nr = C/(2π)", "en")?.allStepsValid, true);
+
+    // 16b. U3-P1-06: MathText $1, x$ list & tight currency boundaries
+    assert.deepEqual(
+      tokenizeMathText("For $1, x$ and $y$, solve $x + y = 5$.", false)
+        .filter((t) => t.isMath)
+        .map((t) => t.raw),
+      ["1, x", "y", "x + y = 5"]
+    );
+    assert.deepEqual(
+      tokenizeMathText("Save $100 ($x$ off)", false).filter((t) => t.isMath).map((t) => t.raw),
+      ["x"]
+    );
+    assert.deepEqual(
+      tokenizeMathText("Budget $20-$x$ for tickets", false).filter((t) => t.isMath).map((t) => t.raw),
+      ["x"]
+    );
+    assert.deepEqual(
+      tokenizeMathText("$10+$20=$x$", false).filter((t) => t.isMath).map((t) => t.raw),
+      ["x"]
+    );
+
+    // 16c. U3-P1-07 & U3-P1-08 & Carbon R3-P2-01: sqrt(x - c) = 0 (c=1..20), Step 2 -2x = -6 sign error, negative discriminant
+    for (let c = 1; c <= 20; c++) {
+      assert.equal(
+        diagnoseStepByStepWorking(`sqrt(x - ${c}) = 0\nx = ${c}`, "en")?.allStepsValid,
+        true,
+        `sqrt(x - ${c}) = 0 => x = ${c} must pass!`
+      );
+    }
+    assert.equal(
+      diagnoseStepByStepWorking("Step 1 5 - 2x = 11\nStep 2 -2x = 6\nStep 3 x = -3", "en")?.allStepsValid,
+      true
+    );
+    assert.equal(
+      diagnoseStepByStepWorking("Step 1 5 - 2x = 11\nStep 2 -2x = -6\nStep 3 x = -3", "en")?.allStepsValid,
+      false,
+      "Sign error in Step 2 -2x = -6 must be rejected!"
+    );
+    assert.equal(
+      diagnoseStepByStepWorking("(1) 5 - 2x = 11\n(2) -2x = 6\n(3) x = -3", "en")?.allStepsValid,
+      true
+    );
+    assert.equal(
+      diagnoseStepByStepWorking("x^2 - 4x + 7 = 0\n(x - 2)^2 + 99 = 0", "zh-CN")?.allStepsValid,
+      false,
+      "Wrong constant completion of square with negative discriminant must be rejected!"
+    );
+    assert.equal(
+      diagnoseStepByStepWorking("x^2 - 4x + 7 = 0\n(x - 2)^2 + 3 = 0", "zh-CN")?.allStepsValid,
+      true
+    );
+    assert.equal(diagnoseStepByStepWorking("2e^x = 10\nx = ln(5)", "en")?.allStepsValid, true);
+    assert.equal(
+      diagnoseStepByStepWorking("y + 5 = sqrt(x - 10)\n(y + 5)^2 = x - 10", "en")?.allStepsValid,
+      false
+    );
+
+    // 16d. U3-P1-09, U3-P1-10, U3-P1-11 & R3-P2-06/10: fraction/ratio/percent/vertex/domain guards
+    assert.equal(isUnreducedFractionInput("(14/24)"), true);
+    assert.equal(isUnreducedFractionInput("14e0/24"), true);
+    assert.equal(isUnreducedRatioInput("(6:8)"), true);
+    assert.equal(gradeQuickCheckAnswer("3:4", "6/8"), false);
+    assert.equal(
+      gradeQuickCheckAnswer("0.7", "70%", { unit: "A", acceptedEquivalents: ["0.7 A", "0.7A"] }),
+      false
+    );
+    assert.equal(gradeQuickCheckAnswer("0.25", "25%", { unit: "m" }), false);
+    assert.equal(isExpandedAndSimplifiedLikeExpected("2(x^2 - 6x + 9) + 5", "2(x - 3)^2 + 5"), false);
+    assert.equal(isExpandedAndSimplifiedLikeExpected("2(x - 3)^2 + 5", "2(x - 3)^2 + 5"), true);
+    assert.equal(isExpandedAndSimplifiedLikeExpected("2^x + 3^x", "2^x + 3^x"), true);
+    assert.equal(areAlgebraicExpressionsEquivalent("sqrt(x - 50)", "sqrt(x - 50)"), true);
+    assert.equal(areAlgebraicExpressionsEquivalent("asin(2x)", "asin(2x)"), true);
+
+    // 16e. U3-P1-01 (double-click stale instanceId 409) & U3-P1-04 (demo parent create_child_subaccount 403) & zero-width PII
+    const rDiagDblStart = await diagnosePost(
+      jsonReq(
+        "http://localhost/api/diagnose",
+        {
+          action: "start",
+          studentId: "stu_leo",
+          subjectId: "math",
+          regionCode: "CN",
+          mode: "target",
+          targetTopicIds: ["mt_math_quad_complete_sq"],
+          coldStart: true,
+        },
+        leoToken
+      )
+    );
+    const dblStartJson = (await rDiagDblStart.json()) as {
+      session: { sessionId: string };
+      nextPrompt: { instance: { instanceId: string } };
+    };
+    const dblStatuses = await Promise.all([
+      diagnosePost(
+        jsonReq(
+          "http://localhost/api/diagnose",
+          {
+            action: "answer",
+            sessionId: dblStartJson.session.sessionId,
+            instance: dblStartJson.nextPrompt.instance,
+            userAnswer: "999999",
+          },
+          leoToken
+        )
+      ).then((r) => r.status),
+      diagnosePost(
+        jsonReq(
+          "http://localhost/api/diagnose",
+          {
+            action: "answer",
+            sessionId: dblStartJson.session.sessionId,
+            instance: dblStartJson.nextPrompt.instance,
+            userAnswer: "999999",
+          },
+          leoToken
+        )
+      ).then((r) => r.status),
+    ]);
+    assert.equal(
+      dblStatuses.filter((s) => s === 200).length,
+      1,
+      `Double-click diagnose submit without stepIndex must yield 1x 200 + 1x 409 via instanceId guard, got ${JSON.stringify(dblStatuses)}`
+    );
+    assert.equal(dblStatuses.filter((s) => s === 409).length, 1);
+
+    const rDemoChild = await authPost(
+      jsonReq(
+        "http://localhost/api/auth",
+        {
+          action: "create_child_subaccount",
+          childName: "Orphan Demo Kid",
+          regionCode: "CN",
+          grade: 7,
+          consentConfirmed: true,
+        },
+        parentToken
+      )
+    );
+    assert.equal(rDemoChild.status, 403, "Demo parent par_lin must be blocked (403) from creating real child subaccounts!");
+
+    const zwPii = sanitizeForExternalAi({
+      rawText: "手机 138\u200B1234\u200B5678，我是张\u200B小明",
+      userId: "stu_leo",
+      displayName: "张小明",
+      regionCode: "CN",
+    });
+    assert.equal(zwPii.sanitizedText.includes("1234"), false);
+    assert.equal(zwPii.sanitizedText.includes("张"), false);
+
+    const malayOhmCap = analyzeCapturedWrongQuestion({
+      sanitizedQuestionText: "Kira rintangan berkesan bagi dua perintang selari 6 Ω dan 12 Ω.",
+      studentWrongAnswer: "18",
+      regionCode: "MY",
+      locale: "ms",
+    });
+    assert.ok(
+      malayOhmCap.matchedPrimary.topicId === "mt_phy_circuits_series_parallel" ||
+        malayOhmCap.matchedPrimary.topicId === "mt_phy_ohm_law",
+      `Expected Malay rintangan berkesan to match circuits/ohm, got ${malayOhmCap.matchedPrimary.topicId}`
+    );
+    const malayBsearchCap = analyzeCapturedWrongQuestion({
+      sanitizedQuestionText: "Analisis langkah carian perduaan pada tatasusunan terisih.",
+      regionCode: "MY",
+      locale: "ms",
+    });
+    assert.equal(malayBsearchCap.matchedPrimary.topicId, "mt_cs_arrays_binary_search");
+    assert.equal(
+      remapReversedChoiceRefs("正确答案：B；選択肢：B。"),
+      "正确答案：C；選択肢：C。"
+    );
+
     const wsRes = await workspaceGet(new Request("http://localhost/api/me/workspace"));
     assert.equal(wsRes.status, 200);
 
     await resetDemoSandboxOnly();
   }
-  console.log("  ✔ API Route E2E & Round 2 Second-Order Adversarial Suite passed");
+  console.log("  ✔ API Route E2E, Round 2 & Round 3 Adversarial Suites passed");
 
   console.log("🎉 ALL ENGINE TESTS PASSED!");
 }

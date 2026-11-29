@@ -277,13 +277,15 @@ export function KnowledgeGraphCanvas({
             const x2 = dst.x;
             const y2 = dst.y + nodeH / 2;
             const dx = Math.max(45, Math.abs(x2 - x1) * 0.45);
+            const backGap = Math.max(0, src.x - (dst.x + nodeW));
+            const backOffset = Math.min(48, Math.max(18, backGap * 0.35));
             const midY = (src.y + dst.y) / 2;
             const arcOffset = src.y <= dst.y ? -42 : 42;
             const dPath =
               src.x === dst.x
                 ? `M ${src.x + nodeW - 12} ${src.y <= dst.y ? src.y + nodeH : src.y} C ${src.x + nodeW + 34} ${midY}, ${dst.x + nodeW + 34} ${midY}, ${dst.x + nodeW - 12} ${src.y <= dst.y ? dst.y : dst.y + nodeH}`
                 : src.x > dst.x
-                  ? `M ${src.x} ${y1} C ${src.x - 48} ${y1 + arcOffset}, ${dst.x + nodeW + 48} ${y2 + arcOffset}, ${dst.x + nodeW} ${y2}`
+                  ? `M ${src.x} ${y1} C ${src.x - backOffset} ${y1 + arcOffset}, ${dst.x + nodeW + backOffset} ${y2 + arcOffset}, ${dst.x + nodeW} ${y2}`
                   : `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 
             const isRelated =

@@ -119,11 +119,11 @@ const TOPIC_SIGNAL_LEXICON: Record<string, string[]> = {
   ],
   mt_phy_circuits_series_parallel: [
     "串联", "并联", "电流表", "电压表", "支路", "series", "parallel circuit",
-    "直列回路", "並列回路", "電流計", "電圧計", "직렬회로", "병렬회로", "전류계", "전압계", "litar sesiri", "litar selari", "ammeter", "voltmeter",
+    "直列回路", "並列回路", "電流計", "電圧計", "직렬회로", "병렬회로", "전류계", "전압계", "litar sesiri", "litar selari", "rintangan berkesan", "ammeter", "voltmeter",
   ],
   mt_phy_ohm_law: [
     "欧姆定律", "等效电阻", "1/R", "U/R", "并联电阻", "Ω", "ohm",
-    "オームの法則", "合成抵抗", "並列接続", "옴의 법칙", "합성저항", "등가저항", "hukum ohm", "rintangan setara", "perintang",
+    "オームの法則", "合成抵抗", "並列接続", "옴의 법칙", "합성저항", "등가저항", "hukum ohm", "rintangan setara", "rintangan berkesan", "perintang",
   ],
   mt_phy_work_kinetic_energy: [
     "动能", "做功", "机械能", "1/2mv", "½mv²", "焦耳", "kinetic energy",
@@ -187,7 +187,7 @@ const TOPIC_SIGNAL_LEXICON: Record<string, string[]> = {
   ],
   mt_cs_arrays_binary_search: [
     "二分查找", "数组下标", "mid", "折半查找", "binary search", "array",
-    "二分探索", "配列", "ソート済み", "이진 탐색", "배열 인덱스", "오름차순 배열", "carian binari", "tatasusunan",
+    "二分探索", "配列", "ソート済み", "이진 탐색", "배열 인덱스", "오름차순 배열", "carian perduaan", "carian binari", "tatasusunan",
   ],
   mt_cs_algo_complexity: [
     "时间复杂度", "O(n)", "O(log n)", "O(n²)", "嵌套循环", "递归", "big-o", "complexity",
@@ -335,10 +335,16 @@ function isChineseOnlyText(text: string): boolean {
   return /[\u3400-\u9fff]/.test(text) && !/[\u3040-\u30ff\uac00-\ud7a3]/.test(text);
 }
 
-function remapReversedChoiceRefs(text: string): string {
+export function remapReversedChoiceRefs(
+  text: string,
+  customMap?: ReadonlyMap<string, string>
+): string {
   if (!text) return text;
   const mapKey = (k: string): string => {
     const u = k.toUpperCase();
+    if (customMap) {
+      return customMap.get(u) ?? customMap.get(k) ?? k;
+    }
     if (u === "A") return "D";
     if (u === "B") return "C";
     if (u === "C") return "B";
@@ -348,7 +354,7 @@ function remapReversedChoiceRefs(text: string): string {
 
   return text
     .replace(
-      /(选项|選項|故选|故選|应选|應選|选|選|答案(?:为|為|是)?|正确答案(?:为|為|是)?|選択肢|正解(?:は)?|答え(?:は)?|선택지|정답(?:은)?|보기)(\s*:?\s*)([ABCDabcd])(?![a-zA-Z0-9])/g,
+      /(选项|選項|故选|故選|应选|應選|选|選|答案(?:为|為|是)?|正确答案(?:为|為|是)?|正確答案(?:為|是)?|選択肢|正解(?:は)?|答え(?:は)?|선택지|정답(?:은)?|보기)(\s*[:：]?\s*)([ABCDabcd])(?![a-zA-Z0-9])/g,
       (_m, prefix: string, gap: string, key: string) =>
         `${prefix}${gap}${mapKey(key)}`
     )
@@ -358,7 +364,7 @@ function remapReversedChoiceRefs(text: string): string {
         `${mapKey(key)}${gap}${suffix}`
     )
     .replace(
-      /\b(Option|Choice|Answer(?:\s+is)?|Pilihan|Jawapan(?:\s+ialah)?)(\s*:?\s+)([ABCD])\b/gi,
+      /\b(Option|Choice|Answer(?:\s+is)?|Pilihan|Jawapan(?:\s+ialah)?)(\s*[:：]\s*|\s+)([ABCD])\b/gi,
       (_m, prefix: string, gap: string, key: string) =>
         `${prefix}${gap}${mapKey(key)}`
     );

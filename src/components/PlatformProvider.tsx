@@ -299,6 +299,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
   const catalogRef = useRef<StaticCatalogPayload | null>(null);
   const hydratedSessionRef = useRef<boolean>(false);
+  const prevActorKeyRef = useRef<string | null>(null);
   const dataRef = useRef<BootstrapPayload | null>(null);
   const sessionActorRef = useRef<SessionActorInfo | null>(null);
   const loggedInUserIdRef = useRef<string>("stu_leo");
@@ -386,16 +387,45 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         sessionActorRef.current = actor;
         setSessionActor(actor);
 
-        if (actor && !actor.isDemo) {
+        if (actor) {
           hydratedSessionRef.current = true;
-          loggedInUserIdRef.current = actor.userId;
-          setLoggedInUserIdState(actor.userId);
-          setActiveRoleState(actor.role);
-          if (actor.role === "student") {
-            activeStudentIdRef.current = actor.userId;
-            setActiveStudentIdState(actor.userId);
+          const actorKey = `${actor.userId}:${actor.role}`;
+          if (prevActorKeyRef.current !== actorKey) {
+            prevActorKeyRef.current = actorKey;
+            setActiveRoleState(actor.role);
+            setLoggedInUserId(actor.userId);
             setRegionCodeState(actor.regionCode);
-          } else if (actor.role === "parent") {
+            if (actor.role === "student") {
+              activeStudentIdRef.current = actor.userId;
+              setActiveStudentIdState(actor.userId);
+            } else if (actor.role === "parent") {
+              const linkedChildIds = (wsJson.parentChildLinks ?? [])
+                .filter(
+                  (l: { parentId: string; studentId: string }) =>
+                    l.parentId === actor.userId
+                )
+                .map(
+                  (l: { parentId: string; studentId: string }) => l.studentId
+                );
+              if (linkedChildIds.length > 0) {
+                const nextChildId = linkedChildIds.includes(
+                  activeStudentIdRef.current
+                )
+                  ? activeStudentIdRef.current
+                  : linkedChildIds[0];
+                activeStudentIdRef.current = nextChildId;
+                setActiveStudentIdState(nextChildId);
+                if (!actor.isDemo) {
+                  const childRec = merged.users.find(
+                    (u) => u.id === nextChildId
+                  );
+                  if (childRec) {
+                    setRegionCodeState(childRec.regionCode);
+                  }
+                }
+              }
+            }
+          } else if (!actor.isDemo && actor.role === "parent") {
             const linkedChildIds = (wsJson.parentChildLinks ?? [])
               .filter(
                 (l: { parentId: string; studentId: string }) =>
@@ -410,26 +440,9 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
               activeStudentIdRef.current = firstChildId;
               setActiveStudentIdState(firstChildId);
               const childRec = merged.users.find((u) => u.id === firstChildId);
-              setRegionCodeState(childRec?.regionCode ?? actor.regionCode);
-            }
-          }
-        } else if (!hydratedSessionRef.current && actor) {
-          hydratedSessionRef.current = true;
-          loggedInUserIdRef.current = actor.userId;
-          setLoggedInUserIdState(actor.userId);
-          setActiveRoleState(actor.role);
-          setRegionCodeState(actor.regionCode);
-          if (actor.role === "student") {
-            activeStudentIdRef.current = actor.userId;
-            setActiveStudentIdState(actor.userId);
-          } else if (actor.role === "parent") {
-            const firstChild = (wsJson.parentChildLinks ?? []).find(
-              (l: { parentId: string; studentId: string }) =>
-                l.parentId === actor.userId
-            );
-            if (firstChild) {
-              activeStudentIdRef.current = firstChild.studentId;
-              setActiveStudentIdState(firstChild.studentId);
+              if (childRec) {
+                setRegionCodeState(childRec.regionCode);
+              }
             }
           }
         } else if (!hydratedSessionRef.current && !actor) {
@@ -448,6 +461,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
                   regionCode: "CN",
                   isDemo: true,
                 };
+                prevActorKeyRef.current = "stu_leo:student";
                 sessionActorRef.current = demoActor;
                 setSessionActor(demoActor);
               }
@@ -460,7 +474,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setLoggedInUserId]);
 
   useEffect(() => {
     void refreshData();
@@ -518,6 +532,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
               : DEMO_STUDENT_IDS.has(currentStudentId)
                 ? currentStudentId
                 : "stu_leo";
+        if (role === "student" && !DEMO_STUDENT_IDS.has(currentStudentId)) {
+          activeStudentIdRef.current = targetDemoUid;
+          setActiveStudentIdState(targetDemoUid);
+        }
+        prevActorKeyRef.current = `${targetDemoUid}:${role}`;
         loggedInUserIdRef.current = targetDemoUid;
         setLoggedInUserIdState(targetDemoUid);
         try {
@@ -569,6 +588,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         activeRole === "student" &&
         (!currentActor || currentActor.isDemo)
       ) {
+        prevActorKeyRef.current = `${id}:student`;
         loggedInUserIdRef.current = id;
         setLoggedInUserIdState(id);
         void fetch("/api/auth", {
@@ -627,6 +647,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           isDemo: true,
         }
       : null;
+    prevActorKeyRef.current = demoRestored ? "stu_leo:student" : null;
     sessionActorRef.current = fallbackActor;
     loggedInUserIdRef.current = "stu_leo";
     activeStudentIdRef.current = "stu_leo";

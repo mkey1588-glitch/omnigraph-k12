@@ -65,7 +65,8 @@ function protectBareCurrencyDollars(input: string): string {
           const nextChar = line[closeIdx + 1] ?? "";
           const startsWithDigit = /^\d/.test(inner);
           const nextIsDigit = /\d/.test(nextChar);
-          const endsWithSpace = /\s$/.test(inner);
+          const endsWithNonMathTail =
+            /(?:\s|[(\[\u2013\u2014\-+=,;:"\u201C\u2018])$/.test(inner);
           const hasLatexSyntax = /\\(?:[A-Za-z]+|%)|[_^{}]/.test(inner);
           const hasNonAsciiProse = hasUnwrappedNonAsciiProse(inner);
           const looksLikeCurrencyPair =
@@ -73,8 +74,8 @@ function protectBareCurrencyDollars(input: string): string {
             (nextIsDigit ||
               hasNonAsciiProse ||
               (!hasLatexSyntax &&
-                (endsWithSpace ||
-                  /[,;:!?]\s*\p{L}/u.test(inner) ||
+                (endsWithNonMathTail ||
+                  /[,;:]\s*\p{L}{2,}|[!?]\s*\p{L}|\?/u.test(inner) ||
                   /\.\s+\p{L}/u.test(inner) ||
                   /\b\p{L}{2,}\s+\p{L}{2,}/u.test(inner))));
 

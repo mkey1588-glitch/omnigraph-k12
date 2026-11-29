@@ -57,17 +57,30 @@ function getAuthSecret(): string {
 }
 
 function getKidPinPepper(): string {
-  const pepper = process.env.KID_PIN_PEPPER?.trim();
-  if (pepper) return pepper;
-  const configured = process.env.AUTH_SECRET?.trim();
-  if (configured) return configured;
-  if (
+  const isProdRuntime =
     (process.env.NODE_ENV === "production" &&
       process.env.NEXT_PHASE !== "phase-production-build") ||
-    process.env.ENFORCE_PRODUCTION_SECRETS === "true"
-  ) {
-    throw new Error("FATAL: AUTH_SECRET (>= 32 chars) is required in production.");
+    process.env.ENFORCE_PRODUCTION_SECRETS === "true";
+  const pepper = process.env.KID_PIN_PEPPER?.trim();
+  if (pepper && pepper.length >= 32) {
+    return pepper;
   }
+  if (pepper && isProdRuntime) {
+    throw new Error(
+      "FATAL: KID_PIN_PEPPER (>= 32 chars) is required in production."
+    );
+  }
+  const configured = process.env.AUTH_SECRET?.trim();
+  if (configured && configured.length >= 32) {
+    return configured;
+  }
+  if (isProdRuntime) {
+    throw new Error(
+      "FATAL: KID_PIN_PEPPER or AUTH_SECRET (>= 32 chars) is required in production."
+    );
+  }
+  if (pepper) return pepper;
+  if (configured) return configured;
   return createHmac("sha256", process.cwd())
     .update("omnigraph:kid-pin-pepper:v2")
     .digest("hex");

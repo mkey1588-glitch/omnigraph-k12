@@ -2518,7 +2518,7 @@ export function generateQuestion(params: GenerateQuestionParams): GeneratedQuest
           explanationEn: `Setting (x - ${h})² = 0 gives vertex x-coordinate h = ${h} (watch the sign inside (x - h)²!).`,
           explanationI18n: {
             ja: `(x - ${h})² = 0 とおくと頂点の x 座標は p = ${h} です（y = a(x - p)² + q のかっこ内の符号に注意しましょう）。`,
-            ko: `(x - ${h})² = 0으로 놓으면 꼭짓점의 x좌표는 p = ${h}입니다 (y = a(x - p)² + q 괄호 안의 부호에 주의하세요).`,
+            ko: `(x - ${h})² = 0으로 놓으면 꼭짓점의 x좌표는 p = ${h}입니다 (y = a(x - p)² + q 괄호 안의 부호에 주의하십시오).`,
             ms: `Dengan menetapkan (x - ${h})² = 0, koordinat-x verteks ialah h = ${h} (perhatikan tanda di dalam (x - h)²!).`,
           },
           scaffolds: [

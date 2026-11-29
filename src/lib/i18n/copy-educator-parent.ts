@@ -861,11 +861,11 @@ export const STUDIO_COPY = {
     "[Soalan Pertengahan Penggal Sekolah] Selesaikan persamaan kuadratik $x^2 - 8x + 7 = 0$ dengan penyempurnaan kuasa dua. Dua punca nyata ialah:"
   ),
   sampleOptC: c(
-    "仅 $x = 7$（漏负平方根）",
-    "Only $x = 7$ (dropped negative root)",
-    "$x = 7$ のみ（負の平方根漏れ）",
-    "$x = 7$만 (음의 제곱근 누락)",
-    "Hanya $x = 7$ (tertinggal punca negatif)"
+    "仅 $x = 7$",
+    "Only $x = 7$",
+    "$x = 7$ のみ",
+    "$x = 7$만",
+    "Hanya $x = 7$"
   ),
   sampleQExplain: c(
     "配方得 $(x - 4)^2 = 9 \\Rightarrow x - 4 = \\pm 3$，解得 $x_1 = 7,\\; x_2 = 1$。",
@@ -1055,7 +1055,7 @@ export const PARENT_COPY = {
   greetingAfter: c(
     " 的图谱成长周报",
     "",
-    " さんの週間成長レポートを表示しています",
+    "さんの週間成長レポートを表示しています",
     " 학생의 주간 지식그래프 성장 리포트",
     ""
   ),

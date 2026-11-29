@@ -418,13 +418,17 @@ function redactCjkNameBothScripts(
  * while preserving mathematical formulas, chemical equations, fractions, ratios, and trig/scientific notation.
  */
 export function sanitizeForExternalAi(input: SanitizeInput): SanitizeResult {
-  let text = input.rawText;
+  let text = input.rawText.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "");
+  const cleanInputDisplayName = input.displayName?.replace(
+    /[\u200B-\u200D\u2060\uFEFF]/g,
+    ""
+  );
   const redactedSet = new Set<string>();
   const anonToken = computeAnonToken(input.userId, input.regionCode);
 
   // 1. Strip known user displayName & safe name parts (protecting STEM formulas like 2Al, LiOH, Tan(45°))
-  if (input.displayName) {
-    const rawFull = toHalfwidthAsciiView(input.displayName).trim();
+  if (cleanInputDisplayName) {
+    const rawFull = toHalfwidthAsciiView(cleanInputDisplayName).trim();
     const cleanFull = rawFull
       .replace(/\s*[(\uff08][^)\uff09]*[)\uff09]\s*/g, " ")
       .replace(/\s+/g, " ")

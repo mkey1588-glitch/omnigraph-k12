@@ -902,7 +902,7 @@ export const SEED_AUDIT_PREVIEW_I18N: Record<string, Record<LocaleCode, string>>
       "老師您好，我在 [REDACTED_SCHOOL] 就讀，我是 [REDACTED_NAME]，請問 1/R = 1/6 + 1/12 該如何通分？",
     en: SEED_AUDIT_PREVIEW_EN.pal_seed_1,
     ja: "こんにちは、[REDACTED_SCHOOL] に通う [REDACTED_NAME] です。1/R = 1/6 + 1/12 はどのように通分すればよいですか？",
-    ko: "안녕하세요, [REDACTED_SCHOOL]에 다니는 [REDACTED_NAME]입니다. 1/R = 1/6 + 1/12는 어떻게 통분하나요?",
+    ko: "안녕하세요, [REDACTED_SCHOOL]에 다니는 [REDACTED_NAME]입니다. 1/R = 1/6 + 1/12은 어떻게 통분하나요?",
     ms: "Helo, saya belajar di [REDACTED_SCHOOL] dan nama saya [REDACTED_NAME]. Bagaimanakah cara mencari penyebut sepunya bagi 1/R = 1/6 + 1/12?",
   },
   pal_seed_2: {

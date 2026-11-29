@@ -227,7 +227,7 @@ export async function POST(req: Request) {
       if (!access.allowed) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+          { status: access.status ?? 403 }
         );
       }
 
@@ -332,7 +332,7 @@ export async function POST(req: Request) {
       if (!access.allowed) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+          { status: access.status ?? 403 }
         );
       }
 
@@ -464,7 +464,7 @@ export async function POST(req: Request) {
       if (!access.allowed) {
         return NextResponse.json(
           { ok: false, error: access.reason ?? "Forbidden" },
-          { status: 403 }
+          { status: access.status ?? 403 }
         );
       }
       const regionCode = ((body.regionCode as RegionCode) || "CN") as RegionCode;

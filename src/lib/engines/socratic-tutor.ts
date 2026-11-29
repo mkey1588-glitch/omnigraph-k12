@@ -3,7 +3,10 @@ import type {
   LocaleCode,
   RegionCode,
 } from "@/types/taxonomy";
-import { ALL_REGIONAL_ALIGNMENTS } from "@/data/canonical-graph";
+import {
+  ALL_CANONICAL_TOPICS,
+  ALL_REGIONAL_ALIGNMENTS,
+} from "@/data/canonical-graph";
 import { REGIONS_DATA } from "@/data/regions-and-subjects";
 import {
   c,
@@ -80,12 +83,16 @@ function cleanSingleWorkingLine(line: string): string {
       ""
     )
     .replace(
-      /^(?:step\s*\d+|第\s*\d+\s*步|ステップ\s*\d+|\d+\s*단계|langkah\s*\d+)\s*[:：.)）-]?\s*/i,
+      /^(?:step\s*\d+|第\s*\d+\s*步|ステップ\s*\d+|\d+\s*단계|langkah\s*\d+)(?:\s*[:：.)）]\s*|\s+-\s+|\s+)/i,
       ""
     )
-    .replace(/^[①②③④⑤⑥⑦⑧⑨•]\s*/, "")
+    .replace(/^[①②③④⑤⑥⑦⑧⑨•∴∵]\s*/, "")
     .replace(/^\d+[.)）]\s+/, "")
-    .replace(/^\(\d+\)\s+(?![+\-*/^=])/, "")
+    .replace(/^\(\d+\)\s+(?![+*/^=]|-\s)/, "")
+    .replace(
+      /^(?:therefore|hence|thus|so|i\s+got|we\s+get|所以|因此|故|よって|したがって|ゆえに|따라서|그러므로|maka|jadi|oleh\s+itu)(?:\s*[,:：]\s*|\s+)(?=[+-]?(?:[a-zA-Z(π√]|\d).*?[=<>≤≥≠+\-*/^\d])/i,
+      ""
+    )
     .trim();
 }
 
@@ -111,7 +118,7 @@ function splitWorkingSteps(raw: string): string[] {
   if (
     rawLines.length === 1 &&
     !hasInequalityOperator(rawLines[0]) &&
-    !/\b(?:or|and|atau|dan)\b|或|または|또는|と|[,]/i.test(rawLines[0])
+    !/\b(?:or|and|atau|dan)\b|或|和|與|与|または|および|또는|및|と|[,]/i.test(rawLines[0])
   ) {
     const eqParts = rawLines[0]
       .split("=")
@@ -150,7 +157,7 @@ function splitTopLevelDisjunctionParts(s: string): string[] {
     if (depth === 0) {
       const rest = s.slice(i);
       const kwMatch = rest.match(
-        /^(?:(?:\bor\b|\batau\b)|または|또는|或|と|,)/i
+        /^(?:(?:\bor\b|\band\b|\batau\b|\bdan\b)|または|および|또는|및|或|和|與|与|と|,)/i
       );
       if (kwMatch) {
         // Ensure Latin `or` / `atau` is at word boundary on the left too
@@ -180,11 +187,21 @@ function expandPlusMinusRootExprs(rhsRaw: string): string[] {
     if (body === "0") return ["0"];
     return [body, `-(${body})`];
   }
-  const binaryPm = r.match(/^(.+?)\s*±\s*(.+)$/);
+  const binaryPm = r.match(/^(.+?)\s*(?:±|\+-|-\+)\s*(.+)$/);
   if (binaryPm) {
     const a = binaryPm[1].trim();
     const b = binaryPm[2].trim();
-    return [`(${a}) + (${b})`, `(${a}) - (${b})`];
+    if (canParseAlgebraicExpression(a) && canParseAlgebraicExpression(b)) {
+      return [`(${a}) + (${b})`, `(${a}) - (${b})`];
+    }
+    const plusReplaced = r.replace(/±|\+-|-\+/, "+");
+    const minusReplaced = r.replace(/±|\+-|-\+/, "-");
+    if (
+      canParseAlgebraicExpression(plusReplaced) &&
+      canParseAlgebraicExpression(minusReplaced)
+    ) {
+      return [plusReplaced, minusReplaced];
+    }
   }
   return [r];
 }
@@ -285,8 +302,8 @@ function parseNormalizedEquationStep(
   const rhs = eqSplit[1].trim();
   if (!lhs || !rhs) return null;
 
-  // Handle single-equation `±` / `+-` RHS like `x = ±2` or `x = +-2` or `x = 1 ± sqrt(3)`
-  if (/^[a-zA-Z]$/.test(lhs) && /(?:±|^(?:\+-|-\+))/.test(rhs)) {
+  // Handle single-equation `±` / `+-` RHS like `x = ±2` or `x = +-2` or `x = 1 ± sqrt(3)` or `x = 1 +- sqrt(2)`
+  if (/^[a-zA-Z]$/.test(lhs) && /(?:±|\+-|-\+)/.test(rhs)) {
     const expanded = expandPlusMinusRootExprs(rhs);
     if (
       expanded.length >= 1 &&
@@ -313,13 +330,15 @@ function shouldTreatEAsEulerConstant(
   const stripped = exprTexts
     .join(" ")
     .replace(/(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+/g, "1")
-    .replace(/\b(?:exp|sec)\b/gi, "");
-  const ePowerOccurrences = (stripped.match(/\be\s*\^/gi) ?? []).length;
-  const allEOccurrences = (stripped.match(/\be\b|[a-zA-Z0-9]*e[a-zA-Z0-9]*/gi) ?? []).reduce(
-    (acc, tok) => acc + (tok.toLowerCase().match(/e/g)?.length ?? 0),
-    0
-  );
-  return ePowerOccurrences > 0 && ePowerOccurrences === allEOccurrences;
+    .replace(
+      /(?:sqrt|asin|acos|atan|arcsin|arccos|arctan|sin|cos|tan|cot|sec|csc|abs|log|exp|ln|kos|pi)(?=\s*(?:[([]|\^|\b))/gi,
+      "#"
+    );
+  if (!/(?<![a-zA-Z])e\s*\^/.test(stripped)) return false;
+  if (/(?<![a-zA-Z])E(?![a-zA-Z])/.test(stripped)) return false;
+  const multiLetterIdents = stripped.match(/[a-zA-Z]{2,}/g) ?? [];
+  if (multiLetterIdents.some((id) => /e/i.test(id))) return false;
+  return true;
 }
 
 /**
@@ -386,12 +405,12 @@ function findVerifiedRealRoots(
   const gridSet: number[] = [];
   if (options?.fastFiberMode) {
     for (let x = -5000; x < -50; x /= 1.05) gridSet.push(x);
-    for (let k = 0; k <= 1000; k++) gridSet.push(-50 + k * 0.1);
+    for (let k = 0; k <= 1000; k++) gridSet.push((k - 500) / 10);
     for (let x = 50.5; x <= 5000; x *= 1.05) gridSet.push(x);
   } else {
     for (let x = -100000; x < -1000; x /= 1.02) gridSet.push(x);
     for (let x = -1000; x < -25; x += 1.0) gridSet.push(x);
-    for (let k = 0; k <= 1000; k++) gridSet.push(-25 + k * 0.05);
+    for (let k = 0; k <= 1000; k++) gridSet.push((k - 500) / 20);
     for (let x = 26; x <= 1000; x += 1.0) gridSet.push(x);
     for (let x = 1020; x <= 100000; x *= 1.02) gridSet.push(x);
   }
@@ -435,6 +454,8 @@ function findVerifiedRealRoots(
   for (const x of gridSet) {
     if (xs.length === 0 || x - xs[xs.length - 1] > 1e-7 * Math.max(1, Math.abs(x))) {
       xs.push(x);
+    } else if (probeCenters.has(x) && !probeCenters.has(xs[xs.length - 1])) {
+      xs[xs.length - 1] = x;
     }
   }
 
@@ -483,13 +504,38 @@ function findVerifiedRealRoots(
             rawCandidates.push(root);
           }
         }
+      } else if ((yk === null) !== (yNext === null)) {
+        // Check for genuine one-sided radical domain-boundary root (e.g. `sqrt(x - pi) = 0`),
+        // NOT an isolated point hole like `(x - 2)^2 / (x - 2)` where both sides around `nullX` are defined!
+        let nullX = yk === null ? xs[k] : xs[k + 1];
+        let validX = yk === null ? xs[k + 1] : xs[k];
+        const dirFromValidToNull = Math.sign(nullX - validX);
+        const farNullProbe = evalAt(nullX + dirFromValidToNull * Math.max(1e-3, 1e-3 * Math.abs(nullX)));
+        const fStart = Math.abs((yk === null ? yNext : yk) ?? Infinity);
+        let fValid = fStart;
+        if (farNullProbe === null && fStart > 1e-12 && fStart < 10) {
+          for (let it = 0; it < 56; it++) {
+            const mid = 0.5 * (nullX + validX);
+            const fMid = evalAt(mid);
+            if (fMid === null) {
+              nullX = mid;
+            } else {
+              validX = mid;
+              fValid = Math.abs(fMid);
+            }
+          }
+          if (fValid <= fStart && fValid <= 1e-6 && isTrueZero(validX)) {
+            rawCandidates.push(validX);
+          }
+        }
       }
     }
     if (k > 0 && k + 1 < nPts) {
       const yPrev = ys[k - 1];
       const yCurr = ys[k];
       const yNext = ys[k + 1];
-      if (yPrev !== null && yCurr !== null && yNext !== null) {
+      // Do NOT run golden-section when xs[k] already hit an exact root (|yCurr| <= 1e-12) so exact `c` is never overwritten by `c - 7.1e-15`!
+      if (yPrev !== null && yCurr !== null && yNext !== null && Math.abs(yCurr) > 1e-12) {
         const a0 = Math.abs(yPrev);
         const a1 = Math.abs(yCurr);
         const a2 = Math.abs(yNext);
@@ -535,6 +581,13 @@ function findVerifiedRealRoots(
         1e-3 * Math.max(1, Math.abs(r))
     ) {
       deduped.push(r);
+    } else {
+      const prev = deduped[deduped.length - 1];
+      const fPrev = Math.abs(evalAt(prev) ?? Infinity);
+      const fCurr = Math.abs(evalAt(r) ?? Infinity);
+      if (fCurr < fPrev) {
+        deduped[deduped.length - 1] = r;
+      }
     }
   }
   return deduped;
@@ -551,11 +604,30 @@ function areRootArraysBijective(
   if (rootsA.length !== rootsB.length) return false;
   return rootsA.every((rA, idx) => {
     const rB = rootsB[idx];
-    if (Math.abs(rA - rB) >= 1e-3 * Math.max(1, Math.abs(rA))) return false;
+    const scale = Math.max(1, Math.abs(rA), Math.abs(rB));
+    if (Math.abs(rA - rB) >= 1e-3 * scale) return false;
     // Ensure neither rA nor rB is a pole or domain violation of the other equation
     const aAtRb = evaluateAlgebraicExpression(resA, { ...fixedEnv, [varName]: rB });
     const bAtRa = evaluateAlgebraicExpression(resB, { ...fixedEnv, [varName]: rA });
-    return aAtRb !== null && bAtRa !== null;
+    if (aAtRb !== null && bAtRa !== null) return true;
+    // When |rA - rB| < 1e-6 * scale, tolerate 1-ULP radical boundary `sqrt(-1e-15)` null on cross-evaluation
+    // by verifying each side at its own root while rejecting vertical/0-over-0 poles (`±2e-13 * scale` < `1e-12` div-zero radius)!
+    if (Math.abs(rA - rB) < 1e-6 * scale) {
+      const aAtRa = evaluateAlgebraicExpression(resA, { ...fixedEnv, [varName]: rA });
+      const bAtRb = evaluateAlgebraicExpression(resB, { ...fixedEnv, [varName]: rB });
+      if (aAtRa === null || bAtRb === null) return false;
+      const eps = 2e-13 * scale;
+      const aNoPole =
+        aAtRb !== null ||
+        evaluateAlgebraicExpression(resA, { ...fixedEnv, [varName]: rB + eps }) !== null ||
+        evaluateAlgebraicExpression(resA, { ...fixedEnv, [varName]: rB - eps }) !== null;
+      const bNoPole =
+        bAtRa !== null ||
+        evaluateAlgebraicExpression(resB, { ...fixedEnv, [varName]: rA + eps }) !== null ||
+        evaluateAlgebraicExpression(resB, { ...fixedEnv, [varName]: rA - eps }) !== null;
+      return aNoPole && bNoPole;
+    }
+    return false;
   });
 }
 
@@ -565,6 +637,139 @@ function isRootSubset(sub: number[], sup: number[]): boolean {
   return sub.every((rSub) =>
     sup.some((rSup) => Math.abs(rSub - rSup) < 1e-3 * Math.max(1, Math.abs(rSub)))
   );
+}
+
+function extractExplicitVariableDenominators(exprs: string[]): string[] {
+  const denoms: string[] = [];
+  for (const raw of exprs) {
+    const s = normalizeAnswerText(raw);
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] !== "/") continue;
+      let j = i + 1;
+      while (j < s.length && s[j] === " ") j++;
+      if (j < s.length && (s[j] === "+" || s[j] === "-")) {
+        j++;
+        while (j < s.length && s[j] === " ") j++;
+      }
+      if (j >= s.length) continue;
+
+      let end = j;
+      if (s[j] === "(" || s[j] === "[") {
+        let depth = 0;
+        while (end < s.length) {
+          if (s[end] === "(" || s[end] === "[") depth++;
+          else if (s[end] === ")" || s[end] === "]") {
+            depth--;
+            if (depth === 0) {
+              end++;
+              break;
+            }
+          }
+          end++;
+        }
+      } else {
+        while (end < s.length && /[a-zA-Z0-9_.π]/.test(s[end])) end++;
+        if (end < s.length && (s[end] === "(" || s[end] === "[")) {
+          let depth = 0;
+          while (end < s.length) {
+            if (s[end] === "(" || s[end] === "[") depth++;
+            else if (s[end] === ")" || s[end] === "]") {
+              depth--;
+              if (depth === 0) {
+                end++;
+                break;
+              }
+            }
+            end++;
+          }
+        }
+      }
+      // Include trailing exponent `^...` on denominator factor (e.g. `1/x^2` or `1/(x+1)^2`)
+      let afterBase = end;
+      while (afterBase < s.length && s[afterBase] === " ") afterBase++;
+      if (afterBase < s.length && s[afterBase] === "^") {
+        let expPos = afterBase + 1;
+        while (expPos < s.length && s[expPos] === " ") expPos++;
+        if (expPos < s.length && (s[expPos] === "(" || s[expPos] === "[")) {
+          let depth = 0;
+          while (expPos < s.length) {
+            if (s[expPos] === "(" || s[expPos] === "[") depth++;
+            else if (s[expPos] === ")" || s[expPos] === "]") {
+              depth--;
+              if (depth === 0) {
+                expPos++;
+                break;
+              }
+            }
+            expPos++;
+          }
+          end = expPos;
+        } else {
+          if (expPos < s.length && (s[expPos] === "+" || s[expPos] === "-")) expPos++;
+          while (expPos < s.length && /[a-zA-Z0-9_.]/.test(s[expPos])) expPos++;
+          end = expPos;
+        }
+      }
+
+      const cand = s.slice(j, end).trim();
+      if (
+        cand &&
+        extractExpressionVariables(cand).length > 0 &&
+        canParseAlgebraicExpression(cand)
+      ) {
+        denoms.push(cand);
+      }
+    }
+  }
+  return denoms;
+}
+
+function extractMaxNumericConstant(texts: string[]): number {
+  let cMax = 0;
+  for (const txt of texts) {
+    for (const m of txt.matchAll(/\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
+      const n = Number(m[0]);
+      if (Number.isFinite(n) && Math.abs(n) <= 1e6) {
+        cMax = Math.max(cMax, Math.abs(n));
+      }
+    }
+  }
+  return cMax;
+}
+
+function buildShiftedTutorEnvs(
+  vars: string[],
+  cMax: number,
+  fixedEnv: Record<string, number>
+): Array<Record<string, number>> {
+  if (vars.length === 0) return [];
+  const baseShift = Math.max(cMax, 10);
+  const offsets = [9.37, 23.71, 51.29];
+  const out: Array<Record<string, number>> = [];
+  for (let idx = 0; idx < offsets.length; idx++) {
+    const off = offsets[idx];
+    const posEnv: Record<string, number> = { ...fixedEnv };
+    const negEnv: Record<string, number> = { ...fixedEnv };
+    for (let vp = 0; vp < vars.length; vp++) {
+      const v = vars[vp];
+      const jitter = vp * 1.41 + idx * 0.29;
+      posEnv[v] = baseShift + off + jitter;
+      negEnv[v] = -(baseShift + off + jitter);
+    }
+    out.push(posEnv, negEnv);
+    if (vars.length >= 2) {
+      const mix1: Record<string, number> = { ...fixedEnv };
+      const mix2: Record<string, number> = { ...fixedEnv };
+      for (let vp = 0; vp < vars.length; vp++) {
+        const v = vars[vp];
+        const mag = baseShift + off + vp * 1.41;
+        mix1[v] = vp % 2 === 0 ? mag : -mag;
+        mix2[v] = vp % 2 === 0 ? -mag : mag;
+      }
+      out.push(mix1, mix2);
+    }
+  }
+  return out;
 }
 
 function checkEquationTransition(
@@ -599,13 +804,21 @@ function checkEquationTransition(
   const effectiveVars = eulerE ? rawVars.filter((v) => v !== "e") : rawVars;
   const fixedEulerEnv: Record<string, number> = eulerE ? { e: Math.E } : {};
 
-  const sampleEnvs = buildDynamicSampleEnvironments(effectiveVars).map((env) => ({
+  const hintTexts = [lhsA, rhsA, lhsB, rhsB];
+  const cMax = extractMaxNumericConstant(hintTexts);
+  const baseSampleEnvs = buildDynamicSampleEnvironments(effectiveVars).map((env) => ({
     ...env,
     ...fixedEulerEnv,
   }));
+  const shiftedEnvs =
+    effectiveVars.length >= 1
+      ? buildShiftedTutorEnvs(effectiveVars, cMax, fixedEulerEnv)
+      : [];
+  const sampleEnvs = [...baseSampleEnvs, ...shiftedEnvs];
 
   const ratios: number[] = [];
   const diffs: number[] = [];
+  const validBothEnvs: Array<Record<string, number>> = [];
   let validPairs = 0;
   let validCountA = 0;
   let validCountB = 0;
@@ -624,6 +837,7 @@ function checkEquationTransition(
     }
     if (dA === null || dB === null) continue;
     validPairs += 1;
+    validBothEnvs.push(env);
     if (Math.abs(dA) < 1e-8) zeroCountA += 1;
     if (Math.abs(dB) < 1e-8) zeroCountB += 1;
     diffs.push(dB - dA);
@@ -652,7 +866,16 @@ function checkEquationTransition(
   }
 
   // 1. Non-zero constant scalar multiple (`D_B(vars) === c * D_A(vars)`, `c != 0`) when domains agree
-  if (validPairs >= 4 && oneSidedDomainCount === 0 && ratios.length >= 4) {
+  //    (If Step A had variable denominators dropped in Step B, defer to root-set conservation so `(x-2)^2/(x-2) = 0 => x = 2` is caught!)
+  const droppedVarDenom =
+    extractExplicitVariableDenominators([lhsA, rhsA]).length > 0 &&
+    extractExplicitVariableDenominators([lhsB, rhsB]).length === 0;
+  if (
+    !droppedVarDenom &&
+    validPairs >= 4 &&
+    oneSidedDomainCount === 0 &&
+    ratios.length >= 4
+  ) {
     const c0 = ratios[0];
     const allSameRatio =
       Math.abs(c0) > 1e-12 &&
@@ -667,7 +890,6 @@ function checkEquationTransition(
   //    variable `e` (`1/e + 1/(e+2) = 3/4`), multi-roots (`x^2 = 4 => x = 2 or x = -2`), dropped roots, and extraneous roots!
   if (effectiveVars.length === 1 && /^[a-z]$/.test(effectiveVars[0])) {
     const v = effectiveVars[0];
-    const hintTexts = [lhsA, rhsA, lhsB, rhsB];
     const rootsA = findVerifiedRealRoots(resA, v, {
       fixedEnv: fixedEulerEnv,
       hintTexts,
@@ -685,14 +907,46 @@ function checkEquationTransition(
       return { valid: true };
     }
 
-    // Both inconsistent (0 real roots) and neither is division-by-zero (`validCountA > 0 && validCountB > 0`)
-    if (
-      rootsA.length === 0 &&
-      rootsB.length === 0 &&
-      validCountA >= 2 &&
-      validCountB >= 2
-    ) {
-      return { valid: true };
+    // Zero-real-root equations: NEVER blindly accept `rootsA.length === 0 && rootsB.length === 0`
+    // (which would accept `x^2 - 4x + 7 = 0 => (x - 2)^2 + 99 = 0`!).
+    // Only allow a zero-root non-constant-ratio transition when explicit variable denominators exist (e.g. `(x^2 + 7)/(x^2 + 1) = 0 => x^2 + 7 = 0`)
+    // AND clearing those denominators makes `resB * denomB` a non-zero constant scalar multiple of `resA * denomA` (with non-vanishing ratio)!
+    if (rootsA.length === 0 && rootsB.length === 0 && validPairs >= 4) {
+      const denomsA = extractExplicitVariableDenominators([lhsA, rhsA]);
+      const denomsB = extractExplicitVariableDenominators([lhsB, rhsB]);
+      if ((denomsA.length > 0 || denomsB.length > 0) && ratios.length >= 4) {
+        const ratioSign = Math.sign(ratios[0]);
+        const nonVanishingSameSign =
+          ratioSign !== 0 &&
+          ratios.every((r) => Math.abs(r) > 1e-9 && Math.sign(r) === ratioSign);
+        const uniqueA = [...new Set(denomsA)];
+        const uniqueB = [...new Set(denomsB)];
+        const clearedA =
+          uniqueA.length > 0
+            ? `(${resA}) * ${uniqueA.map((d) => `(${d})`).join(" * ")}`
+            : resA;
+        const clearedB =
+          uniqueB.length > 0
+            ? `(${resB}) * ${uniqueB.map((d) => `(${d})`).join(" * ")}`
+            : resB;
+        const clearedRatios: number[] = [];
+        for (const env of validBothEnvs) {
+          const cA = evaluateAlgebraicExpression(clearedA, env);
+          const cB = evaluateAlgebraicExpression(clearedB, env);
+          if (cA !== null && cB !== null && Math.abs(cA) > 1e-8) {
+            clearedRatios.push(cB / cA);
+          }
+        }
+        if (nonVanishingSameSign && clearedRatios.length >= 4) {
+          const r0 = clearedRatios[0];
+          if (
+            Math.abs(r0) > 1e-12 &&
+            clearedRatios.every((r) => Math.abs(r - r0) <= 1e-6 * Math.abs(r0))
+          ) {
+            return { valid: true };
+          }
+        }
+      }
     }
 
     // Dropped root: R_B is a strict subset of R_A (or step B became undefined like `16/0`)
@@ -715,11 +969,28 @@ function checkEquationTransition(
     }
   }
 
-  // 3. Multi-Variable Algebraic Rearrangement / Clearing Denominators (`F = m*a => a = F/m`):
-  //    Hold (n - 1) variables at non-zero prime-irrational anchors and verify 1D root-set conservation along each variable!
-  if (effectiveVars.length >= 2 && effectiveVars.length <= 6 && validPairs >= 4) {
-    const anchors = [sampleEnvs[2], sampleEnvs[6]];
-    const hintTexts = [lhsA, rhsA, lhsB, rhsB];
+  // 3. Multi-Variable Algebraic Rearrangement / Clearing Denominators / Radical Squaring (`F = m*a => a = F/m`, `y + 5 = sqrt(x - 10) => (y + 5)^2 = x - 10`):
+  //    Hold (n - 1) variables at domain-valid anchors (including shifted `> cMax` anchors like `x = 19.37`) and verify 1D fiber root-set conservation!
+  if (effectiveVars.length >= 2 && effectiveVars.length <= 6 && validPairs >= 2) {
+    const anchors: Array<Record<string, number>> = [];
+    if (validBothEnvs.length > 0) {
+      anchors.push(validBothEnvs[0]);
+      // Include a shifted-domain valid anchor (`> cMax`) so `y + 5 = sqrt(x - 10)` tests `x > 10` along `y`!
+      const shiftedValid = [...validBothEnvs]
+        .reverse()
+        .find((env) => effectiveVars.some((v) => Math.abs(env[v]) > Math.max(cMax, 8)));
+      if (shiftedValid && !anchors.includes(shiftedValid)) {
+        anchors.push(shiftedValid);
+      }
+      const midIdx = Math.floor(validBothEnvs.length / 2);
+      if (validBothEnvs[midIdx] && !anchors.includes(validBothEnvs[midIdx])) {
+        anchors.push(validBothEnvs[midIdx]);
+      }
+    }
+    if (anchors.length === 0) {
+      anchors.push(sampleEnvs[2], sampleEnvs[6]);
+    }
+
     let matchedNonEmptyFibers = 0;
     let fiberMismatch = false;
     let sawExtraneousSuperset = false;
@@ -757,8 +1028,20 @@ function checkEquationTransition(
       if (fiberMismatch) break;
     }
 
-    if (!fiberMismatch && matchedNonEmptyFibers >= 2) {
+    if (!fiberMismatch && matchedNonEmptyFibers >= 2 && oneSidedDomainCount === 0) {
       return { valid: true };
+    }
+    if (!fiberMismatch && matchedNonEmptyFibers >= 2 && oneSidedDomainCount > 0) {
+      // Only allow one-sided domain difference when it comes from isolated rational denominator poles (e.g. `F = m*a => a = F/m` at `m = 0`),
+      // NEVER open-interval domain expansion like `y = sqrt(x)^2 => y = x`!
+      const hasSlash = [lhsA, rhsA, lhsB, rhsB].some((s) => s.includes("/"));
+      const hasRestrictedFunc = /\b(?:sqrt|ln|log|asin|acos)\b|√/i.test(
+        hintTexts.join(" ")
+      );
+      if (hasSlash && !hasRestrictedFunc) {
+        return { valid: true };
+      }
+      return { valid: false, errorType: "extraneous_root" };
     }
     if (sawExtraneousSuperset) {
       return { valid: false, errorType: "extraneous_root" };
@@ -810,7 +1093,7 @@ function looksLikeConversationalProseLine(line: string): boolean {
       /\b(?:sqrt|asin|acos|atan|arcsin|arccos|arctan|sin|cos|tan|cot|sec|csc|abs|log|exp|ln|kos|pi|or|and|atau|dan)\b/gi,
       ""
     )
-    .replace(/または|および|또는|및|或|原式/g, "");
+    .replace(/または|および|또는|및|或|和|與|与|原式/g, "");
 
   const proseWords = withoutMathKeywords.match(/\b[a-zA-Z]{3,}\b/g) ?? [];
   if (proseWords.length >= 2) return true;
@@ -865,7 +1148,7 @@ export function diagnoseStepByStepWorking(
       if (
         eqParts.length === 2 &&
         eqParts[0].trim() &&
-        !/\b(?:or|atau)\b|または|또는|或/i.test(norm)
+        !/\b(?:or|and|atau|dan)\b|または|および|또는|및|或|和|與|与|と|,/i.test(norm)
       ) {
         carriedEquationLhs = eqParts[0].trim();
       } else {
@@ -959,7 +1242,11 @@ export function diagnoseStepByStepWorking(
         ...extractExpressionVariables(exprB),
       ]),
     ].sort();
-    const exprEnvs = buildDynamicSampleEnvironments(exprVars);
+    const exprCMax = extractMaxNumericConstant([exprA, exprB]);
+    const exprEnvs = [
+      ...buildDynamicSampleEnvironments(exprVars),
+      ...(exprVars.length >= 1 ? buildShiftedTutorEnvs(exprVars, exprCMax, {}) : []),
+    ];
     const finiteSamples = exprEnvs.filter(
       (env) =>
         evaluateAlgebraicExpression(exprA, env) !== null &&
@@ -1115,10 +1402,16 @@ export async function generateSocraticTutorReply(
 
   const groundedStandardCode = alignment?.standardCode ?? `${req.regionCode}-CORE`;
 
+  const matchedMisconception = req.detectedMisconceptionTag
+    ? topic?.microLesson.misconceptions.find(
+        (m) => m.tag === req.detectedMisconceptionTag
+      ) ??
+      ALL_CANONICAL_TOPICS.flatMap((t) => t.microLesson.misconceptions).find(
+        (m) => m.tag === req.detectedMisconceptionTag
+      )
+    : undefined;
   const misconceptionObj =
-    topic?.microLesson.misconceptions.find(
-      (m) => m.tag === req.detectedMisconceptionTag
-    ) ?? topic?.microLesson.misconceptions[0];
+    matchedMisconception ?? topic?.microLesson.misconceptions[0];
 
   const topicTitleLoc = topic ? localizeText(topic.title, locale, false) : req.topicId;
   const intuitionLoc = topic ? localizeText(topic.microLesson.intuition, locale, false) : "";

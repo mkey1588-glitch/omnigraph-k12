@@ -56,9 +56,9 @@ export const STEM_AND_ALL_SUBJECT_TOPICS: TopicSeedDefinition[] = [
         },
         {
           tag: "misc_density_arith_mean",
-          label: { "zh-CN": "求两种物质混合/合金平均密度时，误将两种密度直接相加除以 2", en: "Taking the simple arithmetic mean (ρ₁ + ρ₂)/2 instead of total mass ÷ total volume" },
-          wrongPattern: { "zh-CN": "不按 ρ_混 = (m₁ + m₂)/(V₁ + V₂) 计算，直接算 (ρ₁ + ρ₂) ÷ 2", en: "Averaging densities as (ρ₁ + ρ₂)/2 when volumes differ" },
-          remediationTip: { "zh-CN": "混合物平均密度严格等于 总质量 ÷ 总体积 = (m₁ + m₂)/(V₁ + V₂)，绝不能对密度直接求算术平均！", en: "Composite density is always Total Mass ÷ Total Volume = (m₁ + m₂)/(V₁ + V₂), never (ρ₁ + ρ₂)/2!" },
+          label: { "zh-CN": "求两种物质混合/合金平均密度时，误将两种密度直接相加除以 2（当各组分体积不等时）", en: "Taking the simple arithmetic mean (ρ₁ + ρ₂)/2 instead of total mass ÷ total volume (when component volumes differ)" },
+          wrongPattern: { "zh-CN": "不按 ρ_混 = (m₁ + m₂)/(V₁ + V₂) 计算，直接算 (ρ₁ + ρ₂) ÷ 2（当各组分体积不等时）", en: "Averaging densities as (ρ₁ + ρ₂)/2 when volumes differ" },
+          remediationTip: { "zh-CN": "混合物平均密度严格等于 总质量 ÷ 总体积 = (m₁ + m₂)/(V₁ + V₂)（当各组分体积不等时，绝不能对密度直接求算术平均）！", en: "Composite density is always Total Mass ÷ Total Volume = (m₁ + m₂)/(V₁ + V₂) — when component volumes differ, never take (ρ₁ + ρ₂)/2!" },
         },
         {
           tag: "misc_density_unit_unconverted",
@@ -273,7 +273,7 @@ export const STEM_AND_ALL_SUBJECT_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 9, code: "cps-2022:3.4.2", chapter: "九年级 电流和电路 / 电压和电阻", edition: "人教版物理" },
       HK: { grade: 8, code: "HK-EDB-S2-Sci-U8", chapter: "S2 Integrated Science: Making Use of Electricity (串聯與並聯電路)", edition: "EDB 初中科學" },
-      TW: { grade: 9, code: "108-Sci:Kc-IV-7-1", chapter: "國中九上 電路串並聯與電壓電流規律", edition: "108課綱 理化" },
+      TW: { grade: 9, code: "108-Sci:Kc-IV-7-1", chapter: "國中九上 電路串並聯與電壓電流規律（Kc-IV-7 / Kc-IV-8 電路與電功率範疇）", edition: "108課綱 理化" },
       SG: { grade: 8, code: "SG-MOE-LSS-Elec", chapter: "Sec 2 Electrical Systems & Sec 4 D.C. Circuits", edition: "MOE Science / Physics" },
       MY: { grade: 8, code: "MY-KSSM-Sains-T2-7.2", chapter: "Form 2 Pengaliran Arus dalam Litar Bersiri & Selari", edition: "DSKP Sains" },
       JP: { grade: 8, code: "JP-MEXT-Sci-2A1", chapter: "中2理科 電流の性質（直列・並列回路）", edition: "学習指導要領" },
@@ -340,7 +340,7 @@ export const STEM_AND_ALL_SUBJECT_TOPICS: TopicSeedDefinition[] = [
     regionalCodeOverrides: {
       CN: { grade: 9, code: "cps-2022:3.4.3", chapter: "九年级 第十七、十八章 欧姆定律与电功率", edition: "人教版物理" },
       HK: { grade: 10, code: "HK-DSE-Phy-IV2", chapter: "S4–S5 Electricity: Ohm's Law & Resistor Networks", edition: "HKDSE Physics" },
-      TW: { grade: 9, code: "108-Sci:Kc-IV-7", chapter: "國中九上 歐姆定律與電功率", edition: "108課綱 理化" },
+      TW: { grade: 9, code: "108-Sci:Kc-IV-7", chapter: "國中九上 歐姆定律與電功率（Kc-IV-7 / Kc-IV-8）", edition: "108課綱 理化" },
       SG: { grade: 9, code: "SG-MOE-Phy-O-14.2", chapter: "Sec 3–4 Current of Electricity & D.C. Circuits (O-Level)", edition: "MOE Physics" },
       MY: { grade: 11, code: "MY-KSSM-Fizik-T5-3.2", chapter: "Form 5 Elektrik: Hukum Ohm & Kuasa Elektrik", edition: "DSKP Fizik SPM" },
       JP: { grade: 8, code: "JP-MEXT-Sci-2A2", chapter: "中2理科 オームの法則と電力・熱量", edition: "学習指導要領" },

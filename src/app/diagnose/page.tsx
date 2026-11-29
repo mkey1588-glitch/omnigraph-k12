@@ -20,6 +20,7 @@ import { usePlatform } from "@/components/PlatformProvider";
 import { MathText } from "@/components/MathText";
 import { InteractiveWidget } from "@/components/InteractiveWidget";
 import {
+  COMMON_COPY,
   localizeAssignmentTitle,
   localizeChoice,
   localizeExplanation,
@@ -90,6 +91,7 @@ function DiagnoseStudioContent() {
 
   const [userAnswer, setUserAnswer] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [stepFeedback, setStepFeedback] = useState<{
     isCorrect: boolean;
     instance: GeneratedQuestionInstance;
@@ -118,15 +120,21 @@ function DiagnoseStudioContent() {
     code?: string;
   }>({});
   const tutorAbortRef = useRef<AbortController | null>(null);
+  const submittingRef = useRef<boolean>(false);
   const sessionEpochRef = useRef<number>(0);
   const prevStudentIdRef = useRef<string>(activeStudentId);
+  const queryKey = `${queryTopic ?? ""}::${queryTopics ?? ""}`;
+  const prevQueryKeyRef = useRef<string>(queryKey);
+  const autoLaunchedQueryRef = useRef<string | null>(null);
 
   const resetSession = useCallback(() => {
     sessionEpochRef.current += 1;
+    submittingRef.current = false;
     tutorAbortRef.current?.abort();
     tutorAbortRef.current = null;
     setTutorLoading(false);
     setSubmitting(false);
+    setErrorBanner(null);
     setSession(null);
     setCurrentPrompt(null);
     setSummary(null);
@@ -145,19 +153,28 @@ function DiagnoseStudioContent() {
   }, []);
 
   useEffect(() => {
+    setErrorBanner(null);
+  }, [locale]);
+
+  useEffect(() => {
     if (prevStudentIdRef.current !== activeStudentId) {
       prevStudentIdRef.current = activeStudentId;
       resetSession();
     }
   }, [activeStudentId, resetSession]);
 
-  const autoLaunchedQueryRef = useRef<string | null>(null);
-
   useEffect(() => {
-    if (queryTopic) {
-      setSelectedTargetId(queryTopic);
+    if (prevQueryKeyRef.current !== queryKey) {
+      prevQueryKeyRef.current = queryKey;
+      autoLaunchedQueryRef.current = null;
+      if (queryTopic) {
+        setSelectedTargetId(queryTopic);
+      }
+      if ((queryTopic || queryTopics) && session) {
+        resetSession();
+      }
     }
-  }, [queryTopic]);
+  }, [queryKey, queryTopic, queryTopics, session, resetSession]);
 
   const startDiagnosis = useCallback(
     async (
@@ -166,6 +183,7 @@ function DiagnoseStudioContent() {
     ) => {
       if (!data) return;
       const epoch = ++sessionEpochRef.current;
+      submittingRef.current = false;
       tutorAbortRef.current?.abort();
       tutorAbortRef.current = null;
       setTutorLoading(false);
@@ -175,6 +193,7 @@ function DiagnoseStudioContent() {
       const subjectId: SubjectId = firstTopic?.subjectId ?? "math";
 
       setSubmitting(true);
+      setErrorBanner(null);
       setSummary(null);
       setStepFeedback(null);
       setTutorMessages([]);
@@ -197,11 +216,25 @@ function DiagnoseStudioContent() {
             maxQuestions: 12,
           }),
         });
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         if (epoch !== sessionEpochRef.current) return;
-        if (json.ok) {
-          setSession(json.session as DiagnosticSessionState);
-          setCurrentPrompt(json.nextPrompt as PromptPayload);
+        if (!res.ok || !json.ok) {
+          const prefix = pick(COMMON_COPY.requestFailedPrefix);
+          const sep = prefix.endsWith(" ") ? "" : " ";
+          setErrorBanner(
+            `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+          );
+          return;
+        }
+        setSession(json.session as DiagnosticSessionState);
+        setCurrentPrompt(json.nextPrompt as PromptPayload);
+      } catch (err) {
+        if (epoch === sessionEpochRef.current) {
+          const prefix = pick(COMMON_COPY.requestFailedPrefix);
+          const sep = prefix.endsWith(" ") ? "" : " ";
+          setErrorBanner(
+            `${prefix}${sep}${(err as Error)?.message || "Error"}`
+          );
         }
       } finally {
         if (epoch === sessionEpochRef.current) {
@@ -209,7 +242,7 @@ function DiagnoseStudioContent() {
         }
       }
     },
-    [data, selectedTargetId, activeStudentId, regionCode, locale]
+    [data, selectedTargetId, activeStudentId, regionCode, locale, pick]
   );
 
   // Auto-launch multi-node assignment pack when arriving via `?topics=id1,id2`
@@ -228,19 +261,23 @@ function DiagnoseStudioContent() {
   }, [data, queryTopics, session, startDiagnosis]);
 
   const submitAnswer = async (overrideChoice?: string) => {
-    if (!session || !currentPrompt || submitting) return;
-    const ans = (overrideChoice ?? userAnswer).trim();
-    if (!ans) return;
-
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     const epoch = sessionEpochRef.current;
-    setSubmitting(true);
     try {
+      if (!session || !currentPrompt || submitting) return;
+      const ans = (overrideChoice ?? userAnswer).trim();
+      if (!ans) return;
+
+      setSubmitting(true);
+      setErrorBanner(null);
       const res = await fetch("/api/diagnose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "answer",
           sessionId: session.sessionId,
+          stepIndex: session.history.length,
           locale,
           session,
           instance: currentPrompt.instance,
@@ -249,30 +286,45 @@ function DiagnoseStudioContent() {
           whyAskedEn: currentPrompt.whyAskedEn,
         }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (epoch !== sessionEpochRef.current) return;
-      if (json.ok) {
-        const revealedInstance =
-          (json.gradedInstance as GeneratedQuestionInstance | undefined) ??
-          currentPrompt.instance;
-        setSession(json.session as DiagnosticSessionState);
-        setStepFeedback({
-          isCorrect: json.outcome.isCorrect,
-          instance: revealedInstance,
-          expectedAnswer: String(
-            json.expectedAnswer ?? revealedInstance.answer ?? ""
-          ),
-          detectedMisconception: json.outcome.detectedMisconception,
-          prunedCount: json.outcome.prunedAncestors?.length ?? 0,
-          pushedCount: json.outcome.pushedPrerequisites?.length ?? 0,
-          autoCompletedAssignment:
-            (json.syncResult?.autoCompletedAssignmentIds?.length ?? 0) > 0,
-          pendingNextPrompt: json.nextPrompt ?? null,
-          pendingSummary: json.summary ?? null,
-        });
-        await refreshData();
+      if (!res.ok || !json.ok) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+        );
+        return;
+      }
+      const revealedInstance =
+        (json.gradedInstance as GeneratedQuestionInstance | undefined) ??
+        currentPrompt.instance;
+      setSession(json.session as DiagnosticSessionState);
+      setStepFeedback({
+        isCorrect: json.outcome.isCorrect,
+        instance: revealedInstance,
+        expectedAnswer: String(
+          json.expectedAnswer ?? revealedInstance.answer ?? ""
+        ),
+        detectedMisconception: json.outcome.detectedMisconception,
+        prunedCount: json.outcome.prunedAncestors?.length ?? 0,
+        pushedCount: json.outcome.pushedPrerequisites?.length ?? 0,
+        autoCompletedAssignment:
+          (json.syncResult?.autoCompletedAssignmentIds?.length ?? 0) > 0,
+        pendingNextPrompt: json.nextPrompt ?? null,
+        pendingSummary: json.summary ?? null,
+      });
+      await refreshData();
+    } catch (err) {
+      if (epoch === sessionEpochRef.current) {
+        const prefix = pick(COMMON_COPY.requestFailedPrefix);
+        const sep = prefix.endsWith(" ") ? "" : " ";
+        setErrorBanner(
+          `${prefix}${sep}${(err as Error)?.message || "Error"}`
+        );
       }
     } finally {
+      submittingRef.current = false;
       if (epoch === sessionEpochRef.current) {
         setSubmitting(false);
       }
@@ -326,6 +378,7 @@ function DiagnoseStudioContent() {
         headers: { "Content-Type": "application/json" },
         signal: abortCtrl.signal,
         body: JSON.stringify({
+          sessionId: session?.sessionId,
           topicId: currentPrompt.topicId,
           regionCode,
           locale,
@@ -403,8 +456,8 @@ function DiagnoseStudioContent() {
           }
         }
       } else {
-        const json = await res.json();
-        if (json.ok && !abortCtrl.signal.aborted) {
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.ok && !abortCtrl.signal.aborted) {
           setTutorMessages([
             ...nextMsgs,
             { role: "assistant", content: json.reply as string },
@@ -413,6 +466,12 @@ function DiagnoseStudioContent() {
             provider: json.provider,
             code: json.groundedStandardCode,
           });
+        } else if (!abortCtrl.signal.aborted && (!res.ok || !json.ok)) {
+          const prefix = pick(COMMON_COPY.requestFailedPrefix);
+          const sep = prefix.endsWith(" ") ? "" : " ";
+          setErrorBanner(
+            `${prefix}${sep}${String(json?.error || res.statusText || res.status)}`
+          );
         }
       }
     } catch (err) {
@@ -475,6 +534,16 @@ function DiagnoseStudioContent() {
           </button>
         )}
       </div>
+
+      {errorBanner && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-xs font-semibold text-rose-200"
+        >
+          <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{errorBanner}</span>
+        </div>
+      )}
 
       {/* STATE 1: Session Launcher */}
       {!session && (

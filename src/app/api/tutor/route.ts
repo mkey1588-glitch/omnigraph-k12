@@ -158,7 +158,10 @@ async function rehydrateServerQuestionForScaffolds(params: {
           variantIndex: activeTwin.variantIndex ?? 0,
         });
       }
-      if (rawSnap?.scaffolds?.some((s) => Boolean(s.expectedAnswer))) {
+      if (
+        rawSnap?.answer ||
+        rawSnap?.scaffolds?.some((s) => Boolean(s.expectedAnswer))
+      ) {
         return rawSnap;
       }
     }
@@ -250,7 +253,8 @@ async function rehydrateServerQuestionForScaffolds(params: {
         }
       }
       if (
-        rawSnap?.scaffolds?.some((s) => Boolean(s.expectedAnswer)) &&
+        (rawSnap?.answer ||
+          rawSnap?.scaffolds?.some((s) => Boolean(s.expectedAnswer))) &&
         (!clientQuestion.promptZh ||
           rawSnap.promptZh === clientQuestion.promptZh ||
           rawSnap.promptEn === clientQuestion.promptEn)
@@ -360,28 +364,27 @@ export async function POST(req: Request) {
         }
       : undefined;
 
-    if (
-      sanitizedQuestion &&
-      !sanitizedQuestion.scaffolds?.some((s) => Boolean(s.expectedAnswer))
-    ) {
+    if (sanitizedQuestion) {
       const serverHydrated = await rehydrateServerQuestionForScaffolds({
         studentId,
         regionCode,
         topicId: body.topicId,
-        sessionId: String(
-          body.sessionId ?? body.diagnosticSessionId ?? ""
-        ).trim() || undefined,
-        wrongId: String(body.wrongId ?? body.wrongQuestionId ?? "").trim() || undefined,
+        sessionId:
+          String(body.sessionId ?? body.diagnosticSessionId ?? "").trim() ||
+          undefined,
+        wrongId:
+          String(body.wrongId ?? body.wrongQuestionId ?? "").trim() ||
+          undefined,
         clientQuestion: sanitizedQuestion,
       });
-      if (serverHydrated?.scaffolds?.length) {
+      if (serverHydrated) {
         sanitizedQuestion = {
           ...sanitizedQuestion,
-          scaffolds: serverHydrated.scaffolds,
-          answer: sanitizedQuestion.answer || serverHydrated.answer,
-          acceptedEquivalents:
-            sanitizedQuestion.acceptedEquivalents ??
-            serverHydrated.acceptedEquivalents,
+          answer: serverHydrated.answer,
+          acceptedEquivalents: serverHydrated.acceptedEquivalents,
+          scaffolds: serverHydrated.scaffolds?.length
+            ? serverHydrated.scaffolds
+            : sanitizedQuestion.scaffolds,
         };
       }
     }
@@ -408,14 +411,33 @@ export async function POST(req: Request) {
       });
     }
 
-    const response = await generateSocraticTutorReply({
-      ...body,
+    const resolvedTopicId =
+      (typeof body.topicId === "string" ? body.topicId.trim() : "") ||
+      sanitizedQuestion?.topicId ||
+      "";
+
+    const tutorRequest: SocraticTutorRequest = {
+      userId: studentId,
+      displayName,
       regionCode,
       locale,
+      bilingual:
+        typeof body.bilingual === "boolean" ? body.bilingual : undefined,
+      topicId: resolvedTopicId,
       question: sanitizedQuestion,
       studentWrongAnswer: sanitizedWrongAnswer,
+      detectedMisconceptionTag:
+        typeof body.detectedMisconceptionTag === "string"
+          ? body.detectedMisconceptionTag.trim().slice(0, 120)
+          : undefined,
+      checkStepsMode:
+        typeof body.checkStepsMode === "boolean"
+          ? body.checkStepsMode
+          : undefined,
       messages: sanitizedMessages,
-    });
+    };
+
+    const response = await generateSocraticTutorReply(tutorRequest);
 
     const privacyShield = {
       anonToken,

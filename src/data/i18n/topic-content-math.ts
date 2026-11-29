@@ -83,7 +83,7 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
         },
         remediationTip: {
           ja: "あまり r は q 個のまとまりを作ったあとに「残っている分」なので、もとの数を求めるときは必ず わる数 × 商 + あまり とたし算にします！",
-          ko: "나머지 r는 묶음을 다 만든 뒤에도 ‘남아 있는 수’이므로, 원래 수를 구할 때는 반드시 ‘나누는 수 × 몫 + 나머지’로 더해야 해요!",
+          ko: "나머지 r은 묶음을 다 만든 뒤에도 ‘남아 있는 수’이므로, 원래 수를 구할 때는 반드시 ‘나누는 수 × 몫 + 나머지’로 더해야 해요!",
           ms: "Baki r ialah lebihan selepas q kumpulan dibentuk, jadi sentiasa tambah baki: nombor asal = pembahagi × hasil bahagi + baki.",
         },
       },
@@ -127,7 +127,7 @@ export const TOPIC_CONTENT_I18N_MATH: TopicContentOverlay = {
         },
         body: {
           ja: "3/4 と 5/6 を比べるときは、4 と 6 の最小公倍数 12 を使って 9/12 と 10/12 に直すと、ひと目でわかります。",
-          ko: "3/4과 5/6를 비교할 때는 4와 6의 최소공배수 12를 이용해 9/12와 10/12로 고치면 한눈에 알 수 있어요.",
+          ko: "3/4과 5/6를 비교할 때는 4와 6의 최소공배수 12를 이용해 9/12와 10/12으로 고치면 한눈에 알 수 있어요.",
           ms: "Untuk 3/4 dan 5/6, gunakan GSTK(4, 6) = 12 untuk menulis semula sebagai 9/12 dan 10/12.",
         },
         checkQuestion: {

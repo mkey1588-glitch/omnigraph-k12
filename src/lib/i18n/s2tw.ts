@@ -7,7 +7,9 @@
 const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   // 1. K12 CS / IT terminology (TW/HK standard — context-disambiguated so STEM/logic terms stay accurate)
   ["Python 循环代码", "Python 迴圈程式碼"],
+  ["MIT 代码", "MIT 程式碼"],
   ["循环代码", "迴圈程式碼"],
+  ["循环继续", "迴圈繼續"],
   ["计算机程序", "電腦程式"],
   ["应用程序", "應用程式"],
   ["程序代码", "程式碼"],
@@ -77,8 +79,21 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   ["假名令牌", "假名權杖"],
   ["正向支持", "正向支持"],
   ["证据支持", "證據支持"],
+  ["论据支持", "論據支持"],
   ["支持论点", "支持論點"],
+  ["支持结论", "支持結論"],
+  ["支持这一", "支持這一"],
+  ["支持上述", "支持上述"],
+  ["支持作者", "支持作者"],
+  ["支持该", "支持該"],
   ["支持", "支援"],
+  ["人工智能", "人工智慧"],
+  ["集成电路", "積體電路"],
+  ["数字化", "數位化"],
+  ["传感器", "感測器"],
+  ["仪表盘", "儀錶板"],
+  ["信号", "訊號"],
+  ["报道", "報導"],
   ["屏幕", "螢幕"],
   ["网络", "網路"],
   ["数据库", "資料庫"],
@@ -149,7 +164,9 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
 
   // 并 -> 併 / 並
   ["合并同类项", "合併同類項"],
+  ["商业并网", "商業併網"],
   ["合并", "合併"],
+  ["并网", "併網"],
   ["并入", "併入"],
   ["吞并", "吞併"],
   ["兼并", "兼併"],
@@ -229,6 +246,8 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   ["Python里", "Python裡"],
   ["方程式里", "方程式裡"],
   ["方程里", "方程裡"],
+  ["房间里", "房間裡"],
+  ["定律里", "定律裡"],
   ["单位里", "單位裡"],
   ["角落里", "角落裡"],
   ["公式里", "公式裡"],
@@ -273,6 +292,7 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   ["划线", "劃線"],
 
   // 制 -> 製 / 制 (never misconvert 制度/限制/控制/学制)
+  ["机械制冷", "機械製冷"],
   ["绘制", "繪製"],
   ["配制", "配製"],
   ["制造", "製造"],
@@ -281,6 +301,8 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   ["制品", "製品"],
   ["自制", "自製"],
   ["定制", "訂製"],
+  ["制冷", "製冷"],
+  ["木制", "木製"],
 
   // 准 -> 準 / 准 (never misconvert 批准/不准/准许)
   ["一抓一个准", "一抓一個準"],
@@ -325,6 +347,8 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   ["余项", "餘項"],
   ["余下", "餘下"],
   ["有余", "有餘"],
+  ["十余", "十餘"],
+  ["百余", "百餘"],
 
   // 幸 -> 倖 / 幸
   ["幸存", "倖存"],
@@ -333,6 +357,8 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   // 周 -> 週 / 周
   ["周销量", "週銷量"],
   ["周报", "週報"],
+  ["数周", "數週"],
+  ["几周", "幾週"],
   ["本周", "本週"],
   ["上周", "上週"],
   ["下周", "下週"],
@@ -433,6 +459,9 @@ const PHRASE_OVERRIDES: ReadonlyArray<readonly [string, string]> = [
   ["面条", "麵條"],
   ["面包", "麵包"],
   ["面粉", "麵粉"],
+  ["台风", "颱風"],
+  ["游客", "遊客"],
+  ["细致", "細緻"],
 ];
 
 // Note: `沉` is removed from S2T_FROM so `沉淀/下沉` stay standard Traditional `沉澱/下沉` (not surname `沈`);
